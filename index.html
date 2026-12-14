@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PyPath · Learn Python backend development</title>
+  <meta name="description" content="Learn Python backend development with a guided roadmap, hands-on projects and a personal study dashboard. Explore 48 lessons from Python basics to system design.">
+  <meta name="theme-color" content="#faf9f5"><link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap mast-inner">
+  <a class="brand" href="./" aria-label="PyPath home"><span class="symbol" aria-hidden="true">›<i>_</i></span>PyPath</a>
+  <nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="lessons/login.html">Sample lesson</a><a class="nav-login" href="PyPath.html?student=1">Student login <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main id="main">
+<section class="hero wrap">
+  <div class="hero-copy"><p class="eyebrow"><span class="line"></span> Python backend development</p>
+    <h1>Learn to build<br>the <em>backend.</em></h1>
+    <p class="lead">Start with your first Python variable. Work your way up to designing, testing and deploying an API of your own.</p>
+    <div class="actions"><a class="button primary" href="#roadmap">Explore the roadmap <span aria-hidden="true">↓</span></a><a class="text-link" href="PyPath.html">Open dashboard <span aria-hidden="true">↗</span></a></div>
+    <dl class="stats"><div><dt>8</dt><dd>Phases</dd></div><div><dt>48</dt><dd>Lessons</dd></div><div><dt>8</dt><dd>Projects</dd></div></dl>
+  </div>
+  <section class="explorer" aria-labelledby="explorer-title">
+    <div class="panel-top"><h2 id="explorer-title"><span class="signal" aria-hidden="true"></span> Request explorer</h2><span class="mono">HTTP / DEMO</span></div>
+    <div class="grid-paper">
+      <div class="flow" aria-hidden="true"><div class="node current"><div class="node-icon client-icon"><i></i></div>Client</div><span class="wire"></span><div class="node"><div class="node-icon server-icon"><i></i><i></i></div>Server</div><span class="wire"></span><div class="node"><div class="node-icon file-icon"><i>{ }</i></div>Response</div></div>
+    </div>
+    <div class="console" aria-live="polite"><div class="console-label" id="trace-stage">01 / 03 · CLIENT</div><pre id="trace-code">GET /lessons/1 HTTP/1.1</pre><p id="trace-info">The browser asks the server for lesson 1.</p></div>
+    <div class="panel-foot"><span>Follow a request</span><button id="trace-next" type="button" hidden>Next step <span aria-hidden="true">→</span></button></div>
+  </section>
+</section>
+<section class="curriculum" id="roadmap"><div class="wrap">
+  <div class="section-intro"><div><p class="eyebrow">Curriculum</p><h2>Your learning roadmap<span>.</span></h2></div><p>Open a phase to see what you’ll learn and the project you’ll build.</p></div>
+  <div class="road-list">
+    <details class="phase">
+      <summary><span class="phase-id">01</span><span><span class="phase-title">Python Foundations</span><span class="level">Beginner · 6 lessons</span></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="phase-body"><ul><li>Variables and data types</li><li>Conditions and comparisons</li><li>Loops and iteration</li><li>Lists, dictionaries and sets</li><li>Functions and scope</li><li>Errors and debugging</li></ul><p><strong>Project</strong> · Study time calculator</p></div>
+    </details>
+    <details class="phase">
+      <summary><span class="phase-id">02</span><span><span class="phase-title">Python Tools &amp; Git</span><span class="level">Beginner · 6 lessons</span></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="phase-body"><ul><li>Modules and packages</li><li>Virtual environments and pip</li><li>Files and JSON</li><li>Classes and type hints</li><li>Git commits and branches</li><li>GitHub and pull requests</li></ul><p><strong>Project</strong> · Expense tracker CLI</p></div>
+    </details>
+    <details class="phase">
+      <summary><span class="phase-id">03</span><span><span class="phase-title">Backend &amp; HTTP</span><span class="level">Beginner · 6 lessons</span></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="phase-body"><ul><li>Clients, servers and databases</li><li>URLs, DNS and HTTPS</li><li>Anatomy of an HTTP request</li><li>REST and CRUD operations</li><li>Status codes and errors</li><li>Pagination and filtering</li></ul><p><strong>Project</strong> · Reading list API design</p></div>
+    </details>
+    <details class="phase">
+      <summary><span class="phase-id">04</span><span><span class="phase-title">FastAPI Development</span><span class="level">Intermediate · 6 lessons</span></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="phase-body"><ul><li>Your first FastAPI route</li><li>Path and query parameters</li><li>Request models and validation</li><li>Response models and errors</li><li>Routers and dependencies</li><li>OpenAPI and API contracts</li></ul><p><strong>Project</strong> · Task manager API</p></div>
+    </details>
+    <details class="phase">
+      <summary><span class="phase-id">05</span><span><span class="phase-title">SQL &amp; Databases</span><span class="level">Intermediate · 6 lessons</span></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="phase-body"><ul><li>Tables and keys</li><li>SQL queries and updates</li><li>Joins and aggregates</li><li>Transactions</li><li>Indexes and query plans</li><li>SQLAlchemy and migrations</li></ul><p><strong>Project</strong> · PostgreSQL reading list</p></div>
+    </details>
+    <details class="phase">
+      <summary><span class="phase-id">06</span><span><span class="phase-title">Authentication &amp; Testing</span><span class="level">Intermediate · 6 lessons</span></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="phase-body"><ul><li>Identity and permissions</li><li>Password verification</li><li>Sessions and tokens</li><li>Unit tests with pytest</li><li>API integration tests</li><li>Fixtures and dependency overrides</li></ul><p><strong>Project</strong> · Private notes API</p></div>
+    </details>
+    <details class="phase">
+      <summary><span class="phase-id">07</span><span><span class="phase-title">Deployment &amp; DevOps</span><span class="level">Advanced · 6 lessons</span></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="phase-body"><ul><li>Configuration and secrets</li><li>Containers and images</li><li>Continuous integration</li><li>Hosting an API</li><li>Logs and monitoring</li><li>Backups and rollback</li></ul><p><strong>Project</strong> · Deployed portfolio API</p></div>
+    </details>
+    <details class="phase">
+      <summary><span class="phase-id">08</span><span><span class="phase-title">Advanced Backend &amp; System Design</span><span class="level">Advanced · 6 lessons</span></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="phase-body"><ul><li>Async Python</li><li>Complexity and data structures</li><li>Caching and invalidation</li><li>Queues and background jobs</li><li>Reliability and scaling</li><li>System design walkthrough</li></ul><p><strong>Project</strong> · Capstone • Learning platform</p></div>
+    </details>
+  </div>
+  <a class="text-link" href="PyPath.html#roadmap">Open the interactive roadmap <span aria-hidden="true">→</span></a>
+</div></section>
+<section class="wrap feature" aria-labelledby="sample-title">
+  <div class="feature-mark" aria-hidden="true">{<i>↳</i>}</div>
+  <div><p class="eyebrow">Sample lesson · Backend &amp; HTTP</p><h2 id="sample-title">What happens when you log in?</h2><p>Follow a request from the browser to the server, then test your understanding of sessions.</p><a class="text-link" href="lessons/login.html">Try the lesson <span aria-hidden="true">→</span></a></div>
+</section>
+</main>
+<footer><div class="wrap foot-inner"><a class="brand" href="./">PyPath</a><nav aria-label="Footer navigation"><a href="PyPath.html">Dashboard</a><a href="PyPath.html?student=1">Student login</a><a href="https://github.com/heyarphere/pythonmaster">GitHub ↗</a></nav></div></footer>
+</body></html>

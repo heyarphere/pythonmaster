@@ -2,6 +2,8 @@
 
 Python backend learning dashboard for multiple learners. The app contains eight phases, 48 lessons, exercises, project milestones, quizzes, a cumulative test, study planning, time logs, notes, interviews and a final checklist.
 
+Visit [the PyPath website](https://heyarphere.github.io/pythonmaster/) to explore the curriculum and try a sample lesson before opening the dashboard.
+
 ## Student dashboard on GitHub Pages
 
 Open [PyPath student login](https://heyarphere.github.io/pythonmaster/PyPath.html?student=1) and choose **Continue with Puter**. Each student signs in or creates their own Puter account. Open the same link and use the same account on another device. PyPath loads the latest changes on opening or returning to the tab. You can also open **Study settings → Sync now**. Sign out in Study settings on shared devices.
