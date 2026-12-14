@@ -1,5 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Plan your Python backend studies, follow a roadmap and track lessons, projects, quizzes and interviews."><title>PyPath • Python Backend Development</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23285ee9'/%3E%3Cpath d='M8 10l8 8-8 8M19 26h9' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E"><style>*{box-sizing:border-box}
+.accountCard{max-width:560px;margin:7vh auto;display:grid;gap:18px}
+@media(max-width:615px){header .signInLink{font-size:.8rem;padding:6px;min-height:32px}.topRight:has(.signInLink){gap:6px}}
+
 :root{--bg:#f6f8fc;--ink:#162341;--dim:#62708a;--line:#e1e6f0;--blue:#285ee9;--soft:#eaf1ff;--gap:22px;--nav:236px;color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.5;font-size:100%;-webkit-font-smoothing:antialiased}
 body{background:var(--bg);margin:0}
 button,a,input,textarea,select{font:inherit;color:inherit}
@@ -379,14 +382,115 @@ const phaseCount=i=>complete(topicKeys.slice(i*6,i*6+6))
 const projectCount=i=>complete(P[i].project[2].map((_,j)=>`p${i}-${j}`))
 
 const colors=['blue','purple','green','orange','blue','purple','green','orange']
-const signInPath = "/signin-with-chatgpt?return_to=%2F";
-const signOutPath = "/signout-with-chatgpt?return_to=%2F";
-let account = "";
-let needsSignIn = false;
-
-function accountLink(path, label) {
-  return '<a class="light" href="' + path + '" target="_top">' + label + '</a>';
+const hosted = location.protocol === 'https:';
+const guestLink = '?guest=1';
+const studentLink = '?student=1';
+const studentPreference = 'pythonmaster.useStudentAccount';
+let studentSession, studentSdk, refreshing = false, editNumber = 0, signingIn = false;
+function rememberStudent(on) {
+  try { if (on) localStorage.setItem(studentPreference, on); else localStorage.removeItem(studentPreference) } catch {}
 }
+function studentRequested() {
+  if (!hosted) return false;
+  const params = new URLSearchParams(location.search);
+  if (params.has('guest')) return false;
+  if (params.has('student')) return true;
+  try { return !!localStorage.getItem(studentPreference) } catch { return false }
+}
+function studentLoginScreen(message, ready) {
+  $('#nav').innerHTML = '';
+  $('#main').innerHTML = '<section class="card pad accountCard"><h1>Student login</h1><p>Sign in or create a Puter account to save your lessons, notes and study time across devices.</p><p>Your browser-only work stays on this device. You can import a backup after signing in.</p><div class="flex wrap">' +
+    (ready ? btn('student-signin','Continue with Puter','primary') : '') +
+    '<a class="light" href="?guest=1">Study on this device</a></div><p role="status" id="accountMessage"></p></section>';
+  $('#accountMessage').textContent = message;
+}
+async function prepareStudent() {
+  studentLoginScreen('Opening student sign-in…', false);
+  try {
+    const sdk = await import('./student-cloud.js');
+    if (!window.puter) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://js.puter.com/v2/';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+    studentSdk = sdk;
+    if (window.puter.auth.isSignedIn()) await enterStudent();
+    else studentLoginScreen('', true);
+  } catch {
+    studentLoginScreen('Could not connect to student accounts. Check your connection and try again.', !!studentSdk);
+    $('#accountMessage').append(' ', Object.assign(document.createElement('a'), {href:studentLink,textContent:'Reload'}));
+  }
+}
+async function enterStudent() {
+  const provider = window.puter;
+  if (!provider.auth.isSignedIn()) throw Error('Sign in to continue.');
+  const user = await provider.auth.getUser();
+  if (!user.uuid || user.is_temp) throw Error('Use a permanent Puter account to sync across devices.');
+  const session = studentSdk.studentStore(provider, user, initial, validState);
+  const snapshot = await session.read();
+  session.accept(snapshot);
+  studentSession = session;
+  rememberStudent(user.uuid);
+  showProfile(user.username || 'Student');
+  openPlan(snapshot.data);
+}
+async function signInStudent() {
+  if (signingIn) return;
+  signingIn = true;
+  try {
+    // Keep the popup attached to the original button click.
+    const result = window.puter.auth.signIn({attempt_temp_user_creation:false, request_auth:true});
+    $('#accountMessage').textContent = 'Finish signing in in the Puter window.';
+    await result;
+    await enterStudent();
+  } catch (error) {
+    studentLoginScreen(error.error === 'popup_blocked' ? 'Allow the sign-in popup, then try again.' :
+      'Sign-in did not finish. Use your own Puter account and try again.', true);
+  } finally { signingIn = false }
+}
+async function signOutStudent() {
+  if (writing) { toast('A save is still in progress. Try again when it finishes.'); return }
+  if (dirty && !confirm('Sign out and discard the unsaved changes on this device? Cancel to export a backup first.')) return;
+  dirty = false;
+  studentSession = null;
+  S = null;
+  dialog.close();
+  $('#sync').hidden = true;
+  showProfile('Learner');
+  rememberStudent(false);
+  studentLoginScreen('Signing out…', false);
+  try { await window.puter.auth.signOut() } finally { location.replace(studentLink) }
+}
+async function refreshStudent(manual=false) {
+  if (!studentSession || refreshing || dirty || writing || dialog.open) return;
+  const session = studentSession, number = editNumber;
+  refreshing = true;
+  try {
+    const result = await session.read();
+    if (session !== studentSession || editNumber !== number || writing || dirty || dialog.open) return;
+    session.accept(result);
+    openPlan(result.data);
+    if (manual) toast('Latest progress loaded');
+  } catch {
+    if (session === studentSession && !dirty) {
+      saveError = 'Could not refresh your account. Check your connection and sync again.';
+      syncbar();
+    }
+  } finally { refreshing = false }
+}
+window.addEventListener('focus', () => refreshStudent());
+window.addEventListener('storage', event => {
+  if (studentSession && event.key === studentPreference && event.oldValue !== event.newValue) {
+    if (!dirty && !writing) { location.replace(studentLink); return }
+    studentSession = null;
+    saveError = 'The account changed in another tab. Export your unsaved work, then reopen the student link.';
+    syncbar();
+  }
+});
 
 function showProfile(name) {
   $('#profileName').textContent = name;
@@ -427,7 +531,7 @@ function tasks(d){return S.plans[d]??suggestions(d)}
 function freeze(d){return S.plans[d]??=suggestions(d)}
 function syncbar(){
  let el=$('#sync')
- el.hidden=!saveError;el.innerHTML=saveError?`${esc(saveError)} ${needsSignIn ? accountLink(signInPath, 'Sign in') : btn('retry','Retry','link')} ${btn('export','Export data','link')}`:''
+ el.hidden=!saveError;el.innerHTML=saveError?`${esc(saveError)} ${btn('retry','Retry','link')} ${btn('export','Export data','link')}`:''
 }
 async function save(){
  dirty=true
@@ -438,12 +542,10 @@ async function save(){
  try{
  if(localMode)localStorage.setItem('pypath1',JSON.stringify(S))
  else{
- const r=await fetch('/api/study',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({account,revision:rev,data:S}),keepalive:JSON.stringify(S).length<24000})
- needsSignIn = r.status === 401 || r.redirected;
- if(needsSignIn)throw Error('Your session expired. Export your changes before signing in again.')
- const v=await r.json()
- if(!r.ok)throw Error(v.error||'Unable to save.')
- rev=v.revision
+ for (const attempt of S.attempts) if (!attempt.id) attempt.id = uid();
+ if (!studentSession) throw Error('The account changed. Export your unsaved work and reopen the student link.');
+ await studentSession.write(S);
+
  }
  saveError='';syncbar()
  }catch(e){dirty=true;saveError=localMode?"Browser storage unavailable. Export a backup before leaving.":e.message.includes('fetch')?'Offline. Changes are unsaved.':e.message;syncbar();break}
@@ -452,34 +554,27 @@ async function save(){
 }
 window.addEventListener('online',()=>{if(dirty)save()})
 window.addEventListener('beforeunload',e=>{if(dirty||writing){e.preventDefault();e.returnValue=true}})
-function changed(msg){save();render();if(msg)toast(msg)}
-async function boot(){
- try{
- let state
- if(localMode){try{state=JSON.parse(localStorage.getItem('pypath1')||'null')}catch{state=null}}
- else{
- const r=await fetch('/api/study',{cache:'no-store'})
- if(r.status === 401 || r.redirected){
-   $('#main').innerHTML = '<div class="card pad"><h2>Sign in to open your study plan</h2><p>Your saved work is linked to your ChatGPT account.</p>' + accountLink(signInPath, 'Sign in with ChatGPT') + '</div>';
-   return;
- }
- if(!r.ok)throw Error("Could not load your study plan.")
- const loaded = await r.json();
- account = loaded.account;
- rev = loaded.revision;
- state = loaded.data;
- showProfile(loaded.name);
- }
- S=state||initial();phaseOpen=phaseNum()
- if(!S.plans[today]){freeze(today);save()}
- render()
- }catch(e){$('#main').innerHTML=`<div class="card pad"><h2>Couldn’t open your study plan</h2><p>Check your connection and sign in again if needed.</p>${btn('reload','Try again','primary')}</div>`;console.error(e)}
+function changed(msg){editNumber++;save();render();if(msg)toast(msg)}
+function openPlan(state) {
+  S = state || initial();
+  phaseOpen = phaseNum();
+  saveError = '';
+  syncbar();
+  if (!S.plans[today]) { freeze(today); save() }
+  render();
+}
+function boot() {
+  localMode = !studentRequested();
+  if (!localMode) { prepareStudent(); return }
+  let state;
+  try { state = JSON.parse(localStorage.getItem('pypath1') || 'null') } catch {}
+  openPlan(state);
 }
 setInterval(()=>{let d=stamp();if(S&&d!==today&&!dialog.open){today=day=chartDay=d;freeze(today);changed()}},30000)
 function render(){
  const page=route()
  $('#nav').innerHTML=Object.entries(nav).map(([id,[title,icon]],i)=>(i===0?'<small>Workspace</small>':i===5?'<small>Learning</small>':i===8?'<small>Career</small>':'')+`<a href="#${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}${title}</a>`).join('')
- $('#main').innerHTML=`<header><div class="flex">${ib('menu','Open navigation','menu')}<h1>${nav[page][0]}</h1></div><div class="flex topRight"><span class="today">${ic("date",18)}${fmt(today,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</span>${btn('log:new','Log time','primary','plus')}</div></header>`+
+ $('#main').innerHTML=`<header><div class="flex">${ib('menu','Open navigation','menu')}<h1>${nav[page][0]}</h1></div><div class="flex topRight"><span class="today">${ic("date",18)}${fmt(today,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</span>${hosted && localMode ? '<a class="light signInLink" href="?student=1">Student login</a>' : ''}${btn('log:new','Log time','primary','plus')}</div></header>`+
  ({dashboard,roadmap,planner,projects,notes,practice,quizzes,resources,interview,job})[page]()
  document.title=nav[page][0]+' • PyPath'
 }
@@ -628,7 +723,7 @@ function download(){
  a.download='PyPath-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function settings(){
- modal('Study settings',`<h3>Weekly target · ${duration(calc(S.goals,x=>x))}</h3><p>Your study week runs Monday through Sunday in India Standard Time.</p>${btn('goals','Edit daily goals','light','date')}<h3>Progress</h3><p>Overall progress counts topics you check on the roadmap. Study time and streaks use your logged sessions.</p>${btn('history','Study history','light','clock')}<h3>Your data</h3><p>${localMode?'Saved in this browser on this device.':'Saved to your personal account. Use the same ChatGPT account on other devices to keep studying.'} If you used the offline dashboard, export your JSON backup there and restore it here.</p><div class="flex wrap">${btn('export','Export data','light')}${btn('restore','Restore backup','light')}<input hidden id="restoreFile" type="file" accept=".json,application/json"></div><p role="alert" id="restoreMessage"></p>${localMode?'':accountLink(signOutPath, 'Sign out')}`)
+ modal('Study settings',`<h3>Weekly target · ${duration(calc(S.goals,x=>x))}</h3><p>Your study week runs Monday through Sunday in India Standard Time.</p>${btn('goals','Edit daily goals','light','date')}<h3>Progress</h3><p>Overall progress counts topics you check on the roadmap. Study time and streaks use your logged sessions.</p>${btn('history','Study history','light','clock')}<h3>Your data</h3><p>${localMode?'Saved in this browser on this device.':'Saved to your Puter account. Open the student link with the same account on another device.'} If you used the offline dashboard, export your JSON backup there and restore it here.</p><div class="flex wrap">${btn('export','Export data','light')}${btn('restore','Restore backup','light')}<input hidden id="restoreFile" type="file" accept=".json,application/json"></div><p role="alert" id="restoreMessage"></p>${localMode ? (hosted ? '<a class="light" href="?student=1">Student login</a>' : '') : btn('student-sync','Sync now','light') + ' ' + btn('student-signout','Sign out','light')}`)
 }
 function showPhase(i){
  phaseOpen=i;go('roadmap')
@@ -643,7 +738,10 @@ document.addEventListener('click',e=>{
  switch(cmd){
  case 'menu':document.body.classList.toggle('open');break
  case 'reload':location.reload();break
- case 'retry':save();break
+ case 'retry':if(dirty)save();else refreshStudent(true);break;
+ case 'student-signin':signInStudent();break;
+ case 'student-signout':signOutStudent();break;
+ case 'student-sync':dialog.close();refreshStudent(true);break;
  case 'export':download();break
  case 'restore':$('#restoreFile').click();break
  case 'settings':if(S){document.body.classList.remove('open');settings()}break
@@ -723,7 +821,7 @@ document.addEventListener('submit',e=>{
  }
  if(cmd==='test'){
  let list=questions(i),choices=list.map((_,k)=>+v['q'+k])
- const attempt={date:today,i,choices,score:list.filter((q,n)=>q[2]===choices[n]).length}
+ const attempt={id:uid(),date:today,i,choices,score:list.filter((q,n)=>q[2]===choices[n]).length}
  S.attempts.push(attempt)
  for(const t of tasks(today))if(t.act===`quiz:${i}`)t.done=true
  changed();review(attempt);return

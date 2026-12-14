@@ -2,7 +2,15 @@
 
 Python backend learning dashboard for multiple learners. The app contains eight phases, 48 lessons, exercises, project milestones, quizzes, a cumulative test, study planning, time logs, notes, interviews and a final checklist.
 
-## Hosted use
+## Student dashboard on GitHub Pages
+
+Open [PyPath student login](https://heyarphere.github.io/pythonmaster/PyPath.html?student=1) and choose **Continue with Puter**. Each student signs in or creates their own Puter account. Open the same link and use the same account on another device. PyPath loads the latest changes on opening or returning to the tab. You can also open **Study settings → Sync now**. Sign out in Study settings on shared devices.
+
+The Pages edition uses Puter's hosted sign-in and private per-user key-value storage. New accounts start with a fresh study plan. To transfer existing browser progress, export a backup in the browser-only dashboard, sign in, then use **Study settings → Restore backup**. Restoring replaces the current account plan after confirmation.
+
+The browser-only dashboard also works without signing in. Its records and downloaded backups stay separate from account data.
+
+## ChatGPT Sites edition
 
 When deployed with public Site access, anyone can open the sign-in page. Each learner signs in with a ChatGPT account, and PyPath saves their study plan, notes and progress under that account. The dashboard uses the authenticated account ID from Sites to select the learner's records. Sign out from Settings. To bring over work from the offline edition, export a JSON backup there and use Restore backup from Settings after signing in.
 
@@ -26,6 +34,7 @@ Use Node.js 24 or later. No package installation is necessary.
 node scripts/build.mjs
 node scripts/validate-artifact.mjs
 node scripts/check.mjs
+node scripts/check-student.mjs
 node scripts/preview.mjs
 ```
 
