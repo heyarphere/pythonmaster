@@ -1,0 +1,51 @@
+/* Hosted dashboard theme. The standalone page keeps its embedded styles. */
+:root {
+  --bg:#f6f5ef; --ink:#24252e; --dim:#5f6269; --line:#deddd4;
+  --blue:#a83b20; --soft:#f9eade;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+aside {background:#222330;border-color:#30313f;color:#fcf9f1}
+aside .brand {margin-bottom:19px}
+aside .mark {background:#ffc29d;box-shadow:none}
+.mark svg path:first-child {stroke:#282738}
+.mark svg path:last-child {stroke:#ad3d22}
+aside .brand small,aside .profile small {color:#bfbec9}
+nav small {color:#a9a8bb;font-size:.66rem;letter-spacing:.13em}
+nav a {color:#e7e6ec;border-radius:8px}
+nav a:hover {background:#353644;color:white}
+nav a[aria-current] {background:#f4c3a4;color:#442b25}
+.public-home {color:#e3c7b8;padding:10px 14px;font-size:.85rem;border-top:1px solid #484853}
+.public-home:hover {color:white}
+.profile {border-color:#434350;margin-top:5px}
+.profile .icon {color:#cdcbd6}.profile .icon:hover {color:#24252e}
+.avatar {background:#e5edbd;color:#39442d}
+h1 {letter-spacing:-.06em;font-weight:710}
+.primary {background:#282936;border-color:#282936;box-shadow:none}
+.primary:hover {background:#424352;border-color:#424352}
+.light {color:#30313c;border-color:#cccac1}
+.light:hover,.choice:hover,.week button:hover,.range:hover {color:#803016;background:#f6ede4;border-color:#d9b29e}
+.link,.kicker,.bar.now span {color:#a0371c}
+.card,.hero {border-radius:14px}
+.card {background:#fffefa;box-shadow:0 2px 5px #2c281104}
+.hero {background:linear-gradient(110deg,#fae5cc,#f5bd97);border-color:#d7b79d;color:#2a272c;min-height:246px}
+.hero:before {display:none}
+.hero:after {content:"";position:absolute;inset:0 0 0 auto;width:52%;z-index:-1;background:linear-gradient(90deg,#f8d4af,transparent 28%),url("assets/server-studio.jpg") center 49% / cover no-repeat}
+.hero .illustration {display:none}
+.hero .kicker {color:#893a21}.hero h2 {font-size:clamp(1.9rem,3.1vw,3.45rem);font-weight:680;line-height:1.08;letter-spacing:-.065em}
+.hero p,.hero p span {color:#5c473d}
+.hero .light {background:#fff8eb;border-color:#cba88a;color:#453a35}
+.intro {position:relative;z-index:1}
+.stat {position:relative}.stat strong {font-weight:710;letter-spacing:-.045em}
+.art {border-radius:11px}.blue {color:#7e4029;background:#f7e1ce}.orange {color:#924b20;background:#f8e4c9}.purple {color:#595081;background:#ece7ff}.green {color:#486537;background:#e0edd3}
+.badge.blue {color:#7e4029}.meter {background:#ebe6db}.meter div {background:#ae4b2b}
+.bar i,.legend span+span:before {background:#f0d5be}.bar:hover i {background:#dfb69a}
+#main .tools,.sub {color:var(--ink)}
+.phaseRow:hover strong,.taskName:hover {color:#a2381e}.stat:hover,.resource:hover,.noteTile:hover {border-color:#c39e87;box-shadow:0 3px 11px #75492c15}
+.week .chosen {background:#f7e6d8;border-color:#b06c4d}.week .chosen * {color:#8c3c20}
+.accountCard {width:min(100%,580px);overflow:hidden;padding:clamp(22px,3.5vw,40px);gap:16px;position:relative}
+.accountCard:before {content:"";display:block;border-radius:10px;height:clamp(105px,17vw,155px);background:#ecb28d url("assets/server-studio.jpg") center 45% / cover no-repeat}
+.accountCard h1 {font-size:clamp(1.9rem,3vw,2.8rem)}
+@media(min-width:981px){header {padding:3px 0 12px;border-bottom:1px solid var(--line)}}
+@media(max-width:615px){.hero {min-height:220px}.hero h2,.hero p {max-width:70%}.hero:after {width:40%;opacity:.82}.hero .intro {max-width:100%}.hero h2 {font-size:clamp(1.6rem,6.7vw,2.2rem)}.accountCard {margin:18px auto}}
+@media(max-width:390px){.hero:after {display:none}.hero {min-height:auto}.hero h2,.hero p{max-width:100%}}
+

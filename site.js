@@ -34,3 +34,22 @@ if (quiz) {
     if (Object.hasOwn(feedback, answer)) result.textContent = feedback[answer];
   });
 }
+
+const filterBar = document.querySelector('#phase-filter');
+if (filterBar) {
+  const buttons = filterBar.querySelectorAll('button[data-level]');
+  const phases = document.querySelectorAll('.phase[data-level]');
+  filterBar.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const level = button.dataset.level;
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+      let visible = 0;
+      for (const phase of phases) {
+        phase.hidden = level !== 'all' && phase.dataset.level !== level;
+        if (!phase.hidden) visible++;
+      }
+      document.querySelector('#phase-count').textContent = visible + ' phases';
+    });
+  }
+}
