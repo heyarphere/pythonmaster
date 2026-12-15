@@ -65,11 +65,14 @@ dialog{width:min(640px,calc(100% - 28px));max-height:86vh;border:1px solid var(-
   background:transparent;border:0;border-radius:6px;color:var(--cyan);font-weight:600;
 }
 #password-toggle {display:grid;place-items:center}
+#password-toggle svg {width:25px;height:25px;pointer-events:none}
+#password-toggle svg > * {transform-origin:12px 13px}
 #account-password[type=password] + button .eye-open,
-#account-password[type=text] + button .eye-closed {display:none}
+#account-password[type=text] + button .eye-closed {opacity:0;transform:scaleY(.05)}
 @media(prefers-reduced-motion:no-preference){
-  #password-toggle svg > * {transform-origin:center;animation:blink .16s ease-out}
-  @keyframes blink {from {transform:scaleY(.15)} to {transform:scaleY(1)}}
+  #password-toggle svg > * {transition:transform .24s ease-out .12s,opacity .1s linear .12s}
+  #account-password[type=password] + button .eye-open,
+  #account-password[type=text] + button .eye-closed {transition:transform .14s ease-in,opacity .1s linear .04s}
 }
 #password-toggle:hover {background:var(--soft)}
 #password-toggle:focus-visible {outline:2px solid var(--cyan);outline-offset:-3px}
