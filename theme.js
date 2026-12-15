@@ -1,0 +1,23 @@
+// Apply before paint. A visitor can change the preference in any PyPath header.
+(() => {
+  const key = 'pypath.theme';
+  function apply(value) {
+    const light = value === 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    document.querySelectorAll('[data-theme-switch]').forEach(button => {
+      button.textContent = light ? '☾' : '☀';
+      button.title = button.ariaLabel = light ? 'Switch to dark mode' : 'Switch to light mode';
+    });
+  }
+  let preference;
+  try { preference = localStorage.getItem(key); } catch {}
+  apply(preference);
+  document.addEventListener('DOMContentLoaded', () => apply(document.documentElement.dataset.theme));
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-theme-switch]')) return;
+    const value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    apply(value);
+    try { localStorage.setItem(key,value); } catch {}
+  });
+  window.addEventListener('storage', event => { if (event.key === key) apply(event.newValue); });
+})();

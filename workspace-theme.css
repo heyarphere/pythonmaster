@@ -1,0 +1,30 @@
+/* Match the course shell while preserving the standalone planner's layouts. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root[data-theme] {
+  --bg:#090d16;--page:var(--bg);--surface:#142034;--ink:#eff5fc;--dim:#a7b7c9;--quiet:var(--dim);
+  --line:#304058;--blue:#38bdf8;--orange:var(--blue);--soft:#17344a;--accent-text:#051923;
+  --sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',monospace;color-scheme:dark;
+}
+:root[data-theme=light] {
+  --bg:#f8fafc;--surface:#fff;--ink:#0f172a;--dim:#475569;--line:#dbe3ec;--blue:#0369a1;--soft:#e0f2fe;--accent-text:white;color-scheme:light;
+}
+.workspace-switch {font:600 1.1rem var(--sans);display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.workspace-top {display:none}
+[data-theme] .workspace-top {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:15px;margin-bottom:14px;color:var(--dim);font:.78rem var(--sans)}
+.workspace-top a,.sample-view .text-link,.sample-view .back {color:var(--blue)}
+[data-theme] body {background:var(--bg);color:var(--ink);font-family:var(--sans)}
+.sample-view .mast,.sample-view footer,.sample-view .quiz-panel,.sample-view .quiz-panel label,.planner-view .card,.planner-view dialog,.planner-view .dialogTitle,.planner-view .light,.planner-view .field :is(input,textarea,select),.planner-view .search,.planner-view .week button,.planner-view .choice,.planner-view .range {background:var(--surface);color:var(--ink);border-color:var(--line)}
+.sample-view .quiz-panel label {background:var(--bg)}.sample-view .brand,.sample-view .mast nav a{color:var(--ink)}
+.sample-view .reader h1 em {font:inherit;color:var(--blue)}.sample-view .lead,.planner-view p,.planner-view .hero p,.planner-view .hero p span {color:var(--dim)}
+.planner-view :is(.link,.kicker,.phaseRow:hover strong,.taskName:hover),.sample-view .eyebrow {color:var(--blue)}
+.planner-view .hero {background:linear-gradient(118deg,var(--surface),var(--soft));border-color:var(--line);color:var(--ink)}
+.planner-view .hero:after {background:linear-gradient(90deg,var(--soft),transparent 45%),url('assets/server-studio.jpg') center / cover}
+.planner-view .intro h2 {color:var(--ink)}.planner-view .hero .light,.planner-view .week .chosen{background:var(--soft);border-color:var(--blue);color:var(--ink)}
+.planner-view .week .chosen *, .planner-view .bar.now span {color:var(--blue)}
+.planner-view aside{background:#101b2a;color:#eff5fc;border-color:#2c3a4f}
+.planner-view nav a[aria-current],.planner-view .mark {background:#a6e4fc;color:#0b2635}
+.planner-view .meter {background:var(--line)}.planner-view .meter div {background:#10b981}
+.planner-view .primary,.sample-view .primary {background:var(--blue);color:var(--accent-text);border-color:var(--blue)}
+.planner-view .badge.blue {background:var(--soft);color:var(--blue)}.planner-view .card{backdrop-filter:blur(12px)}
+.planner-view pre,.sample-view code {font-family:var(--mono)}
+@media(prefers-reduced-motion:no-preference){.workspace-switch,body,.card{transition:background-color .18s,color .18s,border-color .18s}}

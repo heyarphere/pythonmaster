@@ -4,13 +4,34 @@ Python backend learning dashboard for multiple learners. The app contains eight 
 
 Visit [the PyPath website](https://heyarphere.github.io/pythonmaster/) to explore the curriculum and try a sample lesson before opening the dashboard.
 
-## Student dashboard on GitHub Pages
+## Public website and Supabase accounts
 
-Open [PyPath student login](https://heyarphere.github.io/pythonmaster/PyPath.html?student=1) and choose **Continue with Puter**. Each student signs in or creates their own Puter account. Open the same link and use the same account on another device. PyPath loads the latest changes on opening or returning to the tab. You can also open **Study settings → Sync now**. Sign out in Study settings on shared devices.
+Open the [course](https://heyarphere.github.io/pythonmaster/) and choose **Student login** to create an email/password account. Use your full name, confirm the address if prompted, then sign in. Expand a phase, open a lesson and choose **Mark lesson complete**. The same account loads the saved checklist on another device. Returning to a tab refreshes its data.
 
-The Pages edition uses Puter's hosted sign-in and private per-user key-value storage. New accounts start with a fresh study plan. To transfer existing browser progress, export a backup in the browser-only dashboard, sign in, then use **Study settings → Restore backup**. Restoring replaces the current account plan after confirmation.
+The [admin panel](https://heyarphere.github.io/pythonmaster/admin.html) opens for the verified owner account. It lists students, their email addresses and the last successful login in the viewer's time zone. An account awaiting its first login shows “No sign-in yet”. The editor supports adding, editing, moving and deleting lessons or phases. Deleting a phase also removes its lessons and their completion records. Content comes from the database so curriculum edits appear without a GitHub deployment.
 
-The browser-only dashboard also works without signing in. Its records and downloaded backups stay separate from account data.
+### Storage
+
+| Feature | Where it is stored |
+| --- | --- |
+| Email/password identity and session | Supabase Auth |
+| Student ID, name, email and last successful login | Supabase PostgreSQL, `profiles` |
+| Published phases, lessons, exercises and examples | Supabase PostgreSQL, `lessons` |
+| Account lesson checklist | Supabase PostgreSQL, `user_progress` |
+| Daily planner, time logs, notes, quizzes and prior checklists | Browser storage in Study planner, or the learner's [existing Puter workspace](https://heyarphere.github.io/pythonmaster/PyPath.html?student=1&legacy=1) |
+| Color preference | Browser local storage |
+
+The course stores a completion against stable lesson and user IDs. PostgreSQL enforces student isolation and owner permissions even for direct API requests. Supabase Auth manages passwords. A trigger copies names, emails and real sign-in timestamps into the roster. The previous browser and Puter study records remain in their original stores. New Supabase accounts start with their own course checklist.
+
+### Reusing this source in another project
+
+1. For a fresh Supabase project run `supabase/schema.sql` once in the SQL Editor. The connected PyPath project has already applied it. Set the owner email in the SQL before running it for a different site.
+2. In Authentication, enable email/password and email confirmation. In URL Configuration, set **Site URL** to your public site and add its full `index.html` URL under **Redirect URLs**. For this deployment these URLs are `https://heyarphere.github.io/pythonmaster/` and `https://heyarphere.github.io/pythonmaster/index.html`. The site also works by opening it directly after email verification.
+3. Configure your own email sender for public student confirmations in [SMTP settings](https://supabase.com/docs/guides/auth/auth-smtp). The default sender restricts recipients to the project organization's team.
+4. In `supabase-client.js` enter the project URL and **publishable** key from Supabase Connect. Keep privileged keys server-side. Publish the repository root to GitHub Pages. For local development, serve the repository root over HTTP, for example `python -m http.server 8000`.
+5. Create and verify the owner account using the configured email, then visit `admin.html`.
+
+The main entry points are `index.html`, `style.css`, `app.js` and `admin.html`. Admin actions live in `admin.js`; login and database configuration are shared via `supabase-client.js`. The head script `theme.js` restores a learner's color preference before the first paint. The public course previews `curriculum.json` while loading the database. Only database-backed lessons accept new account completions.
 
 ## ChatGPT Sites edition
 
