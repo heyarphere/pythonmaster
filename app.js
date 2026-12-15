@@ -1,5 +1,5 @@
 import {external,showDiagram} from './hub.js';
-import {configured, getClient, pages} from './supabase-client.js';
+import {configured, getClient, pages, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from './supabase-client.js';
 
 const $ = selector => document.querySelector(selector);
 const make = (tag, text, cls) => {
@@ -2071,7 +2071,7 @@ $('#claim').onclick=async()=>{
       if(sessionUser?.id!==owner || !eligible)return;
       award=data;
     }
-    $('#recipient').textContent=award?.recipient || sessionUser?.user_metadata?.full_name || 'Your name';
+    $('#recipient').textContent=award?.recipient || sessionUser?.user_metadata?.full_name || sessionUser?.user_metadata?.name || 'Your name';
     $('#seal').textContent=award?'PYPATH • COURSE COMPLETED':'PREVIEW • NOT ISSUED';
     $('#issue').textContent=award?'Awarded on '+award.issued:'Complete the roadmap to unlock your dated certificate.';
     $('#serial').textContent=award?'Verification ID · '+award.id+' · heyarphere.github.io/pythonmaster/#account':'Sample certificate';
@@ -2222,7 +2222,7 @@ async function applySession(user) {
   $('#auth-form').hidden = !configured || !db || Boolean(user) || !resetForm.hidden;
   $('#admin-link').hidden = true;
   $('#account-link').textContent = user ? 'My account' : 'Student login';
-  $('#student-name').textContent = user?.user_metadata?.full_name || 'Student workspace';
+  $('#student-name').textContent = user?.user_metadata?.full_name || user?.user_metadata?.name || 'Student workspace';
   $('#student-email').textContent = user?.email || '';
   markLabel(); renderCatalog();
   await refreshCloud();
@@ -2233,6 +2233,32 @@ async function applySession(user) {
   $('#admin-link').hidden = error || data !== true;
   if (data === true && new URLSearchParams(location.search).get('next') === 'admin') location.replace('admin.html');
 }
+// Supabase handles Google's consent screen and returns to the published app.
+const google = $('#google-login');
+const pendingGoogle = 'pypath.google.started';
+google.onclick = async () => {
+  if (google.disabled || !db) return;
+  google.disabled = true;
+  status('#auth-status','Connecting to Google…');
+  try {
+    const response = await fetch(SUPABASE_URL+'/auth/v1/settings',{
+      headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:'no-store'
+    });
+    if (response.ok && (await response.json()).external?.google === false) {
+      status('#auth-status','Google sign-in is awaiting activation. Please continue with email.',true);
+      return;
+    }
+    sessionStorage.setItem(pendingGoogle,String(Date.now()));
+    const {error} = await db.auth.signInWithOAuth({
+      provider:'google',options:{redirectTo:'https://heyarphere.github.io/pythonmaster/index.html'}
+    });
+    if(error) throw error;
+  } catch {
+    sessionStorage.removeItem(pendingGoogle);
+    status('#auth-status','Could not start Google sign-in. Please retry or use email.',true);
+  } finally { google.disabled=false; }
+};
+window.addEventListener('pageshow',e=>{if(e.persisted){google.disabled=false;status('#auth-status');}});
 const passwordField = $('#account-password');
 const passwordToggle = $('#password-toggle');
 function setPasswordVisible(visible) {
@@ -2452,6 +2478,17 @@ async function watchRecovery() {
   const code = query.get('code');
   const fragment = new URLSearchParams(window.location.hash.slice(1));
   const type = fragment.get('type') || query.get('type');
+  // OAuth fragments can omit type. Leave them for the shared SDK client.
+  const recentGoogle = Date.now()-Number(sessionStorage.getItem(pendingGoogle)) < 900000;
+  if(type !== 'recovery' && (fragment.has('provider_token') || (recentGoogle &&
+      (code || fragment.has('access_token') || fragment.has('error') || query.has('error'))))) {
+    sessionStorage.removeItem(pendingGoogle);
+    if(fragment.has('error') || query.has('error')){
+      history.replaceState(null,'',location.pathname+'#account');
+      status('#auth-status','Google sign-in was cancelled or could not be completed.',true);
+    }
+    return;
+  }
   const token = fragment.get('access_token');
   const errorCode = fragment.get('error_code') || query.get('error_code');
   const explicitError = errorCode === 'otp_expired' || (type === 'recovery' &&
