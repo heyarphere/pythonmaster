@@ -1,18 +1,59 @@
-# PyPath
+# PyPath · Python Backend Developer Hub
 
-Python backend learning dashboard for multiple learners. The app contains eight phases, 74 course lessons, exercises, project milestones, quizzes, a cumulative test, study planning, time logs, notes, interviews and a final checklist.
+[Start learning](https://heyarphere.github.io/pythonmaster/) · [Open the Python editor](https://heyarphere.github.io/pythonmaster/?editor=1) · [Explore resources](https://heyarphere.github.io/pythonmaster/#resources) · [Try the HTTP lab](https://heyarphere.github.io/pythonmaster/#lab)
 
-Visit [the PyPath website](https://heyarphere.github.io/pythonmaster/) to explore the curriculum and try a sample lesson before opening the dashboard.
+Learn backend development by reading a short explanation, tracing a diagram and running Python in your browser. The roadmap has **8 phases and 74 lessons**, from your first Python data structures to designing production services.
+
+## Try your first program
+
+Open **Code Editor** from the navigation bar or homepage. Replace the example in `main.py` with this small model of an API response.
+
+```python
+import json
+
+def get_lesson(lesson_id):
+    lessons = {1: "Core Python", 2: "HTTP"}
+    if lesson_id in lessons:
+        return 200, {"title": lessons[lesson_id]}
+    return 404, {"error": "Lesson not found"}
+
+status, body = get_lesson(1)
+print(status, json.dumps(body))
+```
+
+Click **Run Code** or press **Ctrl + Enter** on Windows and Linux or **⌘ + Enter** on Mac. Expect `200 {"title": "Core Python"}`. Change `1` to `99` in the call and run it again. Which branch produces the 404?
+
+The first run downloads Pyodide. Each run starts a fresh Python worker, so include all the imports you need. **Stop** interrupts a run, **Clear Output** empties the console and **Reset** restores the starter code. Your draft survives closing the editor. Use **Copy** before reloading or leaving the page.
+
+## Learning roadmap
+
+| Phase | Topics | Practice goal |
+| --- | --- | --- |
+| 01 · Core Python | Collections, functions, classes and type hints | Model a lesson as a dictionary |
+| 02 · Web fundamentals | HTTP, REST, headers and JSON | Trace a request through the HTTP lab |
+| 03 · Frameworks | FastAPI, Django, Flask and validation | Design a course endpoint |
+| 04 · Databases | PostgreSQL, SQLAlchemy, indexes and Redis | Choose an index for a progress query |
+| 05 · Authentication | Password hashing, JWT and OAuth2 | Explain how a user signs in |
+| 06 · Async Python | Asyncio, Celery and queues | Decide which work can run in the background |
+| 07 · Deployment | Docker, CI/CD and cloud hosting | Plan a release pipeline |
+| 08 · System design | Testing, monitoring and load balancing | Sketch a service that handles more traffic |
+
+### Study workflow
+
+1. Choose a topic in the [roadmap](https://heyarphere.github.io/pythonmaster/#roadmap). Read the explanation and follow the Mermaid diagram alongside the practice editor.
+2. Change the starter code, predict the result and run it. Server and cloud examples simulate concepts locally. The browser does not start a public server.
+3. Answer the quiz and check your progress. Use the filterable library for video lessons, documentation and certification guides.
+4. Open **Study planner** to schedule practice, log minutes, keep notes and track project milestones. Finish with interview practice, the cumulative test and the job-ready checklist.
+
+The CodeMirror editor includes syntax highlighting, line numbers, four-space indentation and matching brackets. The editor and diagrams follow the site's dark or light theme.
 
 ## Public website and Supabase accounts
 
-Open the [course](https://heyarphere.github.io/pythonmaster/) and choose **Student login** to create an email/password account. Use your full name, confirm the address if prompted, then sign in. Expand a phase, open a lesson and choose **Mark lesson complete**. The same account loads the saved checklist on another device. Returning to a tab refreshes its data.
+Open the [course](https://heyarphere.github.io/pythonmaster/) and choose **Sign in** to create an email/password account. Use your full name, confirm the address if prompted, then sign in. Expand a phase, open a lesson and choose **Mark lesson complete**. The same account loads the saved checklist on another device. Returning to a tab refreshes its data.
 
-The [admin panel](https://heyarphere.github.io/pythonmaster/admin.html) opens for the verified owner account. It lists students, their email addresses registration dates and the last successful login in the viewer's time zone. An account awaiting its first login shows “No sign-in yet”. The editor supports adding, editing, moving and deleting lessons or phases. Deleting a phase also removes its lessons and their completion records. Content comes from the database so curriculum edits appear without a GitHub deployment.
+The [admin panel](https://heyarphere.github.io/pythonmaster/admin.html) opens for the verified owner account. Search by name or email. The roster lists students, their email addresses, registration dates and the last successful login in the viewer's time zone. An account awaiting its first login shows “No sign-in yet”. The editor supports adding, editing, moving and deleting lessons or phases. Deleting a phase also removes its lessons and their completion records. Content comes from the database so curriculum edits appear without a GitHub deployment.
 
-### Lesson workspace
-
-Open a topic in the course roadmap. Run the starter code or edit it, then use **Run Code** or Ctrl+Enter. Each run starts a new browser worker. Stop ends that worker, Reset restores the lesson example, and Clear Output clears the console. The first run downloads Pyodide. Server and cloud examples model concepts with Python locally. CodeMirror and Mermaid load from a CDN.
+### Course and planner data
 
 The course uses live Supabase rows. The planner retains its original 48-topic schedule and maps those topics by UUID. Keep curriculum.json as the original planner mapping. New lessons appear in the course roadmap. The admin panel also manages the searchable resource directory.
 
@@ -25,6 +66,8 @@ The course uses live Supabase rows. The planner retains its original 48-topic sc
 | Published phases, lessons, exercises and examples | Supabase PostgreSQL, `lessons` |
 | Account lesson checklist | Supabase PostgreSQL, `user_progress` |
 | Daily planner, time logs, notes, quizzes and prior checklists | Supabase study_fields for signed-in learners, browser storage in guest mode |
+| Resource and certification directory | Supabase PostgreSQL, `resources` |
+| Standalone editor draft | Current browser tab until reload |
 | Color preference | Browser local storage |
 
 The course stores a completion against stable lesson and user IDs. PostgreSQL enforces student isolation and owner permissions even for direct API requests. Supabase Auth manages passwords. A trigger copies names, emails and real sign-in timestamps into the roster. Restore an exported JSON backup in Study settings to transfer earlier work.
@@ -47,7 +90,7 @@ When deployed with public Site access, anyone can open the sign-in page. Each le
 
 Open PyPath.html in a normal Chrome or Edge window. Keep the file in the same location and use the same browser profile. Settings lets you export and restore a JSON backup. Export before clearing browser data, moving or replacing the file, or switching devices. Private browsing may discard your progress. Learning content and tracking work locally. External learning resources need an internet connection.
 
-## Project structure
+## ChatGPT Sites project structure
 
 - worker/index.js contains the page, curriculum, client interactions and API handler.
 - drizzle/0000_study.sql creates the per-learner storage table.
@@ -55,7 +98,7 @@ Open PyPath.html in a normal Chrome or Edge window. Keep the file in the same lo
 - scripts/preview.mjs runs an isolated in-memory local demo on loopback with a test identity.
 - scripts/check.mjs exercises the dashboard and API with simulated browser events and SQLite.
 
-## Development
+## ChatGPT Sites development
 
 Use Node.js 24 or later. No package installation is necessary.
 
