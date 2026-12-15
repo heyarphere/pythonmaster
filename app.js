@@ -356,37 +356,95 @@ recoveryForm.onsubmit = async event => {
   }
 };
 
-// Register before curriculum fetching. The SDK can emit PASSWORD_RECOVERY
-// before the regular course listener subscribes. Never await SDK calls here.
-function watchRecovery() {
-  const hash = new URLSearchParams(location.hash.slice(1));
-  const isRecovery = hash.get('type') === 'recovery';
-  const failed = hash.get('error_code') === 'otp_expired' || (isRecovery && hash.has('error'));
-  let incoming = isRecovery ? hash.get('access_token') : null;
-  hash.delete('access_token'); hash.delete('refresh_token');
-  let processed = false;
-  getClient().then(client => {
-    db = client;
-    client.auth.onAuthStateChange((event,session) => {
-      if (recoveryUser && session?.user?.id !== recoveryUser && event !== 'INITIAL_SESSION') showRecovery(null);
-      if (processed || (!isRecovery && !failed)) return;
-      if (event !== 'PASSWORD_RECOVERY' && event !== 'INITIAL_SESSION') return;
-      processed = true;
-      const verified = !failed && session?.user &&
-        (event === 'PASSWORD_RECOVERY' || (incoming && incoming === session.access_token));
-      incoming = null;
-      if (isRecovery || failed) history.replaceState(null,'',location.pathname + '#account');
-      showRecovery(verified ? session.user : null);
+// Read the callback synchronously, before any feature creates the shared client.
+// Claim ?code here so detectSessionInUrl cannot redeem the same one-time code.
+// Leave implicit tokens in the fragment for the SDK to validate and remove.
+async function watchRecovery() {
+  const query = new URLSearchParams(window.location.search);
+  const code = query.get('code');
+  const fragment = new URLSearchParams(window.location.hash.slice(1));
+  const type = fragment.get('type') || query.get('type');
+  const token = fragment.get('access_token');
+  const errorCode = fragment.get('error_code') || query.get('error_code');
+  const explicitError = errorCode === 'otp_expired' || (type === 'recovery' &&
+    (errorCode || fragment.has('error') || query.has('error')));
+  if (!code && !token && type !== 'recovery' && !explicitError) return;
+  if (code) {
+    query.delete('code');
+    const search = query.toString();
+    history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + location.hash);
+  }
+  // Sign-up confirmations have their own flow. Never infer recovery from a
+  // previously signed-in user, even when the URL contains #type=recovery.
+  if (!code && type && type !== 'recovery' && !explicitError) return;
+  const clean = () => history.replaceState(history.state, '', location.pathname + '#account');
+  const fail = message => {
+    clean();
+    showRecovery(null);
+    if (message) status('#recovery-result', message, true);
+  };
+  try {
+    db = await getClient();
+    let initialReady, recoveryReady;
+    const initialized = new Promise(resolve => { initialReady = resolve; });
+    const recovered = new Promise(resolve => { recoveryReady = resolve; });
+    let eventUser = null, listening = true;
+    // Keep callbacks synchronous. Supabase serializes Auth calls under a lock.
+    db.auth.onAuthStateChange((event, session) => {
+      if (recoveryUser && event !== 'INITIAL_SESSION' && session?.user?.id !== recoveryUser)
+        showRecovery(null);
+      if (!listening) return;
+      if (event === 'INITIAL_SESSION') initialReady();
+      if (event === 'PASSWORD_RECOVERY' && session?.user &&
+          (!token || token === session.access_token)) {
+        eventUser = session.user;
+        recoveryReady();
+        initialReady();
+      }
     });
-  }).catch(() => {
-    incoming = null;
-    if (isRecovery || failed) {
-      showRecovery(null);
-      status('#recovery-result','Cannot connect to Supabase. Check your connection and reload this link.',true);
+
+    let exchanged = null, exchangeError = null;
+    if (code) {
+      const result = await db.auth.exchangeCodeForSession(code);
+      exchanged = result.data?.session;
+      exchangeError = result.error;
     }
-  });
+    // INITIAL_SESSION may be empty or describe the previous user. Wait for
+    // the SDK to settle and read the stored session after any code exchange.
+    let current = await db.auth.getSession();
+    await initialized;
+    const matches = session => Boolean(session?.user && (
+      code ? exchanged?.user?.id === session.user.id :
+      (token && session.access_token === token) || eventUser?.id === session.user.id
+    ));
+    if (!code && !explicitError && !current.error && !matches(current.data?.session)) {
+      // Older SDKs dispatch recovery on the next task after initialization.
+      // The timer bounds only the extra event wait, never the network request.
+      let timer;
+      await Promise.race([recovered, new Promise(resolve => { timer = setTimeout(resolve, 1500); })]);
+      clearTimeout(timer);
+      current = await db.auth.getSession();
+    }
+    listening = false;
+    if (type && type !== 'recovery' && !explicitError) return;
+    if (explicitError) return fail();
+    if (exchangeError || current.error) {
+      const error = exchangeError || current.error;
+      if (error.code === 'otp_expired' || error.code === 'flow_state_expired') return fail();
+      if (code && error.status >= 400 && error.status < 500 && error.status !== 429)
+        return fail('Open the newest link in the same browser and on the same device where you requested it. Otherwise, request a new link here.');
+      return fail('Could not verify this link. Check your connection and reopen the latest email.');
+    }
+    const session = current.data?.session;
+    if (!matches(session))
+      return fail('Could not verify this reset link. Open the complete link from your latest email or request a new one.');
+    clean();
+    showRecovery(session.user);
+  } catch {
+    fail('Could not complete recovery. Check your connection and reopen the latest email.');
+  }
 }
-watchRecovery();
+const recoveryStartup = watchRecovery();
 
 // The terminal checks the live database. The request lab steps through a worked example.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -431,6 +489,7 @@ async function start() {
   catch {status('#course-status','Could not open the bundled curriculum. Reload to try again.',true);}
 
   try {
+    await recoveryStartup;
     db=await getClient();
     loadResources(db);
     // Do not await database calls inside the SDK's auth callback.
