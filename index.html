@@ -40,7 +40,11 @@ app = <span class="fn">FastAPI</span>()
 <form id="auth-form" hidden><div class="filters" id="auth-modes"><button type="button" data-mode="login" aria-pressed="true">Sign in</button><button type="button" data-mode="signup" aria-pressed="false">Create account</button></div>
 <label id="name-label" hidden>Full name<input name="full_name" autocomplete="name" maxlength="160"></label>
 <label>Email<input type="email" name="email" autocomplete="email" required></label>
-<label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+<label for="account-password" class="password-label">Password</label>
+<div class="password-field">
+  <input id="account-password" type="password" name="password" autocomplete="current-password" required>
+  <button id="password-toggle" type="button" aria-controls="account-password" aria-label="Show password">Show</button>
+</div>
 <p class="fine">Your name, email and most recent sign-in appear in the platform owner’s student list.</p>
 <button class="primary" id="auth-submit" type="submit">Sign in</button></form>
 <div id="signed-in" hidden><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a class="inline" href="PyPath.html?student=1">My study planner</a> <a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>

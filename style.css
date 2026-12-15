@@ -57,6 +57,16 @@ dialog{width:min(640px,calc(100% - 28px));max-height:86vh;border:1px solid var(-
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 
+.password-label {margin-bottom:5px}
+.password-field {position:relative;font-size:.87rem}
+.password-field input {padding-right:72px;min-height:46px}
+#password-toggle {
+  position:absolute;right:1px;top:1px;bottom:1px;width:66px;
+  background:transparent;border:0;border-radius:6px;color:var(--cyan);font-weight:600;
+}
+#password-toggle:hover {background:var(--soft)}
+#password-toggle:focus-visible {outline:2px solid var(--cyan);outline-offset:-3px}
+
 /* Shared interactive surfaces */
 .flow-card,.terminal {transition:transform .2s,border-color .2s,box-shadow .2s}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){

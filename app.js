@@ -135,9 +135,22 @@ async function applySession(user) {
   $('#admin-link').hidden = error || data !== true;
   if (data === true && new URLSearchParams(location.search).get('next') === 'admin') location.replace('admin.html');
 }
+const passwordField = $('#account-password');
+const passwordToggle = $('#password-toggle');
+function setPasswordVisible(visible) {
+  passwordField.type = visible ? 'text' : 'password';
+  passwordToggle.textContent = visible ? 'Hide' : 'Show';
+  passwordToggle.setAttribute('aria-label', passwordToggle.textContent + ' password');
+}
+passwordToggle.onclick = () => {
+  setPasswordVisible(passwordField.type === 'password');
+  passwordField.focus({preventScroll:true});
+};
+window.addEventListener('pagehide', () => setPasswordVisible(false));
 $('#auth-modes').onclick = event => {
   const button = event.target.closest('button[data-mode]'); if (!button) return;
   mode = button.dataset.mode;
+  setPasswordVisible(false);
   const signup = mode === 'signup', form = $('#auth-form');
   $('#auth-modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b === button)));
   $('#name-label').hidden = !signup; form.elements.full_name.required = signup;
@@ -148,6 +161,7 @@ $('#auth-modes').onclick = event => {
 };
 $('#auth-form').onsubmit = async event => {
   event.preventDefault();
+  setPasswordVisible(false);
   if (!db) return;
   const form = event.currentTarget, email = form.elements.email.value.trim(), password = form.elements.password.value;
   const signup = mode === 'signup', name = form.elements.full_name.value.trim();
