@@ -409,3 +409,42 @@ input[type=password]+.recovery-eye .eye-open,input[type=text]+.recovery-eye .eye
 @media(prefers-reduced-motion:no-preference){
   #reset-form:not([hidden]),#auth-form:not([hidden]),.recovery-success {animation:rise .26s ease-out}
 }
+
+/* Search, achievements and mobile workspace */
+#find-topic,#search-resource {width:100%;max-width:100%;min-width:0;padding:14px 18px;border-radius:24px}
+#find-topic {margin:12px 0}
+.library .actions {flex-wrap:wrap}
+#search-resource {flex:1 1 300px}
+.rewards {padding:20px;margin:18px 0}
+.rewards .heading {margin:0;gap:8px;flex-wrap:wrap}
+#xp,#seal {color:var(--mark)}
+#claim-status:empty {display:none}
+#meter {width:100%;height:10px;accent-color:var(--emerald);border:0;border-radius:12px;overflow:hidden;background:var(--soft)}
+#meter::-webkit-progress-bar {background:var(--soft)}
+#meter::-webkit-progress-value {background:linear-gradient(90deg,var(--cyan),var(--emerald))}
+#to-top {position:fixed;z-index:18;bottom:calc(18px + env(safe-area-inset-bottom));right:16px;background:var(--dense);box-shadow:var(--depth)}
+#award {width:min(820px,95vw)}
+.paper {text-align:center;border:1px solid var(--cyan);outline:1px solid var(--line);outline-offset:-8px;padding:clamp(20px,5vw,56px);overflow-wrap:anywhere;background:var(--sheen)}
+.paper strong,.paper h3 {font-size:clamp(1.4rem,4vw,2.4rem);color:var(--cyan)}
+.paper small,#seal {font:600 12px var(--mono);letter-spacing:.08em}
+#award .actions {justify-content:center;flex-wrap:wrap}
+body:has(#award[open]) {overflow:hidden}
+#diagram svg {max-width:100%!important;height:auto!important}
+@media(max-width:850px){
+  .split,.split>*,#source-pane,#studio-output,.play .CodeMirror,.studio-tools,.studio-status,.dialog-top {min-width:0;max-width:100%;overflow-wrap:anywhere}
+  #studio[open] {width:96vw;max-width:96vw;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(125px,1fr) auto minmax(70px,18%) auto;overflow:auto}
+  #lesson-dialog {max-width:96vw;overflow-x:hidden}
+  .split pre,.split p,.split a {overflow-wrap:anywhere;white-space:pre-wrap}
+  .split .actions,.split .dialog-top,.studio-tools {flex-wrap:wrap}
+  .split .play {position:static}
+  #studio .CodeMirror,.play .CodeMirror {width:100%;font-size:14px}
+  .lesson-row span,.phase summary strong {min-width:0;overflow-wrap:anywhere}
+}
+@media print {
+  body:has(#award[open]) > :not(#award),#award .actions,body:has(#award[open])::before,body:has(#award[open])::after {display:none!important}
+  #award::backdrop {background:none;backdrop-filter:none}
+  body:has(#award[open]),body #award[open] {position:static;width:100%;height:auto;min-height:0;max-height:none;max-width:none;overflow:visible;background:white;box-shadow:none;border:none;padding:0;margin:0;animation:none}
+  #award .paper,#award .paper * {color:#132648!important;background:white}
+  #award .paper {border:3px double #147fa8;padding:12mm;break-inside:avoid}
+  #award .paper h3 {color:#075d83!important}
+}

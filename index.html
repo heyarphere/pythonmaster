@@ -1,10 +1,23 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A hands-on Python backend curriculum with guided projects, an interactive request lab, and a personal learning dashboard.">
+<link rel="canonical" href="https://heyarphere.github.io/pythonmaster/">
+<meta name="description" content="Learn Python backend development with interactive lessons, a browser Python editor, API labs, projects and certification resources.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PyPath">
+<meta property="og:url" content="https://heyarphere.github.io/pythonmaster/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="PyPath — Python Backend Developer Hub">
+<meta name="twitter:title" content="PyPath — Python Backend Developer Hub">
+<meta property="og:description" content="Learn Python backend development with interactive lessons, a browser Python editor, API labs, projects and certification resources.">
+<meta name="twitter:description" content="Learn Python backend development with interactive lessons, a browser Python editor, API labs, projects and certification resources.">
+<meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
+<meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
+<meta property="og:image:alt" content="PyPath Python backend learning workspace">
+<meta name="twitter:image:alt" content="PyPath Python backend learning workspace">
 <title>PyPath — Python backend development</title><script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=recover1"><script type="module" src="app.js?v=recover1"></script>
+<link rel="stylesheet" href="style.css?v=hub6"><script type="module" src="app.js?v=hub6"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
 <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.js"></script><script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.js"></script>
@@ -30,6 +43,7 @@ app = <span class="fn">FastAPI</span>()
 <pre id="terminal-result" aria-live="polite">GET /health</pre></div></section></section>
 
 <section class="band" id="roadmap"><div class="wrap"><p class="label">Curriculum</p><div class="heading"><div><h2>Your learning roadmap</h2><p>Open a phase to read its lessons, try an exercise, and track what you’ve learned.</p></div><span class="mono" id="progress-summary" aria-live="polite"></span></div>
+<input type="search" id="find-topic" placeholder="Search phases and lessons" aria-label="Search phases and lessons">
 <div class="filters" id="levels" aria-label="Filter by level" role="group"><button data-level="All" aria-pressed="true">All phases</button><button data-level="Beginner" aria-pressed="false">Beginner</button><button data-level="Intermediate" aria-pressed="false">Intermediate</button><button data-level="Advanced" aria-pressed="false">Advanced</button></div>
 <p class="status" id="course-status" role="status"></p><div id="phases" class="phase-grid"></div><noscript>Enable JavaScript to open the interactive curriculum.</noscript></div></section>
 
@@ -37,8 +51,14 @@ app = <span class="fn">FastAPI</span>()
 <a class="inline" href="lessons/login.html">Read the login walkthrough →</a></div>
 <div class="glass flow-card"><div class="flow" aria-hidden="true" data-step="0"><b>Client</b><i></i><b>Server</b><i></i><b>Response</b></div><div class="trace" aria-live="polite"><span id="trace-stage" class="label"></span><pre id="trace-code"></pre><p id="trace-info"></p></div><button class="secondary" type="button" id="trace-next">Next step →</button></div></section>
 
-<section class="wrap library" id="resources"><h2>Resources &amp; certifications</h2><div class="actions"><input type="search" placeholder="Search resources" aria-label="Search resources" id="search-resource"><select id="category" aria-label="Resource category"><option>All</option><option>YouTube</option><option>Docs</option><option>Certification</option></select></div><div id="resources-list"></div></section>
-<section class="band" id="account"><div class="wrap account-grid"><div><p class="label">Student workspace</p><h2>Your account</h2><p>Sign in to sync lessons, notes, study time and your weekly plan across devices.</p><a class="inline" href="PyPath.html?guest=1">Open local planner</a></div>
+<section class="wrap library" id="resources"><h2>Resources &amp; certifications</h2><div class="actions"><input type="search" placeholder="Search tutorials, docs and certifications" aria-label="Search resources" id="search-resource"><select id="category" aria-label="Resource category"><option>All</option><option>YouTube</option><option>Docs</option><option>Certification</option></select></div><div id="resources-list"></div></section>
+<section class="band" id="account"><div class="wrap account-grid"><div><p class="label">Student workspace</p><h2>Your account</h2><p>Sign in to sync lessons, notes, study time and your weekly plan across devices.</p><section class="glass rewards">
+<div class="heading"><strong id="percent">0% complete</strong><span class="mono" id="xp">0 XP</span></div>
+<progress id="meter" aria-label="Course completion" value="0" max="100"></progress>
+<p id="earned" class="fine" aria-live="polite"></p>
+<button type="button" id="claim" class="secondary">🎓 Preview Certificate</button>
+<details><summary>Verify a certificate</summary><form id="verify"><label>Verification ID<input required name="serial" pattern="[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}"></label><label>Full name on certificate<input required name="holder"></label><button class="secondary">Verify</button><p id="verified" role="status"></p></form></details><p id="claim-status" role="status"></p></section>
+<a class="inline" href="PyPath.html?guest=1">Open local planner</a></div>
 <div class="glass form-card">
 
 <form id="auth-form" hidden><div class="filters" id="auth-modes"><button type="button" data-mode="login" aria-pressed="true">Sign in</button><button type="button" data-mode="signup" aria-pressed="false">Create account</button></div>
@@ -113,6 +133,18 @@ print(greet("PyPath"))</textarea></div>
   <div class="console-title">Terminal <span>Ctrl / Cmd + Enter to run</span></div>
   <pre id="studio-output" role="status">Ready to run main.py</pre>
   <div class="studio-status"><span>Python 3 (Pyodide)</span><span>UTF-8</span><span>Spaces: 4</span><span id="cursor">Ln 1, Col 1</span></div>
+</dialog>
+<button class="secondary" id="to-top" hidden>↑ Top</button>
+<dialog id="award" aria-labelledby="award-title">
+  <div class="paper">
+    <strong>›_ PyPath</strong><p id="seal"></p>
+    <h2 id="award-title">Python Backend Developer</h2>
+    <p>Certificate of completion awarded to</p>
+    <h3 id="recipient"></h3>
+    <p>For completing the PyPath Python backend development roadmap</p>
+    <p id="issue"></p><small id="serial"></small>
+  </div>
+  <div class="actions"><button class="primary" id="print-award">Download / Print PDF</button><button class="secondary" id="dismiss-award">Close</button></div>
 </dialog>
 <footer><div class="wrap navrow"><a class="brand" href="./">PyPath</a><a href="https://github.com/heyarphere/pythonmaster">GitHub ↗</a></div></footer>
 </body></html>
