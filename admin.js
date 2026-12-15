@@ -13,7 +13,12 @@ function report(selector,message,error=false) {
   const el=$(selector); el.textContent=message; el.classList.toggle('error',error);
 }
 // Clear private DOM content immediately when SDK identity changes.
+let channel, poll, debounce;
 function lock(message) {
+  clearInterval(poll);
+  clearTimeout(debounce);
+  if (channel) db.removeChannel(channel);
+  channel = null;
   owner=null; entries=[]; draft=null; ++sessionEpoch; ++listEpoch;
   $('#admin-work').hidden=true; $('#edit').close(); editor.reset();
   $('#students').replaceChildren(); $('#items').replaceChildren();
@@ -47,13 +52,13 @@ async function refresh() {
   const version=++listEpoch;
   try {
     const [students,items]=await Promise.all([
-      pages(()=>db.from('profiles').select('id,email,full_name,last_login').order('last_login',{ascending:false,nullsFirst:false}).order('id')),
+      pages(()=>db.from('profiles').select('id,email,full_name,created_at,last_login').order('last_login',{ascending:false,nullsFirst:false}).order('id')),
       pages(()=>db.from('lessons').select('*').order('id')),
     ]);
     if(version!==listEpoch || !owner)return;
     const rows=students.map(s=>{
       const tr=node('tr');
-      [s.full_name || '—',s.email,s.last_login?new Date(s.last_login).toLocaleString():'No sign-in yet'].forEach(v=>tr.append(node('td',v)));
+      [s.full_name || '—',s.email,new Date(s.created_at).toLocaleString(),s.last_login?new Date(s.last_login).toLocaleString():'No sign-in yet'].forEach(v=>tr.append(node('td',v)));
       return tr;
     });
     $('#students').replaceChildren(...rows);
@@ -69,7 +74,24 @@ async function authorize(user) {
     if(epoch!==sessionEpoch)return;
     if(data!==true){report('#gate','This account does not have administrator access.');return;}
     owner=user.id; $('#admin-work').hidden=false; $('#sign-link').hidden=true;report('#gate','');
+    // Only the verified owner can subscribe. Events carry no student details.
+    const reload = () => {
+      if (epoch !== sessionEpoch) return;
+      clearTimeout(debounce);
+      debounce = setTimeout(refresh, 250);
+    };
+    poll = setInterval(reload, 30000);
     await refresh();
+    if (epoch !== sessionEpoch) return;
+    await db.realtime.setAuth();
+    if (epoch !== sessionEpoch) return;
+    channel = db.channel('pypath-roster', {config:{private:true}})
+      .on('broadcast',{event:'refresh'},reload)
+      .subscribe(state => {
+        if (epoch !== sessionEpoch) return;
+        report('#live-status',state==='SUBSCRIBED'?'Live updates on':'Refreshing every 30 seconds');
+        if (state==='SUBSCRIBED') reload();
+      });
   } catch {if(epoch===sessionEpoch)lock('Could not verify access. Sign in again or reload to retry.');}
 }
 function openEditor(item,kind=item?.kind) {

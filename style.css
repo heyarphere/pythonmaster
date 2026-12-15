@@ -56,3 +56,10 @@ dialog{width:min(640px,calc(100% - 28px));max-height:86vh;border:1px solid var(-
 @media(max-width:680px){.wrap{width:calc(100% - 30px)}.hero,.lab,.account-grid,.phase-grid{grid-template-columns:1fr}.mast .navrow{min-height:59px;flex-wrap:wrap;padding:9px 0;gap:7px}.mast nav{order:3;width:100%;font-size:.79rem}.toolbar{gap:7px}.hero{padding-block:35px}.hero h1{font-size:clamp(2.65rem,9.8vw,4.4rem)}.actions{margin-block:15px}.editor{padding:14px 18px}.phase summary{padding:14px}.terminal-output{padding:12px}.filters button{padding:6px 10px}.trace{min-height:125px}.table-wrap{max-width:100%}.admin-list .manage-row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
+
+/* Shared interactive surfaces */
+.flow-card,.terminal {transition:transform .2s,border-color .2s,box-shadow .2s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .flow-card:hover,.terminal:hover {transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 12px 40px #38bdf814}
+}
+.table-wrap td {overflow-wrap:anywhere}

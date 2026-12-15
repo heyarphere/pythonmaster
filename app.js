@@ -129,6 +129,7 @@ async function applySession(user) {
   markLabel(); renderCatalog();
   await refreshCloud();
   if (!user || epoch !== userEpoch) return;
+  if (new URLSearchParams(location.search).get('next')==='planner') return location.replace('PyPath.html?student=1');
   const {data,error} = await db.rpc('pypath_is_admin');
   if (epoch !== userEpoch) return;
   $('#admin-link').hidden = error || data !== true;
@@ -166,15 +167,22 @@ $('#logout').onclick = async () => {
   status('#auth-status',error ? error.message : 'Signed out on this device.',Boolean(error));
 };
 
-// These two labs animate local examples; neither endpoint is a live student API.
+// The terminal checks the live database. The request lab steps through a worked example.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function runTerminal() {
   const button = $('#run'), out = $('#terminal-result');
   if (button.disabled) return;
   button.disabled = true; out.textContent = 'GET /health\nAwaiting response…';
-  if (!reduced.matches) await sleep(460);
-  out.textContent = 'HTTP/1.1 200 OK\n{"status": "ready"}';
+  try {
+    const client = await getClient();
+    const {data,error,status} = await client.rpc('pypath_health', {}, {get:true});
+    if (error) throw error;
+    if (!reduced.matches) await sleep(350);
+    out.textContent = 'HTTP ' + status + ' OK\n' + JSON.stringify(data);
+  } catch {
+    out.textContent = 'Request failed. Check your connection and try again.';
+  }
   out.classList.remove('reveal'); void out.offsetWidth; out.classList.add('reveal');
   button.disabled = false;
 }
@@ -195,14 +203,14 @@ $('#trace-next').onclick=()=>{step=(step+1)%trace.length;traceStep();}; traceSte
 async function start() {
   try { const r=await fetch('./curriculum.json'); if(!r.ok) throw Error(); catalog=await r.json();renderCatalog(); }
   catch {status('#course-status','Could not open the bundled curriculum. Reload to try again.',true);}
-  if (!configured) {$('#offline-auth').hidden=false;return;}
+
   try {
     db=await getClient();
     // Do not await database calls inside the SDK's auth callback.
     let seen;
     db.auth.onAuthStateChange((_event,session)=>{
       const id=session?.user?.id || null;
-      if (id===seen) return; seen=id;
+      if (id===seen && _event!=='USER_UPDATED') return; seen=id;
       setTimeout(()=>{ if (seen===id) applySession(session?.user || null).catch(()=>status('#auth-status','Unable to read account permissions.',true)); },0);
     });
     window.addEventListener('focus',refreshCloud);

@@ -8,7 +8,7 @@
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">›_</b>PyPath</a>
-<nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="#lab">Request lab</a><a href="PyPath.html">Study planner</a></nav>
+<nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="#lab">Request lab</a><a href="PyPath.html?student=1">Study planner</a></nav>
 <div class="toolbar"><button class="theme" data-theme-switch aria-label="Change theme">☀</button><a class="small-action" id="account-link" href="#account">Student login</a></div></div></header>
 <main id="main">
 <section class="hero wrap"><div><p class="label"><i></i> Python backend development</p><h1>Build the backend.<br><em>Understand every layer.</em></h1>
@@ -23,7 +23,7 @@ app = <span class="fn">FastAPI</span>()
 <span class="dec">@app.get</span>(<span class="str">"/health"</span>)
 <span class="kw">async def</span> <span class="fn">health</span>():
     <span class="kw">return</span> {<span class="str">"status"</span>: <span class="str">"ready"</span>}</code></pre>
-<div class="terminal-output"><div class="console-top"><span>SIMULATED REQUEST</span><button class="run" type="button" id="run">▶ Run request</button></div>
+<div class="terminal-output"><div class="console-top"><span>LIVE API CHECK</span><button class="run" type="button" id="run">▶ Run request</button></div>
 <pre id="terminal-result" aria-live="polite">GET /health</pre></div></section></section>
 
 <section class="band" id="roadmap"><div class="wrap"><p class="label">Curriculum</p><div class="heading"><div><h2>Your learning roadmap</h2><p>Open a phase to read its lessons, try an exercise, and track what you’ve learned.</p></div><span class="mono" id="progress-summary" aria-live="polite"></span></div>
@@ -34,17 +34,16 @@ app = <span class="fn">FastAPI</span>()
 <a class="inline" href="lessons/login.html">Read the login walkthrough →</a></div>
 <div class="glass flow-card"><div class="flow" aria-hidden="true" data-step="0"><b>Client</b><i></i><b>Server</b><i></i><b>Response</b></div><div class="trace" aria-live="polite"><span id="trace-stage" class="label"></span><pre id="trace-code"></pre><p id="trace-info"></p></div><button class="secondary" type="button" id="trace-next">Next step →</button></div></section>
 
-<section class="band" id="account"><div class="wrap account-grid"><div><p class="label">Student workspace</p><h2>Your account</h2><p>Your course checklist syncs across devices when you sign in. The separate study planner saves notes, schedules and time logs on this device or in your existing Puter workspace.</p>
-<a class="inline" href="PyPath.html?student=1&amp;legacy=1">Open my existing Puter workspace ↗</a></div>
+<section class="band" id="account"><div class="wrap account-grid"><div><p class="label">Student workspace</p><h2>Your account</h2><p>Sign in to sync lessons, notes, study time and your weekly plan across devices.</p><a class="inline" href="PyPath.html?guest=1">Open local planner</a></div>
 <div class="glass form-card">
-<div id="offline-auth" hidden><h3>Email accounts are being connected</h3><p>You can read the curriculum now or keep studying in your existing workspace.</p><a class="secondary" href="PyPath.html?student=1&amp;legacy=1">Continue with Puter</a></div>
+
 <form id="auth-form" hidden><div class="filters" id="auth-modes"><button type="button" data-mode="login" aria-pressed="true">Sign in</button><button type="button" data-mode="signup" aria-pressed="false">Create account</button></div>
 <label id="name-label" hidden>Full name<input name="full_name" autocomplete="name" maxlength="160"></label>
 <label>Email<input type="email" name="email" autocomplete="email" required></label>
 <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
 <p class="fine">Your name, email and most recent sign-in appear in the platform owner’s student list.</p>
 <button class="primary" id="auth-submit" type="submit">Sign in</button></form>
-<div id="signed-in" hidden><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>
+<div id="signed-in" hidden><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a class="inline" href="PyPath.html?student=1">My study planner</a> <a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>
 <p class="status" role="status" id="auth-status"></p></div></div></section>
 </main><dialog id="lesson-dialog"><div class="dialog-top"><small id="lesson-phase"></small><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><h2 id="lesson-title"></h2><p id="lesson-body" class="prose"></p><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p></dialog>
 <footer><div class="wrap navrow"><a class="brand" href="./">PyPath</a><a href="https://github.com/heyarphere/pythonmaster">GitHub ↗</a></div></footer>

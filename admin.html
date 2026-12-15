@@ -5,7 +5,7 @@
 <main class="wrap admin"><p class="label">Administration</p><h1>Platform dashboard</h1>
 <p class="status" id="gate" role="status">Checking access…</p><a id="sign-link" class="secondary" href="index.html?next=admin#account" hidden>Student sign-in</a>
 <div id="admin-work" hidden><div class="heading"><h2>Registered students</h2><button type="button" class="secondary" id="refresh">Refresh</button></div>
-<div class="glass table-wrap"><table><caption class="fine">Account profiles and last successful login in your local time zone</caption><thead><tr><th>Full name</th><th>Email</th><th>Last login</th></tr></thead><tbody id="students"></tbody></table></div>
+<p id="live-status" class="fine" role="status"></p><div class="glass table-wrap"><table><caption class="fine">Registration and last successful login in your local time zone</caption><thead><tr><th>Full name</th><th>Email</th><th>Registered</th><th>Last login</th></tr></thead><tbody id="students"></tbody></table></div>
 <section><div class="heading"><h2>Curriculum</h2><div class="actions"><button class="secondary" id="new-phase" type="button">Add phase</button><button class="primary" id="new-lesson" type="button">Add lesson</button></div></div>
 <p class="status" id="admin-status" role="status"></p><div id="items" class="admin-list"></div></section></div>
 <dialog id="edit"><form id="editor"><div class="dialog-top"><h2 id="edit-title"></h2><button type="button" class="secondary" id="cancel">Close ×</button></div>

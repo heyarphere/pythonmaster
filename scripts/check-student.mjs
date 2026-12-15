@@ -1,95 +1,51 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
 import {studentStore} from '../student-cloud.js';
 
-// Run the actual Pages UI twice against a simulated account provider.
-const source = readFileSync(new URL('../PyPath.html', import.meta.url), 'utf8')
-  .split('<script>')[1].split('</script>')[0];
-const users = new Map();
-const idle = () => new Promise(resolve => setImmediate(resolve));
-function device(userId, guestData) {
-  const elements = new Map(), handlers = {}, local = new Map();
-  if (guestData) local.set('pypath1', JSON.stringify(guestData));
-  let signedIn = false;
-  if (!users.has(userId)) users.set(userId, new Map());
-  const values = users.get(userId);
-  const api = {
-    authToken:null,
-    auth:{
-      isSignedIn:() => signedIn,
-      async signIn(options) {
-        assert.equal(options.attempt_temp_user_creation, false);
-        signedIn = true; api.authToken = 'test-session-' + userId;
-      },
-      async getUser() { assert.ok(signedIn); return {uuid:userId,username:userId,is_temp:false} },
-      async signOut() { signedIn = false; api.authToken = null },
-    },
-    kv:{
-      async list(pattern) { return [...values.keys()].filter(key => key.startsWith(pattern.slice(0,-1))) },
-      async get(key) { return structuredClone(values.get(key) ?? null) },
-      async set(key,value,options) {
-        assert.ok(signedIn);
-        assert.equal(options.disableSharing, true);
-        values.set(key, structuredClone(value)); return true;
-      },
-    },
-  };
-  const element = key => {
-    if (!elements.has(key)) elements.set(key,{innerHTML:'',textContent:'',open:false,close(){this.open=false},showModal(){this.open=true}});
-    return elements.get(key);
-  };
-  const sandbox = vm.createContext({
-    location:{protocol:'https:',search:'?student=1',hash:'',replace(){}},
-    localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},
-    window:{puter:api,addEventListener(){},scrollTo(){}},
-    document:{querySelector:element,addEventListener:(event,fn)=>{handlers[event]=fn},body:{classList:{remove(){}}}},
-    Blob,URL,URLSearchParams,crypto,console,setInterval(){},setTimeout(){},clearTimeout(){},
-  });
-  // Module loading is covered by the production asset check. Inject its real export here.
-  const run = code => vm.runInContext(code,sandbox);
-  sandbox.testModule = {studentStore};
-  run(source.replace("await import('./student-cloud.js')","testModule"));
-  return {run,element,api,local,handlers};
+const seed=JSON.parse(readFileSync('curriculum.json','utf8'));
+global.fetch=async()=>({ok:true,json:async()=>seed});
+const accounts=new Map();
+function state(id){
+  if(!accounts.has(id)) accounts.set(id,{fields:new Map(),marks:new Set()});
+  return accounts.get(id);
 }
-const guest = {notes:[{text:'Private work in the guest dashboard'}]};
-const first = device('first-student',guest);
-await idle();
-assert.match(first.element('#main').innerHTML,/Continue with Puter/);
-assert.equal(first.run('S'),undefined);
-await first.run('signInStudent()'); await idle();
-assert.match(first.element('#main').innerHTML,/Python Foundations/);
-assert.equal(first.run('S.notes.length'),0);
-assert.deepEqual(JSON.parse(first.local.get('pypath1')),guest);
-await first.run("S.notes.push({id:'note-one',date:today,i:0,title:'Request cycle',text:'Client, server, response'}); save()");
-const phone = device('first-student');
-await idle();
-await phone.run('signInStudent()'); await idle();
-assert.equal(phone.run('S.notes[0].text'),'Client, server, response');
-await Promise.all([
-  first.run("S.done['t0-0']=true; save()"),
-  phone.run("S.logs.push({id:'session-one',date:today,title:'HTTP practice',m:30}); save()"),
-]);
-await first.run('refreshStudent()');
-assert.equal(first.run('S.logs[0].m'),30);
-assert.equal(first.run("S.done['t0-0']"),true);
-await first.run("S.notes[0].text='日'.repeat(80000); save()");
-await phone.run('refreshStudent()');
-assert.equal(phone.run('S.notes[0].text.length'),80000);
-await phone.run('S.notes=[]; save()');
-await first.run('refreshStudent()');
-assert.equal(first.run('S.notes.length'),0);
-const other = device('second-student');
-await idle();
-await other.run('signInStudent()'); await idle();
-assert.equal(other.run('S.logs.length'),0);
-assert.equal(other.run("S.done['t0-0']"),undefined);
-await other.run('signOutStudent()');
-assert.equal(other.run('S'),null);
-assert.equal(other.api.auth.isSignedIn(),false);
-phone.api.authToken = 'changed';
-await phone.run("S.done['t0-1']=true; save()");
-assert.equal(phone.run('dirty'),true);
-await first.run('refreshStudent()');
-assert.equal(first.run("S.done['t0-1']"),undefined);
-console.log('Student login, guest isolation, account isolation, cross-device reads, concurrent changes, large notes, deletion, sign-out and stale sessions passed.');
+const db={
+  from(table){
+    return {select(){return this},eq(column,id){this.id=id;return this},order(){return this},
+      range(){
+        const user=state(this.id);
+        return {data:table==='study_fields'?[...user.fields].map(([path,value])=>({path,value})):
+          [...user.marks].map(lesson_id=>({lesson_id}))};
+      }};
+  },
+  async rpc(name,args){
+    assert.equal(name,'pypath_save_plan');
+    const user=state(args.p_user_id);
+    for(const [key,value] of Object.entries(args.p_fields)){
+      if(value===null)user.fields.delete(key);else user.fields.set(key,value);
+    }
+    args.p_mark.forEach(id=>user.marks.add(id));
+    args.p_unmark.forEach(id=>user.marks.delete(id));
+    return {error:null};
+  }
+};
+const empty=()=>({done:{},links:{},answers:{},notes:[],logs:[],attempts:[],plans:{},goals:[60],created:'2026-12-15'});
+async function open(id){
+  const store=await studentStore(db,{id},empty,()=>true);
+  const snapshot=await store.read();
+  store.accept(snapshot);
+  return {store,plan:snapshot.data};
+}
+const a=await open('first'), b=await open('first');
+a.plan.done['t0-0']=true;
+b.plan.notes.push({id:'one',text:'API'});
+await Promise.all([a.store.write(a.plan),b.store.write(b.plan)]);
+assert(state('first').marks.has(seed[1].id));
+const phone=await open('first');
+assert.equal(phone.plan.notes[0].text,'API');
+assert(phone.plan.done['t0-0']);
+assert.equal((await open('other')).plan.notes.length,0);
+phone.plan.done['t0-0']=false;
+await phone.store.write(phone.plan);
+assert.equal(state('first').marks.size,0);
+console.log('Shared checklist, concurrent notes, removal and account isolation passed.');

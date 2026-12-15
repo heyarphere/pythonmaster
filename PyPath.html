@@ -179,7 +179,7 @@ label.item{cursor:pointer}
 @media(max-width:390px){.stat{padding:12px 9px;gap:7px}.stat .muted{font-size:.75rem}.stat .art{width:30px;height:32px}.hero{padding:17px}.hero .primary,.hero .light{padding:8px 10px}.chart .icon{width:20px}h2{font-size:1.03rem}.pad,.plan,.chart{padding:14px}.chart .between{flex-wrap:wrap}.legend{gap:10px}.topRight .primary{padding:8px}.goalGrid{gap:8px}.stat strong{margin-top:1px}.stat{align-items:center}.week small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:520px){.topRight .primary{white-space:nowrap}.stat .muted{display:block;line-height:1.25}.stat{min-height:78px}.taskName{word-break:normal}.intro h2{overflow-wrap:normal}.intro .primary,.intro .light{font-size:.8125rem}.week{margin:15px 0}.week strong{line-height:1.45}.task .time{font-size:.78rem}.hero .illustration{pointer-events:none}}
-@media(max-width:350px){.stat .art{display:none}.stat{padding:12px}.hero .illustration{display:none}.hero h2,.hero p{max-width:100%}.primary,.light{font-size:.82rem}.flex.tools{flex-wrap:wrap}}</style><script src="theme.js"></script><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="workspace-theme.css"><script type="module" src="workspace-bridge.js"></script></head>
+@media(max-width:350px){.stat .art{display:none}.stat{padding:12px}.hero .illustration{display:none}.hero h2,.hero p{max-width:100%}.primary,.light{font-size:.82rem}.flex.tools{flex-wrap:wrap}}</style><script src="theme.js"></script><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="workspace-theme.css"></head>
 <body class="planner-view">
 <button class="shade" data-act="menu" aria-label="Close navigation"></button>
 <aside><a class="brand" href="#dashboard"><span class="mark"><svg width="30" height="30" viewBox="0 0 32 32" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l8 8-8 8" stroke="white"/><path d="M18 24h8" stroke="#ffda54"/></svg></span><span><b>PyPath</b><small>Python Backend</small></span></a>
@@ -383,87 +383,47 @@ const projectCount=i=>complete(P[i].project[2].map((_,j)=>`p${i}-${j}`))
 
 const colors=['blue','purple','green','orange','blue','purple','green','orange']
 const hosted = location.protocol === 'https:';
-const guestLink = '?guest=1';
-const studentLink = '?student=1';
-const studentPreference = 'pythonmaster.useStudentAccount';
-let studentSession, studentSdk, refreshing = false, editNumber = 0, signingIn = false;
-function rememberStudent(on) {
-  try { if (on) localStorage.setItem(studentPreference, on); else localStorage.removeItem(studentPreference) } catch {}
+let studentSession, refreshing=false, editNumber=0, client;
+function studentRequested(){
+  return hosted && !new URLSearchParams(location.search).has('guest');
 }
-function studentRequested() {
-  if (!hosted) return false;
-  const params = new URLSearchParams(location.search);
-  if (params.has('guest')) return false;
-  if (params.has('student')) return true;
-  try { return !!localStorage.getItem(studentPreference) } catch { return false }
-}
-function studentLoginScreen(message, ready) {
-  $('#nav').innerHTML = '';
-  $('#main').innerHTML = '<section class="card pad accountCard"><h1>Student login</h1><p>Sign in or create a Puter account to save your lessons, notes and study time across devices.</p><p>Your browser-only work stays on this device. You can import a backup after signing in.</p><div class="flex wrap">' +
-    (ready ? btn('student-signin','Continue with Puter','primary') : '') +
-    '<a class="light" href="?guest=1">Study on this device</a></div><p role="status" id="accountMessage"></p></section>';
-  $('#accountMessage').textContent = message;
-}
-async function prepareStudent() {
-  studentLoginScreen('Opening student sign-in…', false);
+async function prepareStudent(){
   try {
     const sdk = await import('./student-cloud.js');
-    if (!window.puter) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://js.puter.com/v2/';
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
+    client = await sdk.getClient();
+    const {data:{session}} = await client.auth.getSession();
+    if (!session) {
+      if (new URLSearchParams(location.search).has('student')) {
+        location.replace('index.html?next=planner#account');
+      } else location.replace('?guest=1'+location.hash);
+      return;
     }
-    studentSdk = sdk;
-    if (window.puter.auth.isSignedIn()) await enterStudent();
-    else studentLoginScreen('', true);
+    const user = session.user;
+    client.auth.onAuthStateChange((event,current)=>{
+      if (current?.user.id !== user.id) {
+        studentSession=null;
+        S=null;
+        dirty=false;
+        dialog.close();
+        $('#main').replaceChildren();
+        location.replace('index.html#account');
+      }
+    });
+    const store = await sdk.studentStore(client,user,initial,validState);
+    const snapshot = await store.read();
+    store.accept(snapshot);
+    studentSession=store;
+    showProfile(String(user.user_metadata?.full_name || user.email));
+    $('#planner-storage').textContent='Synced with PyPath';
+    openPlan(snapshot.data);
   } catch {
-    studentLoginScreen('Could not connect to student accounts. Check your connection and try again.', !!studentSdk);
-    $('#accountMessage').append(' ', Object.assign(document.createElement('a'), {href:studentLink,textContent:'Reload'}));
+    $('#main').innerHTML='<p>Could not load your plan. <a href="?student=1">Retry</a> or <a href="?guest=1">open the local planner</a>.</p>';
   }
 }
-async function enterStudent() {
-  const provider = window.puter;
-  if (!provider.auth.isSignedIn()) throw Error('Sign in to continue.');
-  const user = await provider.auth.getUser();
-  if (!user.uuid || user.is_temp) throw Error('Use a permanent Puter account to sync across devices.');
-  const session = studentSdk.studentStore(provider, user, initial, validState);
-  const snapshot = await session.read();
-  session.accept(snapshot);
-  studentSession = session;
-  rememberStudent(user.uuid);
-  showProfile(user.username || 'Student');
-  openPlan(snapshot.data);
-}
-async function signInStudent() {
-  if (signingIn) return;
-  signingIn = true;
-  try {
-    // Keep the popup attached to the original button click.
-    const result = window.puter.auth.signIn({attempt_temp_user_creation:false, request_auth:true});
-    $('#accountMessage').textContent = 'Finish signing in in the Puter window.';
-    await result;
-    await enterStudent();
-  } catch (error) {
-    studentLoginScreen(error.error === 'popup_blocked' ? 'Allow the sign-in popup, then try again.' :
-      'Sign-in did not finish. Use your own Puter account and try again.', true);
-  } finally { signingIn = false }
-}
-async function signOutStudent() {
-  if (writing) { toast('A save is still in progress. Try again when it finishes.'); return }
-  if (dirty && !confirm('Sign out and discard the unsaved changes on this device? Cancel to export a backup first.')) return;
-  dirty = false;
-  studentSession = null;
-  S = null;
-  dialog.close();
-  $('#sync').hidden = true;
-  showProfile('Learner');
-  rememberStudent(false);
-  studentLoginScreen('Signing out…', false);
-  try { await window.puter.auth.signOut() } finally { location.replace(studentLink) }
+async function signOutStudent(){
+  if (writing || dirty) { toast('Save or export your changes first.'); return }
+  const {error}=await client.auth.signOut({scope:'local'});
+  if(error) toast(error.message);
 }
 async function refreshStudent(manual=false) {
   if (!studentSession || refreshing || dirty || writing || dialog.open) return;
@@ -483,15 +443,6 @@ async function refreshStudent(manual=false) {
   } finally { refreshing = false }
 }
 window.addEventListener('focus', () => refreshStudent());
-window.addEventListener('storage', event => {
-  if (studentSession && event.key === studentPreference && event.oldValue !== event.newValue) {
-    if (!dirty && !writing) { location.replace(studentLink); return }
-    studentSession = null;
-    saveError = 'The account changed in another tab. Export your unsaved work, then reopen the student link.';
-    syncbar();
-  }
-});
-
 function showProfile(name) {
   $('#profileName').textContent = name;
   const initials = name.split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0]).join('');
@@ -724,7 +675,7 @@ function download(){
  a.download='PyPath-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function settings(){
- modal('Study settings',`<h3>Weekly target · ${duration(calc(S.goals,x=>x))}</h3><p>Your study week runs Monday through Sunday in India Standard Time.</p>${btn('goals','Edit daily goals','light','date')}<h3>Progress</h3><p>Overall progress counts topics you check on the roadmap. Study time and streaks use your logged sessions.</p>${btn('history','Study history','light','clock')}<h3>Your data</h3><p>${localMode?'Saved in this browser on this device.':'Saved to your Puter account. Open the student link with the same account on another device.'} If you used the offline dashboard, export your JSON backup there and restore it here.</p><div class="flex wrap">${btn('export','Export data','light')}${btn('restore','Restore backup','light')}<input hidden id="restoreFile" type="file" accept=".json,application/json"></div><p role="alert" id="restoreMessage"></p>${localMode ? (hosted ? '<a class="light" href="?student=1">Student login</a>' : '') : btn('student-sync','Sync now','light') + ' ' + btn('student-signout','Sign out','light')}`)
+ modal('Study settings',`<h3>Weekly target · ${duration(calc(S.goals,x=>x))}</h3><p>Your study week runs Monday through Sunday in India Standard Time.</p>${btn('goals','Edit daily goals','light','date')}<h3>Progress</h3><p>Overall progress counts topics you check on the roadmap. Study time and streaks use your logged sessions.</p>${btn('history','Study history','light','clock')}<h3>Your data</h3><p>${localMode?'Saved in this browser on this device.':'Saved to your PyPath account. Open the student link with the same account on another device.'} If you used the offline dashboard, export your JSON backup there and restore it here.</p><div class="flex wrap">${btn('export','Export data','light')}${btn('restore','Restore backup','light')}<input hidden id="restoreFile" type="file" accept=".json,application/json"></div><p role="alert" id="restoreMessage"></p>${localMode ? (hosted ? '<a class="light" href="?student=1">Student login</a>' : '') : btn('student-sync','Sync now','light') + ' ' + btn('student-signout','Sign out','light')}`)
 }
 function showPhase(i){
  phaseOpen=i;go('roadmap')
@@ -740,7 +691,7 @@ document.addEventListener('click',e=>{
  case 'menu':document.body.classList.toggle('open');break
  case 'reload':location.reload();break
  case 'retry':if(dirty)save();else refreshStudent(true);break;
- case 'student-signin':signInStudent();break;
+ 
  case 'student-signout':signOutStudent();break;
  case 'student-sync':dialog.close();refreshStudent(true);break;
  case 'export':download();break

@@ -8,7 +8,7 @@ Visit [the PyPath website](https://heyarphere.github.io/pythonmaster/) to explor
 
 Open the [course](https://heyarphere.github.io/pythonmaster/) and choose **Student login** to create an email/password account. Use your full name, confirm the address if prompted, then sign in. Expand a phase, open a lesson and choose **Mark lesson complete**. The same account loads the saved checklist on another device. Returning to a tab refreshes its data.
 
-The [admin panel](https://heyarphere.github.io/pythonmaster/admin.html) opens for the verified owner account. It lists students, their email addresses and the last successful login in the viewer's time zone. An account awaiting its first login shows “No sign-in yet”. The editor supports adding, editing, moving and deleting lessons or phases. Deleting a phase also removes its lessons and their completion records. Content comes from the database so curriculum edits appear without a GitHub deployment.
+The [admin panel](https://heyarphere.github.io/pythonmaster/admin.html) opens for the verified owner account. It lists students, their email addresses registration dates and the last successful login in the viewer's time zone. An account awaiting its first login shows “No sign-in yet”. The editor supports adding, editing, moving and deleting lessons or phases. Deleting a phase also removes its lessons and their completion records. Content comes from the database so curriculum edits appear without a GitHub deployment.
 
 ### Storage
 
@@ -18,10 +18,10 @@ The [admin panel](https://heyarphere.github.io/pythonmaster/admin.html) opens fo
 | Student ID, name, email and last successful login | Supabase PostgreSQL, `profiles` |
 | Published phases, lessons, exercises and examples | Supabase PostgreSQL, `lessons` |
 | Account lesson checklist | Supabase PostgreSQL, `user_progress` |
-| Daily planner, time logs, notes, quizzes and prior checklists | Browser storage in Study planner, or the learner's [existing Puter workspace](https://heyarphere.github.io/pythonmaster/PyPath.html?student=1&legacy=1) |
+| Daily planner, time logs, notes, quizzes and prior checklists | Supabase study_fields for signed-in learners, browser storage in guest mode |
 | Color preference | Browser local storage |
 
-The course stores a completion against stable lesson and user IDs. PostgreSQL enforces student isolation and owner permissions even for direct API requests. Supabase Auth manages passwords. A trigger copies names, emails and real sign-in timestamps into the roster. The previous browser and Puter study records remain in their original stores. New Supabase accounts start with their own course checklist.
+The course stores a completion against stable lesson and user IDs. PostgreSQL enforces student isolation and owner permissions even for direct API requests. Supabase Auth manages passwords. A trigger copies names, emails and real sign-in timestamps into the roster. Restore an exported JSON backup in Study settings to transfer earlier work.
 
 ### Reusing this source in another project
 
