@@ -92,3 +92,36 @@ dialog{width:min(640px,calc(100% - 28px));max-height:86vh;border:1px solid var(-
 #options button {justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
 #feedback.correct {color:var(--mark);font-weight:600}
 legend {font-weight:600;overflow-wrap:anywhere}
+
+/* Lesson studio */
+#lesson-dialog {width:min(1240px,96vw);max-height:94dvh}
+.split {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:28px;align-items:start}
+.split article {min-width:0}
+.split h2 {font-size:clamp(1.55rem,3vw,2.3rem);margin-bottom:14px}
+.split .play {margin:0;position:sticky;top:0;background:var(--card)}
+.play .dialog-top {margin-bottom:12px;font:500 14px var(--mono)}
+#diagram {margin:18px 0;background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:12px;text-align:center;overflow:auto;white-space:pre-line}
+#diagram svg {max-height:290px;max-width:100%}
+.play .CodeMirror {height:clamp(215px,36vh,440px);font:14px/1.65 var(--mono);background:var(--bg);color:var(--text);border-radius:10px;border:1px solid var(--line)}
+.play .CodeMirror-gutters {background:var(--solid);border-color:var(--line)}
+.play .CodeMirror-cursor {border-color:var(--cyan)}
+.play .CodeMirror-selected {background:var(--soft)!important}
+.cm-s-pypath .cm-keyword,.cm-s-pypath .cm-builtin {color:var(--cyan);font-weight:600}
+.cm-s-pypath .cm-string,.cm-s-pypath .cm-def {color:var(--mark)}
+.cm-s-pypath .cm-number {color:#c4a1ff}
+[data-theme=light] .cm-s-pypath .cm-number {color:#7637bb}
+.cm-s-pypath .cm-comment {color:var(--muted);font-style:italic}
+.play #output {min-height:85px;max-height:18vh;margin-bottom:0}
+.library {padding:54px 0}
+.library .actions>* {width:auto;max-width:100%}
+#resources-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px;margin-top:22px}
+.resource {padding:20px;overflow-wrap:anywhere}
+.resource small {display:block;font:12px var(--mono);color:var(--mark)}
+.resource p {font-size:.9rem;margin-top:8px}
+.resource button {margin:10px 8px 0 0}
+@media(max-width:850px){
+ .split {grid-template-columns:1fr}
+ .split .play {position:static}
+ .mast nav {flex-wrap:wrap;gap:12px}
+ .play .actions {gap:8px}
+}

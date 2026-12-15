@@ -4,11 +4,13 @@
 <meta name="description" content="A hands-on Python backend curriculum with guided projects, an interactive request lab, and a personal learning dashboard.">
 <title>PyPath — Python backend development</title><script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=lab3"><script type="module" src="app.js?v=lab3"></script>
-</head><body>
+<link rel="stylesheet" href="style.css?v=hub1"><script type="module" src="app.js?v=hub1"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
+<script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">›_</b>PyPath</a>
-<nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="#lab">Request lab</a><a href="PyPath.html?student=1">Study planner</a></nav>
+<nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="#resources">Resources</a><a href="#lab">Request lab</a><a href="PyPath.html?student=1">Study planner</a></nav>
 <div class="toolbar"><button class="theme" data-theme-switch aria-label="Change theme">☀</button><a class="small-action" id="account-link" href="#account">Student login</a></div></div></header>
 <main id="main">
 <section class="hero wrap"><div><p class="label"><i></i> Python backend development</p><h1>Build the backend.<br><em>Understand every layer.</em></h1>
@@ -34,6 +36,7 @@ app = <span class="fn">FastAPI</span>()
 <a class="inline" href="lessons/login.html">Read the login walkthrough →</a></div>
 <div class="glass flow-card"><div class="flow" aria-hidden="true" data-step="0"><b>Client</b><i></i><b>Server</b><i></i><b>Response</b></div><div class="trace" aria-live="polite"><span id="trace-stage" class="label"></span><pre id="trace-code"></pre><p id="trace-info"></p></div><button class="secondary" type="button" id="trace-next">Next step →</button></div></section>
 
+<section class="wrap library" id="resources"><h2>Resources &amp; certifications</h2><div class="actions"><input type="search" placeholder="Search resources" aria-label="Search resources" id="search-resource"><select id="category" aria-label="Resource category"><option>All</option><option>YouTube</option><option>Docs</option><option>Certification</option></select></div><div id="resources-list"></div></section>
 <section class="band" id="account"><div class="wrap account-grid"><div><p class="label">Student workspace</p><h2>Your account</h2><p>Sign in to sync lessons, notes, study time and your weekly plan across devices.</p><a class="inline" href="PyPath.html?guest=1">Open local planner</a></div>
 <div class="glass form-card">
 
@@ -54,11 +57,10 @@ app = <span class="fn">FastAPI</span>()
 <button class="primary" id="auth-submit" type="submit">Sign in</button></form>
 <div id="signed-in" hidden><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a class="inline" href="PyPath.html?student=1">My study planner</a> <a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>
 <p class="status" role="status" id="auth-status"></p></div></div></section>
-</main><dialog id="lesson-dialog"><div class="dialog-top"><small id="lesson-phase"></small><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><h2 id="lesson-title"></h2><p id="lesson-body" class="prose"></p><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><section class="play"><label for="python">Python playground</label>
-<textarea id="python" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-<button class="primary" id="execute" type="button">&#9654; Run Python</button>
-<pre id="output" role="status">Output will appear here.</pre></section>
-<fieldset id="quiz"><legend id="question"></legend><div id="options"></div><p id="feedback" role="status"></p></fieldset>
-<button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p></dialog>
+</main><dialog id="lesson-dialog"><div class="dialog-top"><small id="lesson-phase"></small><button type="button" class="theme" data-theme-switch aria-label="Switch theme"></button><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><div class="split"><article><h2 id="lesson-title"></h2><p id="lesson-body" class="prose"></p><figure id="diagram"></figure><div class="actions" id="reading"></div><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><fieldset id="quiz"><legend id="question"></legend><div id="options"></div><p id="feedback" role="status"></p></fieldset>
+<button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p></article><section class="play"><div class="dialog-top"><strong>practice.py</strong><button class="secondary" id="reset-code">Reset Code</button></div>
+<textarea id="python" aria-label="Python editor" rows="10" spellcheck="false"></textarea>
+<div class="actions"><button class="primary" id="execute">&#9654; Run Code</button><button class="secondary" id="clear-output">Clear Output</button></div>
+<pre id="output" role="status">Output will appear here.</pre></section></div></dialog>
 <footer><div class="wrap navrow"><a class="brand" href="./">PyPath</a><a href="https://github.com/heyarphere/pythonmaster">GitHub ↗</a></div></footer>
 </body></html>

@@ -1,3 +1,4 @@
+import {external,loadResources,showDiagram} from './hub.js';
 import {configured, getClient, pages} from './supabase-client.js';
 
 const $ = selector => document.querySelector(selector);
@@ -69,7 +70,12 @@ function openLesson(lesson) {
   activeLesson = lesson;
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
-  $('#lesson-body').textContent = lesson.body;
+  $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
+  showDiagram(lesson);
+  $('#reading').replaceChildren();
+  for (const [label,url] of [['YouTube',lesson.youtube_url],['Documentation',lesson.doc_url]]) {
+    if (url?.startsWith('https://')) $('#reading').append(external(label,url));
+  }
   $('#lesson-code').hidden = !lesson.code_sample;
   $('#lesson-code').textContent = lesson.code_sample;
   $('#exercise').hidden = !lesson.practice;
@@ -222,6 +228,7 @@ async function start() {
 
   try {
     db=await getClient();
+    loadResources(db);
     // Do not await database calls inside the SDK's auth callback.
     let seen;
     db.auth.onAuthStateChange((_event,session)=>{
@@ -239,24 +246,32 @@ function stopPython(){
   clearTimeout(timer);
   runner?.terminate();
   runner=null;
-  $('#execute').textContent='\u25b6 Run Python';
+  $('#execute').textContent='\u25b6 Run Code';
 }
 $('#lesson-dialog').addEventListener('close',stopPython);
 $('#execute').onclick=()=>{
   const output=$('#output');
   if(runner){stopPython();output.textContent='Stopped.';return;}
   output.textContent='Loading Python...';
-  runner=new Worker('./python-worker.js');
+  runner=new Worker('./python-worker.js?v=hub1');
   $('#execute').textContent='Stop';
   const finish=text=>{output.textContent=text;stopPython();};
-  runner.onmessage=e=>finish(e.data);
+  runner.onmessage=event=>{
+    if(event.currentTarget!==runner)return;
+    const {done,text}=event.data;
+    if(done)finish(text);
+    else output.textContent=text;
+    output.scrollTop=output.scrollHeight;
+  };
   runner.onerror=()=>finish('Python could not load. Check your connection and retry.');
   timer=setTimeout(()=>finish('Execution timed out.'),60000);
-  runner.postMessage($('#python').value);
+  runner.postMessage(editor ? editor.getValue() : $('#python').value);
 };
 function setupPractice(lesson){
   stopPython();
   $('#python').value=lesson.starter_code || 'print("Hello, Python!")';
+  if(editor) editor.setValue($('#python').value);
+  requestAnimationFrame(initEditor);
   $('#output').textContent='Output will appear here.';
   $('#quiz').hidden=!lesson.quiz_question;
   $('#question').textContent=lesson.quiz_question || '';
@@ -275,3 +290,22 @@ function setupPractice(lesson){
   }
 }
 start();
+
+// The textarea remains usable if the syntax highlighting CDN is unavailable.
+let editor;
+function initEditor(){
+  if(!editor && window.CodeMirror){
+    editor=CodeMirror.fromTextArea($('#python'),{
+      mode:'python',theme:'pypath',lineNumbers:true,indentUnit:4,
+      ariaLabel:'Python editor',extraKeys:{'Ctrl-Enter':()=>$('#execute').click()}
+    });
+  }
+  editor?.refresh();
+}
+$('#reset-code').onclick=()=>{
+  stopPython();
+  const source=activeLesson.starter_code || 'print("Hello, Python!")';
+  if(editor)editor.setValue(source);
+  else $('#python').value=source;
+};
+$('#clear-output').onclick=()=>{$('#output').textContent='';};

@@ -1,6 +1,6 @@
 # PyPath
 
-Python backend learning dashboard for multiple learners. The app contains eight phases, 48 lessons, exercises, project milestones, quizzes, a cumulative test, study planning, time logs, notes, interviews and a final checklist.
+Python backend learning dashboard for multiple learners. The app contains eight phases, 74 course lessons, exercises, project milestones, quizzes, a cumulative test, study planning, time logs, notes, interviews and a final checklist.
 
 Visit [the PyPath website](https://heyarphere.github.io/pythonmaster/) to explore the curriculum and try a sample lesson before opening the dashboard.
 
@@ -9,6 +9,12 @@ Visit [the PyPath website](https://heyarphere.github.io/pythonmaster/) to explor
 Open the [course](https://heyarphere.github.io/pythonmaster/) and choose **Student login** to create an email/password account. Use your full name, confirm the address if prompted, then sign in. Expand a phase, open a lesson and choose **Mark lesson complete**. The same account loads the saved checklist on another device. Returning to a tab refreshes its data.
 
 The [admin panel](https://heyarphere.github.io/pythonmaster/admin.html) opens for the verified owner account. It lists students, their email addresses registration dates and the last successful login in the viewer's time zone. An account awaiting its first login shows “No sign-in yet”. The editor supports adding, editing, moving and deleting lessons or phases. Deleting a phase also removes its lessons and their completion records. Content comes from the database so curriculum edits appear without a GitHub deployment.
+
+### Lesson workspace
+
+Open a topic in the course roadmap. Run the starter code or edit it, then use **Run Code** or Ctrl+Enter. Each run starts a new browser worker. Stop ends that worker, Reset restores the lesson example, and Clear Output clears the console. The first run downloads Pyodide. Server and cloud examples model concepts with Python locally. CodeMirror and Mermaid load from a CDN.
+
+The course uses live Supabase rows. The planner retains its original 48-topic schedule and maps those topics by UUID. Keep curriculum.json as the original planner mapping. New lessons appear in the course roadmap. The admin panel also manages the searchable resource directory.
 
 ### Storage
 
@@ -25,7 +31,7 @@ The course stores a completion against stable lesson and user IDs. PostgreSQL en
 
 ### Reusing this source in another project
 
-1. For a fresh Supabase project run `supabase/schema.sql` once in the SQL Editor. The connected PyPath project has already applied it. Set the owner email in the SQL before running it for a different site.
+1. For a fresh Supabase project run `supabase/schema.sql`, supabase/quizzes.sql and supabase/hub.sql in that order once in the SQL Editor. The connected PyPath project has already applied it. Set the owner email in the SQL before running it for a different site.
 2. In Authentication, enable email/password and email confirmation. In URL Configuration, set **Site URL** to your public site and add its full `index.html` URL under **Redirect URLs**. For this deployment these URLs are `https://heyarphere.github.io/pythonmaster/` and `https://heyarphere.github.io/pythonmaster/index.html`. The site also works by opening it directly after email verification.
 3. Configure your own email sender for public student confirmations in [SMTP settings](https://supabase.com/docs/guides/auth/auth-smtp). The default sender restricts recipients to the project organization's team.
 4. In `supabase-client.js` enter the project URL and **publishable** key from Supabase Connect. Keep privileged keys server-side. Publish the repository root to GitHub Pages. For local development, serve the repository root over HTTP, for example `python -m http.server 8000`.

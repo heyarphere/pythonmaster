@@ -1,3 +1,4 @@
+import {clearResources,loadResources} from './hub.js';
 import {configured,getClient,pages} from './supabase-client.js';
 const $ = selector => document.querySelector(selector);
 const editor = $('#editor'), field = name => editor.elements.namedItem(name);
@@ -19,6 +20,7 @@ function lock(message) {
   clearTimeout(debounce);
   if (channel) db.removeChannel(channel);
   channel = null;
+  clearResources();
   owner=null; entries=[]; draft=null; ++sessionEpoch; ++listEpoch;
   $('#admin-work').hidden=true; $('#edit').close(); editor.reset();
   $('#students').replaceChildren(); $('#items').replaceChildren();
@@ -73,6 +75,7 @@ async function authorize(user) {
     const {data,error}=await db.rpc('pypath_is_admin'); if(error) throw error;
     if(epoch!==sessionEpoch)return;
     if(data!==true){report('#gate','This account does not have administrator access.');return;}
+    loadResources(db,true);
     owner=user.id; $('#admin-work').hidden=false; $('#sign-link').hidden=true;report('#gate','');
     // Only the verified owner can subscribe. Events carry no student details.
     const reload = () => {
@@ -102,7 +105,7 @@ function openEditor(item,kind=item?.kind) {
   editor.reset(); $('#edit-title').textContent=(item?'Edit ':'Add ')+kind;
   $('#parent-label').hidden=!lesson;$('#level-label').hidden=lesson;$('#project-label').hidden=lesson;
   $('#quiz-editor').hidden=!lesson;
-  for(const key of ['starter_code','quiz_question','correct_answer']) field(key).value=item?.[key] || '';
+  for(const key of ['easy_explanation','diagram_mermaid','youtube_url','doc_url','starter_code','quiz_question','correct_answer']) field(key).value=item?.[key] || '';
   field('quiz_options').value=(item?.quiz_options || []).join('\n');
   $('#code-label').hidden=!lesson;$('#practice-label').hidden=!lesson;
   field('parent_id').replaceChildren(...phases.map(p=>new Option(p.title,p.id)));
@@ -125,6 +128,7 @@ editor.onsubmit=async event=>{
   if(!payload.title){report('#edit-status','Enter a title.',true);return;}
   if(lesson){
     const choices=field('quiz_options').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    for(const key of ['easy_explanation','diagram_mermaid','youtube_url','doc_url']) payload[key]=field(key).value.trim();
     payload.starter_code=field('starter_code').value;
     payload.quiz_question=field('quiz_question').value.trim();
     payload.quiz_options=choices;
