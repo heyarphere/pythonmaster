@@ -65,6 +65,7 @@ function markLabel() {
     completed.has(activeLesson?.id) ? '✓ Completed · Mark incomplete' : 'Mark lesson complete';
 }
 function openLesson(lesson) {
+  if (!$('#lesson-dialog').open || activeLesson?.id!==lesson.id || activeLesson?.version!==lesson.version) setupPractice(lesson);
   activeLesson = lesson;
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
@@ -77,13 +78,15 @@ function openLesson(lesson) {
   if (!$('#lesson-dialog').open) $('#lesson-dialog').showModal();
 }
 $('#lesson-close').onclick = () => $('#lesson-dialog').close();
-$('#mark').onclick = async () => {
+$('#mark').onclick = () => saveCompletion(false);
+async function saveCompletion(quiz) {
   if (!sessionUser) { $('#lesson-dialog').close(); location.hash = 'account'; $('#account').scrollIntoView(); return; }
   if (marking || !progressReady || !cloudCatalog || !activeLesson) return;
   const lesson = activeLesson.id, user = sessionUser.id, epoch = userEpoch;
   marking = true; ++refreshEpoch; markLabel();
   try {
     const wasComplete = completed.has(lesson);
+    if (quiz && wasComplete) return;
     const table = db.from('user_progress');
     const result = wasComplete ? await table.delete().eq('user_id',user).eq('lesson_id',lesson)
       : await table.upsert({user_id:user,lesson_id:lesson},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
@@ -229,5 +232,46 @@ async function start() {
     window.addEventListener('focus',refreshCloud);
     window.addEventListener('online',refreshCloud);
   } catch {status('#auth-status','Unable to connect to Supabase. Reload to retry.',true);}
+}
+// Each run uses a fresh worker. Terminating it also stops infinite loops.
+let runner, timer;
+function stopPython(){
+  clearTimeout(timer);
+  runner?.terminate();
+  runner=null;
+  $('#execute').textContent='\u25b6 Run Python';
+}
+$('#lesson-dialog').addEventListener('close',stopPython);
+$('#execute').onclick=()=>{
+  const output=$('#output');
+  if(runner){stopPython();output.textContent='Stopped.';return;}
+  output.textContent='Loading Python...';
+  runner=new Worker('./python-worker.js');
+  $('#execute').textContent='Stop';
+  const finish=text=>{output.textContent=text;stopPython();};
+  runner.onmessage=e=>finish(e.data);
+  runner.onerror=()=>finish('Python could not load. Check your connection and retry.');
+  timer=setTimeout(()=>finish('Execution timed out.'),60000);
+  runner.postMessage($('#python').value);
+};
+function setupPractice(lesson){
+  stopPython();
+  $('#python').value=lesson.starter_code || 'print("Hello, Python!")';
+  $('#output').textContent='Output will appear here.';
+  $('#quiz').hidden=!lesson.quiz_question;
+  $('#question').textContent=lesson.quiz_question || '';
+  $('#options').replaceChildren();
+  $('#feedback').textContent='';
+  for(const choice of lesson.quiz_options || []){
+    const button=make('button',choice,'secondary');
+    button.type='button';
+    button.onclick=()=>{
+      const correct=choice===lesson.correct_answer;
+      $('#feedback').className=correct?'correct':'';
+      $('#feedback').textContent=correct?'Correct!'+(sessionUser?'':' Sign in and answer again to save progress.'):'Try again.';
+      if(correct && sessionUser) saveCompletion(true);
+    };
+    $('#options').append(button);
+  }
 }
 start();

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Administration — PyPath</title><script src="theme.js"></script><link rel="stylesheet" href="style.css"><script type="module" src="admin.js"></script></head><body>
+<title>Administration — PyPath</title><script src="theme.js"></script><link rel="stylesheet" href="style.css?v=lab3"><script type="module" src="admin.js?v=lab3"></script></head><body>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./"><b aria-hidden="true">›_</b>PyPath</a><div class="toolbar"><a href="./">Back to site</a><button class="theme" data-theme-switch aria-label="Change theme">☀</button></div></div></header>
 <main class="wrap admin"><p class="label">Administration</p><h1>Platform dashboard</h1>
 <p class="status" id="gate" role="status">Checking access…</p><a id="sign-link" class="secondary" href="index.html?next=admin#account" hidden>Student sign-in</a>
@@ -17,4 +17,9 @@
 <label id="project-label">Phase project<input name="project" maxlength="500"></label>
 <label id="code-label">Code example<textarea name="code_sample" rows="4" maxlength="50000"></textarea></label>
 <label id="practice-label">Practice exercise<textarea name="practice" rows="3" maxlength="20000"></textarea></label>
+<fieldset id="quiz-editor"><legend>Python and quiz</legend>
+<label>Starter code<textarea name="starter_code" rows="5" spellcheck="false"></textarea></label>
+<label>Question<input name="quiz_question"></label>
+<label>Choices, one per line<textarea name="quiz_options" rows="4"></textarea></label>
+<label>Correct answer (copy one choice exactly)<input name="correct_answer"></label></fieldset>
 <button class="primary" type="submit">Save changes</button><p id="edit-status" class="status" role="status"></p></form></dialog></main></body></html>

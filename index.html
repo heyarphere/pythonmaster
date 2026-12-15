@@ -4,7 +4,7 @@
 <meta name="description" content="A hands-on Python backend curriculum with guided projects, an interactive request lab, and a personal learning dashboard.">
 <title>PyPath — Python backend development</title><script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=eye2"><script type="module" src="app.js?v=eye2"></script>
+<link rel="stylesheet" href="style.css?v=lab3"><script type="module" src="app.js?v=lab3"></script>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">›_</b>PyPath</a>
@@ -54,6 +54,11 @@ app = <span class="fn">FastAPI</span>()
 <button class="primary" id="auth-submit" type="submit">Sign in</button></form>
 <div id="signed-in" hidden><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a class="inline" href="PyPath.html?student=1">My study planner</a> <a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>
 <p class="status" role="status" id="auth-status"></p></div></div></section>
-</main><dialog id="lesson-dialog"><div class="dialog-top"><small id="lesson-phase"></small><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><h2 id="lesson-title"></h2><p id="lesson-body" class="prose"></p><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p></dialog>
+</main><dialog id="lesson-dialog"><div class="dialog-top"><small id="lesson-phase"></small><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><h2 id="lesson-title"></h2><p id="lesson-body" class="prose"></p><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><section class="play"><label for="python">Python playground</label>
+<textarea id="python" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<button class="primary" id="execute" type="button">&#9654; Run Python</button>
+<pre id="output" role="status">Output will appear here.</pre></section>
+<fieldset id="quiz"><legend id="question"></legend><div id="options"></div><p id="feedback" role="status"></p></fieldset>
+<button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p></dialog>
 <footer><div class="wrap navrow"><a class="brand" href="./">PyPath</a><a href="https://github.com/heyarphere/pythonmaster">GitHub ↗</a></div></footer>
 </body></html>

@@ -101,6 +101,9 @@ function openEditor(item,kind=item?.kind) {
   draft={id:item?.id,version:item?.version,kind,epoch:sessionEpoch};
   editor.reset(); $('#edit-title').textContent=(item?'Edit ':'Add ')+kind;
   $('#parent-label').hidden=!lesson;$('#level-label').hidden=lesson;$('#project-label').hidden=lesson;
+  $('#quiz-editor').hidden=!lesson;
+  for(const key of ['starter_code','quiz_question','correct_answer']) field(key).value=item?.[key] || '';
+  field('quiz_options').value=(item?.quiz_options || []).join('\n');
   $('#code-label').hidden=!lesson;$('#practice-label').hidden=!lesson;
   field('parent_id').replaceChildren(...phases.map(p=>new Option(p.title,p.id)));
   field('parent_id').value=item?.parent_id || phases[0]?.id || '';
@@ -120,6 +123,17 @@ editor.onsubmit=async event=>{
     parent_id:lesson?field('parent_id').value:null,code_sample:lesson?field('code_sample').value:'',
     practice:lesson?field('practice').value:'',project:lesson?'':field('project').value.trim()};
   if(!payload.title){report('#edit-status','Enter a title.',true);return;}
+  if(lesson){
+    const choices=field('quiz_options').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    payload.starter_code=field('starter_code').value;
+    payload.quiz_question=field('quiz_question').value.trim();
+    payload.quiz_options=choices;
+    payload.correct_answer=field('correct_answer').value.trim();
+    if(!payload.quiz_question || choices.length<2 || new Set(choices).size!==choices.length || !choices.includes(payload.correct_answer)){
+      report('#edit-status','Enter a question, at least two distinct choices and a matching answer.',true);
+      return;
+    }
+  }
   working=true;editor.querySelector('[type=submit]').disabled=true;
   try {
     const q=id?db.from('lessons').update(payload).eq('id',id).eq('version',version):db.from('lessons').insert({...payload,kind});

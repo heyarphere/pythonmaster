@@ -83,3 +83,12 @@ dialog{width:min(640px,calc(100% - 28px));max-height:86vh;border:1px solid var(-
  .flow-card:hover,.terminal:hover {transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 12px 40px #38bdf814}
 }
 .table-wrap td {overflow-wrap:anywhere}
+
+.play, #quiz, #quiz-editor {margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:14px;min-width:0}
+#python, #output, textarea[name=starter_code] {font:14px/1.6 var(--mono);tab-size:4}
+#python {margin-bottom:10px}
+#output {background:#090d16;color:#86efac;padding:14px;white-space:pre-wrap;overflow:auto;max-height:240px}
+#options {display:grid;gap:8px;margin:12px 0}
+#options button {justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+#feedback.correct {color:var(--mark);font-weight:600}
+legend {font-weight:600;overflow-wrap:anywhere}
