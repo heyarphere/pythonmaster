@@ -28,3 +28,100 @@
 .planner-view .badge.blue {background:var(--soft);color:var(--blue)}.planner-view .card{backdrop-filter:blur(12px)}
 .planner-view pre,.sample-view code {font-family:var(--mono)}
 @media(prefers-reduced-motion:no-preference){.workspace-switch,body,.card{transition:background-color .18s,color .18s,border-color .18s}}
+
+/* Liquid glass • fixed light fields behind the content, no extra DOM nodes. */
+:root, :root[data-theme=dark] {
+  --bg:#060914; --ink:#f6f9ff; --text:var(--ink); --dim:#c1cfe6; --muted:var(--dim);
+  --cyan:#83e6ff; --blue:var(--cyan); --mark:#85f4c9; --emerald:#54e7bc;
+  --sky:#00ceff4a; --royal:#204aff73; --violet:#924bff69;
+  --glass:rgba(19,28,51,.53); --dense:rgba(12,19,36,.83); --film:rgba(203,223,255,.065);
+  --rim:rgba(255,255,255,.18); --line:var(--rim); --soft:#427fff35;
+  --glint:rgba(255,255,255,.28); --shade:rgba(1,5,19,.24);
+  --lens:blur(24px) saturate(180%); --edge:inset 0 1px 0 var(--glint),inset 0 -1px 0 #ffffff0a;
+  --depth:var(--edge),0 14px 40px -12px var(--shade);
+  --sheen:linear-gradient(142deg,#ffffff11,transparent 38%,transparent 74%,#ffffff06);
+  --spring:cubic-bezier(.22,1.32,.36,1);
+  --accent-ink:#041932; --accent-text:var(--accent-ink); --tint:#67afff;
+}
+:root[data-theme=light] {
+  --bg:#eff6ff; --ink:#10203e; --text:var(--ink); --dim:#394e69; --muted:var(--dim);
+  --sky:#76ceffac; --royal:#77efcc91; --violet:#c0a2ffae;
+  --glass:rgba(255,255,255,.52); --dense:rgba(248,251,255,.85); --film:#ffffff68;
+  --glint:#ffffffef; --shade:#405f9026; --rim:#ffffffba; --line:#48649636;
+  --cyan:#004e9b; --blue:var(--cyan); --soft:#cce5ffad; --mark:#00654b; --emerald:#006852;
+  --accent-ink:white; --accent-text:white; --tint:#383fb4;
+}
+body {
+  isolation:isolate; min-height:100vh;
+  background-color:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;
+}
+body::before,body::after {
+  content:""; pointer-events:none; position:fixed; inset:-12%; z-index:-1;
+  width:auto; height:auto; border-radius:0;
+  background:radial-gradient(ellipse 43% 51% at 18% 17%,var(--sky),transparent),
+             radial-gradient(ellipse 47% 58% at 86% 77%,var(--violet),transparent);
+  animation:liquid-float 26s ease-in-out infinite alternate;
+}
+body::after {
+  background:radial-gradient(ellipse 38% 52% at 75% 24%,var(--royal),transparent),
+             radial-gradient(ellipse 36% 40% at 28% 94%,var(--royal),transparent);
+  animation-duration:33s; animation-direction:alternate-reverse; animation-delay:-12s;
+}
+@keyframes liquid-float {
+  from {transform:translate3d(-4%,2%,0)}
+  to {transform:translate3d(5%,-5%,0) scale(1.08)}
+}
+dialog::backdrop {background:#03081b69;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-theme=light] dialog::backdrop {background:#44588644}
+
+/* Retain the planner's responsive grid and full-width task controls. */
+[data-theme] body.planner-view {background-color:var(--bg)}
+.planner-view :is(.card,.hero,aside,dialog,.dialogTitle,.workspace-top,.light,.choice,.range,
+  .search,.field input,.field textarea,.field select,.week button,.workspace-switch,nav a),
+.sample-view :is(.mast,footer,.quiz-panel,.quiz-panel label) {
+  border:1px solid var(--rim);background:var(--sheen),var(--glass);color:var(--ink);
+  -webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--depth)
+}
+.planner-view :is(.card,.hero,dialog,.workspace-top,.choice,.range,.dialogTitle),.sample-view .quiz-panel {border-radius:22px}
+.planner-view .workspace-top {padding:10px 16px;gap:12px}
+.planner-view aside,.planner-view dialog {background:var(--sheen),var(--dense)}
+.planner-view aside :is(a,small,p,strong) {color:var(--ink)}
+.planner-view nav a {box-shadow:var(--edge);background:var(--film)}
+.planner-view nav a[aria-current],.planner-view .primary,.sample-view .primary {
+  background:linear-gradient(110deg,var(--cyan),var(--tint));color:var(--accent-ink);box-shadow:var(--depth)
+}
+.planner-view .week .chosen {background:var(--soft);border-color:var(--cyan)}
+.planner-view .hero:after {opacity:.46}
+.planner-view .week button,.planner-view button.choice {border-radius:18px}
+.planner-view option {background:var(--surface);color:var(--ink)}
+
+/* Keep focus and motion independent of the JavaScript reveal animation. */
+body :is(button,.primary,.secondary,.small-action,nav a,.light,.workspace-switch):not(.lesson-row) {
+  border-radius:999px;
+}
+body :is(button,.primary,.secondary,.small-action,nav a,.light,.phase,.resource,.terminal,.flow-card,.card) {
+  transition:transform .38s var(--spring),background-color .25s,border-color .25s,box-shadow .3s,color .2s;
+}
+@media (hover:hover) {
+  body :is(button:enabled,.primary,.secondary,.small-action,nav a,.light,.phase,.resource,.terminal,.flow-card,.card):hover {
+    transform:translateY(-2px) scale(1.006);
+    border-color:color-mix(in srgb,var(--cyan) 62%,var(--rim));
+    box-shadow:inset 0 2px 1px #ffffff60,inset 12px 6px 20px #ffffff0e,0 12px 32px var(--shade),0 0 18px #359eff22;
+  }
+}
+body :is(button:enabled,.primary,.secondary,.small-action,nav a,.light):active {
+  transform:scale(.965);transition-duration:.1s;
+}
+:focus-visible {outline:3px solid var(--cyan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  body::before,body::after,body *,body *::after,body *::before {
+    animation:none!important;transition:none!important;
+  }
+  body :is(button,a,.phase,.resource,.terminal,.flow-card,.card):is(:hover,:active) {transform:none!important}
+}
+@media (prefers-reduced-transparency:reduce) {
+  :root[data-theme],:root {--lens:none;--glass:var(--bg);--dense:var(--bg)}
+  body::before,body::after {display:none}
+}
