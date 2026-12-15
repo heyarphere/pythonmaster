@@ -139,8 +139,8 @@ const passwordField = $('#account-password');
 const passwordToggle = $('#password-toggle');
 function setPasswordVisible(visible) {
   passwordField.type = visible ? 'text' : 'password';
-  passwordToggle.textContent = visible ? 'Hide' : 'Show';
-  passwordToggle.setAttribute('aria-label', passwordToggle.textContent + ' password');
+  passwordToggle.title = visible ? 'Hide password' : 'Show password';
+  passwordToggle.setAttribute('aria-label', passwordToggle.title);
 }
 passwordToggle.onclick = () => {
   setPasswordVisible(passwordField.type === 'password');
