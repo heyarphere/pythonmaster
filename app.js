@@ -201,7 +201,12 @@ async function runTerminal() {
     const {data,error,status} = await client.rpc('pypath_health', {}, {get:true});
     if (error) throw error;
     if (!reduced.matches) await sleep(350);
-    out.textContent = 'HTTP ' + status + ' OK\n' + JSON.stringify(data);
+    const response='HTTP ' + status + ' OK\n' + JSON.stringify(data);
+    for(let n=1;n<response.length && !reduced.matches;n+=2){
+      out.textContent=response.slice(0,n);
+      await sleep(22);
+    }
+    out.textContent=response;
   } catch {
     out.textContent = 'Request failed. Check your connection and try again.';
   }
@@ -240,38 +245,95 @@ async function start() {
     window.addEventListener('online',refreshCloud);
   } catch {status('#auth-status','Unable to connect to Supabase. Reload to retry.',true);}
 }
-// Each run uses a fresh worker. Terminating it also stops infinite loops.
-let runner, timer;
-function stopPython(){
-  clearTimeout(timer);
-  runner?.terminate();
-  runner=null;
-  $('#execute').textContent='\u25b6 Run Code';
+// One isolated worker and one independent document per editor.
+function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
+  let cm, worker, timer;
+  let original=input.value;
+  function stop(){
+    clearTimeout(timer);
+    worker?.terminate();
+    worker=null;
+    run.textContent='\u25b6 Run Code';
+  }
+  function value(){return cm ? cm.getValue() : input.value;}
+  function setValue(code){
+    input.value=code;
+    if(cm){cm.setValue(code);cm.clearHistory();}
+  }
+  function execute(){
+    if(worker){stop();output.textContent='Stopped.';return;}
+    output.textContent='Loading Python...';
+    const finish=text=>{output.textContent=text;stop();};
+    try {
+      const task=new Worker('./python-worker.js?v=hub1');
+      worker=task;
+      run.textContent='Stop';
+      task.onmessage=event=>{
+        if(task!==worker)return;
+        const {done,text}=event.data;
+        if(done)finish(text);
+        else output.textContent=text;
+        output.scrollTop=output.scrollHeight;
+      };
+      task.onerror=()=>{if(task===worker)finish('Python could not load. Please retry.');};
+      timer=setTimeout(()=>finish('Execution timed out.'),60000);
+      task.postMessage(value());
+    }catch{finish('Could not start Python. Please retry.');}
+  }
+  function mount(){
+    if(!cm && window.CodeMirror){
+      cm=CodeMirror.fromTextArea(input,{
+        mode:'python',theme:'pypath',lineNumbers:true,styleActiveLine:true,
+        autoCloseBrackets:true,indentUnit:4,tabSize:4,smartIndent:true,indentWithTabs:false,
+        ariaLabel:'Python editor', extraKeys:{
+          'Ctrl-Enter':execute,'Cmd-Enter':execute,
+          Tab:view=>view.somethingSelected()?view.indentSelection('add'):view.execCommand('insertSoftTab'),
+          'Shift-Tab':view=>view.indentSelection('subtract'),
+          Esc:()=>dialog.close()
+        }
+      });
+      if(cursor)cm.on('cursorActivity',view=>{
+        const pos=view.getCursor();
+        cursor.textContent='Ln '+(pos.line+1)+', Col '+(pos.ch+1);
+      });
+    }
+    cm?.refresh();
+    if(cursor)cm?.focus();
+  }
+  run.onclick=execute;
+  reset.onclick=()=>{stop();setValue(original);};
+  clear.onclick=()=>{output.textContent='';};
+  dialog.addEventListener('close',()=>{
+    if(worker)output.textContent='Stopped.';
+    stop();
+  });
+  window.addEventListener('load',()=>{if(dialog.open)mount();});
+  return {mount,value,load(code){
+    stop();
+    original=code;
+    setValue(code);
+    requestAnimationFrame(mount);
+  }};
 }
-$('#lesson-dialog').addEventListener('close',stopPython);
-$('#execute').onclick=()=>{
-  const output=$('#output');
-  if(runner){stopPython();output.textContent='Stopped.';return;}
-  output.textContent='Loading Python...';
-  runner=new Worker('./python-worker.js?v=hub1');
-  $('#execute').textContent='Stop';
-  const finish=text=>{output.textContent=text;stopPython();};
-  runner.onmessage=event=>{
-    if(event.currentTarget!==runner)return;
-    const {done,text}=event.data;
-    if(done)finish(text);
-    else output.textContent=text;
-    output.scrollTop=output.scrollHeight;
-  };
-  runner.onerror=()=>finish('Python could not load. Check your connection and retry.');
-  timer=setTimeout(()=>finish('Execution timed out.'),60000);
-  runner.postMessage(editor ? editor.getValue() : $('#python').value);
+const practice=createWorkspace($('#lesson-dialog'),$('#python'),$('#execute'),$('#output'),$('#reset-code'),$('#clear-output'));
+const studio=$('#studio');
+const scratch=createWorkspace(studio,$('#scratch'),$('#studio-run'),$('#studio-output'),$('#studio-reset'),$('#studio-clear'),$('#cursor'));
+function openStudio(){
+  if(!studio.open)studio.showModal();
+  requestAnimationFrame(scratch.mount);
+}
+document.querySelectorAll('[data-studio]').forEach(button=>button.onclick=openStudio);
+$('#studio-close').onclick=()=>studio.close();
+$('#studio-copy').onclick=async event=>{
+  const button=event.currentTarget;
+  try{await navigator.clipboard.writeText(scratch.value());button.textContent='Copied';}
+  catch{button.textContent='Copy failed';}
+  setTimeout(()=>button.textContent='Copy',1600);
 };
+if(new URLSearchParams(location.search).get('editor')==='1')openStudio();
+
 function setupPractice(lesson){
-  stopPython();
-  $('#python').value=lesson.starter_code || 'print("Hello, Python!")';
-  if(editor) editor.setValue($('#python').value);
-  requestAnimationFrame(initEditor);
+  practice.load(lesson.starter_code || 'print("Hello, Python!")');
   $('#output').textContent='Output will appear here.';
   $('#quiz').hidden=!lesson.quiz_question;
   $('#question').textContent=lesson.quiz_question || '';
@@ -291,21 +353,18 @@ function setupPractice(lesson){
 }
 start();
 
-// The textarea remains usable if the syntax highlighting CDN is unavailable.
-let editor;
-function initEditor(){
-  if(!editor && window.CodeMirror){
-    editor=CodeMirror.fromTextArea($('#python'),{
-      mode:'python',theme:'pypath',lineNumbers:true,indentUnit:4,
-      ariaLabel:'Python editor',extraKeys:{'Ctrl-Enter':()=>$('#execute').click()}
-    });
+
+// Observe dynamically generated cards without hiding content when motion is reduced.
+if(!reduced.matches && 'IntersectionObserver' in window){
+  const reveal=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      entry.target.classList.add('arrive');
+      reveal.unobserve(entry.target);
+    }
+  });
+  for(const list of [$('#phases'),$('#resources-list')]){
+    const watch=()=>Array.from(list.children).forEach(card=>reveal.observe(card));
+    new MutationObserver(watch).observe(list,{childList:true});
+    watch();
   }
-  editor?.refresh();
 }
-$('#reset-code').onclick=()=>{
-  stopPython();
-  const source=activeLesson.starter_code || 'print("Hello, Python!")';
-  if(editor)editor.setValue(source);
-  else $('#python').value=source;
-};
-$('#clear-output').onclick=()=>{$('#output').textContent='';};

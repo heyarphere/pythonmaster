@@ -125,3 +125,84 @@ legend {font-weight:600;overflow-wrap:anywhere}
  .mast nav {flex-wrap:wrap;gap:12px}
  .play .actions {gap:8px}
 }
+
+/* Translucent shells share a palette with the editor and the admin console. */
+:root {
+  --frost:rgba(255,255,255,.04);--rim:rgba(255,255,255,.12);
+  --pane:#1e1e1e;--source:#d4d4d4;--active:#ffffff09;--chrome:#252526;
+  --keyword:#c586c0;--function:#dcdcaa;--literal:#ce9178;--numeric:#b5cea8;--comment:#79a967;
+}
+:root[data-theme=light] {
+  --frost:rgba(255,255,255,.72);--rim:rgba(45,80,120,.16);
+  --pane:#fff;--source:#202020;--active:#0369a110;--chrome:#f3f4f6;
+  --keyword:#af00db;--function:#795e26;--literal:#a31515;--numeric:#098658;--comment:#008000;
+}
+body {isolation:isolate}
+body::before,body::after {
+  content:'';pointer-events:none;position:fixed;z-index:-1;width:58vw;height:58vw;
+  border-radius:50%;background:radial-gradient(closest-side,#0ea5e92b,transparent);
+  top:-23vw;left:-12vw;animation:drift 19s ease-in-out infinite alternate;
+}
+body::after {left:auto;top:auto;right:-18vw;bottom:-14vw;background:radial-gradient(closest-side,#10b98122,transparent);animation-delay:-8s}
+@keyframes drift {to{transform:translate(8vw,10vh) scale(1.12)}}
+.mast,.glass,.phase,.lesson-row,.split .play,dialog,.studio-launch,.terminal-output,.table-wrap {
+  background:var(--frost);border:1px solid var(--rim);box-shadow:0 10px 32px #02081812;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+}
+.mast {position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 77%,transparent);border-width:0 0 1px}
+html {scroll-padding-top:100px}
+dialog {background:color-mix(in srgb,var(--solid) 92%,transparent)}
+dialog::backdrop {background:#03081799;backdrop-filter:blur(6px)}
+button,.filters button,.studio-launch,.resource,.phase,.lesson-row {transition:transform .22s,box-shadow .22s,border-color .22s,background-color .22s,color .22s}
+.studio-launch {border-radius:10px;padding:10px 15px;color:var(--cyan);font-weight:650;border-color:color-mix(in srgb,var(--cyan) 60%,transparent);background:linear-gradient(110deg,#38bdf81f,#10b98114);box-shadow:0 0 22px #38bdf81c;white-space:nowrap}
+.mast nav {gap:clamp(10px,1.6vw,24px)}
+@media(hover:hover){
+  :is(.phase,.resource,.lesson-row,.studio-launch,.flow-card):hover {
+    border-color:var(--cyan);box-shadow:-5px 6px 24px #38bdf819,6px 2px 24px #10b98118;
+    transform:translateY(-3px) scale(1.008)
+  }
+}
+@keyframes rise {from{opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}
+.arrive,dialog[open] {animation:rise .32s ease-out}
+.flow i:after {box-shadow:0 0 10px var(--cyan);animation:packet 2.1s linear infinite}
+.flow i:nth-child(4):after {animation-delay:.8s}
+body:has(dialog[open]) {overflow:hidden}
+#studio {padding:0;width:min(1140px,96vw);height:min(880px,90dvh);max-height:94dvh;color:var(--source);border-radius:14px}
+#studio[open] {display:grid;grid-template-rows:auto minmax(175px,1fr) auto minmax(80px,20%) auto}
+.studio-tools,.console-title,.studio-status {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--chrome);font:500 13px var(--mono)}
+.file-tab {margin-right:auto;background:var(--pane);padding:9px 16px;border-top:2px solid var(--cyan)}
+.studio-tools button {padding:8px 11px;border-radius:6px}
+.studio-tools button:not(.primary) {color:inherit;background:transparent;border:1px solid var(--rim)}
+.studio-tools button:hover {border-color:var(--cyan);transform:translateY(-1px)}
+#source-pane {min-width:0;min-height:0}
+#source-pane .CodeMirror,#scratch {height:100%;font:15px/1.65 var(--mono);border-radius:0}
+#studio .CodeMirror,.play .CodeMirror,#studio-output {color:var(--source);background:var(--pane)}
+#studio .CodeMirror-gutters,.play .CodeMirror-gutters {background:var(--pane);border-right:1px solid var(--rim)}
+.cm-s-pypath .CodeMirror-cursor {border-left:2px solid var(--source)}
+.cm-s-pypath .CodeMirror-activeline-background {background:var(--active)}
+.cm-s-pypath .CodeMirror-selected {background:#4285cf55!important}
+.cm-s-pypath .cm-keyword {color:var(--keyword)}
+.cm-s-pypath :is(.cm-builtin,.cm-def) {color:var(--function)}
+.cm-s-pypath .cm-string {color:var(--literal)}
+.cm-s-pypath .cm-comment {color:var(--comment)}
+body .cm-s-pypath .cm-number {color:var(--numeric)}
+.console-title {justify-content:space-between}
+.console-title span {font-size:11px;color:var(--muted)}
+#studio-output {overflow:auto;margin:0;padding:14px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--mono)}
+.studio-status {background:#0067a8;color:white;gap:16px;font-size:12px;padding:6px 14px}
+#cursor {margin-left:auto}
+@media(max-width:990px){
+ .mast .navrow {flex-wrap:wrap;gap:8px;padding:9px 0}
+ .mast nav {order:3;width:100%;justify-content:space-between;flex-wrap:wrap}
+ html {scroll-padding-top:155px}
+}
+@media(max-width:600px){
+ .mast nav {justify-content:flex-start;gap:8px 14px}
+ .studio-tools,.studio-status {gap:5px;padding:7px;font-size:11px}
+ .studio-tools button,.file-tab {padding:7px}
+ .studio-tools .primary {font-size:12px}
+ .studio-status {justify-content:space-between}
+ #cursor {margin:0}
+ .studio-launch {padding:8px 11px}
+ .mast .brand {font-size:1.2rem}
+}

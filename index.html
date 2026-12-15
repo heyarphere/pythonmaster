@@ -4,18 +4,19 @@
 <meta name="description" content="A hands-on Python backend curriculum with guided projects, an interactive request lab, and a personal learning dashboard.">
 <title>PyPath — Python backend development</title><script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=hub1"><script type="module" src="app.js?v=hub1"></script>
+<link rel="stylesheet" href="style.css?v=studio4"><script type="module" src="app.js?v=studio4"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
 <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.js"></script></head><body>
+<script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.js"></script><script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">›_</b>PyPath</a>
-<nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="#resources">Resources</a><a href="#lab">Request lab</a><a href="PyPath.html?student=1">Study planner</a></nav>
+<nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="#resources">Resources</a><a href="#lab">Request lab</a><a href="PyPath.html?student=1">Study planner</a><button class="studio-launch" type="button" data-studio aria-haspopup="dialog">&#128187; Code Editor</button></nav>
 <div class="toolbar"><button class="theme" data-theme-switch aria-label="Change theme">☀</button><a class="small-action" id="account-link" href="#account">Student login</a></div></div></header>
 <main id="main">
 <section class="hero wrap"><div><p class="label"><i></i> Python backend development</p><h1>Build the backend.<br><em>Understand every layer.</em></h1>
 <p class="lead">Go from your first Python function to a deployed API. Study the concept, test it in code, then use it in a project of your own.</p>
-<div class="actions"><a class="primary" href="#roadmap">Explore the roadmap ↓</a><a class="secondary" href="lessons/login.html">Try a lesson ↗</a></div>
+<div class="actions"><a class="primary" href="#roadmap">Explore the roadmap ↓</a><button class="studio-launch" type="button" data-studio aria-haspopup="dialog">&#128187; Code Editor</button><a class="secondary" href="lessons/login.html">Try a lesson ↗</a></div>
 <p class="counts" id="overview-counts"></p></div>
 <section class="terminal glass" aria-label="Interactive FastAPI code example"><div class="terminal-title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>main.py</span><span>FastAPI</span></div>
 <pre class="editor"><code><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
@@ -62,5 +63,23 @@ app = <span class="fn">FastAPI</span>()
 <textarea id="python" aria-label="Python editor" rows="10" spellcheck="false"></textarea>
 <div class="actions"><button class="primary" id="execute">&#9654; Run Code</button><button class="secondary" id="clear-output">Clear Output</button></div>
 <pre id="output" role="status">Output will appear here.</pre></section></div></dialog>
+<!-- Standalone scratchpad keeps its own buffer while this tab is open. -->
+<dialog id="studio" aria-label="Python code editor">
+  <div class="studio-tools">
+    <strong class="file-tab">main.py</strong>
+    <button class="primary" id="studio-run" type="button">&#9654; Run Code</button>
+    <button id="studio-copy">Copy</button><button id="studio-reset">Reset</button>
+    <button id="studio-clear">Clear Output</button>
+    <button class="theme" data-theme-switch aria-label="Switch theme"></button>
+    <button id="studio-close">Close &times;</button>
+  </div>
+  <div id="source-pane"><textarea id="scratch" spellcheck="false" aria-label="main.py">def greet(name):
+    return f"Hello, {name}!"
+
+print(greet("PyPath"))</textarea></div>
+  <div class="console-title">Terminal <span>Ctrl / Cmd + Enter to run</span></div>
+  <pre id="studio-output" role="status">Ready to run main.py</pre>
+  <div class="studio-status"><span>Python 3 (Pyodide)</span><span>UTF-8</span><span>Spaces: 4</span><span id="cursor">Ln 1, Col 1</span></div>
+</dialog>
 <footer><div class="wrap navrow"><a class="brand" href="./">PyPath</a><a href="https://github.com/heyarphere/pythonmaster">GitHub ↗</a></div></footer>
 </body></html>

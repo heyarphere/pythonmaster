@@ -20,6 +20,7 @@ function lock(message) {
   clearTimeout(debounce);
   if (channel) db.removeChannel(channel);
   channel = null;
+  $('#student-filter').value='';
   clearResources();
   owner=null; entries=[]; draft=null; ++sessionEpoch; ++listEpoch;
   $('#admin-work').hidden=true; $('#edit').close(); editor.reset();
@@ -49,6 +50,14 @@ function renderItems() {
   if(!phases.length)list.append(node('p','Add your first phase to start the curriculum.'));
   $('#new-lesson').disabled=!phases.length;
 }
+// Retain the active search as new registrations arrive.
+function filterStudents(){
+  const query=$('#student-filter').value.trim().toLowerCase();
+  for(const row of $('#students').rows){
+    row.hidden=![row.cells[0],row.cells[1]].some(cell=>cell.textContent.toLowerCase().includes(query));
+  }
+}
+$('#student-filter').oninput=filterStudents;
 async function refresh() {
   if(!owner) return;
   const version=++listEpoch;
@@ -64,6 +73,7 @@ async function refresh() {
       return tr;
     });
     $('#students').replaceChildren(...rows);
+    filterStudents();
     entries=items;renderItems(); report('#admin-status','');
   } catch {if(version===listEpoch)report('#admin-status','Could not load the latest records. Use Refresh to retry.',true);}
 }
