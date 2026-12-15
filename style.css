@@ -377,3 +377,35 @@ body .studio-status {background:linear-gradient(95deg,#0356a3ef,#493babdf)}
 body .mast nav a {border-radius:999px}
 body .flow i {height:5px;border:none;background:linear-gradient(90deg,var(--soft),var(--cyan),var(--soft))}
 body .filters button[aria-pressed=true] {background:linear-gradient(120deg,var(--cyan),var(--tint));color:var(--accent-ink)}
+
+/* Supabase password recovery. All surfaces inherit the active glass palette. */
+body .auth-link {
+  display:block; border:0; background:transparent; color:var(--cyan);
+  padding:10px 2px; font-size:.9rem; font-weight:600; text-align:left;
+}
+body .auth-link:hover {text-decoration:underline;text-underline-offset:4px;box-shadow:none}
+#forgot-password {margin-left:auto}
+#recovery-dialog {width:min(460px,94vw);background:var(--sheen),var(--dense)}
+.recovery-panel .primary {width:100%;margin-top:18px;min-height:46px;gap:10px}
+.recovery-panel .status:empty {display:none}
+#recovery-dialog .recovery-eye {
+  position:absolute;inset:0 0 0 auto;display:grid;place-items:center;
+  width:52px;background:transparent;border:0;color:var(--cyan)
+}
+.recovery-eye svg>* {transform-origin:center;transition:opacity .18s, transform .22s var(--spring)}
+input[type=password]+.recovery-eye .eye-open,input[type=text]+.recovery-eye .eye-closed {
+  opacity:0;transform:scaleY(.05)
+}
+.recovery-success,#recovery-result.recovery-success {
+  padding:15px 18px;border:1px solid #10b98166;border-radius:20px;
+  background:#10b98119;box-shadow:var(--edge);color:var(--mark);font-weight:600;
+  -webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens)
+}
+.recovery-panel [aria-busy=true]::before {
+  content:"";width:14px;height:14px;border:2px solid currentColor;
+  border-right-color:transparent;border-radius:50%;animation:reset-spin .7s linear infinite
+}
+@keyframes reset-spin {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+  #reset-form:not([hidden]),#auth-form:not([hidden]),.recovery-success {animation:rise .26s ease-out}
+}

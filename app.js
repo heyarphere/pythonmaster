@@ -130,7 +130,8 @@ async function applySession(user) {
   const epoch = ++userEpoch;
   ++refreshEpoch; sessionUser = user; completed = new Set(); progressReady = false;
   $('#signed-in').hidden = !user;
-  $('#auth-form').hidden = !configured || !db || Boolean(user);
+  if (user) { ++resetRequest; resetForm.hidden = true; }
+  $('#auth-form').hidden = !configured || !db || Boolean(user) || !resetForm.hidden;
   $('#admin-link').hidden = true;
   $('#account-link').textContent = user ? 'My account' : 'Student login';
   $('#student-name').textContent = user?.user_metadata?.full_name || 'Student workspace';
@@ -158,6 +159,7 @@ window.addEventListener('pagehide', () => setPasswordVisible(false));
 $('#auth-modes').onclick = event => {
   const button = event.target.closest('button[data-mode]'); if (!button) return;
   mode = button.dataset.mode;
+  $('#forgot-password').hidden = mode !== 'login';
   setPasswordVisible(false);
   const signup = mode === 'signup', form = $('#auth-form');
   $('#auth-modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b === button)));
@@ -188,6 +190,203 @@ $('#logout').onclick = async () => {
   const {error} = await db.auth.signOut({scope:'local'});
   status('#auth-status',error ? error.message : 'Signed out on this device.',Boolean(error));
 };
+
+
+// Capture the recovery hint before Supabase consumes the URL fragment.
+// A fragment alone must never authorize an update to a pre-existing session.
+const recoveryURL = 'https://heyarphere.github.io/pythonmaster/index.html';
+const resetForm = $('#reset-form'), resetEmail = $('#reset-email'), login = $('#auth-form');
+const recoveryDialog = $('#recovery-dialog'), recoveryForm = $('#recovery-form');
+const recoveryResult = $('#recovery-result'), cancelRecovery = $('#cancel-recovery');
+const nextPassword = $('#new-password'), repeatedPassword = $('#confirm-password');
+const sendReset = $('#send-reset'), updatePassword = $('#update-password');
+let resetRequest = 0, recoveryUser = null;
+function busy(button, value, label) {
+  if (!button.dataset.idle) button.dataset.idle = button.textContent;
+  button.disabled = value;
+  button.setAttribute('aria-busy', String(value));
+  button.textContent = value ? label : button.dataset.idle;
+}
+function resetView(open) {
+  ++resetRequest;
+  resetForm.hidden = !open;
+  login.hidden = open || Boolean(sessionUser) || !db;
+  $('#reset-notice').hidden = true;
+  status('#reset-error'); status('#auth-status');
+  busy(sendReset,false);
+  resetEmail.disabled = false;
+  setPasswordVisible(false);
+  passwordField.value = '';
+  if (open) {
+    resetEmail.value = login.elements.email.value.trim();
+    resetEmail.focus();
+  } else if (!sessionUser) {
+    login.elements.email.value = resetEmail.value.trim();
+    login.elements.email.focus();
+  }
+}
+$('#forgot-password').onclick = () => {
+  if (mode === 'login' && !$('#auth-submit').disabled) resetView(true);
+};
+$('#back-login').onclick = () => resetView(false);
+
+function recoveryMessage(error, updating) {
+  if (error?.status === 429 || /rate_limit/.test(error?.code || ''))
+    return 'Too many attempts. Wait a few minutes before trying again.';
+  if (error?.code === 'same_password') return 'Choose a password different from your current one.';
+  if (error?.code === 'weak_password') return error.message || 'Choose a stronger password.';
+  if (/email_address_invalid|validation_failed/.test(error?.code || '') && !updating)
+    return 'Enter a valid email address.';
+  if (error?.status >= 500 && !updating) return 'Email delivery is unavailable. Please try again later or contact support.';
+  if (updating && error?.status === 422) return error.message || 'Choose a stronger password.';
+  return updating ? 'Could not update your password. Check your connection and try again.'
+    : 'Could not send the reset link. Check your connection or contact support.';
+}
+resetForm.onsubmit = async event => {
+  event.preventDefault();
+  if (sendReset.disabled || !resetForm.reportValidity()) return;
+  const request = ++resetRequest;
+  status('#reset-error');
+  busy(sendReset,true,'Sending…');
+  resetEmail.disabled = true;
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(resetEmail.value.trim(), {redirectTo:recoveryURL});
+    if (error) throw error;
+    if (request !== resetRequest) return;
+    $('#reset-notice').hidden = false;
+  } catch (error) {
+    if (request === resetRequest) status('#reset-error',recoveryMessage(error,false),true);
+  } finally {
+    if (request === resetRequest) {
+      busy(sendReset,false);
+      sendReset.disabled = !$('#reset-notice').hidden;
+      resetEmail.disabled = false;
+    }
+  }
+};
+resetEmail.oninput = () => {
+  $('#reset-notice').hidden = true;
+  sendReset.disabled = false;
+  status('#reset-error');
+};
+function concealRecovery() {
+  recoveryForm.reset();
+  for (const button of recoveryForm.querySelectorAll('.recovery-eye')) {
+    const field = document.getElementById(button.getAttribute('aria-controls'));
+    const name = field === nextPassword ? 'new password' : 'confirmation password';
+    function reveal(show) {
+      field.type = show ? 'text' : 'password';
+      button.setAttribute('aria-label',(show ? 'Conceal ' : 'Reveal ') + name);
+    }
+    reveal(false);
+    button.onclick = () => { reveal(field.type === 'password'); field.focus({preventScroll:true}); };
+  }
+}
+window.addEventListener('pagehide',concealRecovery);
+function showRecovery(user) {
+  recoveryUser = user?.id || null;
+  concealRecovery();
+  recoveryForm.hidden = !recoveryUser;
+  busy(updatePassword,false);
+  cancelRecovery.disabled = false;
+  cancelRecovery.textContent = recoveryUser ? 'Cancel and sign out' : 'Close';
+  recoveryResult.classList.remove('recovery-success');
+  status('#recovery-result', recoveryUser ? '' : 'This link is invalid or has expired. Request a new link from Sign in.', !recoveryUser);
+  if (!recoveryDialog.open) recoveryDialog.showModal();
+  if (recoveryUser) nextPassword.focus();
+}
+cancelRecovery.onclick = async () => {
+  if (updatePassword.disabled || cancelRecovery.disabled) return;
+  if (recoveryUser) {
+    cancelRecovery.disabled = true;
+    try {
+      const {data,error} = await db.auth.getSession();
+      if (error) throw error;
+      if (data.session?.user.id === recoveryUser) {
+        const result = await db.auth.signOut({scope:'local'});
+        if (result.error) throw result.error;
+      }
+    } catch {
+      status('#recovery-result','Could not sign out. Check your connection and retry.',true);
+      return;
+    } finally { cancelRecovery.disabled = false; }
+  }
+  recoveryUser = null;
+  concealRecovery();
+  recoveryDialog.close();
+  $('#account').scrollIntoView();
+};
+recoveryDialog.addEventListener('cancel', event => { event.preventDefault(); cancelRecovery.click(); });
+recoveryForm.onsubmit = async event => {
+  event.preventDefault();
+  if (!recoveryUser || updatePassword.disabled) return;
+  const userId = recoveryUser;
+  const password = nextPassword.value;
+  if (password.length < 6 || repeatedPassword.value.length < 6 || password !== repeatedPassword.value) {
+    status('#recovery-result','Both passwords must match and contain at least 6 characters.',true);
+    repeatedPassword.focus();
+    return;
+  }
+  busy(updatePassword,true,'Updating…');
+  cancelRecovery.disabled = true;
+  status('#recovery-result');
+  try {
+    const {data,error} = await db.auth.getUser();
+    if (error) throw error;
+    if (!data.user || data.user.id !== userId || recoveryUser !== userId) return showRecovery(null);
+    const result = await db.auth.updateUser({password});
+    if (result.error) throw result.error;
+    if (result.data.user?.id !== userId || recoveryUser !== userId) return showRecovery(null);
+    recoveryUser = null;
+    concealRecovery();
+    recoveryForm.hidden = true;
+    recoveryResult.classList.add('recovery-success');
+    status('#recovery-result','Password updated. You’re signed in!');
+    // Supabase already established the session when it verified the recovery link.
+    await sleep(1300);
+    recoveryDialog.close();
+    $('#account').scrollIntoView();
+  } catch (error) {
+    if ([401,403].includes(error?.status) || /session_not_found|bad_jwt|otp_expired/.test(error?.code || ''))
+      return showRecovery(null);
+    status('#recovery-result',recoveryMessage(error,true),true);
+  } finally {
+    busy(updatePassword,false);
+    cancelRecovery.disabled = false;
+  }
+};
+
+// Register before curriculum fetching. The SDK can emit PASSWORD_RECOVERY
+// before the regular course listener subscribes. Never await SDK calls here.
+function watchRecovery() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const isRecovery = hash.get('type') === 'recovery';
+  const failed = hash.get('error_code') === 'otp_expired' || (isRecovery && hash.has('error'));
+  let incoming = isRecovery ? hash.get('access_token') : null;
+  hash.delete('access_token'); hash.delete('refresh_token');
+  let processed = false;
+  getClient().then(client => {
+    db = client;
+    client.auth.onAuthStateChange((event,session) => {
+      if (recoveryUser && session?.user?.id !== recoveryUser && event !== 'INITIAL_SESSION') showRecovery(null);
+      if (processed || (!isRecovery && !failed)) return;
+      if (event !== 'PASSWORD_RECOVERY' && event !== 'INITIAL_SESSION') return;
+      processed = true;
+      const verified = !failed && session?.user &&
+        (event === 'PASSWORD_RECOVERY' || (incoming && incoming === session.access_token));
+      incoming = null;
+      if (isRecovery || failed) history.replaceState(null,'',location.pathname + '#account');
+      showRecovery(verified ? session.user : null);
+    });
+  }).catch(() => {
+    incoming = null;
+    if (isRecovery || failed) {
+      showRecovery(null);
+      status('#recovery-result','Cannot connect to Supabase. Check your connection and reload this link.',true);
+    }
+  });
+}
+watchRecovery();
 
 // The terminal checks the live database. The request lab steps through a worked example.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');

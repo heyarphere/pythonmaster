@@ -4,7 +4,7 @@
 <meta name="description" content="A hands-on Python backend curriculum with guided projects, an interactive request lab, and a personal learning dashboard.">
 <title>PyPath — Python backend development</title><script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=liquid1"><script type="module" src="app.js?v=studio4"></script>
+<link rel="stylesheet" href="style.css?v=recover1"><script type="module" src="app.js?v=recover1"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
 <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.js"></script><script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.js"></script>
@@ -54,11 +54,44 @@ app = <span class="fn">FastAPI</span>()
     </svg>
   </button>
 </div>
+<button id="forgot-password" type="button" class="auth-link">Forgot password?</button>
 <p class="fine">Your name, email and most recent sign-in appear in the platform owner’s student list.</p>
 <button class="primary" id="auth-submit" type="submit">Sign in</button></form>
+<!-- A separate form keeps sign-up and password validation independent. -->
+<form id="reset-form" class="recovery-panel" hidden>
+  <h3 tabindex="-1">Reset Password</h3>
+  <p class="fine">Enter your account email to get a one-time reset link.</p>
+  <label>Email<input type="email" id="reset-email" autocomplete="email" required maxlength="254"></label>
+  <button id="send-reset" class="primary" type="submit">Send Reset Link</button>
+  <p id="reset-notice" class="recovery-success" role="status" hidden>Check your inbox! We sent a password reset link to your email.</p>
+  <p id="reset-error" class="status" role="alert"></p>
+  <button type="button" class="auth-link" id="back-login">← Back to Sign in</button>
+</form>
 <div id="signed-in" hidden><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a class="inline" href="PyPath.html?student=1">My study planner</a> <a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>
 <p class="status" role="status" id="auth-status"></p></div></div></section>
-</main><dialog id="lesson-dialog"><div class="dialog-top"><small id="lesson-phase"></small><button type="button" class="theme" data-theme-switch aria-label="Switch theme"></button><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><div class="split"><article><h2 id="lesson-title"></h2><p id="lesson-body" class="prose"></p><figure id="diagram"></figure><div class="actions" id="reading"></div><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><fieldset id="quiz"><legend id="question"></legend><div id="options"></div><p id="feedback" role="status"></p></fieldset>
+</main>
+<dialog id="recovery-dialog" aria-labelledby="recovery-title">
+  <h2 id="recovery-title">Set New Password</h2>
+  <form id="recovery-form" class="recovery-panel">
+    <p class="fine" id="recovery-help">Use at least 6 characters. Choose a password you haven't used here before.</p>
+    <label class="password-label" for="new-password">New Password</label>
+<div class="password-field"><input id="new-password" type="password" minlength="6" required autocomplete="new-password" aria-describedby="recovery-help">
+<button type="button" class="recovery-eye" aria-controls="new-password" aria-label="Reveal new password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <g class="eye-open"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
+      <path class="eye-closed" d="M3 9Q12 19 21 9M5 11L2.5 14M9.5 13.6L9 17M14.5 13.6L15 17M19 11L21.5 14"/>
+    </svg></button></div>
+    <label class="password-label" for="confirm-password">Confirm New Password</label>
+<div class="password-field"><input id="confirm-password" type="password" minlength="6" required autocomplete="new-password" aria-describedby="recovery-help">
+<button type="button" class="recovery-eye" aria-controls="confirm-password" aria-label="Reveal confirm new password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <g class="eye-open"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
+      <path class="eye-closed" d="M3 9Q12 19 21 9M5 11L2.5 14M9.5 13.6L9 17M14.5 13.6L15 17M19 11L21.5 14"/>
+    </svg></button></div>
+    <button class="primary" id="update-password" type="submit">Update Password &amp; Sign In</button>
+  </form>
+  <p id="recovery-result" class="status" role="status" aria-live="polite"></p>
+  <button type="button" class="auth-link" id="cancel-recovery">Cancel and sign out</button>
+</dialog>
+<dialog id="lesson-dialog"><div class="dialog-top"><small id="lesson-phase"></small><button type="button" class="theme" data-theme-switch aria-label="Switch theme"></button><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><div class="split"><article><h2 id="lesson-title"></h2><p id="lesson-body" class="prose"></p><figure id="diagram"></figure><div class="actions" id="reading"></div><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><fieldset id="quiz"><legend id="question"></legend><div id="options"></div><p id="feedback" role="status"></p></fieldset>
 <button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p></article><section class="play"><div class="dialog-top"><strong>practice.py</strong><button class="secondary" id="reset-code">Reset Code</button></div>
 <textarea id="python" aria-label="Python editor" rows="10" spellcheck="false"></textarea>
 <div class="actions"><button class="primary" id="execute">&#9654; Run Code</button><button class="secondary" id="clear-output">Clear Output</button></div>
