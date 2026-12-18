@@ -1,3 +1,11 @@
+# Contributor guide
+
+- **Fixed** — Added root AGENTS.md with the Pages build order, generated files, grading dependencies, tests and contribution rules.
+- **Already OK** — The audit and course data agree on 74 lessons, including 14 Batch 1 assessments.
+- **Still open** — 40 lesson outlines remain, starting with Generators and yield.
+
+---
+
 # Batch 1 · 14 assessed lessons
 
 - **Fixed** — Expanded the first 14 remaining outlines in LESSON_AUDIT.md order, OpenAPI through Monolith vs microservices. Rebuilt static slugs, redirects, sitemap, roadmap and catalog. All 14 have objectives, concept, worked Python, pitfalls, Hinglish, related reading, a scenario and a code-reading question among five explained questions, and a unique exercise with three hints.

@@ -1,0 +1,45 @@
+# PyPath contributor guide
+
+PyPath teaches Python backend development at https://heyarphere.github.io/pythonmaster/. GitHub Pages serves static HTML, CSS and JavaScript. Supabase handles authentication, synced study data, grading and certificates. Read CHANGES.md and LESSON_AUDIT.md before editing.
+
+## Map and build
+
+- `index.html`, `app.js` and `style.css` are the course shell. `reader.js` enhances static lessons. `python-worker.js` runs Pyodide. `sw.js` caches the public course. `assets/` holds site media.
+- `PyPath.html` is the planner. `admin.html` and `profile.html` are the admin and public profile pages. `supabase/` holds SQL. `worker/` and `drizzle/` belong to the separate worker edition.
+
+Run `npm run build` from the root with Node, npm and Python. It runs these generators in order. Edit sources and commit regenerated outputs together.
+
+1. `scripts/stats.py` reads `scripts/repos.txt` and replaces `scripts/stats.json` with successful GitHub API results. To reuse cached stats, skip this step and run the next two commands.
+2. `python scripts/course.py` reads `course.json`, writes `lessons/<slug>.html`, `learn-<uuid>.html` redirects and an initial `sitemap.xml`. It calls `scripts/roadmap.py`, which replaces the phases block in `index.html`.
+3. `python scripts/catalog.py` uses course data, both library JSON files, repo stats and the repo/project lists in `scripts/`. It generates guides in `repos/` and `resources/`, `projects/index.html`, the home resources block, the planner catalog and the final sitemap.
+
+## Lessons and grading
+
+LESSON_AUDIT.md records 74 lessons across 8 phases. The first 20 were expanded earlier. Batch 1 expanded rows 21–34. **40 outlines remain**, starting with Generators and yield.
+
+Preserve UUIDs and slugs. Batch 1 uses the versioned `course.json` assessment, five explained questions, a unique `solve(n)` exercise, a sample and three hints. Keep question order and zero-based keys aligned with the server. The other 60 lessons use single questions and phase exercises from `challenges.js`.
+
+- `supabase/assessed-awards.sql` separates reading marks from assessed passes. Only server-recorded passes in `pypath_awards` earn certificate credit.
+- `supabase/batch1.sql` wraps `pypath_grade`. A quiz needs 4/5 or the exercise must pass every case. Signed-in clients receive inputs via `pypath_inputs`. Seed `pypath_private.batch1` separately with lesson UUID, keys, ordered inputs and expected outputs. Private fixtures are absent from Git. For future batches update SQL routing, private rubrics and tests together.
+
+## Checks
+
+Run `npm run check:links` and `node scripts/check-student.mjs`. Browser tests require Python Playwright and Chrome. Start `python -m http.server 8791 --bind 127.0.0.1` from the root and run the following in another terminal.
+
+```sh
+python scripts/test_auth.py
+python scripts/test_pages.py
+python scripts/test_deploy.py
+python scripts/test_batch_examples.py
+```
+
+Auth uses a mock SDK. The deploy test serves two local releases itself. If the CDN is unavailable, set `PYODIDE_DIR` to the unpacked `pyodide@0.27.7` package directory for the batch example test.
+
+Run `psql -f scripts/test_awards.sql` against a **disposable, seeded post-Batch-1 Supabase database** with fixture privileges. The test rolls back its transaction.
+
+## Rules
+
+- Never put secrets, `service_role` keys or hidden expected outputs in client code. Use only public configuration.
+- Keep the site lightweight. Avoid heavy frameworks and respect `prefers-reduced-motion`.
+- Primary lesson links stay on-site in the same tab. External references belong only in Optional further learning with `target="_blank"` and `rel="noopener noreferrer"`.
+- Make one commit per task. Update CHANGES.md with **Fixed**, **Already OK** and **Still open**. Update LESSON_AUDIT.md when lesson coverage changes.
