@@ -1,3 +1,40 @@
+# PyPath learning update · 18 December 2026
+
+Compared with d59684f. Earlier release notes follow below.
+
+1. **Fixed** — Signup and reset now require at least eight characters and state the rule. **Already OK** — The live Supabase Email provider shows a minimum of 8, no complexity preset selected, secure password change enabled, current password required for updates and leaked-password checks off. No settings changed. **Still open** — Verify delivery and recovery with a real mailbox. The browser tests simulate Auth.
+2. **Fixed** — [Lesson audit](LESSON_AUDIT.md) covers 74 lessons. Expanded the 20 shortest with worked examples, exercises and Hinglish summaries alongside their quizzes. Confirmed the 20 stored original body hashes match the upgrade conditions. **Still open** — 54 short outlines remain for future writing.
+3. **Fixed** — Applied [learning-events.sql](supabase/learning-events.sql). Notes, review schedule, bookmarks and project checkboxes use account-scoped, immutable events. Union by UUID, then latest timestamp and UUID per field. Concurrent edits to one note select a winner rather than combining sentences. Local queue retries on focus, reconnection and every minute. Guest work stays local. **Still open** — Test two real signed-in devices and plan server history compaction for large accounts.
+4. **Fixed** — scripts/catalog.py feeds the same 12 projects to the planner and projects page. Mapped old planner IDs to project slug keys, retaining original records and links. Check legacy progress on an existing account.
+5. **Already OK** — Live public schema inventory below. No service_role or sb_secret_ credentials found in browser code. **Fixed** — Migration restricts anonymous grants and adds owner-only event policies.
+6. **Fixed** — Roadmap line and certificate celebration join the existing reveal, XP fill, hover and lesson effects. Reduced motion suppresses animations.
+7. **Already OK** — Verify a certificate sends the holder and UUID to pypath_verify. Only server-issued records count. **Fixed** — Clarified that completion records student-reported progress, not independently assessed skill. A rolled-back test created a temporary learner, recorded 74 completions and claimed c07bcfe9-8b44-4d03-a41a-d317dd5077eb. The live RPC matched PyPath Test and rejected a different name. The ID was removed by rollback. **Still open** — Repeat through the public form with a permanent consenting learner's award.
+8. **Fixed** — Home navigation and study headings share the lesson Hinglish preference. English remains default. **Already OK** — profile.html?id=UUID calls pypath_profile for opt-in certificate sharing. **Still open** — Other interface text remains English and lessons without custom summaries use phase guidance.
+9. **Fixed** — npm run check:links passed 74 anchors. Static and browser checks covered 240 documents, 74 starter programs, 360px layout, offline lessons, mock API and synthetic auth. scripts/test_deploy.py serves two local releases under /pythonmaster/, awaits controller change, checks old cache removal and opens the refreshed shell and a deep link offline.
+
+## Supabase public tables
+
+RLS enabled on all seven. Anonymous SELECT grants checked after migration. Public verification and opt-in profile functions are separate from direct table access.
+
+|Table|Anonymous reads|Policies|
+|---|---|---|
+|lessons|Yes|curriculum_read for everyone, curriculum_insert, curriculum_update and curriculum_delete for admins|
+|resources|Yes|hub_read for everyone, hub_write for admins|
+|profiles|No|profiles_read for owner or admin|
+|user_progress|No|progress_read, progress_mark and progress_unmark for owner|
+|study_fields|No|pypath_private_study for owner, all operations|
+|pypath_awards|No|No row policies. Use controlled RPCs|
+|learning_events|No|read_own and append_own for owner, no update or delete|
+
+## Retest
+
+- Try seven and eight characters in recovery. Complete a fresh email reset.
+- Open two sessions, change different notes and milestones offline, reconnect and compare. Switch accounts to check isolation.
+- Toggle Hinglish and reduced motion, reload a lesson and check a shared and private award.
+- Serve this directory on port 8791. Run npm run check:links, node scripts/check-student.mjs and Python scripts/test_auth.py, scripts/test_pages.py and scripts/test_deploy.py with Chrome and Playwright.
+
+---
+
 # PyPath release checks
 
 Baseline 5a6e83b. Eleven numbered commits correspond to the eleven requested items. A separate deployment follow-up addressed a mismatched cached HTML shell found on GitHub Pages after the eleven item commits. The previous AUDIT.md describes the earlier release.

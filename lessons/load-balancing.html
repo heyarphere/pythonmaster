@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Load balancing · PyPath</title><meta name="description" content="A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health.">
+<title>Load balancing · PyPath</title><meta name="description" content="A busy shop opens a second checkout. A balancer similarly chooses one healthy server per request. Round robin rotates without measuring job size, so equal request counts can still produce unequal work.">
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/load-balancing.html"><meta property="og:title" content="Load balancing · PyPath">
-<meta name="twitter:title" content="Load balancing · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health."><meta property="og:type" content="article">
+<meta name="twitter:title" content="Load balancing · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A busy shop opens a second checkout. A balancer similarly chooses one healthy server per request. Round robin rotates without measuring job size, so equal request counts can still produce unequal work."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A busy shop opens a second checkout. A balancer similarly chooses one healthy server per request. Round robin rotates without measuring job size, so equal request counts can still produce unequal work."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/load-balancing.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Testing &amp; System Design</a><h1>Load balancing</h1>
-<p>A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health.</p><pre>servers = [&#x27;A&#x27;,&#x27;B&#x27;]
+<p>A busy shop opens a second checkout. A balancer similarly chooses one healthy server per request. Round robin rotates without measuring job size, so equal request counts can still produce unequal work.
+
+Worked example
+The remainder after division by two alternates between zero and one. Five requests visit A, B, A, B, A. Server A receives the extra turn.</p><pre>servers = [&#x27;A&#x27;,&#x27;B&#x27;]
 for i in range(5):
-    print(servers[i % len(servers)])</pre><p></p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+    print(servers[i % len(servers)])</pre><p>Add C and predict the seventh destination. Remove B and repeat.</p>
+<details><summary>Quiz · What distributes traffic?</summary><p>Load balancer</p></details><details><summary>Hinglish</summary>Har request ko agli healthy machine milti hai. Barabar requests ka matlab barabar load nahi.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

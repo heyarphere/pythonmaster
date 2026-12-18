@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tables and keys · PyPath</title><meta name="description" content="Each row represents one record. A primary key identifies it uniquely. Foreign keys prevent references to records that do not exist.">
+<title>Tables and keys · PyPath</title><meta name="description" content="A table groups records with the same fields. A primary key identifies one row even when two people share a name. A foreign key connects another table to that identity and can prevent dangling references.">
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/tables-and-keys.html"><meta property="og:title" content="Tables and keys · PyPath">
-<meta name="twitter:title" content="Tables and keys · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Each row represents one record. A primary key identifies it uniquely. Foreign keys prevent references to records that do not exist."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="Each row represents one record. A primary key identifies it uniquely. Foreign keys prevent references to records that do not exist."><meta property="og:type" content="article">
+<meta name="twitter:title" content="Tables and keys · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A table groups records with the same fields. A primary key identifies one row even when two people share a name. A foreign key connects another table to that identity and can prevent dangling references."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A table groups records with the same fields. A primary key identifies one row even when two people share a name. A foreign key connects another table to that identity and can prevent dangling references."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/tables-and-keys.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Databases &amp; ORM</a><h1>Tables and keys</h1>
-<p>Each row represents one record. A primary key identifies it uniquely. Foreign keys prevent references to records that do not exist.</p><pre>print({1:&#x27;Ada&#x27;,2:&#x27;Sam&#x27;})</pre><p>Insert a user and one task. Predict the result of a task with a missing owner ID.</p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://www.postgresql.org/docs/current/tutorial-sql.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+<p>A table groups records with the same fields. A primary key identifies one row even when two people share a name. A foreign key connects another table to that identity and can prevent dangling references.
+
+Worked example
+The dictionary models a users table. Looking up owner 2 returns Sam. The order stores an ID so a name change does not require rewriting orders.</p><pre>users={1:&#x27;Ada&#x27;,2:&#x27;Sam&#x27;}
+order={&#x27;owner&#x27;:2}
+print(users[order[&#x27;owner&#x27;]])</pre><p>Rename Sam and look up the same order. Handle an unknown owner without crashing.</p>
+<details><summary>Quiz · What uniquely identifies a row?</summary><p>Primary key</p></details><details><summary>Hinglish</summary>Naam badal sakta hai. ID se order ka sahi owner milta hai.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://www.postgresql.org/docs/current/tutorial-sql.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

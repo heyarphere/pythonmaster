@@ -379,7 +379,48 @@ const first=()=>topicKeys.findIndex(k=>!S.done[k])
 const phaseNum=()=>first()<0?7:Math.floor(first()/6)
 const complete=keys=>keys.filter(k=>S.done[k]).length
 const phaseCount=i=>complete(topicKeys.slice(i*6,i*6+6))
-const projectCount=i=>complete(P[i].project[2].map((_,j)=>`p${i}-${j}`))
+const builds=/*catalog*/[["expense-tracker-cli", "Expense tracker CLI", "Build a terminal ledger that records amounts in cents and groups them by category.", ["Parse add and list commands", "Save each purchase to JSON and reload it", "Calculate per-category totals for a date range"]], ["http-inspector", "HTTP inspector", "Show how a request changes between the client and server.", ["Prepare a URL with query parameters", "Display status and content type without secrets", "Handle timeout and non-JSON responses"]], ["library-api", "Library API", "Create a small HTTP API that tracks available books.", ["Model a book with a title and ISBN", "Implement create, list and get routes", "Document errors and add a pagination limit"]], ["task-board", "Task board", "Build a board for organizing work across teams.", ["Model teams and tasks", "Add a team-scoped list and edit form", "Validate transitions between open and done"]], ["order-database", "Order database", "Store purchases and stock with an atomic checkout.", ["Create products and order lines", "Deduct stock and insert the order in one transaction", "Write a grouped sales report"]], ["migration-workshop", "Migration workshop", "Evolve a populated database without losing customer records.", ["Seed customers on an initial revision", "Add a nullable region and backfill old rows", "Enforce a constraint and rehearse rollback on a copy"]], ["private-notes-api", "Private notes API", "Protect personal notes with an authenticated user boundary.", ["Integrate a trusted test identity provider", "Validate tokens and filter every query by owner", "Exercise expired tokens and cross-account requests"]], ["cache-backed-product-search", "Cache-backed product search", "Speed up repeated product lookups without returning stale prices.", ["Record database query counts", "Cache each product by ID with expiry", "Invalidate on update and handle an unavailable cache"]], ["background-report-service", "Background report service", "Generate CSV exports outside the HTTP request lifecycle.", ["Accept a request and return a job ID", "Move report work into a queued task", "Add job status and retry handling"]], ["live-status-board", "Live status board", "Broadcast service changes to multiple connected clients.", ["Send an initial state on connection", "Broadcast each status change", "Remove disconnected clients and reconnect"]], ["api-release-pipeline", "API release pipeline", "Build a repeatable release check for the library API.", ["Write endpoint tests with isolated fixtures", "Run tests in GitHub Actions on pull requests", "Build a container and check its health endpoint"]], ["monitored-backend-capstone", "Monitored backend capstone", "Combine database, API and worker into a traceable order service.", ["Draw service boundaries and agree an order contract", "Pass a request ID from API to worker", "Record latency and rehearse a worker outage"]]]/*endcatalog*/
+// Preserve numeric identifiers on old tasks. Map them to the nearest current brief.
+const legacy=[1,0,2,3,4,6,10,11]
+const milestone=(i,j)=>builds[i][0]+'-'+j
+const projectCount=i=>complete(builds[i][3].map((_,j)=>milestone(i,j)))
+let projectSync,projectOwner='guest'
+function connectProjects(owner){
+ projectOwner=owner||'guest'
+ const prefix='pypath.project.'+(owner?owner+'.':'')
+ const migrated=[]
+ builds.forEach(([id],i)=>{
+   const old=legacy.indexOf(i)
+   if(old>=0&&S.links[old]&&!S.links[id])S.links[id]=S.links[old]
+   for(let j=0;j<3;j++){
+     const key=milestone(i,j),local=localStorage.getItem(prefix+key)
+     if(local!==null)S.done[key]=local==='1'
+     else if(old>=0&&S.done['p'+old+'-'+j]){
+       S.done[key]=true;localStorage.setItem(prefix+key,'1');migrated.push(key)
+     }
+   }
+ })
+ if(owner)import('./sync.js').then(({channel})=>{
+   projectSync=channel(client,owner,events=>{
+     if(!S)return
+     let updated=false
+     for(const e of events)if(e.item.startsWith('project/')){
+       const key=e.item.slice(8)
+       if(!builds.some(([id])=>[0,1,2].some(n=>key===id+'-'+n)))continue
+       if(S.done[key]!==e.value)updated=true
+       S.done[key]=e.value;localStorage.setItem(prefix+key,e.value?'1':'0')
+     }
+     if(updated&&!dialog.open)render()
+   })
+   migrated.forEach(k=>projectSync.put('project/'+k,true,1))
+ })
+}
+window.addEventListener('storage',e=>{
+ const prefix='pypath.project.'+(projectOwner==='guest'?'':projectOwner+'.')
+ if(S&&e.key?.startsWith(prefix)&&!e.key.slice(prefix.length).includes('.')){
+   S.done[e.key.slice(prefix.length)]=e.newValue==='1';render()
+ }
+})
 
 const colors=['blue','purple','green','orange','blue','purple','green','orange']
 const hosted = location.protocol === 'https:' || (['127.0.0.1','localhost'].includes(location.hostname) && new URLSearchParams(location.search).has('student'));
@@ -415,7 +456,7 @@ async function prepareStudent(){
     studentSession=store;
     showProfile(String(user.user_metadata?.full_name || user.email));
     $('#planner-storage').textContent='Synced with PyPath';
-    openPlan(snapshot.data);
+    openPlan(snapshot.data,user.id);
     if(new URLSearchParams(location.search).get('import')==='1'){
       history.replaceState(null,'','?student=1#planner');
       if(!confirm('Copy guest planner entries and lesson completions from this device into your account? Check this is your data. Existing student entries are kept.'))return;
@@ -491,7 +532,7 @@ function suggestions(d){
  const actions=[
  [p.topics[j][0],`lesson:${i}:${j}`,'Lesson'],
  j===0?[p.exercise[0],`exercise:${i}`,'Practice']:[`Try it • ${p.topics[j][0]}`,`lesson:${i}:${j}`,'Practice'],
- j===0||j===5?[`${i===0?'Python basics':p.title} quiz`,`quiz:${i}`,'Quiz']:j%2?[p.project[0],`project:${i}`,'Project']:['Write a short summary',`note:new:${i}:${j}`,'Notes']]
+ j===0||j===5?[`${i===0?'Python basics':p.title} quiz`,`quiz:${i}`,'Quiz']:j%2?[builds[legacy[i]][1],`project:${i}`,'Project']:['Write a short summary',`note:new:${i}:${j}`,'Notes']]
  const a=Math.ceil(mins*.5),b=Math.min(mins-a,Math.ceil(mins/3));
  return actions.map(([title,act,kind],q)=>({title,act,kind,id:`auto-${d}-${q}`,m:[a,b,mins-a-b][q],done:false})).filter(x=>x.m>0)
 }
@@ -523,8 +564,8 @@ async function save(){
 window.addEventListener('online',()=>{if(dirty)save()})
 window.addEventListener('beforeunload',e=>{if(dirty||writing){e.preventDefault();e.returnValue=true}})
 function changed(msg){editNumber++;save();render();if(msg)toast(msg)}
-function openPlan(state) {
-  S = state || initial();
+function openPlan(state,owner) {
+  S = state || initial();connectProjects(owner);
   phaseOpen = phaseNum();
   saveError = '';
   syncbar();
@@ -555,12 +596,12 @@ function streak(){
  return n
 }
 function stats(){
- const n=streak(),total=calc(S.logs),count=P.filter((p,i)=>projectCount(i)===4).length
+ const n=streak(),total=calc(S.logs),count=builds.filter((p,i)=>projectCount(i)===3).length
  return `<section class="stats">${[
  ['Overall progress',pct(complete(topicKeys),48)+'%','target','blue','go:roadmap'],
  ['Study time',duration(total),'clock','purple','history'],
  ['Day streak',n+(n===1?' day':' days'),'flame','orange','history'],
- ['Projects done',count+' <small>/ 8</small>','folder','green','go:projects']
+ ['Projects done',count+' <small>/ 12</small>','folder','green','go:projects']
  ].map(([name,val,icon,color,cmd])=>`<button class="card stat" data-act="${cmd}"><span class="art ${color}">${ic(icon,24)}</span><span><span class="muted">${name}</span><strong>${val}</strong></span></button>`).join('')}</section>`
 }
 function dashboard(){
@@ -635,11 +676,11 @@ function tile(i,title,content,action,icon){
  return `<section class="card pad tile"><div class="flex"><span class="art ${colors[i]}">${ic(icon||p.icon,22)}</span><small>Phase ${i+1} · ${p.title}</small></div><h2>${esc(title)}</h2>${content}<div class="flex wrap">${action}</div></section>`
 }
 function projects(){
- return cards(P.map((p,i)=>tile(i,p.project[0],`<p>${p.project[1]}</p>${meter(projectCount(i)*25)}`,btn(`project:${i}`,'Open project','light')+badge(`${projectCount(i)} / 4 steps`,projectCount(i)===4?'green':'blue'),'folder')).join(''))
+ return cards(builds.map(([id,title,desc],i)=>`<section class="card pad"><h2>${esc(title)}</h2><p>${esc(desc)}</p>${meter(projectCount(i)*100/3)}${btn('build:'+i,'Open project','light')} <a class="link" href="projects/#${id}">Rubric & reference</a></section>`).join(''))
 }
 function project(i){
- const [name,desc,steps]=P[i].project
- modal(name,`<p>${desc}</p>${steps.map((t,j)=>row(`p${i}-${j}`,t)).join('')}`+form('repo:'+i,field('Project or GitHub URL',input('url',S.links[i]||'','type="url" pattern="https?://.+" placeholder="https://github.com/…" maxlength="500"'))+(/^https?:\/\//.test(S.links[i])?`<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(S.links[i])}">Visit project</a>`:''),'Save link'))
+ const [id,name,desc,steps]=builds[i]
+ modal(name,`<p>${desc}</p>${steps.map((t,j)=>row(milestone(i,j),t)).join('')}`+form('repo:'+i,field('Project or GitHub URL',input('url',S.links[builds[i][0]]||'','type="url" pattern="https?://.+" placeholder="https://github.com/…" maxlength="500"'))+(/^https?:\/\//.test(S.links[builds[i][0]])?`<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(S.links[builds[i][0]])}">Visit project</a>`:''),'Save link'))
 }
 function notes(){
  return `<div class="between wrap"><input class="search" type="search" id="search" placeholder="Search your notes" aria-label="Search notes">${btn('note:new','New note','primary','plus')}</div>`+(!S.notes.length?`<section class="card pad empty"><span class="art blue">${ic('note',26)}</span><h2>Your notebook</h2><p>Summarize a concept in your own words or save a code example.</p>${btn('note:new','Write your first note','light')}</section>`:cards(S.notes.map(n=>`<button class="card pad noteTile" data-act="note:${n.id}"><small>${esc(P[n.i]?.title||'General')} · ${fmt(n.date)}</small><h2>${esc(n.title)}</h2><p>${esc(n.text)}</p></button>`).join(''))+`<p id="noResults" hidden>No matching notes.</p>`)
@@ -724,6 +765,10 @@ document.addEventListener('click',e=>{
  case 'finish':{
  let key=`t${i}-${j}`,on=!S.done[key]
  S.done[key]=on
+ if(builds.some(([id])=>key.startsWith(id+'-'))){
+   localStorage.setItem('pypath.project.'+(projectOwner==='guest'?'':projectOwner+'.')+key,on?'1':'0')
+   projectSync?.put('project/'+key,on)
+ }
  for(const t of tasks(today))if(t.act===`lesson:${i}:${j}`&&t.kind==='Lesson')t.done=on
  phaseOpen=i;dialog.close();changed(on?'Topic completed':'Topic reopened');break}
  case 'chart':chartDay=i?shift(chartDay,i):today;render();break
@@ -739,7 +784,8 @@ document.addEventListener('click',e=>{
  changed('Updated suggested tasks');break}
  case 'log':editLog(a,b);break
  case 'history':historyModal();break
- case 'project':project(i);break
+ case 'project':project(legacy[i]);break
+ case 'build':project(i);break
  case 'exercise':exercise(i);break
  case 'quiz':runQuiz(i);break
  case 'review':review(S.attempts[i]);break
@@ -763,6 +809,10 @@ document.addEventListener('change',e=>{
  const [,d,q]=key.split(':');freeze(d)[q].done=on
  }else{
  S.done[key]=on
+ if(builds.some(([id])=>key.startsWith(id+'-'))){
+   localStorage.setItem('pypath.project.'+(projectOwner==='guest'?'':projectOwner+'.')+key,on?'1':'0')
+   projectSync?.put('project/'+key,on)
+ }
  if(key.startsWith('t')){
  const [i,j]=key.slice(1).split('-')
  for(const t of tasks(today))if(t.kind==='Lesson'&&t.act===`lesson:${i}:${j}`)t.done=on
@@ -813,7 +863,7 @@ document.addEventListener('submit',e=>{
  if(calc(dayLogs(l.date).filter(x=>x.id!==l.id))+l.m>1440){let x=f.elements.namedItem('m');x.setCustomValidity('Total time for a day cannot exceed 24 hours.');x.reportValidity();return}
  S.logs=S.logs.filter(x=>x.id!==a);S.logs.push(l)
  }
- if(cmd==='repo')S.links[i]=v.url.trim()
+ if(cmd==='repo')S.links[builds[i][0]]=v.url.trim()
  if(cmd==='exercise')S.answers[i]=v.text
  if(cmd==='note'){
  S.notes=S.notes.filter(x=>x.id!==a)

@@ -1,3 +1,4 @@
+import {channel} from './sync.js';
 import './labs.js';
 import './guide.js';
 import {challenges} from './challenges.js';
@@ -29,8 +30,8 @@ const sorted = (a,b) => a.position - b.position || a.id.localeCompare(b.id);
 
 
 // The snapshot contains public learning material only. Live edits win by ID.
-const baseline = await fetch('./course.json?v=course4').then(r=>r.json()).catch(()=>[]);
-const library=await fetch('./library.json?v=course4').then(r=>r.json()).catch(()=>[]);
+const baseline = await fetch('./course.json?v=course5').then(r=>r.json()).catch(()=>[]);
+const library=await fetch('./library.json?v=course5').then(r=>r.json()).catch(()=>[]);
 function resourceLink(item){
   const link=make('a',item.title+' →','inline');
   link.href=item.slug?'resources/'+item.slug+'.html':'resources/detail.html?id='+encodeURIComponent(item.id);
@@ -43,6 +44,9 @@ function mergeLessons(rows) {
   for (const row of rows) {
     const original = map.get(row.id);
     const merged = {...original,...row};
+    if(original?.originalBody && row.body===original.originalBody){
+      for(const key of ['body','practice','starter_code','hinglish'])merged[key]=original[key];
+    }
     for(const key of ['starter_code','diagram_mermaid','easy_explanation','body'])
       if(!merged[key] && original?.[key]) merged[key]=original[key];
     map.set(row.id,merged);
@@ -84,9 +88,10 @@ function remember(key,data){localStorage.setItem(localKey(key),JSON.stringify(da
 function dateKey(d){return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');}
 function recordStudy(){
   const dates=new Set(cached('days',[]));
-  dates.add(dateKey(new Date()));remember('days',[...dates]);
+  dates.add(dateKey(new Date()));remember('days',[...dates]);celebrate(viewer.open?viewer:document.body);
+}
+function celebrate(host){
   if(!reduced.matches){
-    const host=viewer.open?viewer:document.body;
     for(let i=0;i<18;i++){
       const bit=make('i',undefined,'celebrate');host.append(bit);
       bit.style.left=(20+Math.random()*60)+'%';
@@ -130,7 +135,7 @@ $('#claim').onclick=async()=>{
     $('#issue').textContent=award?'Awarded on '+award.issued:'Complete the roadmap to unlock your dated certificate.';
     $('#serial').textContent=award?'Verification ID · '+award.id+' · heyarphere.github.io/pythonmaster/#account':'Sample certificate';
     $('#print-award').hidden=!award;
-    $('#award').showModal();
+    $('#award').showModal();if(award)celebrate($('#award'));
   }catch{status('#claim-status','Could not confirm completion. Check your profile name and refresh your progress.',true)}
   finally{button.disabled=false}
 };
@@ -171,6 +176,7 @@ function renderCatalog() {
     if(term && !whole && !children.length) continue;
     const card = make('details', undefined, 'phase');
     card.dataset.id = phase.id;
+    card.style.setProperty('--done',100*children.filter(x=>completed.has(x.id)).length/Math.max(1,children.length)+'%');
     card.open = Boolean(term) || opened.has(phase.id);
     const summary = make('summary');
     const heading = make('span');
@@ -237,7 +243,7 @@ function openLesson(lesson) {
   language(localStorage.getItem('pypath.hi')==='1');
   $('#language').onclick=()=>{
     const on=$('#bilingual').hidden;
-    localStorage.setItem('pypath.hi',on?'1':'0');language(on);
+    localStorage.setItem('pypath.hi',on?'1':'0');language(on);uiLang(on);
   };
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
@@ -309,6 +315,32 @@ async function refreshCloud() {
     status('#course-status','Could not refresh the database. Showing the last loaded curriculum. Reopen this tab to retry.',true);
   }
 }
+let notebookSync;
+function attachNotebook(user){
+  notebookSync?.close();notebookSync=null;
+  if(!user)return;
+  const original=cached('shelf',{});
+  notebookSync=channel(db,user.id,events=>{
+    const data=cached('shelf',{});
+    for(const {item,value} of events){
+      const [category,id,field]=item.split('/');
+      if(category!=='lesson'||!/^[-a-f0-9]{36}$/.test(id)||!['note','review','star'].includes(field))continue;
+      const entry=data[id]??={};
+      if(field==='review'){entry.due=value.due;entry.interval=value.interval;}
+      else entry[field]=value;
+    }
+    remember('shelf',data);shelf();
+    if(viewer.open&&activeLesson&&document.activeElement!==$('#memo'))notebook(activeLesson);
+  });
+  const flag=localKey('shelfImported');
+  if(!localStorage.getItem(flag)){
+    for(const [id,r] of Object.entries(original)){
+      if(r.note)notebookSync.put('lesson/'+id+'/note',r.note,1);
+      if(r.due)notebookSync.put('lesson/'+id+'/review',{due:r.due,interval:r.interval},1);
+    }
+    localStorage.setItem(flag,'1');
+  }
+}
 async function applySession(user) {
   const epoch = ++userEpoch;
   if(sessionUser?.id!==user?.id){
@@ -318,6 +350,7 @@ async function applySession(user) {
     $('#recipient').textContent=''; $('#serial').textContent='';
   }
   ++refreshEpoch; sessionUser = user; completed = new Set(); progressReady = false;
+  attachNotebook(user);
   $('#signed-in').hidden = !user;
   $('#share-tools').hidden=!user;
   $('#share-result').replaceChildren();
@@ -552,8 +585,8 @@ recoveryForm.onsubmit = async event => {
   if (!recoveryUser || updatePassword.disabled) return;
   const userId = recoveryUser;
   const password = nextPassword.value;
-  if (password.length < 6 || repeatedPassword.value.length < 6 || password !== repeatedPassword.value) {
-    status('#recovery-result','Both passwords must match and contain at least 6 characters.',true);
+  if (password.length < 8 || repeatedPassword.value.length < 8 || password !== repeatedPassword.value) {
+    status('#recovery-result','Both passwords must match and contain at least 8 characters.',true);
     repeatedPassword.focus();
     return;
   }
@@ -932,6 +965,8 @@ function notebook(item){
   const get=()=>cached('shelf',{})[id]||{};
   function change(patch){
     remember('shelf',{...cached('shelf',{}),[id]:{...get(),...patch}});
+    if('due' in patch)notebookSync?.put('lesson/'+id+'/review',patch);
+    else for(const [key,value] of Object.entries(patch))notebookSync?.put('lesson/'+id+'/'+key,value);
     shelf();label();
   }
   function label(){
@@ -968,6 +1003,7 @@ function shelf(){
       const btn=make('button',text,'secondary');
       btn.onclick=()=>{
         record.interval=days;record.due=Date.now()+days*86400000;
+        notebookSync?.put('lesson/'+item.id+'/review',{due:record.due,interval:days});
         remember('shelf',items);shelf();
       };
       card.append(btn);
@@ -1101,6 +1137,26 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();$('#search-all').click();
   }
 });
+const labels = new Map();
+function uiLang(on){
+  for(const [selector,label] of Object.entries({
+    '#ui-language':'English','#search-all':'Khojein · Ctrl K',
+    'nav a[href="#roadmap"]':'Padhai ka raasta','nav a[href="#resources"]':'Seekhne ke links',
+    '#roadmap h2':'Python se backend tak','#resources h2':'Seekhne ke saadhan',
+    '#review h2':'Phir se yaad karein','#account h2':'Aapka account',
+    '#guide h2':'Padhai mein madad','#resume':'Jahaan chhoda tha, wahaan se shuru karein'
+  })){
+    const el=document.querySelector(selector);
+    if(!el||el.children.length)continue;
+    if(!labels.has(el))labels.set(el,el.textContent);
+    el.textContent=on?label:labels.get(el);
+  }
+}
+$('#ui-language').onclick=()=>{
+  const on=localStorage.getItem('pypath.hi')!=='1';
+  localStorage.setItem('pypath.hi',on?'1':'0');uiLang(on);
+};
+uiLang(localStorage.getItem('pypath.hi')==='1');
 start();
 if(new URLSearchParams(location.search).get('search')==='1')$('#search-all').click();
 

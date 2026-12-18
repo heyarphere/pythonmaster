@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flask routing · PyPath</title><meta name="description" content="Flask is a small toolkit. A route decorator records which function answers each path. Here is a tiny version of that registration step.">
+<title>Flask routing · PyPath</title><meta name="description" content="A routing table maps request paths to handlers. A Flask decorator registers the function when Python loads the module. It runs the handler later when a matching request arrives. Registration and execution are different moments.">
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/flask-routing.html"><meta property="og:title" content="Flask routing · PyPath">
-<meta name="twitter:title" content="Flask routing · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Flask is a small toolkit. A route decorator records which function answers each path. Here is a tiny version of that registration step."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="Flask is a small toolkit. A route decorator records which function answers each path. Here is a tiny version of that registration step."><meta property="og:type" content="article">
+<meta name="twitter:title" content="Flask routing · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A routing table maps request paths to handlers. A Flask decorator registers the function when Python loads the module. It runs the handler later when a matching request arrives. Registration and execution are different moments."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A routing table maps request paths to handlers. A Flask decorator registers the function when Python loads the module. It runs the handler later when a matching request arrives. Registration and execution are different moments."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/flask-routing.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Python Backend Frameworks</a><h1>Flask routing</h1>
-<p>Flask is a small toolkit. A route decorator records which function answers each path. Here is a tiny version of that registration step.</p><pre>routes = {}
+<p>A routing table maps request paths to handlers. A Flask decorator registers the function when Python loads the module. It runs the handler later when a matching request arrives. Registration and execution are different moments.
+
+Worked example
+The toy decorator stores hello under /hello. Indexing the dictionary retrieves the function, and the final parentheses call it to produce Hi.</p><pre>routes = {}
 def route(path):
     def register(fn):
         routes[path] = fn
@@ -17,5 +20,5 @@ def route(path):
 @route(&#x27;/hello&#x27;)
 def hello(): return &#x27;Hi&#x27;
 
-print(routes[&#x27;/hello&#x27;]())</pre><p></p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://flask.palletsprojects.com/en/stable/quickstart/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+print(routes[&#x27;/hello&#x27;]())</pre><p>Register /bye and return a fallback for an unknown path.</p>
+<details><summary>Quiz · What maps a URL to a function?</summary><p>Route</p></details><details><summary>Hinglish</summary>Decorator pehle route register karta hai. Request aane par function chalta hai.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://flask.palletsprojects.com/en/stable/quickstart/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

@@ -6,10 +6,10 @@
   "position": 1,
   "level": "Intermediate",
   "title": "Identity and permissions",
-  "body": "Authentication establishes who is calling. Authorization checks whether that identity may act on a particular record. Always check ownership on the server.",
+  "body": "Authentication identifies the caller. Authorization checks whether that caller can act on this specific resource. A logged-in student can read their own draft without gaining permission to edit a classmate’s draft. Enforce this at the API boundary.\n\nWorked example\nThe example checks both a permission and ownership. The caller has edit rights but the draft belongs to another user, so the result is False.",
   "project": "",
-  "practice": "Explain why hiding an edit button cannot protect another user’s task.",
-  "starter_code": "print('edit' in {'read','edit'})",
+  "practice": "Test an owner without edit permission and an owner with it.",
+  "starter_code": "caller=1\nowner=2\nprint('edit' in {'read','edit'} and caller==owner)",
   "easy_explanation": "Think of a id check. verify identity, then check permissions.",
   "diagram_mermaid": "flowchart TD\nN0[\"ID check\"] --> N1[\"Verify identity\"] --> N2[\"Check permissions\"]",
   "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
@@ -20,8 +20,9 @@
    "Serialization"
   ],
   "correct_answer": "Authorization",
-  "hinglish": "Pehchaan verify karna aur edit ki permission dena alag checks hain.",
-  "slug": "identity-and-permissions"
+  "hinglish": "Login se pehchaan milti hai. Edit se pehle owner aur permission dono dekho.",
+  "slug": "identity-and-permissions",
+  "originalBody": "Authentication establishes who is calling. Authorization checks whether that identity may act on a particular record. Always check ownership on the server."
  },
  {
   "id": "030cc1a9-f7e9-40fd-bb20-401b5b036084",
@@ -102,9 +103,9 @@
   "position": 10,
   "level": "Advanced",
   "title": "Nginx reverse proxy",
-  "body": "Nginx is a front desk. It receives public HTTP traffic and forwards requests to internal app servers. Here a URL prefix chooses an upstream.",
+  "body": "A reverse proxy accepts a public request and chooses an internal destination. It can serve static files directly and forward API requests to Python. The upstream must be reachable from the proxy host.\n\nWorked example\nThe path starts with /api/ so this simplified routing rule selects backend. An image path such as /logo.png selects static instead.",
   "project": "",
-  "practice": "",
+  "practice": "Try /api without a trailing slash and adjust the rule without matching /apiary.",
   "starter_code": "path = '/api/books'\nprint('backend' if path.startswith('/api/') else 'static')",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Browser\"] --> N1[\"Nginx\"] --> N2[\"App server\"]",
@@ -116,8 +117,9 @@
    "Generator"
   ],
   "correct_answer": "Reverse proxy",
-  "hinglish": "Nginx request lekar sahi backend service tak pahunchata hai.",
-  "slug": "nginx-reverse-proxy"
+  "hinglish": "Nginx path dekh kar request Python server ko bhejta hai ya static file deta hai.",
+  "slug": "nginx-reverse-proxy",
+  "originalBody": "Nginx is a front desk. It receives public HTTP traffic and forwards requests to internal app servers. Here a URL prefix chooses an upstream."
  },
  {
   "id": "0c533e14-83c3-5604-aa35-c34f09124afb",
@@ -169,10 +171,10 @@
   "position": 5,
   "level": "Intermediate",
   "title": "Routers and dependencies",
-  "body": "An APIRouter groups endpoints. Depends asks FastAPI to supply a value, so shared logic such as reading pagination options can be tested separately.",
+  "body": "A router groups related endpoints under a common prefix. A dependency supplies something a handler needs, such as the authenticated user. Supplying that value separately makes the handler easier to test and avoids repeating setup logic.\n\nWorked example\nThe example passes a user provider to a handler. Calling the provider returns Ada, so the handler greets Ada. FastAPI can supply the same dependency through Depends.",
   "project": "",
-  "practice": "Add a second endpoint using the same dependency. Limit the maximum page size.",
-  "starter_code": "def current_user(): return 'Ada'\nprint(current_user())",
+  "practice": "Inject a second provider returning Sam without changing the handler body.",
+  "starter_code": "def greet(provider): return 'Hello '+provider()\nprint(greet(lambda:'Ada'))",
   "easy_explanation": "Think of a plug socket. resolve dependency, then call endpoint.",
   "diagram_mermaid": "flowchart TD\nN0[\"Plug socket\"] --> N1[\"Resolve dependency\"] --> N2[\"Call endpoint\"]",
   "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
@@ -183,8 +185,9 @@
    "Depends"
   ],
   "correct_answer": "Depends",
-  "hinglish": "Router related endpoints jodta hai. Dependency common kaam sambhalti hai.",
-  "slug": "routers-and-dependencies"
+  "hinglish": "Handler ko user dene wala function alag rakho. Test mein provider badal sakte ho.",
+  "slug": "routers-and-dependencies",
+  "originalBody": "An APIRouter groups endpoints. Depends asks FastAPI to supply a value, so shared logic such as reading pagination options can be tested separately."
  },
  {
   "id": "0f2da001-92f7-5095-beb9-f84769140330",
@@ -260,10 +263,10 @@
   "position": 4,
   "level": "Beginner",
   "title": "REST and CRUD operations",
-  "body": "An API is a contract between programs. REST-style HTTP APIs use resource URLs and method semantics. CRUD means create, read, update and delete.",
+  "body": "CRUD names four actions on stored data. REST APIs often represent records as resources with URLs. A method expresses the intended operation. A request to read a book should not change its title or create a new record.\n\nWorked example\nThe lookup maps GET to read and POST to create. Looking up GET selects read. This simplified example represents dispatch rather than a network call.",
   "project": "",
-  "practice": "Design URLs for a book collection. Explain what repeating a create request might do.",
-  "starter_code": "print({'GET':'read','POST':'create'})",
+  "practice": "Add PATCH and DELETE. Return a clear fallback for an unsupported method.",
+  "starter_code": "actions={'GET':'read','POST':'create'}\nprint(actions['GET'])",
   "easy_explanation": "Think of a library desk. choose http method, then update resource.",
   "diagram_mermaid": "flowchart TD\nN0[\"Library desk\"] --> N1[\"Choose HTTP method\"] --> N2[\"Update resource\"]",
   "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
@@ -274,8 +277,9 @@
    "PATCH"
   ],
   "correct_answer": "GET",
-  "hinglish": "GET se padho, POST se banao, PATCH se badlo aur DELETE se hatao.",
-  "slug": "rest-and-crud-operations"
+  "hinglish": "URL resource batata hai aur method us par hone wala kaam.",
+  "slug": "rest-and-crud-operations",
+  "originalBody": "An API is a contract between programs. REST-style HTTP APIs use resource URLs and method semantics. CRUD means create, read, update and delete."
  },
  {
   "id": "283746e9-7e35-416f-9486-7d0a4bd1ab7f",
@@ -567,9 +571,9 @@
   "position": 8,
   "level": "Intermediate",
   "title": "Flask routing",
-  "body": "Flask is a small toolkit. A route decorator records which function answers each path. Here is a tiny version of that registration step.",
+  "body": "A routing table maps request paths to handlers. A Flask decorator registers the function when Python loads the module. It runs the handler later when a matching request arrives. Registration and execution are different moments.\n\nWorked example\nThe toy decorator stores hello under /hello. Indexing the dictionary retrieves the function, and the final parentheses call it to produce Hi.",
   "project": "",
-  "practice": "",
+  "practice": "Register /bye and return a fallback for an unknown path.",
   "starter_code": "routes = {}\ndef route(path):\n    def register(fn):\n        routes[path] = fn\n        return fn\n    return register\n\n@route('/hello')\ndef hello(): return 'Hi'\n\nprint(routes['/hello']())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Path\"] --> N1[\"Route lookup\"] --> N2[\"Handler\"]",
@@ -581,8 +585,9 @@
    "Queue"
   ],
   "correct_answer": "Route",
-  "hinglish": "Flask ka route batata hai kis URL par kaunsa function chalega.",
-  "slug": "flask-routing"
+  "hinglish": "Decorator pehle route register karta hai. Request aane par function chalta hai.",
+  "slug": "flask-routing",
+  "originalBody": "Flask is a small toolkit. A route decorator records which function answers each path. Here is a tiny version of that registration step."
  },
  {
   "id": "4b82f630-d930-4e9d-86ad-8cd50294069e",
@@ -591,9 +596,9 @@
   "position": 8,
   "level": "Advanced",
   "title": "Load balancing",
-  "body": "A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health.",
+  "body": "A busy shop opens a second checkout. A balancer similarly chooses one healthy server per request. Round robin rotates without measuring job size, so equal request counts can still produce unequal work.\n\nWorked example\nThe remainder after division by two alternates between zero and one. Five requests visit A, B, A, B, A. Server A receives the extra turn.",
   "project": "",
-  "practice": "",
+  "practice": "Add C and predict the seventh destination. Remove B and repeat.",
   "starter_code": "servers = ['A','B']\nfor i in range(5):\n    print(servers[i % len(servers)])",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Requests\"] --> N1[\"Load balancer\"] --> N2[\"Healthy instance\"]",
@@ -605,8 +610,9 @@
    "Password hash"
   ],
   "correct_answer": "Load balancer",
-  "hinglish": "Load balancer requests ko healthy servers mein baantta hai.",
-  "slug": "load-balancing"
+  "hinglish": "Har request ko agli healthy machine milti hai. Barabar requests ka matlab barabar load nahi.",
+  "slug": "load-balancing",
+  "originalBody": "A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health."
  },
  {
   "id": "4c4310d7-3d9b-54fe-93e1-8b11da78c7da",
@@ -615,9 +621,9 @@
   "position": 2,
   "level": "Beginner",
   "title": "Conditions and comparisons",
-  "body": "A comparison produces True or False. An if chain chooses the first matching branch, so check a more specific condition before a general one.",
+  "body": "A comparison evaluates to a Boolean. A condition uses that result to decide which branch to run. Boundary cases are especially useful because a single equals sign changes whether the cutoff value qualifies.\n\nWorked example\nFor a passing mark of 70, the score 70 satisfies greater than or equal to. A strict greater-than test would reject that same student.",
   "project": "",
-  "practice": "Predict the result for 49, 50 and 80. Swap the first two conditions and explain the change.",
+  "practice": "Print both comparisons for 69, 70 and 71. Identify the only disagreement.",
   "starter_code": "score = 70; print(score >= 70)",
   "easy_explanation": "Think of a traffic light. check condition, then choose branch.",
   "diagram_mermaid": "flowchart TD\nN0[\"Traffic light\"] --> N1[\"Check condition\"] --> N2[\"Choose branch\"]",
@@ -629,8 +635,9 @@
    "score >= 70"
   ],
   "correct_answer": "score >= 70",
-  "hinglish": "Comparison ka result True ya False hota hai. Isi se branch chunti hai.",
-  "slug": "conditions-and-comparisons"
+  "hinglish": "Cutoff par equality ka farq dikhta hai. 70 ko include karne ke liye >= lagao.",
+  "slug": "conditions-and-comparisons",
+  "originalBody": "A comparison produces True or False. An if chain chooses the first matching branch, so check a more specific condition before a general one."
  },
  {
   "id": "4cc19d58-5174-564c-a1e2-497ce6970b44",
@@ -706,9 +713,9 @@
   "position": 6,
   "level": "Beginner",
   "title": "Pagination and filtering",
-  "body": "Filters select a subset. Pagination divides it into pages. A stable ordering with a unique tie breaker helps prevent ambiguous page boundaries.",
+  "body": "A long result set is easier to handle in pages. First filter matching rows, then sort deterministically and take a slice. Without a stable order, repeated requests can skip records or show duplicates.\n\nWorked example\nWith a page size of three, page two starts at index three. The stop index six is excluded, so the visible values are 3, 4 and 5.",
   "project": "",
-  "practice": "Describe what happens if someone inserts a row before page two while you are reading page one.",
+  "practice": "Filter for even values before paging. What appears on page two now?",
   "starter_code": "print(list(range(10))[3:6])",
   "easy_explanation": "Think of a book pages. filter rows, then return one page.",
   "diagram_mermaid": "flowchart TD\nN0[\"Book pages\"] --> N1[\"Filter rows\"] --> N2[\"Return one page\"]",
@@ -720,8 +727,9 @@
    "sort"
   ],
   "correct_answer": "limit",
-  "hinglish": "Filter se matching rows chuno, phir page ki limit lagao.",
-  "slug": "pagination-and-filtering"
+  "hinglish": "Pehle matching rows chuno, phir unka order set karke page nikalo.",
+  "slug": "pagination-and-filtering",
+  "originalBody": "Filters select a subset. Pagination divides it into pages. A stable ordering with a unique tie breaker helps prevent ambiguous page boundaries."
  },
  {
   "id": "50f30567-7456-40b1-908b-fb806afad08e",
@@ -754,9 +762,9 @@
   "position": 5,
   "level": "Advanced",
   "title": "Continuous integration",
-  "body": "CI runs checks on a clean machine for each change. This exposes missing dependencies and failing tests before the change is merged.",
+  "body": "Continuous integration checks each proposed change against shared expectations. A fast failing test gives the author feedback before teammates build on a mistake. A green build covers only the behaviors that the checks actually measure.\n\nWorked example\nThree booleans represent formatting, unit tests and integration tests. The last is False so all returns False even though two checks passed.",
   "project": "",
-  "practice": "Use the GitHub Actions guide to add a workflow for pull requests. Confirm a deliberately failing test blocks the check.",
+  "practice": "Replace the list with named checks and print the failing names.",
   "starter_code": "print(all([True,True,False]))",
   "easy_explanation": "Think of a safety checklist. run checks, then approve build.",
   "diagram_mermaid": "flowchart TD\nN0[\"Safety checklist\"] --> N1[\"Run checks\"] --> N2[\"Approve build\"]",
@@ -768,8 +776,9 @@
    "Manual review meetings"
   ],
   "correct_answer": "Automated tests",
-  "hinglish": "Har change par tests chalao taaki galti jaldi pakdo.",
-  "slug": "continuous-integration"
+  "hinglish": "Har push par checks chalao. Ek test fail ho toh uska naam dekho.",
+  "slug": "continuous-integration",
+  "originalBody": "CI runs checks on a clean machine for each change. This exposes missing dependencies and failing tests before the change is merged."
  },
  {
   "id": "57a583e7-a8f2-58a8-acd7-6f4bd5b5851c",
@@ -874,9 +883,9 @@
   "position": 9,
   "level": "Intermediate",
   "title": "Middleware",
-  "body": "Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response.",
+  "body": "Think of a receptionist who stamps every outgoing letter. A middleware layer can inspect a request before passing it along, then modify the returned response. A layer that forgets to call its handler can accidentally block all routes.\n\nWorked example\nThe lambda creates a successful response. The wrapper calls it once, adds a trace field and returns both fields. The status stays 200.",
   "project": "",
-  "practice": "",
+  "practice": "Send a 404 through the same wrapper and preserve its status.",
   "starter_code": "def middleware(handler):\n    result = handler()\n    result['trace'] = 'demo'\n    return result\n\nprint(middleware(lambda: {'status': 200}))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Request\"] --> N1[\"Middleware\"] --> N2[\"Handler\"] --> N3[\"Response headers\"]",
@@ -888,8 +897,9 @@
    "Cache key"
   ],
   "correct_answer": "Middleware",
-  "hinglish": "Middleware request ke pehle ya response ke baad common kaam karta hai.",
-  "slug": "middleware"
+  "hinglish": "Har route ke jawab mein trace jodo, status ko waise hi rakho.",
+  "slug": "middleware",
+  "originalBody": "Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response."
  },
  {
   "id": "682f9e24-23e1-49aa-8a5a-0be58054a1a1",
@@ -965,10 +975,10 @@
   "position": 4,
   "level": "Intermediate",
   "title": "Response models and errors",
-  "body": "A response model limits the fields returned by a route. Raising HTTPException stops the normal path and sends a specific HTTP error.",
+  "body": "A database record can contain internal information that a client must never receive. Define the public response shape explicitly. An allowlist also protects new internal fields added later. Use an appropriate error status if no record exists.\n\nWorked example\nThe record contains an ID and a private flag. The projection creates a new object containing just the ID. The original is unchanged.",
   "project": "",
-  "practice": "Try two IDs. Explain why the internal value is absent from the success response.",
-  "starter_code": "print({'id':1,'private':True}['id'])",
+  "practice": "Add an internal token to the input and assert it is absent from the output.",
+  "starter_code": "record={'id':1,'private':True}\nprint({'id':record['id']})",
   "easy_explanation": "Think of a privacy screen. filter response, then send public fields.",
   "diagram_mermaid": "flowchart TD\nN0[\"Privacy screen\"] --> N1[\"Filter response\"] --> N2[\"Send public fields\"]",
   "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
@@ -979,8 +989,9 @@
    "timeout"
   ],
   "correct_answer": "response_model",
-  "hinglish": "Response model se sirf zaroori fields bahar bhejo.",
-  "slug": "response-models-and-errors"
+  "hinglish": "Public response mein sirf allowed fields bhejo. Private data andar rakho.",
+  "slug": "response-models-and-errors",
+  "originalBody": "A response model limits the fields returned by a route. Raising HTTPException stops the normal path and sends a specific HTTP error."
  },
  {
   "id": "6fcb3683-eeec-5064-8b52-ee5f75866e75",
@@ -1296,9 +1307,9 @@
   "position": 4,
   "level": "Advanced",
   "title": "Logs and monitoring",
-  "body": "Logs describe individual events. Metrics aggregate patterns like error rate and latency. A request ID connects related log lines without logging private content.",
+  "body": "Logs describe individual events. Metrics summarize events over time. A request ID helps connect messages across components. Avoid logging passwords or tokens. A useful alert reflects a sustained user problem rather than one unusual event.\n\nWorked example\nA request took 42 milliseconds and returned 500. It was fast but unsuccessful. A latency-only dashboard would miss this failure.",
   "project": "",
-  "practice": "Measure one route and record the method, status and elapsed time. Leave passwords and tokens out.",
+  "practice": "Collect three events and calculate the percentage with status at least 500.",
   "starter_code": "print({'status':500,'duration_ms':42})",
   "easy_explanation": "Think of a dashboard gauge. collect metrics, then alert operator.",
   "diagram_mermaid": "flowchart TD\nN0[\"Dashboard gauge\"] --> N1[\"Collect metrics\"] --> N2[\"Alert operator\"]",
@@ -1310,8 +1321,9 @@
    "Latency"
   ],
   "correct_answer": "Latency",
-  "hinglish": "Logs batate hain kya hua. Metrics se badalta trend dikhta hai.",
-  "slug": "logs-and-monitoring"
+  "hinglish": "Fast response bhi fail ho sakta hai. Duration aur status saath dekho.",
+  "slug": "logs-and-monitoring",
+  "originalBody": "Logs describe individual events. Metrics aggregate patterns like error rate and latency. A request ID connects related log lines without logging private content."
  },
  {
   "id": "8c90781d-4624-4e83-b705-1f3a1a1fbb50",
@@ -1488,9 +1500,9 @@
   "position": 11,
   "level": "Beginner",
   "title": "Decorators",
-  "body": "A decorator wraps a function like a receptionist logging each visit. The wrapper runs extra steps before or after calling the original function.",
+  "body": "Functions are values in Python. A decorator accepts a function and returns a replacement, often a wrapper that adds behavior before or after a call. Returning the wrapped result matters whenever callers depend on that value.\n\nWorked example\nApplying logged replaces greet with wrapper. The wrapper prints Called before running the original greeting, which then prints Hi.",
   "project": "",
-  "practice": "",
+  "practice": "Make greet return a string instead. Confirm that the caller receives it through the wrapper.",
   "starter_code": "def logged(fn):\n    def wrapper():\n        print('Called')\n        return fn()\n    return wrapper\n\n@logged\ndef greet():\n    print('Hi')\n\ngreet()",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Call\"] --> N1[\"Log visit\"] --> N2[\"Run function\"]",
@@ -1502,8 +1514,9 @@
    "A server"
   ],
   "correct_answer": "A function",
-  "hinglish": "Decorator function ko wrap karke extra behavior jodta hai.",
-  "slug": "decorators"
+  "hinglish": "Wrapper extra kaam karta hai aur original function ka result wapas deta hai.",
+  "slug": "decorators",
+  "originalBody": "A decorator wraps a function like a receptionist logging each visit. The wrapper runs extra steps before or after calling the original function."
  },
  {
   "id": "b9813984-a258-4be8-b835-2634e8aa555f",
@@ -1536,10 +1549,10 @@
   "position": 4,
   "level": "Intermediate",
   "title": "Transactions",
-  "body": "A transaction groups related writes into a single unit. A commit makes the changes permanent. A rollback discards the pending changes.",
+  "body": "A bank transfer needs a debit and a credit. Treat both changes as one unit so a failure between them cannot leave money missing. Commit makes the whole change durable. Rollback discards pending edits.\n\nWorked example\nIn this model the first list is committed state. Editing a copy reduces 100 to 70. A failed credit discards the copy so the original still holds 100.",
   "project": "",
-  "practice": "Run this against sample records. Check the owner before and after rollback.",
-  "starter_code": "print(['BEGIN','UPDATE','ROLLBACK'])",
+  "practice": "Implement the successful credit and check that both balances still total 140.",
+  "starter_code": "balance=[100,40]\npending=balance.copy()\npending[0]-=30\nprint(pending, balance)",
   "easy_explanation": "Think of a bank transfer. apply both changes, then commit or roll back.",
   "diagram_mermaid": "flowchart TD\nN0[\"Bank transfer\"] --> N1[\"Apply both changes\"] --> N2[\"Commit or roll back\"]",
   "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
@@ -1550,8 +1563,9 @@
    "SELECT"
   ],
   "correct_answer": "ROLLBACK",
-  "hinglish": "Transaction mein sab changes commit karo ya rollback karo.",
-  "slug": "transactions"
+  "hinglish": "Dono updates saath save karo. Ek fail ho toh purani rakam bachni chahiye.",
+  "slug": "transactions",
+  "originalBody": "A transaction groups related writes into a single unit. A commit makes the changes permanent. A rollback discards the pending changes."
  },
  {
   "id": "bb18aa7e-805b-57fe-986e-0109ac55c035",
@@ -1627,9 +1641,9 @@
   "position": 8,
   "level": "Advanced",
   "title": "Linux basics",
-  "body": "A filesystem is a filing cabinet. Paths identify files, permissions control access and processes run programs. Explore the browser runtime filesystem here.",
+  "body": "A process has a working directory. A relative path starts there, while an absolute path starts at the filesystem root. Service startup directories often differ from a developer’s terminal, which explains many missing configuration files.\n\nWorked example\nThe first print shows the working directory. The second resolves app.py beneath it without creating a file. The browser uses its own virtual filesystem.",
   "project": "",
-  "practice": "",
+  "practice": "Resolve a nested config/settings.json path. Check whether it actually exists.",
   "starter_code": "from pathlib import Path\nprint(Path.cwd())\nprint(Path('app.py').absolute())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Working directory\"] --> N1[\"Resolve path\"] --> N2[\"File\"]",
@@ -1641,8 +1655,9 @@
    "Port"
   ],
   "correct_answer": "Path",
-  "hinglish": "pwd se current folder dekho aur ls se files.",
-  "slug": "linux-basics"
+  "hinglish": "Relative path current folder se shuru hota hai. Absolute path banane se file nahi banti.",
+  "slug": "linux-basics",
+  "originalBody": "A filesystem is a filing cabinet. Paths identify files, permissions control access and processes run programs. Explore the browser runtime filesystem here."
  },
  {
   "id": "cdc71643-4a29-5a63-ac97-95283338bc1d",
@@ -1694,10 +1709,10 @@
   "position": 2,
   "level": "Advanced",
   "title": "API integration tests",
-  "body": "An integration test checks how routing, validation and persistence work together. TestClient sends simulated requests. Isolate test records from production data.",
+  "body": "A route can pass a unit test yet fail when connected to the database. An integration test sends a known request across several components and checks an observable result. Use isolated fixtures so earlier runs cannot hide failures.\n\nWorked example\nThe small fake store assigns ID 7. The assertion checks creation status and reads the stored title back. In a real service replace the simulated call with a test client.",
   "project": "",
-  "practice": "Add tests for an invalid body and a missing resource. Check both the status and response body.",
-  "starter_code": "print({'status':201,'id':7})",
+  "practice": "Break the stored title and explain which assertion fails. Add an empty-title case.",
+  "starter_code": "books={}\nbooks[7]='Python'\nresponse={'status':201,'id':7}\nassert response['status']==201\nassert books[response['id']]=='Python'\nprint('Passed')",
   "easy_explanation": "Think of a dress rehearsal. send test request, then verify database.",
   "diagram_mermaid": "flowchart TD\nN0[\"Dress rehearsal\"] --> N1[\"Send test request\"] --> N2[\"Verify database\"]",
   "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
@@ -1708,8 +1723,9 @@
    "Connected components"
   ],
   "correct_answer": "Connected components",
-  "hinglish": "Integration test mein request se response tak components saath test karo.",
-  "slug": "api-integration-tests"
+  "hinglish": "Route aur storage ko saath check karo. Sirf status dekhna kaafi nahi.",
+  "slug": "api-integration-tests",
+  "originalBody": "An integration test checks how routing, validation and persistence work together. TestClient sends simulated requests. Isolate test records from production data."
  },
  {
   "id": "e327d8dc-a8ae-50bb-9a9a-cdec2b9b25ca",
@@ -1718,10 +1734,10 @@
   "position": 8,
   "level": "Beginner",
   "title": "Virtual environments and pip",
-  "body": "Each project can have its own interpreter environment and installed packages. Using python -m pip ties the installer to the interpreter you selected.",
+  "body": "Two applications may require incompatible package versions. A virtual environment keeps an interpreter’s installed packages separate from other projects. Use python -m pip to install into the interpreter you actually intend to run.\n\nWorked example\nThe example prints the interpreter and whether its prefix differs from the base installation. In a local terminal create one with python -m venv .venv and compare before and after activation.",
   "project": "",
-  "practice": "Print sys.executable before and after activation. Save your dependencies and ignore .venv in Git.",
-  "starter_code": "import sys; print(sys.version)",
+  "practice": "On your computer run python -m pip --version and identify the installation directory.",
+  "starter_code": "import sys\nprint(sys.executable,sys.prefix!=sys.base_prefix)",
   "easy_explanation": "Think of a separate workshop. create environment, then install packages.",
   "diagram_mermaid": "flowchart TD\nN0[\"Separate workshop\"] --> N1[\"Create environment\"] --> N2[\"Install packages\"]",
   "doc_url": "https://docs.python.org/3/tutorial/venv.html",
@@ -1732,8 +1748,9 @@
    "Project dependencies"
   ],
   "correct_answer": "Project dependencies",
-  "hinglish": "Har project ka alag environment rakho taaki packages takraayein nahi.",
-  "slug": "virtual-environments-and-pip"
+  "hinglish": "Har project ka alag environment rakho. Pip kis Python se juda hai check karo.",
+  "slug": "virtual-environments-and-pip",
+  "originalBody": "Each project can have its own interpreter environment and installed packages. Using python -m pip ties the installer to the interpreter you selected."
  },
  {
   "id": "e422e101-38b9-4b08-9e01-3bdc99488d29",
@@ -1742,9 +1759,9 @@
   "position": 11,
   "level": "Advanced",
   "title": "GitHub Actions CI/CD",
-  "body": "A workflow is an automated checklist triggered by changes. Run tests before building and releasing. This model blocks deployment after a failed check.",
+  "body": "A workflow listens for events such as a pull request. Jobs run on runners and contain ordered steps. A deployment job should depend on successful tests so broken builds cannot reach users automatically.\n\nWorked example\nThe two checks represent build and test. The second fails so the conditional selects Blocked. In Actions a job dependency can express this same gate.",
   "project": "",
-  "practice": "",
+  "practice": "Add a lint check and test the combinations that permit deployment.",
   "starter_code": "checks = [True, False]\nprint('Deploy' if all(checks) else 'Blocked')",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Push\"] --> N1[\"Tests\"] --> N2[\"Build\"] --> N3[\"Deploy\"]",
@@ -1756,8 +1773,9 @@
    "New README"
   ],
   "correct_answer": "Failed required test",
-  "hinglish": "Workflow mein test pass hone par hi deploy job chalao.",
-  "slug": "github-actions-ci-cd"
+  "hinglish": "Build pass hone ke baad bhi tests fail hain toh deployment roko.",
+  "slug": "github-actions-ci-cd",
+  "originalBody": "A workflow is an automated checklist triggered by changes. Run tests before building and releasing. This model blocks deployment after a failed check."
  },
  {
   "id": "e72084e4-ad8b-55e4-a020-df7caab70fed",
@@ -1766,10 +1784,10 @@
   "position": 1,
   "level": "Advanced",
   "title": "Git commits and branches",
-  "body": "Git records snapshots. Staging selects changes for the next commit, while a branch gives a movable name to a line of work.",
+  "body": "Git separates edits, staged content and committed snapshots. A branch names a line of work and moves forward when you commit on it. Publishing that work to another repository is a separate push operation.\n\nWorked example\nImagine staging version one and then editing the file again. The snapshot still contains version one until you stage the newer text. The two printed values differ.",
   "project": "",
-  "practice": "In a new practice folder, commit the files from the modules lesson. Add a test in the branch and inspect git diff.",
-  "starter_code": "print(['edit','stage','commit'])",
+  "practice": "Stage the second value and compare. In a local repository inspect git diff and git diff --staged.",
+  "starter_code": "staged='version one'\nedited='version two'\nprint(staged,edited)",
   "easy_explanation": "Think of a snapshot. stage files, then commit history.",
   "diagram_mermaid": "flowchart TD\nN0[\"Snapshot\"] --> N1[\"Stage files\"] --> N2[\"Commit history\"]",
   "doc_url": "https://docs.github.com/en/get-started/using-github/hello-world",
@@ -1780,8 +1798,9 @@
    "git commit"
   ],
   "correct_answer": "git commit",
-  "hinglish": "Commit ek snapshot rakhta hai. Branch par alag changes karo.",
-  "slug": "git-commits-and-branches"
+  "hinglish": "Commit mein staged version jaata hai. Baad ka edit dobara stage karo.",
+  "slug": "git-commits-and-branches",
+  "originalBody": "Git records snapshots. Staging selects changes for the next commit, while a branch gives a movable name to a line of work."
  },
  {
   "id": "e9cd38b0-82f8-50ca-aa3f-9ca7eaa5da7d",
@@ -1838,10 +1857,10 @@
   "position": 1,
   "level": "Intermediate",
   "title": "Tables and keys",
-  "body": "Each row represents one record. A primary key identifies it uniquely. Foreign keys prevent references to records that do not exist.",
+  "body": "A table groups records with the same fields. A primary key identifies one row even when two people share a name. A foreign key connects another table to that identity and can prevent dangling references.\n\nWorked example\nThe dictionary models a users table. Looking up owner 2 returns Sam. The order stores an ID so a name change does not require rewriting orders.",
   "project": "",
-  "practice": "Insert a user and one task. Predict the result of a task with a missing owner ID.",
-  "starter_code": "print({1:'Ada',2:'Sam'})",
+  "practice": "Rename Sam and look up the same order. Handle an unknown owner without crashing.",
+  "starter_code": "users={1:'Ada',2:'Sam'}\norder={'owner':2}\nprint(users[order['owner']])",
   "easy_explanation": "Think of a spreadsheet. unique row key, then related record.",
   "diagram_mermaid": "flowchart TD\nN0[\"Spreadsheet\"] --> N1[\"Unique row key\"] --> N2[\"Related record\"]",
   "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
@@ -1852,8 +1871,9 @@
    "Row count"
   ],
   "correct_answer": "Primary key",
-  "hinglish": "Primary key row pehchanti hai. Foreign key doosri table se jodti hai.",
-  "slug": "tables-and-keys"
+  "hinglish": "Naam badal sakta hai. ID se order ka sahi owner milta hai.",
+  "slug": "tables-and-keys",
+  "originalBody": "Each row represents one record. A primary key identifies it uniquely. Foreign keys prevent references to records that do not exist."
  },
  {
   "id": "faaa5d13-c2f8-576b-855f-489fe0907ba7",

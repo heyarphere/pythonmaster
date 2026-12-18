@@ -4,8 +4,8 @@
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/redis-caching.html"><meta property="og:title" content="Redis caching · PyPath">
 <meta name="twitter:title" content="Redis caching · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Think of Redis as a nearby shelf for popular results. Look up a key first. On a miss, read the database and store a temporary copy. This dictionary models the lookup."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="Think of Redis as a nearby shelf for popular results. Look up a key first. On a miss, read the database and store a temporary copy. This dictionary models the lookup."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/redis-caching.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Databases &amp; ORM</a><h1>Redis caching</h1>
 <p>Think of Redis as a nearby shelf for popular results. Look up a key first. On a miss, read the database and store a temporary copy. This dictionary models the lookup.</p><pre>cache = {}
 for key in [&#x27;book&#x27;,&#x27;book&#x27;]:
@@ -13,4 +13,4 @@ for key in [&#x27;book&#x27;,&#x27;book&#x27;]:
         print(&#x27;Database read&#x27;)
         cache[key] = 42
     print(cache[key])</pre><p></p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://redis.io/docs/latest/develop/get-started/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+<details><summary>Quiz · What happens on a cache miss?</summary><p>Read the source</p></details><details><summary>Hinglish</summary>Redis mein baar baar chahiye wala data temporary rakho.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://redis.io/docs/latest/develop/get-started/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

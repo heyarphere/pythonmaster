@@ -1,11 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>API integration tests · PyPath</title><meta name="description" content="An integration test checks how routing, validation and persistence work together. TestClient sends simulated requests. Isolate test records from production data.">
+<title>API integration tests · PyPath</title><meta name="description" content="A route can pass a unit test yet fail when connected to the database. An integration test sends a known request across several components and checks an observable result. Use isolated fixtures so earlier runs cannot hide failures.">
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/api-integration-tests.html"><meta property="og:title" content="API integration tests · PyPath">
-<meta name="twitter:title" content="API integration tests · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="An integration test checks how routing, validation and persistence work together. TestClient sends simulated requests. Isolate test records from production data."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="An integration test checks how routing, validation and persistence work together. TestClient sends simulated requests. Isolate test records from production data."><meta property="og:type" content="article">
+<meta name="twitter:title" content="API integration tests · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A route can pass a unit test yet fail when connected to the database. An integration test sends a known request across several components and checks an observable result. Use isolated fixtures so earlier runs cannot hide failures."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A route can pass a unit test yet fail when connected to the database. An integration test sends a known request across several components and checks an observable result. Use isolated fixtures so earlier runs cannot hide failures."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/api-integration-tests.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Testing &amp; System Design</a><h1>API integration tests</h1>
-<p>An integration test checks how routing, validation and persistence work together. TestClient sends simulated requests. Isolate test records from production data.</p><pre>print({&#x27;status&#x27;:201,&#x27;id&#x27;:7})</pre><p>Add tests for an invalid body and a missing resource. Check both the status and response body.</p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+<p>A route can pass a unit test yet fail when connected to the database. An integration test sends a known request across several components and checks an observable result. Use isolated fixtures so earlier runs cannot hide failures.
+
+Worked example
+The small fake store assigns ID 7. The assertion checks creation status and reads the stored title back. In a real service replace the simulated call with a test client.</p><pre>books={}
+books[7]=&#x27;Python&#x27;
+response={&#x27;status&#x27;:201,&#x27;id&#x27;:7}
+assert response[&#x27;status&#x27;]==201
+assert books[response[&#x27;id&#x27;]]==&#x27;Python&#x27;
+print(&#x27;Passed&#x27;)</pre><p>Break the stored title and explain which assertion fails. Add an empty-title case.</p>
+<details><summary>Quiz · What does an integration test exercise?</summary><p>Connected components</p></details><details><summary>Hinglish</summary>Route aur storage ko saath check karo. Sirf status dekhna kaafi nahi.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

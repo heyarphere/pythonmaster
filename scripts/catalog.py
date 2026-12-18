@@ -65,18 +65,22 @@ def sitemap():
         paths.extend(str(p.as_posix()).removesuffix('index.html') for p in sorted(Path(folder).glob('*.html')))
     write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+root+p+'</loc></url>\n' for p in paths)+'</urlset>\n')
 def projects():
+    manifest=[]
     cards=[]
     for i,line in enumerate(Path('scripts/projects.txt').read_text('utf8').splitlines(),1):
         name,repo,brief,m1,m2,m3,test1,test2=line.split('|')
         key=slug(name)
+        manifest.append([key,name,brief,[m1,m2,m3]])
         steps=''.join(f'<label><input type="checkbox" data-key="{key}-{n}"> {esc(text)}</label>' for n,text in enumerate([m1,m2,m3]))
         cards.append(f"""<article class="glass project" id="{key}">
 <small class="label">Project {i:02} / 12</small><h2>{esc(name)}</h2><p>{esc(brief)}</p>
 <fieldset><legend>Milestone checklist</legend>{steps}</fieldset>
 <h3>Rubric · 10 points</h3><ul><li>4 — {esc(test1)}</li><li>4 — {esc(test2)}</li><li>2 — Reproducible README with setup and tests</li></ul>
 {link('../repos/'+slug(repo)+'.html','Reference repo · '+repo)}</article>""")
-    page('projects/index.html','12 guided projects','Build in order or choose a standalone brief. Each checklist saves on this device.',
-         '<p id="project-count" role="status"></p><div class="toolgrid">'+''.join(cards)+'</div>','<script defer src="checklist.js"></script>')
+    planner=Path('PyPath.html').read_text('utf8')
+    write('PyPath.html',planner.split('/*catalog*/')[0]+'/*catalog*/'+json.dumps(manifest,ensure_ascii=False)+'/*endcatalog*/'+planner.split('/*endcatalog*/')[1])
+    page('projects/index.html','12 guided projects','Build in order or choose a standalone brief. Sign in to sync milestones. Guests save on this device.',
+         '<p id="project-count" role="status"></p><div class="toolgrid">'+''.join(cards)+'</div>','<script type="module" src="checklist.js?v=5"></script>')
 def resources():
     library=json.loads(Path('library.json').read_text('utf8'))
     planner=json.loads(Path('planner-library.json').read_text('utf8'))

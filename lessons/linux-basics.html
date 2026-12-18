@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Linux basics · PyPath</title><meta name="description" content="A filesystem is a filing cabinet. Paths identify files, permissions control access and processes run programs. Explore the browser runtime filesystem here.">
+<title>Linux basics · PyPath</title><meta name="description" content="A process has a working directory. A relative path starts there, while an absolute path starts at the filesystem root. Service startup directories often differ from a developer’s terminal, which explains many missing configuration files.">
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/linux-basics.html"><meta property="og:title" content="Linux basics · PyPath">
-<meta name="twitter:title" content="Linux basics · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A filesystem is a filing cabinet. Paths identify files, permissions control access and processes run programs. Explore the browser runtime filesystem here."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A filesystem is a filing cabinet. Paths identify files, permissions control access and processes run programs. Explore the browser runtime filesystem here."><meta property="og:type" content="article">
+<meta name="twitter:title" content="Linux basics · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A process has a working directory. A relative path starts there, while an absolute path starts at the filesystem root. Service startup directories often differ from a developer’s terminal, which explains many missing configuration files."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A process has a working directory. A relative path starts there, while an absolute path starts at the filesystem root. Service startup directories often differ from a developer’s terminal, which explains many missing configuration files."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/linux-basics.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › DevOps, Deployment &amp; Cloud</a><h1>Linux basics</h1>
-<p>A filesystem is a filing cabinet. Paths identify files, permissions control access and processes run programs. Explore the browser runtime filesystem here.</p><pre>from pathlib import Path
+<p>A process has a working directory. A relative path starts there, while an absolute path starts at the filesystem root. Service startup directories often differ from a developer’s terminal, which explains many missing configuration files.
+
+Worked example
+The first print shows the working directory. The second resolves app.py beneath it without creating a file. The browser uses its own virtual filesystem.</p><pre>from pathlib import Path
 print(Path.cwd())
-print(Path(&#x27;app.py&#x27;).absolute())</pre><p></p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+print(Path(&#x27;app.py&#x27;).absolute())</pre><p>Resolve a nested config/settings.json path. Check whether it actually exists.</p>
+<details><summary>Quiz · What identifies a file location?</summary><p>Path</p></details><details><summary>Hinglish</summary>Relative path current folder se shuru hota hai. Absolute path banane se file nahi banti.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

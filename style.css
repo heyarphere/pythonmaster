@@ -520,3 +520,8 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 .project label{display:flex;align-items:flex-start;gap:12px;margin:12px 0;cursor:pointer}
 .project input[type=checkbox]{width:18px;height:18px;flex:none;margin:4px 0;accent-color:var(--emerald)}
 .project label:has(:checked){text-decoration:line-through;color:var(--muted)}
+
+@media(prefers-reduced-motion:no-preference){
+  .phase[open] .lessons{border-image:linear-gradient(to bottom,var(--emerald) var(--done,0%),var(--line) 0) 1}
+  .toolgrid .glass:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+}

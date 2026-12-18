@@ -4,10 +4,10 @@
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/async-python.html"><meta property="og:title" content="Async Python · PyPath">
 <meta name="twitter:title" content="Async Python · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="An async function can yield control at an await point. Other tasks can then progress during I/O. Blocking calls inside it can still stall the event loop."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="An async function can yield control at an await point. Other tasks can then progress during I/O. Blocking calls inside it can still stall the event loop."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/async-python.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Async Python &amp; Background Tasks</a><h1>Async Python</h1>
 <p>An async function can yield control at an await point. Other tasks can then progress during I/O. Blocking calls inside it can still stall the event loop.</p><pre>import asyncio
 async def task(): return 42
 print(await task())</pre><p>Measure elapsed time for concurrent and sequential waits. Why would this work differently with CPU-heavy loops?</p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.python.org/3/library/asyncio-task.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+<details><summary>Quiz · What pauses a coroutine until a result is ready?</summary><p>await</p></details><details><summary>Hinglish</summary>Await ke dauran doosre ready tasks chal sakte hain.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.python.org/3/library/asyncio-task.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

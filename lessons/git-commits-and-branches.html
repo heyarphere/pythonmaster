@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Git commits and branches · PyPath</title><meta name="description" content="Git records snapshots. Staging selects changes for the next commit, while a branch gives a movable name to a line of work.">
+<title>Git commits and branches · PyPath</title><meta name="description" content="Git separates edits, staged content and committed snapshots. A branch names a line of work and moves forward when you commit on it. Publishing that work to another repository is a separate push operation.">
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/git-commits-and-branches.html"><meta property="og:title" content="Git commits and branches · PyPath">
-<meta name="twitter:title" content="Git commits and branches · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Git records snapshots. Staging selects changes for the next commit, while a branch gives a movable name to a line of work."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="Git records snapshots. Staging selects changes for the next commit, while a branch gives a movable name to a line of work."><meta property="og:type" content="article">
+<meta name="twitter:title" content="Git commits and branches · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Git separates edits, staged content and committed snapshots. A branch names a line of work and moves forward when you commit on it. Publishing that work to another repository is a separate push operation."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="Git separates edits, staged content and committed snapshots. A branch names a line of work and moves forward when you commit on it. Publishing that work to another repository is a separate push operation."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/git-commits-and-branches.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › DevOps, Deployment &amp; Cloud</a><h1>Git commits and branches</h1>
-<p>Git records snapshots. Staging selects changes for the next commit, while a branch gives a movable name to a line of work.</p><pre>print([&#x27;edit&#x27;,&#x27;stage&#x27;,&#x27;commit&#x27;])</pre><p>In a new practice folder, commit the files from the modules lesson. Add a test in the branch and inspect git diff.</p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.github.com/en/get-started/using-github/hello-world" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+<p>Git separates edits, staged content and committed snapshots. A branch names a line of work and moves forward when you commit on it. Publishing that work to another repository is a separate push operation.
+
+Worked example
+Imagine staging version one and then editing the file again. The snapshot still contains version one until you stage the newer text. The two printed values differ.</p><pre>staged=&#x27;version one&#x27;
+edited=&#x27;version two&#x27;
+print(staged,edited)</pre><p>Stage the second value and compare. In a local repository inspect git diff and git diff --staged.</p>
+<details><summary>Quiz · What records staged changes locally?</summary><p>git commit</p></details><details><summary>Hinglish</summary>Commit mein staged version jaata hai. Baad ka edit dobara stage karo.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.github.com/en/get-started/using-github/hello-world" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

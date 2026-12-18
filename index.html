@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-course="4"><head>
+<html lang="en" data-course="5"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="canonical" href="https://heyarphere.github.io/pythonmaster/">
 <meta name="description" content="Learn Python backend development with interactive lessons, a browser Python editor, API labs, projects and certification resources.">
@@ -17,7 +17,7 @@
 <meta name="twitter:image:alt" content="PyPath Python backend learning workspace">
 <title>PyPath — Python Backend Developer Hub</title><script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=course4"><script type="module" src="app.js?v=course4"></script>
+<link rel="stylesheet" href="style.css?v=course5"><script type="module" src="app.js?v=course5"></script>
 <noscript><style>#find-topic,#levels,#search-all,[data-studio]{display:none}</style></noscript></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">›_</b>PyPath</a>
@@ -26,7 +26,7 @@
 <main id="main">
 <section class="hero wrap"><div><p class="label"><i></i> Python backend development</p><h1>Build the backend.<br><em>Understand every layer.</em></h1>
 <p class="lead">Go from your first Python function to a deployed API. Study the concept, test it in code, then use it in a project of your own.</p>
-<div class="actions"><a id="resume" hidden class="primary">Continue where you left off</a><button id="search-all" class="secondary">Search · Ctrl K</button><a class="primary" href="#roadmap">Explore the roadmap ↓</a><a class="secondary" href="lessons/variables-and-data-types.html">Try a lesson →</a></div>
+<div class="actions"><a id="resume" hidden class="primary">Continue where you left off</a><button class="secondary" id="ui-language">Hinglish</button><button id="search-all" class="secondary">Search · Ctrl K</button><a class="primary" href="#roadmap">Explore the roadmap ↓</a><a class="secondary" href="lessons/variables-and-data-types.html">Try a lesson →</a></div>
 <p class="counts" id="overview-counts">8 phases / 74 lessons / 12 projects</p></div>
 <section class="terminal glass" aria-label="Interactive FastAPI code example"><div class="terminal-title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>main.py</span><span>FastAPI</span></div>
 <pre class="editor"><code><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
@@ -140,7 +140,7 @@ app = <span class="fn">FastAPI</span>()
 <div class="glass flow-card"><div class="flow" aria-hidden="true" data-step="0"><b>Client</b><i></i><b>Server</b><i></i><b>Response</b></div><div class="trace" aria-live="polite"><span id="trace-stage" class="label"></span><pre id="trace-code"></pre><p id="trace-info"></p></div><button class="secondary" type="button" id="trace-next">Next step →</button></div></section>
 
 <section class="wrap band" id="guide"><p class="label">Field guide</p><h2>Backend essentials</h2><div class="actions"><a class="secondary" href="projects/">12 guided projects</a><a class="secondary" data-plan="interview">Interview bank</a><a class="secondary" data-plan="job">Job checklist</a><a class="secondary" href="#labs">SQL &amp; API lab</a></div><div class="toolgrid" id="reference"></div><h3>Visual explainers</h3><div class="toolgrid" id="visual"></div></section>
-<section class="wrap band" id="review"><p class="label">Your study shelf · this device</p><h2>Review and plan</h2><div class="toolgrid"><article class="glass"><h3>Saved lessons</h3><div id="saved"></div><a class="inline" href="PyPath.html?guest=1#planner" id="plan-day">Plan your week →</a></article><article class="glass"><h3>Flashcards due</h3><div id="due"></div></article></div></section><section class="wrap band" id="labs"><p class="label">Practice lab</p><h2>Experiment with data</h2><div class="toolgrid">
+<section class="wrap band" id="review"><p class="label">Your study shelf</p><h2>Review and plan</h2><div class="toolgrid"><article class="glass"><h3>Saved lessons</h3><div id="saved"></div><a class="inline" href="PyPath.html?guest=1#planner" id="plan-day">Plan your week →</a></article><article class="glass"><h3>Flashcards due</h3><div id="due"></div></article></div></section><section class="wrap band" id="labs"><p class="label">Practice lab</p><h2>Experiment with data</h2><div class="toolgrid">
 <article class="glass"><h3>SQL sandbox</h3><p>SQLite · fresh books table on each run</p><textarea aria-label="SQL query" id="sql" rows="4">SELECT title FROM books WHERE id = 1;</textarea><button class="primary" id="query">Run SQL</button><pre role="status" id="rows"></pre></article>
 <article class="glass"><h3>Mock API · simulated</h3><p>Try GET /books/1 or POST /books. Data lasts until reload.</p><select id="verb" aria-label="HTTP method"><option>GET</option><option>POST</option><option>DELETE</option></select><input id="path" aria-label="Endpoint" value="/books/1"><input id="payload" aria-label="JSON body" value='{"title":"Async Python"}'><button class="primary" id="send">Send request</button><pre role="status" id="response"></pre></article></div></section>
 <section class="wrap library" id="resources"><h2>Resources &amp; certifications</h2><div class="actions"><input type="search" placeholder="Search tutorials, docs and certifications" aria-label="Search resources" id="search-resource"><select id="category" aria-label="Resource category"><option>All</option><option>YouTube</option><option>Docs</option><option>Certification</option></select></div><div id="resources-list"><!-- resources --><article class="glass resource"><small>YouTube</small><a class="inline" href="resources/corey-schafer.html">Corey Schafer</a><p>Python fundamentals, classes and decorators</p></article>
@@ -214,15 +214,15 @@ app = <span class="fn">FastAPI</span>()
 <dialog id="recovery-dialog" aria-labelledby="recovery-title">
   <h2 id="recovery-title">Reset link unavailable</h2>
   <form id="recovery-form" class="recovery-panel" hidden>
-    <p class="fine" id="recovery-help">Use at least 6 characters. Choose a password you haven't used here before.</p>
+    <p class="fine" id="recovery-help">Use at least 8 characters. Choose a password you haven't used here before.</p>
     <label class="password-label" for="new-password">New Password</label>
-<div class="password-field"><input id="new-password" type="password" minlength="6" required autocomplete="new-password" aria-describedby="recovery-help">
+<div class="password-field"><input id="new-password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="recovery-help">
 <button type="button" class="recovery-eye" aria-controls="new-password" aria-label="Reveal new password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <g class="eye-open"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
       <path class="eye-closed" d="M3 9Q12 19 21 9M5 11L2.5 14M9.5 13.6L9 17M14.5 13.6L15 17M19 11L21.5 14"/>
     </svg></button></div>
     <label class="password-label" for="confirm-password">Confirm New Password</label>
-<div class="password-field"><input id="confirm-password" type="password" minlength="6" required autocomplete="new-password" aria-describedby="recovery-help">
+<div class="password-field"><input id="confirm-password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="recovery-help">
 <button type="button" class="recovery-eye" aria-controls="confirm-password" aria-label="Reveal confirm new password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <g class="eye-open"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
       <path class="eye-closed" d="M3 9Q12 19 21 9M5 11L2.5 14M9.5 13.6L9 17M14.5 13.6L15 17M19 11L21.5 14"/>
@@ -233,7 +233,7 @@ app = <span class="fn">FastAPI</span>()
   <button type="button" class="auth-link" id="cancel-recovery">Cancel and sign out</button>
 </dialog>
 <dialog id="lookup" aria-label="Search PyPath"><button class="secondary" id="lookup-close">Close ×</button><label>Search lessons and resources<input type="search" id="lookup-input"></label><div id="matches"></div></dialog>
-<dialog id="lesson-dialog" aria-labelledby="lesson-title"><div class="dialog-top"><small id="lesson-phase"></small><button type="button" class="theme" data-theme-switch aria-label="Switch theme"></button><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><div class="split"><article><div id="crumbs" class="actions"></div><h2 tabindex="-1" id="lesson-title"></h2><button id="language" class="secondary" aria-pressed="false">Hinglish summary</button><p id="bilingual" hidden></p><p id="lesson-body" class="prose"></p><details id="notebook"><summary>Bookmark, notes &amp; review</summary><p>Saved on this browser for your current workspace.</p><button id="bookmark" class="secondary"></button><label>Lesson notes<textarea id="memo" rows="4"></textarea></label><button id="card-add" class="secondary">Make a flashcard</button><p id="card-status" role="status"></p></details><figure id="diagram"></figure><div class="actions glass optional" id="reading"></div><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><fieldset id="quiz"><legend id="question"></legend><div id="options"></div><p id="feedback" role="status"></p></fieldset>
+<dialog id="lesson-dialog" aria-labelledby="lesson-title"><div class="dialog-top"><small id="lesson-phase"></small><button type="button" class="theme" data-theme-switch aria-label="Switch theme"></button><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><div class="split"><article><div id="crumbs" class="actions"></div><h2 tabindex="-1" id="lesson-title"></h2><button id="language" class="secondary" aria-pressed="false">Hinglish summary</button><p id="bilingual" hidden></p><p id="lesson-body" class="prose"></p><details id="notebook"><summary>Bookmark, notes &amp; review</summary><p>Sign in to sync notes and cards. Guest changes stay on this device.</p><button id="bookmark" class="secondary"></button><label>Lesson notes<textarea id="memo" rows="4"></textarea></label><button id="card-add" class="secondary">Make a flashcard</button><p id="card-status" role="status"></p></details><figure id="diagram"></figure><div class="actions glass optional" id="reading"></div><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><fieldset id="quiz"><legend id="question"></legend><div id="options"></div><p id="feedback" role="status"></p></fieldset>
 <button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p><div class="actions" id="adjacent"></div></article><section class="play"><div class="dialog-top"><strong id="filename">practice.py</strong><button id="studio-copy" class="secondary">Copy</button><button class="secondary" id="reset-code">Reset Code</button></div>
 <details id="challenge"><summary>Graded phase exercise</summary><p id="task"></p><button class="secondary" id="hint">Show hint</button><p id="clue" hidden></p><button class="primary" id="grade">Check solution</button><p id="score" role="status"></p></details><textarea id="python" aria-label="Python editor" rows="10" spellcheck="false"></textarea>
 <div class="actions"><button class="primary" id="execute">&#9654; Run Code</button><button class="secondary" id="clear-output">Clear Output</button></div>
@@ -247,7 +247,7 @@ app = <span class="fn">FastAPI</span>()
     <p>Certificate of completion awarded to</p>
     <h3 id="recipient"></h3>
     <p>For completing the PyPath Python backend development roadmap</p>
-    <p id="issue"></p><small id="serial"></small>
+    <p>Records a self-reported lesson checklist. No proctored exam or identity verification. Verify the ID and name on PyPath.</p><p id="issue"></p><small id="serial"></small>
   </div>
   <div class="actions"><button class="primary" id="print-award">Download / Print PDF</button><button class="secondary" id="dismiss-award">Close</button></div>
 </dialog>

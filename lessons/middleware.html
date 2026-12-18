@@ -1,16 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Middleware · PyPath</title><meta name="description" content="Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response.">
+<title>Middleware · PyPath</title><meta name="description" content="Think of a receptionist who stamps every outgoing letter. A middleware layer can inspect a request before passing it along, then modify the returned response. A layer that forgets to call its handler can accidentally block all routes.">
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/middleware.html"><meta property="og:title" content="Middleware · PyPath">
-<meta name="twitter:title" content="Middleware · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response."><meta property="og:type" content="article">
+<meta name="twitter:title" content="Middleware · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Think of a receptionist who stamps every outgoing letter. A middleware layer can inspect a request before passing it along, then modify the returned response. A layer that forgets to call its handler can accidentally block all routes."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="Think of a receptionist who stamps every outgoing letter. A middleware layer can inspect a request before passing it along, then modify the returned response. A layer that forgets to call its handler can accidentally block all routes."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/middleware.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Python Backend Frameworks</a><h1>Middleware</h1>
-<p>Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response.</p><pre>def middleware(handler):
+<p>Think of a receptionist who stamps every outgoing letter. A middleware layer can inspect a request before passing it along, then modify the returned response. A layer that forgets to call its handler can accidentally block all routes.
+
+Worked example
+The lambda creates a successful response. The wrapper calls it once, adds a trace field and returns both fields. The status stays 200.</p><pre>def middleware(handler):
     result = handler()
     result[&#x27;trace&#x27;] = &#x27;demo&#x27;
     return result
 
-print(middleware(lambda: {&#x27;status&#x27;: 200}))</pre><p></p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://fastapi.tiangolo.com/tutorial/first-steps/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+print(middleware(lambda: {&#x27;status&#x27;: 200}))</pre><p>Send a 404 through the same wrapper and preserve its status.</p>
+<details><summary>Quiz · What can wrap multiple routes?</summary><p>Middleware</p></details><details><summary>Hinglish</summary>Har route ke jawab mein trace jodo, status ko waise hi rakho.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://fastapi.tiangolo.com/tutorial/first-steps/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

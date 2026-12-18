@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nginx reverse proxy · PyPath</title><meta name="description" content="Nginx is a front desk. It receives public HTTP traffic and forwards requests to internal app servers. Here a URL prefix chooses an upstream.">
+<title>Nginx reverse proxy · PyPath</title><meta name="description" content="A reverse proxy accepts a public request and chooses an internal destination. It can serve static files directly and forward API requests to Python. The upstream must be reachable from the proxy host.">
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/nginx-reverse-proxy.html"><meta property="og:title" content="Nginx reverse proxy · PyPath">
-<meta name="twitter:title" content="Nginx reverse proxy · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Nginx is a front desk. It receives public HTTP traffic and forwards requests to internal app servers. Here a URL prefix chooses an upstream."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="Nginx is a front desk. It receives public HTTP traffic and forwards requests to internal app servers. Here a URL prefix chooses an upstream."><meta property="og:type" content="article">
+<meta name="twitter:title" content="Nginx reverse proxy · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A reverse proxy accepts a public request and chooses an internal destination. It can serve static files directly and forward API requests to Python. The upstream must be reachable from the proxy host."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A reverse proxy accepts a public request and chooses an internal destination. It can serve static files directly and forward API requests to Python. The upstream must be reachable from the proxy host."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/nginx-reverse-proxy.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
-<script type="module" src="../reader.js?v=course4"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
+<script type="module" src="../reader.js?v=course5"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › DevOps, Deployment &amp; Cloud</a><h1>Nginx reverse proxy</h1>
-<p>Nginx is a front desk. It receives public HTTP traffic and forwards requests to internal app servers. Here a URL prefix chooses an upstream.</p><pre>path = &#x27;/api/books&#x27;
-print(&#x27;backend&#x27; if path.startswith(&#x27;/api/&#x27;) else &#x27;static&#x27;)</pre><p></p>
-<aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+<p>A reverse proxy accepts a public request and chooses an internal destination. It can serve static files directly and forward API requests to Python. The upstream must be reachable from the proxy host.
+
+Worked example
+The path starts with /api/ so this simplified routing rule selects backend. An image path such as /logo.png selects static instead.</p><pre>path = &#x27;/api/books&#x27;
+print(&#x27;backend&#x27; if path.startswith(&#x27;/api/&#x27;) else &#x27;static&#x27;)</pre><p>Try /api without a trailing slash and adjust the rule without matching /apiary.</p>
+<details><summary>Quiz · What forwards requests to an upstream?</summary><p>Reverse proxy</p></details><details><summary>Hinglish</summary>Nginx path dekh kar request Python server ko bhejta hai ya static file deta hai.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
