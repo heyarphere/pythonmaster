@@ -1,0 +1,91 @@
+"""Run against python -m http.server 8791. Requires Playwright and Chrome.
+Use a synthetic SDK so no email, account change or live credential is involved.
+"""
+from playwright.sync_api import sync_playwright
+
+mock = """
+export function createClient(){
+ const user={id:'fake',email:'learner@example.org'};
+ let session=location.hash.includes('access_token=valid')?{access_token:'valid',user}:null;
+ const callbacks=[];
+ const emit=e=>callbacks.forEach(f=>f(e,session));
+ return {
+   from:()=>({select(){return this},order(){return this},eq(){return this},range:async()=>({data:[]})}),
+   rpc:async()=>({data:false}),
+   auth:{
+    onAuthStateChange(cb){callbacks.push(cb);setTimeout(()=>cb('INITIAL_SESSION',session),5)},
+    async getSession(){return {data:{session}}},
+    async exchangeCodeForSession(code){
+      if(code==='bad')return {error:{code:'flow_state_expired',status:400}};
+      session={user};return {data:{session,redirectType:code==='reset'?'recovery':null}};
+    },
+    async getUser(){return {data:{user}}},
+    async updateUser(){return {data:{user}}},
+    async signOut(){session=null;emit('SIGNED_OUT');return {}},
+    async signInWithPassword(){session={user};emit('SIGNED_IN');return {data:{session}}},
+    async signUp(){return {data:{session:null}}},
+    async resetPasswordForEmail(email){return email.startsWith('limit')?{error:{status:429}}:{}}
+   }
+ };
+}
+"""
+with sync_playwright() as playwright:
+    browser=playwright.chromium.launch(channel="chrome")
+    page=browser.new_page(service_workers="block", viewport={"width":360,"height":800})
+    page.set_default_timeout(5000)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    def route(r):
+        if 'supabase-js@' in r.request.url:
+            r.fulfill(status=200,content_type='application/javascript',body=mock,headers={'Access-Control-Allow-Origin':'*'})
+        elif r.request.url.startswith('http://127.0.0.1:8791/'):
+            r.continue_()
+        else:
+            r.abort()
+    page.route('**/*',route)
+    def go(path):
+        page.goto('about:blank')
+        page.goto('http://127.0.0.1:8791/'+path)
+        page.wait_for_timeout(300)
+    go('#account')
+    page.click('[data-mode=signup]')
+    assert not page.is_visible('#forgot-password')
+    page.fill('[name=full_name]','Test Learner')
+    page.fill('#auth-form [name=email]','learner@example.org')
+    page.fill('#account-password','test-only')
+    page.click('#password-toggle')
+    assert page.get_attribute('#account-password','type')=='text'
+    page.click('#auth-submit')
+    assert 'Check your email' in page.inner_text('#auth-status')
+    page.click('[data-mode=login]')
+    page.click('#forgot-password')
+    assert page.input_value('#reset-email')=='learner@example.org'
+    page.fill('#reset-email','limit@example.org')
+    page.click('#send-reset')
+    assert 'Too many' in page.inner_text('#reset-error')
+    page.fill('#reset-email','learner@example.org')
+    page.click('#send-reset')
+    page.wait_for_selector('#reset-notice')
+    page.click('#back-login')
+    page.fill('#account-password','test-only')
+    page.click('#auth-submit')
+    page.click('#logout')
+    page.wait_for_selector('#auth-form')
+    for path in ['?code=signup','#access_token=valid&type=signup','#access_token=valid']:
+        go(path)
+        assert not page.is_visible('#recovery-dialog'),path
+    for path in ['#type=recovery&error_code=otp_expired','?code=bad&type=recovery']:
+        go(path)
+        assert page.is_visible('#recovery-dialog') and not page.is_visible('#recovery-form')
+    for path in ['?code=reset','#type=recovery&access_token=valid']:
+        go(path)
+        page.fill('#new-password','test-only')
+        page.fill('#confirm-password','wrong-test')
+        page.click('#update-password')
+        assert 'match' in page.inner_text('#recovery-result')
+        page.fill('#confirm-password','test-only')
+        page.click('#update-password')
+        assert 'updated' in page.inner_text('#recovery-result')
+    assert not errors,errors
+    print('Synthetic authentication and callback checks passed.')
+    browser.close()
