@@ -274,6 +274,7 @@ $('#to-top').onclick=()=>window.scrollTo({top:0,behavior:reduced.matches?'instan
 
 // Each record has a stable UUID. Reordering or renaming a lesson keeps its progress.
 function renderCatalog() {
+  if(!catalog.length)return;
   const term=normalize($('#find-topic').value);
   const focusId=document.activeElement?.closest('.phase')?.dataset.id;
   const focusHref=document.activeElement?.getAttribute('href');

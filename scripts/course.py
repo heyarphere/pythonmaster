@@ -25,3 +25,6 @@ for row in rows:
 <a href="./?lesson={row['id']}">Practice this lesson</a></main></body></html>
 """,encoding='utf8',newline='\n')
 Path('sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+root+p+'</loc></url>\n' for p in urls)+'</urlset>\n',encoding='utf8',newline='\n')
+
+from roadmap import roadmap
+roadmap()
