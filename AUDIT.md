@@ -1,3 +1,55 @@
+# Release review · after changes
+
+Before findings below reference **2225d4f**. After references use the updated source. Works means the stated check passed or the specified implementation is present. A mocked check does not establish live provider behavior.
+
+| Area | Before → after | Evidence and remaining limits |
+|---|---|---|
+| Email and Google login | Works → Works in source | config.js:1–4, supabase-client.js:1–14, app.js:448–523. Public configuration only. Synthetic signup, login, required name, eye and logout path tested. Google and actual email delivery were not exercised in this audit. |
+| Recovery | Broken → Works in simulation | app.js:528–809, scripts/test_auth.py:1–end. Verified prefill, 429, success, non-recovery exchanges, invalid link, password mismatch, PKCE and hash update. Server expiry, verification settings, SMTP, real replay, Google and cross-device recovery need a disposable account. A one-minute UI cooldown is not a security control. |
+| Navigation and content | Missing → Works | app.js:26,1071–1172, reader.js:1–16, scripts/course.py:1–end. 74 individual generated pages, zero missing bundled pages. 74 live DB lesson titles are distinct, no orphan lessons or null starter/question/answer. Prev/next stays inside phase. Ctrl/Cmd+K also finds tools. Drafts persist between lessons until reload or account change. |
+| Links | Broken → Works for static targets | scripts/test_pages.py:1–39 checked IDs and literal local anchors across 79 HTML files. index.html:159, lessons/login.html:29, hub.js:3–10 and PyPath.html:579,624,643 protect external tabs. Availability of every third-party URL, dynamic admin links and all button permutations not tested. Guest planner is distinct from synced planner. |
+| Editor and grading | Missing → Works in source | app.js:872–1025 shares a single lazy editor implementation, distinct buffers, keyboard exit, worker limits, skeleton and eight phase exercises in challenges.js. labs.js:1–end and sql-worker.js:1–end provide mock API and SQLite. Mock GET and plain editor tested. Blocked CDN prevented actual WASM, syntax highlighting and Mermaid tests. |
+| Progress | Missing guest marks → Works | app.js:206–252,378–416,1026–1070. Guest mark persisted as 10 XP. Notes rendered as text. Bookmark, card, resume and offline reload passed. Streaks, notes and spaced review are device-local. Synced planner retains 48 original topics and eight four-step projects plus eight interview prompts (PyPath.html:619–646). Account checklist uses all published lessons. |
+| Certificate | Works → Works with optional profile | supabase/awards.sql:1–28, supabase/public-profile.sql:1–end, profile.js:1–end, app.js:1202–end. Applied sharing migration. Verified anonymous publish denied, anonymous lookup allowed, unknown ID null and zero shared at test time. Preview cannot print from its control. Issuance and public sharing with a real graduate untested. |
+| Reference content | Missing → Works in source | index.html:51–54, guide.js:1–end, course.json. Four reference groups and six step diagrams. Hinglish summaries provided for every snapshot lesson, not full translations. |
+| Mobile, SEO and accessibility | Broken → Works in targeted checks | style.css final mobile and focus rules, workspace-theme.css final rules, scripts/test_pages.py:40–end. 360px reduced-motion Chrome, 10 planner routes, persistence of light theme, search Escape, valid internal URLs and sitemap. No full WCAG, screen-reader, live Lighthouse or composited contrast certification. robots.txt in the project directory cannot set host-wide crawling rules. Admin and profile use noindex. |
+| Offline | Missing → Works | sw.js:1–end, manifest.webmanifest. Offline reader reload and all 74 catalog rows verified after installation. No Supabase responses cached by this worker. Network still required for authentication, live data and CDN runtimes. |
+
+## Local verification
+
+Used python -m http.server on loopback with Chrome and Playwright. Browser requests for Google Fonts and jsDelivr returned ERR_NETWORK_ACCESS_DENIED. Regression tests explicitly block third parties and run a separate synthetic Auth suite. No uncaught page errors in final tested paths. No login credentials, inboxes, real submissions or existing student records used. node scripts/check-student.mjs and node scripts/check.mjs passed. The second suite covers the separate worker edition. All tracked JavaScript passed node --check.
+
+- index.html — 19,498 source bytes
+- app.js — 55,787 source bytes
+- course.json — 90,041 source bytes
+- style.css — 36,518 source bytes
+- reader.js — 645 source bytes
+- guide.js — 4,106 source bytes
+- labs.js — 1,439 source bytes
+- challenges.js — 1,093 source bytes
+- PyPath.html — 101,262 source bytes
+
+Splitting JSON improves maintenance and crawling but still downloads all lessons. New tools add bytes. CodeMirror is now lazy. These are uncompressed file sizes, not a speed score.
+
+## Open work
+
+- Missing live QA for email expiry and confirmation, Google callbacks, a two-device account, admin writes, award issuance, externally hosted URLs, WASM engines and mobile Safari. No paid integration was required for implemented features.
+- Broken editorial deletion semantics for bundled fallback content persist. Removing a seed row only from the database can restore it locally. Retire entries in both stores and regenerate. Snapshot pages need regeneration for edited metadata.
+- Missing full 74-topic integration in the old 48-topic planner. Guest marks and planner marks stay separate. Additional sync for lesson notes, streaks and flashcards would need account storage and conflict handling.
+- Missing deeper project solutions, more interview questions and unique coding tests for each lesson. Challenges are phase-level. The reference and common-error views are on the main page.
+- Server issuance verifies recorded completion, not independent skill or identity. For proctored credentials use trusted assessment infrastructure. Avoid pasting untrusted code into same-origin Python workers.
+- Manually check keyboard traversal with real CodeMirror, both themes over the changing backdrop, third-party link health and actual performance on slow phones.
+
+## Short release checklist
+
+1. Sign up using a test inbox, confirm, log out, sign in with email and Google. Test one fresh reset link, mismatch, success and replay.
+2. Open a lesson by search, edit code, go next and back, run and grade. Run SQL and a simulated POST/GET. Check Mermaid and keyboard exit.
+3. Check quiz completion and signed-in planner notes on two devices. Reload a guest page offline and compare account isolation.
+4. Check a test graduate's award, verify ID and name, publish then revoke the profile. Ensure another user cannot edit the course.
+5. Test a 360px phone and desktop keyboard with both themes and reduced motion.
+
+---
+
 # PyPath audit · 2225d4f · 18 December 2026
 
 Works means wired in source unless a runtime check is named. Broken includes partial behavior. Missing means absent in this checkout. Line numbers in this section refer to the baseline. Static review and programmatic inventories cover tracked files, not a manual click of every state.
