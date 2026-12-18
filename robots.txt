@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://heyarphere.github.io/pythonmaster/sitemap.xml

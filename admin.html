@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Administration — PyPath</title><script src="theme.js"></script><link rel="stylesheet" href="style.css?v=liquid1"><script type="module" src="admin.js?v=studio4"></script></head><body>
+<meta name="robots" content="noindex,nofollow"><title>Administration — PyPath</title><script src="theme.js"></script><link rel="stylesheet" href="style.css?v=liquid1"><script type="module" src="admin.js?v=studio4"></script><meta property="og:title" content="PyPath administration"><meta property="og:description" content="Manage the course and resources."><meta property="og:type" content="website"><meta property="og:url" content="https://heyarphere.github.io/pythonmaster/admin.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"></head><body>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./"><b aria-hidden="true">›_</b>PyPath</a><div class="toolbar"><a href="./?editor=1">Code Editor</a><a href="./">Back to site</a><button class="theme" data-theme-switch aria-label="Change theme">☀</button></div></div></header>
 <main class="wrap admin"><p class="label">Administration</p><h1>Platform dashboard</h1>
 <p class="status" id="gate" role="status">Checking access…</p><a id="sign-link" class="secondary" href="index.html?next=admin#account" hidden>Student sign-in</a>
@@ -14,7 +14,7 @@
 <label>Link<input type="url" name="url" pattern="https://.*" required></label>
 <button class="primary">Save resource</button> <button type="reset" class="secondary">Cancel</button></form>
 <p role="status" id="resource-status"></p><div id="resources-list"></div></section></div>
-<dialog id="edit"><form id="editor"><div class="dialog-top"><h2 id="edit-title"></h2><button type="button" class="secondary" id="cancel">Close ×</button></div>
+<dialog id="edit" aria-labelledby="edit-title"><form id="editor"><div class="dialog-top"><h2 id="edit-title"></h2><button type="button" class="secondary" id="cancel">Close ×</button></div>
 <label>Title<input name="title" maxlength="180" required></label>
 <label id="parent-label">Phase<select name="parent_id"></select></label>
 <label id="level-label">Level<select name="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>

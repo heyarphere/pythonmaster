@@ -463,3 +463,8 @@ body:has(#award[open]) {overflow:hidden}
 
 .loading-editor,pre[aria-busy=true]{background:linear-gradient(105deg,var(--soft),var(--wash),var(--soft));background-size:220% 100%}
 @media(prefers-reduced-motion:no-preference){.loading-editor,pre[aria-busy=true]{animation:loading 1.6s linear infinite}@keyframes loading{to{background-position:220% 0}}}
+
+:focus-visible{outline:3px solid var(--cyan,#0284c7);outline-offset:3px}
+dialog{max-width:96vw;max-height:94dvh;overflow:auto}
+@media(max-width:600px){dialog .dialog-top,.actions,.workspace-top{flex-wrap:wrap}dialog :is(article,section,figure,pre,textarea,.CodeMirror){min-width:0;max-width:100%}dialog pre{overflow:auto}dialog svg{max-width:100%}dialog input{min-width:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

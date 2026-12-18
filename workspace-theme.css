@@ -125,3 +125,8 @@ body :is(button:enabled,.primary,.secondary,.small-action,nav a,.light):active {
   :root[data-theme],:root {--lens:none;--glass:var(--bg);--dense:var(--bg)}
   body::before,body::after {display:none}
 }
+
+:focus-visible{outline:3px solid var(--cyan,#0284c7);outline-offset:3px}
+dialog{max-width:96vw;max-height:94dvh;overflow:auto}
+@media(max-width:600px){dialog .dialog-top,.actions,.workspace-top{flex-wrap:wrap}dialog :is(article,section,figure,pre,textarea,.CodeMirror){min-width:0;max-width:100%}dialog pre{overflow:auto}dialog svg{max-width:100%}dialog input{min-width:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
