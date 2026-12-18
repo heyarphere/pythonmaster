@@ -1,0 +1,20 @@
+"""Fetch public stats only at build time. Do not publish estimates."""
+import json,urllib.request,concurrent.futures,datetime,sys
+from pathlib import Path
+rows=[x.split('|') for x in Path('scripts/repos.txt').read_text('utf8').splitlines()]
+def load(repo):
+    try:
+        headers={'User-Agent':'PyPath-static-builder'}
+        req=urllib.request.Request('https://api.github.com/repos/'+repo,headers=headers)
+        with urllib.request.urlopen(req,timeout=12) as response:
+            data=json.load(response)
+        return dict(stars=data['stargazers_count'],forks=data['forks_count'],branch=data['default_branch'],date=datetime.date.today().isoformat())
+    except Exception as exc:
+        print(repo,exc,file=sys.stderr)
+        return None
+if __name__=='__main__':
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        names=[r[0] for r in rows]
+        stats={name:v for name,v in zip(names,pool.map(load,names)) if v}
+    Path('scripts/stats.json').write_text(json.dumps(stats,indent=2)+'\n',encoding='utf8',newline='\n')
+    print(len(stats),'repositories returned data')

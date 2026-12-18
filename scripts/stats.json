@@ -1,0 +1,254 @@
+{
+  "psf/requests": {
+    "stars": 54877,
+    "forks": 10621,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "encode/httpx": {
+    "stars": 16038,
+    "forks": 1712,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "urllib3/urllib3": {
+    "stars": 4093,
+    "forks": 1741,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "aio-libs/aiohttp": {
+    "stars": 16637,
+    "forks": 2628,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "fastapi/fastapi": {
+    "stars": 105521,
+    "forks": 10401,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "encode/starlette": {
+    "stars": 12848,
+    "forks": 1498,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "pallets/flask": {
+    "stars": 73623,
+    "forks": 17363,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "django/django": {
+    "stars": 90196,
+    "forks": 34488,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "encode/django-rest-framework": {
+    "stars": 30272,
+    "forks": 7124,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "pydantic/pydantic": {
+    "stars": 29967,
+    "forks": 3365,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "marshmallow-code/marshmallow": {
+    "stars": 7239,
+    "forks": 811,
+    "branch": "dev",
+    "date": "2026-12-18"
+  },
+  "python-jsonschema/jsonschema": {
+    "stars": 5013,
+    "forks": 755,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "sqlalchemy/sqlalchemy": {
+    "stars": 12357,
+    "forks": 1956,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "sqlalchemy/alembic": {
+    "stars": 4512,
+    "forks": 404,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "redis/redis-py": {
+    "stars": 13679,
+    "forks": 2877,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "PyMySQL/PyMySQL": {
+    "stars": 7865,
+    "forks": 1456,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "MagicStack/asyncpg": {
+    "stars": 8135,
+    "forks": 493,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "omnilib/aiosqlite": {
+    "stars": 1586,
+    "forks": 133,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "jpadilla/pyjwt": {
+    "stars": 5736,
+    "forks": 885,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "pyca/bcrypt": {
+    "stars": 1508,
+    "forks": 223,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "oauthlib/oauthlib": {
+    "stars": 2999,
+    "forks": 558,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "pallets/itsdangerous": {
+    "stars": 3147,
+    "forks": 410,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "celery/celery": {
+    "stars": 29382,
+    "forks": 5328,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "rq/rq": {
+    "stars": 10719,
+    "forks": 1550,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "python-trio/trio": {
+    "stars": 7372,
+    "forks": 480,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "agronholm/anyio": {
+    "stars": 2589,
+    "forks": 389,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "python-websockets/websockets": {
+    "stars": 5750,
+    "forks": 626,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "encode/uvicorn": {
+    "stars": 11220,
+    "forks": 1119,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "benoitc/gunicorn": {
+    "stars": 10735,
+    "forks": 1886,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "theskumar/python-dotenv": {
+    "stars": 8918,
+    "forks": 654,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "pytest-dev/pytest": {
+    "stars": 14910,
+    "forks": 3896,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "HypothesisWorks/hypothesis": {
+    "stars": 9422,
+    "forks": 738,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "nedbat/coveragepy": {
+    "stars": 3440,
+    "forks": 592,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "Delgan/loguru": {
+    "stars": 24196,
+    "forks": 862,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "hynek/structlog": {
+    "stars": 5016,
+    "forks": 318,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "pallets/click": {
+    "stars": 17889,
+    "forks": 2718,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "fastapi/typer": {
+    "stars": 20601,
+    "forks": 1085,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "Textualize/rich": {
+    "stars": 58086,
+    "forks": 2658,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "python-attrs/attrs": {
+    "stars": 5896,
+    "forks": 541,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "psf/black": {
+    "stars": 42322,
+    "forks": 3155,
+    "branch": "main",
+    "date": "2026-12-18"
+  },
+  "python/mypy": {
+    "stars": 20770,
+    "forks": 3511,
+    "branch": "master",
+    "date": "2026-12-18"
+  },
+  "pallets/jinja": {
+    "stars": 11847,
+    "forks": 2024,
+    "branch": "main",
+    "date": "2026-12-18"
+  }
+}

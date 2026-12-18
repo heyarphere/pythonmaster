@@ -1,0 +1,69 @@
+"""Render static catalog pages. Run stats.py separately before release."""
+import json,re,html
+from pathlib import Path
+from stats import rows
+from roadmap import phases,ordered
+esc=html.escape
+root='https://heyarphere.github.io/pythonmaster/'
+course=json.loads(Path('course.json').read_text('utf8'))
+lessons={lesson['slug']:lesson for lesson in course if 'slug' in lesson}
+def slug(name):
+    return re.sub('[^a-z0-9]+','-',name.lower()).strip('-')
+def write(file,content):
+    path=Path(file)
+    path.parent.mkdir(exist_ok=True,parents=True)
+    path.write_text(content,encoding='utf8',newline='\n')
+def link(target,label,cls='inline'):
+    return f'<a class="{cls}" href="{esc(target)}">{esc(label)}</a>'
+def optional(url,label):
+    return f'<aside class="glass optional"><h3>Optional further learning</h3><a class="inline" target="_blank" rel="noopener noreferrer" href="{esc(url)}">{esc(label)} ↗</a></aside>'
+def page(file,name,desc,body,script=''):
+    title=esc(name+' · PyPath')
+    canonical=root+file.removesuffix('index.html')
+    desc=esc(desc)
+    write(file,f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><link rel="canonical" href="{canonical}"><meta name="description" content="{desc}">
+<meta property="og:title" content="{title}"><meta name="twitter:title" content="{title}">
+<meta property="og:description" content="{desc}"><meta name="twitter:description" content="{desc}">
+<meta property="og:type" content="website"><meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{root}assets/server-studio.jpg"><meta name="twitter:card" content="summary_large_image">
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course3">{script}</head>
+<body><a href="#main" class="skip">Skip to content</a><header class="mast"><div class="wrap navrow">
+<a href="../" class="brand">PyPath</a><nav aria-label="Learning"><a href="../#roadmap">Roadmap</a><a href="../repos/">Repos</a><a href="../#resources">Resources</a></nav>
+<button class="theme" data-theme-switch aria-label="Switch theme"></button></div></header>
+<main id="main" class="wrap catalog"><p class="label">PyPath / {file.split('/')[0]}</p><h1>{esc(name)}</h1><p class="lead">{desc}</p>{body}</main></body></html>
+""")
+def related(key):
+    x=lessons[key]
+    siblings=ordered(y for y in lessons.values() if y['parent_id']==x['parent_id'] and y['slug']!=key)
+    return '<div class="actions">'+''.join(link('../lessons/'+y['slug']+'.html',y['title'],'secondary') for y in (x,siblings[0]))+'</div>'
+def repositories():
+    stats=json.loads(Path('scripts/stats.json').read_text('utf8'))
+    cards=[]
+    for name,pkg,key,path,summary,code in rows:
+        row=lessons[key]
+        level=row['level']
+        info=stats.get(name)
+        numbers=f"{info['stars']:,} stars · {info['forks']:,} forks · GitHub snapshot {info['date']}" if info else 'GitHub stats unavailable'
+        target=slug(name)+'.html'
+        cards.append(f'<article class="glass"><small class="label">{level}</small><h2>{link(target,name)}</h2><p>{esc(summary)}</p><small>{numbers}</small></article>')
+        demo=f'python -m pip install {pkg}\npython -c "{code}"'
+        body=f"""
+<div class="actions">{link('./','← GitHub Repos','secondary')}<strong>{level}</strong></div>
+<p>{numbers}</p><div class="toolgrid"><article class="glass"><h2>Run a small example</h2>
+<p>Use a fresh Python virtual environment. Install the published package, then run this example from your terminal.</p>
+<pre>{esc(demo)}</pre></article>
+<article class="glass"><h2>Which files to read</h2><p>Start with the repository README for installation and version support. Then inspect <code>{esc(path)}</code>.</p>
+<p>{esc(summary)} Find the function that handles the example input. Predict one failure case and write a test for it.</p></article></div>
+<h2>Related lessons</h2>{related(key)}{optional('https://github.com/'+name,'Open on GitHub')}"""
+        page('repos/'+target,name,summary,body)
+    page('repos/index.html','GitHub Repos',f'{len(cards)} Python libraries and backend tools. Pick a project to see a runnable example and a source file worth reading.','<div class="toolgrid">'+''.join(cards)+'</div>')
+def sitemap():
+    paths=['','PyPath.html','lessons/login.html']+['lessons/'+k+'.html' for k in lessons]
+    for folder in ('repos','projects','resources'):
+        paths.extend(str(p.as_posix()).removesuffix('index.html') for p in sorted(Path(folder).glob('*.html')))
+    write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+root+p+'</loc></url>\n' for p in paths)+'</urlset>\n')
+if __name__=='__main__':
+    repositories()
+    sitemap()
