@@ -8,7 +8,7 @@
   "title": "Identity and permissions",
   "body": "Authentication identifies the caller. Authorization checks whether that caller can act on this specific resource. A logged-in student can read their own draft without gaining permission to edit a classmate’s draft. Enforce this at the API boundary.\n\nWorked example\nThe example checks both a permission and ownership. The caller has edit rights but the draft belongs to another user, so the result is False.",
   "project": "",
-  "practice": "Test an owner without edit permission and an owner with it.",
+  "practice": "Given [caller_id, owner_id, permissions], allow editing only when caller_id is not None, matches owner_id and permissions contains the exact string edit. Return a boolean.",
   "starter_code": "caller=1\nowner=2\nprint('edit' in {'read','edit'} and caller==owner)",
   "easy_explanation": "Think of a id check. verify identity, then check permissions.",
   "diagram_mermaid": "flowchart TD\nN0[\"ID check\"] --> N1[\"Verify identity\"] --> N2[\"Check permissions\"]",
@@ -22,7 +22,79 @@
   "correct_answer": "Authorization",
   "hinglish": "Login se pehchaan milti hai. Edit se pehle owner aur permission dono dekho.",
   "slug": "identity-and-permissions",
-  "originalBody": "Authentication establishes who is calling. Authorization checks whether that identity may act on a particular record. Always check ownership on the server."
+  "originalBody": "Authentication establishes who is calling. Authorization checks whether that identity may act on a particular record. Always check ownership on the server.",
+  "assessment": {
+   "related": "oauth2-scopes",
+   "goal": "Check both a granted action and ownership before allowing edits.",
+   "quiz": [
+    {
+     "prompt": "What checks permission to edit?",
+     "options": [
+      "Authentication",
+      "Authorization",
+      "Serialization"
+     ],
+     "key": 1,
+     "why": "Authorization determines which operations an identified caller may perform."
+    },
+    {
+     "prompt": "An authenticated student requests another student's private note. What must the endpoint check?",
+     "options": [
+      "Only whether the browser has a cookie",
+      "The button label",
+      "Access to that specific note"
+     ],
+     "why": "Authentication alone does not establish ownership.",
+     "key": 2
+    },
+    {
+     "prompt": "What does caller == owner evaluate to in this example?",
+     "options": [
+      "True",
+      "None",
+      "False"
+     ],
+     "why": "The IDs one and two differ.",
+     "key": 2
+    },
+    {
+     "prompt": "What is authentication responsible for?",
+     "options": [
+      "Establishing identity",
+      "Choosing a sort order",
+      "Granting every permission"
+     ],
+     "why": "Identity and permission checks answer different questions.",
+     "key": 0
+    },
+    {
+     "prompt": "Where must access rules be enforced?",
+     "options": [
+      "On the server",
+      "Only in CSS",
+      "Only in navigation"
+     ],
+     "why": "Clients can make requests independently of the UI.",
+     "key": 0
+    }
+   ],
+   "sample": [
+    [
+     2,
+     2,
+     [
+      "read",
+      "edit"
+     ]
+    ],
+    true
+   ],
+   "hints": [
+    "Reject anonymous callers.",
+    "Compare caller and owner IDs.",
+    "Test membership in the permission list."
+   ]
+  }
  },
  {
   "id": "030cc1a9-f7e9-40fd-bb20-401b5b036084",
@@ -348,7 +420,7 @@
   "title": "Nginx reverse proxy",
   "body": "A reverse proxy accepts a public request and chooses an internal destination. It can serve static files directly and forward API requests to Python. The upstream must be reachable from the proxy host.\n\nWorked example\nThe path starts with /api/ so this simplified routing rule selects backend. An image path such as /logo.png selects static instead.",
   "project": "",
-  "practice": "Try /api without a trailing slash and adjust the rule without matching /apiary.",
+  "practice": "Given a request target beginning with /, return [destination, original_target]. Choose backend only for the exact path /api or a path starting /api/. Otherwise choose static. Ignore the query when selecting the destination and preserve it in the result.",
   "starter_code": "path = '/api/books'\nprint('backend' if path.startswith('/api/') else 'static')",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Browser\"] --> N1[\"Nginx\"] --> N2[\"App server\"]",
@@ -362,7 +434,75 @@
   "correct_answer": "Reverse proxy",
   "hinglish": "Nginx path dekh kar request Python server ko bhejta hai ya static file deta hai.",
   "slug": "nginx-reverse-proxy",
-  "originalBody": "Nginx is a front desk. It receives public HTTP traffic and forwards requests to internal app servers. Here a URL prefix chooses an upstream."
+  "originalBody": "Nginx is a front desk. It receives public HTTP traffic and forwards requests to internal app servers. Here a URL prefix chooses an upstream.",
+  "assessment": {
+   "related": "hosting-an-api",
+   "goal": "Choose an upstream using path boundaries and preserve the request target.",
+   "quiz": [
+    {
+     "prompt": "What forwards requests to an upstream?",
+     "options": [
+      "Reverse proxy",
+      "Database key",
+      "Generator"
+     ],
+     "key": 0,
+     "why": "A reverse proxy forwards a request to a selected upstream on the client's behalf."
+    },
+    {
+     "prompt": "A proxy sends /apiary to the API by mistake. What fixes the rule?",
+     "options": [
+      "Check path segment boundaries",
+      "Match any occurrence of api",
+      "Remove all slashes"
+     ],
+     "why": "A prefix without a boundary can include unrelated routes.",
+     "key": 0
+    },
+    {
+     "prompt": "What is path.startswith(\"/api/\") in the example?",
+     "options": [
+      "False",
+      "backend",
+      "True"
+     ],
+     "why": "The example path begins with that exact prefix.",
+     "key": 2
+    },
+    {
+     "prompt": "What is an upstream here?",
+     "options": [
+      "A browser font",
+      "The service receiving forwarded requests",
+      "A Git branch"
+     ],
+     "why": "The proxy selects a destination service.",
+     "key": 1
+    },
+    {
+     "prompt": "Why preserve the query when forwarding?",
+     "options": [
+      "It may carry filters or pagination",
+      "It always names the server",
+      "It is required for every URL"
+     ],
+     "why": "Discarding parameters can change the requested result.",
+     "key": 0
+    }
+   ],
+   "sample": [
+    "/api/books?q=1",
+    [
+     "backend",
+     "/api/books?q=1"
+    ]
+   ],
+   "hints": [
+    "Partition the target at the first question mark.",
+    "Compare the exact path and the slash-delimited prefix.",
+    "Return the original target unchanged alongside the destination."
+   ]
+  }
  },
  {
   "id": "0c533e14-83c3-5604-aa35-c34f09124afb",
@@ -482,7 +622,7 @@
   "title": "Routers and dependencies",
   "body": "A router groups related endpoints under a common prefix. A dependency supplies something a handler needs, such as the authenticated user. Supplying that value separately makes the handler easier to test and avoids repeating setup logic.\n\nWorked example\nThe example passes a user provider to a handler. Calling the provider returns Ada, so the handler greets Ada. FastAPI can supply the same dependency through Depends.",
   "project": "",
-  "practice": "Inject a second provider returning Sam without changing the handler body.",
+  "practice": "Given [prefix, paths], return the routes with exactly one leading slash and one separator between nonempty pieces. Strip outer slashes from each piece. An empty child yields the normalized prefix. Both empty yield /. Internal segments are already valid.",
   "starter_code": "def greet(provider): return 'Hello '+provider()\nprint(greet(lambda:'Ada'))",
   "easy_explanation": "Think of a plug socket. resolve dependency, then call endpoint.",
   "diagram_mermaid": "flowchart TD\nN0[\"Plug socket\"] --> N1[\"Resolve dependency\"] --> N2[\"Call endpoint\"]",
@@ -496,7 +636,81 @@
   "correct_answer": "Depends",
   "hinglish": "Handler ko user dene wala function alag rakho. Test mein provider badal sakte ho.",
   "slug": "routers-and-dependencies",
-  "originalBody": "An APIRouter groups endpoints. Depends asks FastAPI to supply a value, so shared logic such as reading pagination options can be tested separately."
+  "originalBody": "An APIRouter groups endpoints. Depends asks FastAPI to supply a value, so shared logic such as reading pagination options can be tested separately.",
+  "assessment": {
+   "related": "middleware",
+   "goal": "Compose router prefixes and identify where a dependency supplies a value.",
+   "quiz": [
+    {
+     "prompt": "Which helper injects a FastAPI dependency?",
+     "options": [
+      "Response",
+      "Path",
+      "Depends"
+     ],
+     "key": 2,
+     "why": "Depends declares a provider for FastAPI to resolve for a handler."
+    },
+    {
+     "prompt": "Multiple routes need the same current user lookup. What helps?",
+     "options": [
+      "Copying a password into every route",
+      "More URL parameters",
+      "A reusable dependency"
+     ],
+     "why": "A provider centralizes how the user is resolved.",
+     "key": 2
+    },
+    {
+     "prompt": "What does greet(lambda:\"Lee\") return?",
+     "options": [
+      "Hello Ada",
+      "Hello Lee",
+      "Lee"
+     ],
+     "why": "The supplied function returns Lee.",
+     "key": 1
+    },
+    {
+     "prompt": "What does a router prefix do?",
+     "options": [
+      "Adds a common path to grouped endpoints",
+      "Changes all status codes",
+      "Creates a database"
+     ],
+     "why": "Each child route inherits the prefix.",
+     "key": 0
+    },
+    {
+     "prompt": "Why replace a provider in a test?",
+     "options": [
+      "Increase network latency",
+      "Remove the handler",
+      "Supply predictable data"
+     ],
+     "why": "A controlled dependency isolates the behavior under test.",
+     "key": 2
+    }
+   ],
+   "sample": [
+    [
+     "/api/",
+     [
+      "/books",
+      "users/"
+     ]
+    ],
+    [
+     "/api/books",
+     "/api/users"
+    ]
+   ],
+   "hints": [
+    "Strip outer slashes from prefix and child.",
+    "Skip empty pieces when joining.",
+    "Prepend a single slash."
+   ]
+  }
  },
  {
   "id": "0f2da001-92f7-5095-beb9-f84769140330",
@@ -722,7 +936,7 @@
   "title": "REST and CRUD operations",
   "body": "CRUD names four actions on stored data. REST APIs often represent records as resources with URLs. A method expresses the intended operation. A request to read a book should not change its title or create a new record.\n\nWorked example\nThe lookup maps GET to read and POST to create. Looking up GET selects read. This simplified example represents dispatch rather than a network call.",
   "project": "",
-  "practice": "Add PATCH and DELETE. Return a clear fallback for an unsupported method.",
+  "practice": "Given [action, id], return [method, path] for the books API. list and create use /books with GET and POST. read, replace, edit and delete use /books/{id} with GET, PUT, PATCH and DELETE respectively. Item IDs are positive integers or None. Return None for unknown actions or missing item IDs.",
   "starter_code": "actions={'GET':'read','POST':'create'}\nprint(actions['GET'])",
   "easy_explanation": "Think of a library desk. choose http method, then update resource.",
   "diagram_mermaid": "flowchart TD\nN0[\"Library desk\"] --> N1[\"Choose HTTP method\"] --> N2[\"Update resource\"]",
@@ -736,7 +950,78 @@
   "correct_answer": "GET",
   "hinglish": "URL resource batata hai aur method us par hone wala kaam.",
   "slug": "rest-and-crud-operations",
-  "originalBody": "An API is a contract between programs. REST-style HTTP APIs use resource URLs and method semantics. CRUD means create, read, update and delete."
+  "originalBody": "An API is a contract between programs. REST-style HTTP APIs use resource URLs and method semantics. CRUD means create, read, update and delete.",
+  "assessment": {
+   "related": "status-codes-and-errors",
+   "goal": "Choose resource methods and distinguish replacement from partial edits.",
+   "quiz": [
+    {
+     "prompt": "Which method retrieves a resource?",
+     "options": [
+      "DELETE",
+      "GET",
+      "PATCH"
+     ],
+     "key": 1,
+     "why": "GET retrieves a representation of a resource."
+    },
+    {
+     "prompt": "Only a book's title changes. Which method does this API use?",
+     "options": [
+      "PATCH",
+      "GET",
+      "DELETE"
+     ],
+     "why": "The API assigns partial updates to PATCH.",
+     "key": 0
+    },
+    {
+     "prompt": "What does actions[\"GET\"] return?",
+     "options": [
+      "read",
+      "create",
+      "GET"
+     ],
+     "why": "GET is the dictionary key and read is its value.",
+     "key": 0
+    },
+    {
+     "prompt": "Which action targets the collection in this API?",
+     "options": [
+      "Delete one book",
+      "Create",
+      "Replace one book"
+     ],
+     "why": "New records are posted to the collection.",
+     "key": 1
+    },
+    {
+     "prompt": "What does idempotent mean for a repeated identical PUT?",
+     "options": [
+      "Every response must be identical",
+      "The intended final resource state stays the same",
+      "It can only run once"
+     ],
+     "why": "The operation describes the desired replacement state.",
+     "key": 1
+    }
+   ],
+   "sample": [
+    [
+     "edit",
+     7
+    ],
+    [
+     "PATCH",
+     "/books/7"
+    ]
+   ],
+   "hints": [
+    "Separate collection actions first.",
+    "Map item actions to HTTP methods.",
+    "Use the supplied ID in the item path."
+   ]
+  }
  },
  {
   "id": "283746e9-7e35-416f-9486-7d0a4bd1ab7f",
@@ -1846,7 +2131,7 @@
   "title": "Flask routing",
   "body": "A routing table maps request paths to handlers. A Flask decorator registers the function when Python loads the module. It runs the handler later when a matching request arrives. Registration and execution are different moments.\n\nWorked example\nThe toy decorator stores hello under /hello. Indexing the dictionary retrieves the function, and the final parentheses call it to produce Hi.",
   "project": "",
-  "practice": "Register /bye and return a fallback for an unknown path.",
+  "practice": "Given [routes, method, path], routes maps exact paths to lists of allowed uppercase methods. Return 404 for an unknown path, 405 for a known path without that method and 200 for a match. Do not redirect or infer methods.",
   "starter_code": "routes = {}\ndef route(path):\n    def register(fn):\n        routes[path] = fn\n        return fn\n    return register\n\n@route('/hello')\ndef hello(): return 'Hi'\n\nprint(routes['/hello']())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Path\"] --> N1[\"Route lookup\"] --> N2[\"Handler\"]",
@@ -1860,7 +2145,80 @@
   "correct_answer": "Route",
   "hinglish": "Decorator pehle route register karta hai. Request aane par function chalta hai.",
   "slug": "flask-routing",
-  "originalBody": "Flask is a small toolkit. A route decorator records which function answers each path. Here is a tiny version of that registration step."
+  "originalBody": "Flask is a small toolkit. A route decorator records which function answers each path. Here is a tiny version of that registration step.",
+  "assessment": {
+   "related": "path-and-query-parameters",
+   "goal": "Match a request to a registered handler and distinguish missing routes from unsupported methods.",
+   "quiz": [
+    {
+     "prompt": "What maps a URL to a function?",
+     "options": [
+      "Route",
+      "Table",
+      "Queue"
+     ],
+     "key": 0,
+     "why": "A route associates a request path with a view function."
+    },
+    {
+     "prompt": "A path exists but accepts only POST. What does this exercise return for GET?",
+     "options": [
+      "404",
+      "405",
+      "201"
+     ],
+     "why": "The route exists but the method is unsupported.",
+     "key": 1
+    },
+    {
+     "prompt": "What does routes[\"/hello\"]() produce?",
+     "options": [
+      "The path string",
+      "Hi",
+      "A list"
+     ],
+     "why": "The final parentheses invoke the registered function.",
+     "key": 1
+    },
+    {
+     "prompt": "When is the example route registered?",
+     "options": [
+      "After the first response only",
+      "After a database insert",
+      "When its decorator runs during definition"
+     ],
+     "why": "The decorator stores the function in the routing table.",
+     "key": 2
+    },
+    {
+     "prompt": "What does the handler produce?",
+     "options": [
+      "A new DNS entry",
+      "A database engine",
+      "A response value"
+     ],
+     "why": "The framework turns the return value into a response.",
+     "key": 2
+    }
+   ],
+   "sample": [
+    [
+     {
+      "/books": [
+       "GET"
+      ]
+     },
+     "POST",
+     "/books"
+    ],
+    405
+   ],
+   "hints": [
+    "Check whether the path exists first.",
+    "Inspect the allowed methods only after finding the path.",
+    "Treat trailing slashes as significant."
+   ]
+  }
  },
  {
   "id": "4b82f630-d930-4e9d-86ad-8cd50294069e",
@@ -1871,7 +2229,7 @@
   "title": "Load balancing",
   "body": "A busy shop opens a second checkout. A balancer similarly chooses one healthy server per request. Round robin rotates without measuring job size, so equal request counts can still produce unequal work.\n\nWorked example\nThe remainder after division by two alternates between zero and one. Five requests visit A, B, A, B, A. Server A receives the extra turn.",
   "project": "",
-  "practice": "Add C and predict the seventh destination. Remove B and repeat.",
+  "practice": "Given [servers, offline, count], return the server names assigned to count requests. Cycle through available names in original order, starting at the first. Return [] if none are available. Count is nonnegative.",
   "starter_code": "servers = ['A','B']\nfor i in range(5):\n    print(servers[i % len(servers)])",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Requests\"] --> N1[\"Load balancer\"] --> N2[\"Healthy instance\"]",
@@ -1885,7 +2243,87 @@
   "correct_answer": "Load balancer",
   "hinglish": "Har request ko agli healthy machine milti hai. Barabar requests ka matlab barabar load nahi.",
   "slug": "load-balancing",
-  "originalBody": "A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health."
+  "originalBody": "A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health.",
+  "assessment": {
+   "related": "reliability-and-scaling",
+   "goal": "Trace round-robin routing and skip unavailable servers.",
+   "quiz": [
+    {
+     "prompt": "What distributes traffic?",
+     "options": [
+      "Load balancer",
+      "SQL column",
+      "Password hash"
+     ],
+     "key": 0,
+     "why": "A load balancer chooses a target for each incoming request."
+    },
+    {
+     "prompt": "Server B stops responding. What should the balancer do after confirming failure?",
+     "options": [
+      "Remove B from rotation",
+      "Send every request to B",
+      "Disable healthy targets"
+     ],
+     "why": "Routing around failed targets keeps healthy ones available.",
+     "key": 0
+    },
+    {
+     "prompt": "With the example pool, what is servers[3 % len(servers)]?",
+     "options": [
+      "A",
+      "IndexError",
+      "B"
+     ],
+     "why": "Three modulo two is one, the second index.",
+     "key": 2
+    },
+    {
+     "prompt": "What does round robin distribute evenly across a stable pool?",
+     "options": [
+      "CPU time",
+      "Request counts over full cycles",
+      "Response sizes"
+     ],
+     "why": "One turn per server does not guarantee equal work.",
+     "key": 1
+    },
+    {
+     "prompt": "Why keep session data in shared storage?",
+     "options": [
+      "A later request may reach a different server",
+      "To disable routing",
+      "To force equal latency"
+     ],
+     "why": "A different worker may need the same session state.",
+     "key": 0
+    }
+   ],
+   "sample": [
+    [
+     [
+      "A",
+      "B",
+      "C"
+     ],
+     [
+      "B"
+     ],
+     4
+    ],
+    [
+     "A",
+     "C",
+     "A",
+     "C"
+    ]
+   ],
+   "hints": [
+    "Filter offline names before assigning requests.",
+    "Guard against an empty pool.",
+    "Use the request index modulo the pool size."
+   ]
+  }
  },
  {
   "id": "4c4310d7-3d9b-54fe-93e1-8b11da78c7da",
@@ -1896,7 +2334,7 @@
   "title": "Conditions and comparisons",
   "body": "A comparison evaluates to a Boolean. A condition uses that result to decide which branch to run. Boundary cases are especially useful because a single equals sign changes whether the cutoff value qualifies.\n\nWorked example\nFor a passing mark of 70, the score 70 satisfies greater than or equal to. A strict greater-than test would reject that same student.",
   "project": "",
-  "practice": "Print both comparisons for 69, 70 and 71. Identify the only disagreement.",
+  "practice": "Given a list of integer scores, return one label per score. Values outside 0 through 100 are invalid. Scores from 90 earn distinction, from 70 earn pass and lower valid scores earn retry.",
   "starter_code": "score = 70; print(score >= 70)",
   "easy_explanation": "Think of a traffic light. check condition, then choose branch.",
   "diagram_mermaid": "flowchart TD\nN0[\"Traffic light\"] --> N1[\"Check condition\"] --> N2[\"Choose branch\"]",
@@ -1910,7 +2348,82 @@
   "correct_answer": "score >= 70",
   "hinglish": "Cutoff par equality ka farq dikhta hai. 70 ko include karne ke liye >= lagao.",
   "slug": "conditions-and-comparisons",
-  "originalBody": "A comparison produces True or False. An if chain chooses the first matching branch, so check a more specific condition before a general one."
+  "originalBody": "A comparison produces True or False. An if chain chooses the first matching branch, so check a more specific condition before a general one.",
+  "assessment": {
+   "related": "loops-and-iteration",
+   "goal": "Distinguish inclusive and exclusive comparisons at threshold boundaries.",
+   "quiz": [
+    {
+     "prompt": "Which comparison includes 70?",
+     "options": [
+      "score > 70",
+      "score != 70",
+      "score >= 70"
+     ],
+     "key": 2,
+     "why": "Greater than or equal includes the boundary value itself."
+    },
+    {
+     "prompt": "A score of 90 is labelled pass instead of distinction. What is likely wrong?",
+     "options": [
+      "The number is too large for Python",
+      "The lower threshold was checked first",
+      "An empty loop ran"
+     ],
+     "why": "The first matching branch can hide a more specific higher band.",
+     "key": 1
+    },
+    {
+     "prompt": "What is score >= 70 when score is 70?",
+     "options": [
+      "True",
+      "False",
+      "70"
+     ],
+     "why": "Equality satisfies the inclusive comparison.",
+     "key": 0
+    },
+    {
+     "prompt": "Which expression checks the entire valid range?",
+     "options": [
+      "score <= 100",
+      "score >= 0",
+      "0 <= score <= 100"
+     ],
+     "why": "Both the lower and upper limits matter.",
+     "key": 2
+    },
+    {
+     "prompt": "Which values best test the pass boundary?",
+     "options": [
+      "10, 20 and 30",
+      "69, 70 and 71",
+      "95 and 100"
+     ],
+     "why": "Values on both sides of the cutoff reveal off-by-one errors.",
+     "key": 1
+    }
+   ],
+   "sample": [
+    [
+     69,
+     70,
+     90,
+     101
+    ],
+    [
+     "retry",
+     "pass",
+     "distinction",
+     "invalid"
+    ]
+   ],
+   "hints": [
+    "Handle invalid scores first.",
+    "Check the higher threshold before the lower one.",
+    "Include both 70 and 90 in their respective bands."
+   ]
+  }
  },
  {
   "id": "4cc19d58-5174-564c-a1e2-497ce6970b44",
@@ -2145,7 +2658,7 @@
   "title": "Pagination and filtering",
   "body": "A long result set is easier to handle in pages. First filter matching rows, then sort deterministically and take a slice. Without a stable order, repeated requests can skip records or show duplicates.\n\nWorked example\nWith a page size of three, page two starts at index three. The stop index six is excluded, so the visible values are 3, 4 and 5.",
   "project": "",
-  "practice": "Filter for even values before paging. What appears on page two now?",
+  "practice": "Given [values, minimum, page, size], keep integers at least minimum, sort ascending and return the requested one-based page. Preserve duplicates. Page and size are positive.",
   "starter_code": "print(list(range(10))[3:6])",
   "easy_explanation": "Think of a book pages. filter rows, then return one page.",
   "diagram_mermaid": "flowchart TD\nN0[\"Book pages\"] --> N1[\"Filter rows\"] --> N2[\"Return one page\"]",
@@ -2159,7 +2672,86 @@
   "correct_answer": "limit",
   "hinglish": "Pehle matching rows chuno, phir unka order set karke page nikalo.",
   "slug": "pagination-and-filtering",
-  "originalBody": "Filters select a subset. Pagination divides it into pages. A stable ordering with a unique tie breaker helps prevent ambiguous page boundaries."
+  "originalBody": "Filters select a subset. Pagination divides it into pages. A stable ordering with a unique tie breaker helps prevent ambiguous page boundaries.",
+  "assessment": {
+   "related": "sql-queries-and-updates",
+   "goal": "Filter records before selecting a stable page of results.",
+   "quiz": [
+    {
+     "prompt": "Which option limits page size?",
+     "options": [
+      "limit",
+      "offset",
+      "sort"
+     ],
+     "key": 0,
+     "why": "A limit caps how many records a page can return."
+    },
+    {
+     "prompt": "A filtered page has gaps despite many matches. Which step goes before slicing?",
+     "options": [
+      "Apply the filter",
+      "Remove every second row",
+      "Discard the first page"
+     ],
+     "why": "Slicing unfiltered data can leave too few matches.",
+     "key": 0
+    },
+    {
+     "prompt": "What is list(range(10))[3:6]?",
+     "options": [
+      "[3,4,5,6]",
+      "[3,4,5]",
+      "[4,5,6]"
+     ],
+     "why": "The stop index is excluded.",
+     "key": 1
+    },
+    {
+     "prompt": "What is the offset of page three with ten rows per page?",
+     "options": [
+      "30",
+      "20",
+      "3"
+     ],
+     "why": "Two full pages precede it.",
+     "key": 1
+    },
+    {
+     "prompt": "What helps break ties in a date sort?",
+     "options": [
+      "A random shuffle",
+      "An omitted order",
+      "A unique ID as secondary key"
+     ],
+     "why": "A unique tie breaker gives deterministic ordering.",
+     "key": 2
+    }
+   ],
+   "sample": [
+    [
+     [
+      5,
+      1,
+      3,
+      4,
+      2
+     ],
+     2,
+     2,
+     2
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "hints": [
+    "Apply the threshold first.",
+    "Sort the filtered values.",
+    "Slice from (page - 1) * size up to start + size."
+   ]
+  }
  },
  {
   "id": "50f30567-7456-40b1-908b-fb806afad08e",
@@ -2271,7 +2863,7 @@
   "title": "Continuous integration",
   "body": "Continuous integration checks each proposed change against shared expectations. A fast failing test gives the author feedback before teammates build on a mistake. A green build covers only the behaviors that the checks actually measure.\n\nWorked example\nThree booleans represent formatting, unit tests and integration tests. The last is False so all returns False even though two checks passed.",
   "project": "",
-  "practice": "Replace the list with named checks and print the failing names.",
+  "practice": "Given [required_jobs, results], return required job names whose result is missing or differs from pass, preserving required order. Ignore unrelated jobs.",
   "starter_code": "print(all([True,True,False]))",
   "easy_explanation": "Think of a safety checklist. run checks, then approve build.",
   "diagram_mermaid": "flowchart TD\nN0[\"Safety checklist\"] --> N1[\"Run checks\"] --> N2[\"Approve build\"]",
@@ -2285,7 +2877,82 @@
   "correct_answer": "Automated tests",
   "hinglish": "Har push par checks chalao. Ek test fail ho toh uska naam dekho.",
   "slug": "continuous-integration",
-  "originalBody": "CI runs checks on a clean machine for each change. This exposes missing dependencies and failing tests before the change is merged."
+  "originalBody": "CI runs checks on a clean machine for each change. This exposes missing dependencies and failing tests before the change is merged.",
+  "assessment": {
+   "related": "github-and-pull-requests",
+   "goal": "Interpret check results and identify which quality gates are blocking integration.",
+   "quiz": [
+    {
+     "prompt": "What can CI run on each push?",
+     "options": [
+      "Automated tests",
+      "User login",
+      "Manual review meetings"
+     ],
+     "key": 0,
+     "why": "CI can run automated tests on each proposed change."
+    },
+    {
+     "prompt": "Tests pass locally but fail on CI. What should you investigate first?",
+     "options": [
+      "The repository logo",
+      "The failing step and environment differences",
+      "The number of branches"
+     ],
+     "why": "Job logs and versions help reproduce the failure.",
+     "key": 1
+    },
+    {
+     "prompt": "What does all([True, True, False]) return?",
+     "options": [
+      "True",
+      "2",
+      "False"
+     ],
+     "why": "One false item is enough to fail all.",
+     "key": 2
+    },
+    {
+     "prompt": "Why run checks on small changes?",
+     "options": [
+      "Avoid all code review",
+      "Skip dependency setup",
+      "Find regressions earlier"
+     ],
+     "why": "Smaller changes narrow the likely cause.",
+     "key": 2
+    },
+    {
+     "prompt": "A required test never reported. How should this policy treat it?",
+     "options": [
+      "Blocking",
+      "Passed",
+      "Unrelated"
+     ],
+     "why": "Missing evidence does not satisfy a required check.",
+     "key": 0
+    }
+   ],
+   "sample": [
+    [
+     [
+      "lint",
+      "test"
+     ],
+     {
+      "lint": "pass"
+     }
+    ],
+    [
+     "test"
+    ]
+   ],
+   "hints": [
+    "Iterate over required jobs.",
+    "Use results.get to handle missing jobs.",
+    "Keep each result that differs from pass."
+   ]
+  }
  },
  {
   "id": "57a583e7-a8f2-58a8-acd7-6f4bd5b5851c",
@@ -2709,7 +3376,7 @@
   "title": "Middleware",
   "body": "Think of a receptionist who stamps every outgoing letter. A middleware layer can inspect a request before passing it along, then modify the returned response. A layer that forgets to call its handler can accidentally block all routes.\n\nWorked example\nThe lambda creates a successful response. The wrapper calls it once, adds a trace field and returns both fields. The status stays 200.",
   "project": "",
-  "practice": "Send a 404 through the same wrapper and preserve its status.",
+  "practice": "Given an ordered list of middleware names from outermost to innermost, return a list containing in:name for each entry, then handler, then out:name in reverse order. Preserve repeated names.",
   "starter_code": "def middleware(handler):\n    result = handler()\n    result['trace'] = 'demo'\n    return result\n\nprint(middleware(lambda: {'status': 200}))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Request\"] --> N1[\"Middleware\"] --> N2[\"Handler\"] --> N3[\"Response headers\"]",
@@ -2723,7 +3390,81 @@
   "correct_answer": "Middleware",
   "hinglish": "Har route ke jawab mein trace jodo, status ko waise hi rakho.",
   "slug": "middleware",
-  "originalBody": "Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response."
+  "originalBody": "Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response.",
+  "assessment": {
+   "related": "your-first-fastapi-route",
+   "goal": "Trace request and response processing through nested middleware.",
+   "quiz": [
+    {
+     "prompt": "What can wrap multiple routes?",
+     "options": [
+      "Migration",
+      "Middleware",
+      "Cache key"
+     ],
+     "key": 1,
+     "why": "Middleware can run before a handler and transform the response afterward."
+    },
+    {
+     "prompt": "Every endpoint needs a trace ID. Where can you add it once?",
+     "options": [
+      "Each individual database row",
+      "Shared middleware",
+      "Only the first endpoint"
+     ],
+     "why": "A shared wrapper can affect all matching requests.",
+     "key": 1
+    },
+    {
+     "prompt": "What does middleware(lambda: {\"status\":201})[\"status\"] return?",
+     "options": [
+      "201",
+      "200",
+      "demo"
+     ],
+     "why": "The wrapper adds trace and preserves the original status.",
+     "key": 0
+    },
+    {
+     "prompt": "Which layer sees the response last in a nested chain?",
+     "options": [
+      "Innermost",
+      "The router always",
+      "Outermost"
+     ],
+     "why": "The call stack unwinds in reverse order.",
+     "key": 2
+    },
+    {
+     "prompt": "What can happen when middleware returns early?",
+     "options": [
+      "The handler runs twice automatically",
+      "The handler can be skipped",
+      "The request loses its method"
+     ],
+     "why": "Returning before invoking the next layer short-circuits processing.",
+     "key": 1
+    }
+   ],
+   "sample": [
+    [
+     "log",
+     "auth"
+    ],
+    [
+     "in:log",
+     "in:auth",
+     "handler",
+     "out:auth",
+     "out:log"
+    ]
+   ],
+   "hints": [
+    "Build the incoming labels in order.",
+    "Place handler exactly once.",
+    "Use reversed for outgoing labels."
+   ]
+  }
  },
  {
   "id": "682f9e24-23e1-49aa-8a5a-0be58054a1a1",
@@ -2955,7 +3696,7 @@
   "title": "Response models and errors",
   "body": "A database record can contain internal information that a client must never receive. Define the public response shape explicitly. An allowlist also protects new internal fields added later. Use an appropriate error status if no record exists.\n\nWorked example\nThe record contains an ID and a private flag. The projection creates a new object containing just the ID. The original is unchanged.",
   "project": "",
-  "practice": "Add an internal token to the input and assert it is absent from the output.",
+  "practice": "Given a record, return [200, {\"id\": id, \"name\": name}] when id is an exact integer and name is a string. Otherwise return [500, {\"error\":\"invalid record\"}]. Exclude all extra fields.",
   "starter_code": "record={'id':1,'private':True}\nprint({'id':record['id']})",
   "easy_explanation": "Think of a privacy screen. filter response, then send public fields.",
   "diagram_mermaid": "flowchart TD\nN0[\"Privacy screen\"] --> N1[\"Filter response\"] --> N2[\"Send public fields\"]",
@@ -2969,7 +3710,82 @@
   "correct_answer": "response_model",
   "hinglish": "Public response mein sirf allowed fields bhejo. Private data andar rakho.",
   "slug": "response-models-and-errors",
-  "originalBody": "A response model limits the fields returned by a route. Raising HTTPException stops the normal path and sends a specific HTTP error."
+  "originalBody": "A response model limits the fields returned by a route. Raising HTTPException stops the normal path and sends a specific HTTP error.",
+  "assessment": {
+   "related": "request-models-and-validation",
+   "goal": "Construct a public response and report missing server data explicitly.",
+   "quiz": [
+    {
+     "prompt": "What restricts fields returned by FastAPI?",
+     "options": [
+      "port",
+      "response_model",
+      "timeout"
+     ],
+     "key": 1,
+     "why": "FastAPI can use response_model to validate and filter returned fields."
+    },
+    {
+     "prompt": "A database row contains a private flag. How should the API return public data?",
+     "options": [
+      "Send everything and hide it in CSS",
+      "Return the full row as a string",
+      "Select only approved fields"
+     ],
+     "why": "The response boundary controls what clients receive.",
+     "key": 2
+    },
+    {
+     "prompt": "What is {\"id\":record[\"id\"]} in the example?",
+     "options": [
+      "{\"id\":1}",
+      "{\"private\":true}",
+      "{}"
+     ],
+     "why": "Only the ID is copied.",
+     "key": 0
+    },
+    {
+     "prompt": "A required field is missing in a server-produced record. Where is this failure?",
+     "options": [
+      "Server response construction",
+      "The client's font",
+      "DNS"
+     ],
+     "why": "The server failed its own output contract.",
+     "key": 0
+    },
+    {
+     "prompt": "What belongs in a public error message?",
+     "options": [
+      "Internal credentials",
+      "A safe explanation",
+      "The full stack trace"
+     ],
+     "why": "Detailed diagnostics belong in protected logs.",
+     "key": 1
+    }
+   ],
+   "sample": [
+    {
+     "id": 1,
+     "name": "Ada",
+     "private": true
+    },
+    [
+     200,
+     {
+      "id": 1,
+      "name": "Ada"
+     }
+    ]
+   ],
+   "hints": [
+    "Use get for both required fields.",
+    "Use type(id_value) is int to exclude booleans.",
+    "Construct a fresh public dictionary."
+   ]
+  }
  },
  {
   "id": "6fcb3683-eeec-5064-8b52-ee5f75866e75",
@@ -4171,7 +4987,7 @@
   "title": "Logs and monitoring",
   "body": "Logs describe individual events. Metrics summarize events over time. A request ID helps connect messages across components. Avoid logging passwords or tokens. A useful alert reflects a sustained user problem rather than one unusual event.\n\nWorked example\nA request took 42 milliseconds and returned 500. It was fast but unsuccessful. A latency-only dashboard would miss this failure.",
   "project": "",
-  "practice": "Collect three events and calculate the percentage with status at least 500.",
+  "practice": "Given [threshold_ms, rows] with rows of [HTTP_status, duration_ms], return [server_error_count, slow_count]. Count 500 through 599 as server errors. Slow means strictly greater than the threshold. A row can count toward both.",
   "starter_code": "print({'status':500,'duration_ms':42})",
   "easy_explanation": "Think of a dashboard gauge. collect metrics, then alert operator.",
   "diagram_mermaid": "flowchart TD\nN0[\"Dashboard gauge\"] --> N1[\"Collect metrics\"] --> N2[\"Alert operator\"]",
@@ -4185,7 +5001,91 @@
   "correct_answer": "Latency",
   "hinglish": "Fast response bhi fail ho sakta hai. Duration aur status saath dekho.",
   "slug": "logs-and-monitoring",
-  "originalBody": "Logs describe individual events. Metrics aggregate patterns like error rate and latency. A request ID connects related log lines without logging private content."
+  "originalBody": "Logs describe individual events. Metrics aggregate patterns like error rate and latency. A request ID connects related log lines without logging private content.",
+  "assessment": {
+   "related": "reliability-and-scaling",
+   "goal": "Summarize request logs into error and latency metrics.",
+   "quiz": [
+    {
+     "prompt": "Which metric tracks response time?",
+     "options": [
+      "Disk capacity",
+      "User count",
+      "Latency"
+     ],
+     "key": 2,
+     "why": "Latency measures elapsed time for a request or operation."
+    },
+    {
+     "prompt": "A service returns 200 but users complain about delays. Which signal should you inspect?",
+     "options": [
+      "Only login counts",
+      "The latest branch name",
+      "Response duration distribution"
+     ],
+     "why": "Successful requests can still be slow.",
+     "key": 2
+    },
+    {
+     "prompt": "What is {\"status\":500,\"duration_ms\":42}[\"duration_ms\"]?",
+     "options": [
+      "500",
+      "0",
+      "42"
+     ],
+     "why": "The selected key stores milliseconds.",
+     "key": 2
+    },
+    {
+     "prompt": "What helps connect logs for a single request?",
+     "options": [
+      "A correlation ID",
+      "A random color",
+      "An unrelated timestamp alone"
+     ],
+     "why": "The same identifier links events across services.",
+     "key": 0
+    },
+    {
+     "prompt": "Why track an error rate as well as a count?",
+     "options": [
+      "Traffic volume changes",
+      "Counts are always negative",
+      "Rates hide every error"
+     ],
+     "why": "Dividing by request volume makes periods easier to compare.",
+     "key": 0
+    }
+   ],
+   "sample": [
+    [
+     100,
+     [
+      [
+       500,
+       101
+      ],
+      [
+       200,
+       100
+      ],
+      [
+       503,
+       50
+      ]
+     ]
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "hints": [
+    "Keep the two conditions independent.",
+    "Use an inclusive range for status.",
+    "Do not count a duration equal to the threshold as slow."
+   ]
+  }
  },
  {
   "id": "8c90781d-4624-4e83-b705-1f3a1a1fbb50",
@@ -4901,7 +5801,7 @@
   "title": "Decorators",
   "body": "Functions are values in Python. A decorator accepts a function and returns a replacement, often a wrapper that adds behavior before or after a call. Returning the wrapped result matters whenever callers depend on that value.\n\nWorked example\nApplying logged replaces greet with wrapper. The wrapper prints Called before running the original greeting, which then prints Hi.",
   "project": "",
-  "practice": "Make greet return a string instead. Confirm that the caller receives it through the wrapper.",
+  "practice": "Given [labels, text], model stacked decorators listed from top to bottom. Each wraps the inner result as label(result). Return the final string. An empty list returns text unchanged.",
   "starter_code": "def logged(fn):\n    def wrapper():\n        print('Called')\n        return fn()\n    return wrapper\n\n@logged\ndef greet():\n    print('Hi')\n\ngreet()",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Call\"] --> N1[\"Log visit\"] --> N2[\"Run function\"]",
@@ -4915,7 +5815,78 @@
   "correct_answer": "A function",
   "hinglish": "Wrapper extra kaam karta hai aur original function ka result wapas deta hai.",
   "slug": "decorators",
-  "originalBody": "A decorator wraps a function like a receptionist logging each visit. The wrapper runs extra steps before or after calling the original function."
+  "originalBody": "A decorator wraps a function like a receptionist logging each visit. The wrapper runs extra steps before or after calling the original function.",
+  "assessment": {
+   "related": "functions-and-scope",
+   "goal": "Trace nested function wrappers and preserve the original result.",
+   "quiz": [
+    {
+     "prompt": "What does a decorator wrap here?",
+     "options": [
+      "A function",
+      "A table",
+      "A server"
+     ],
+     "key": 0,
+     "why": "The decorator receives a function and returns a replacement callable."
+    },
+    {
+     "prompt": "A decorator logs correctly but callers receive None. What likely went wrong?",
+     "options": [
+      "The wrapper omitted the return value",
+      "The function has a name",
+      "The log contains a space"
+     ],
+     "why": "A wrapper must forward results when callers rely on them.",
+     "key": 0
+    },
+    {
+     "prompt": "What is callable(greet) after decoration in the example?",
+     "options": [
+      "False",
+      "True",
+      "Hi"
+     ],
+     "why": "The decorator returns the wrapper function.",
+     "key": 1
+    },
+    {
+     "prompt": "Which helper can preserve a wrapped function's metadata?",
+     "options": [
+      "len",
+      "functools.wraps",
+      "range"
+     ],
+     "why": "Wraps copies metadata such as the original name.",
+     "key": 1
+    },
+    {
+     "prompt": "What does the outermost wrapper see when an inner call returns?",
+     "options": [
+      "Only the source file",
+      "A new database",
+      "The inner result"
+     ],
+     "why": "Nested function calls return from the inside out.",
+     "key": 2
+    }
+   ],
+   "sample": [
+    [
+     [
+      "audit",
+      "time"
+     ],
+     "ok"
+    ],
+    "audit(time(ok))"
+   ],
+   "hints": [
+    "Start with the original text.",
+    "Process labels from bottom to top.",
+    "Wrap the current result in parentheses after each label."
+   ]
+  }
  },
  {
   "id": "b9813984-a258-4be8-b835-2634e8aa555f",
@@ -5028,7 +5999,7 @@
   "title": "Transactions",
   "body": "A bank transfer needs a debit and a credit. Treat both changes as one unit so a failure between them cannot leave money missing. Commit makes the whole change durable. Rollback discards pending edits.\n\nWorked example\nIn this model the first list is committed state. Editing a copy reduces 100 to 70. A failed credit discards the copy so the original still holds 100.",
   "project": "",
-  "practice": "Implement the successful credit and check that both balances still total 140.",
+  "practice": "Given [opening_balance, signed_changes], apply changes in order. If any intermediate balance is negative, return the original balance and stop. Otherwise return the final balance. Opening balance is nonnegative.",
   "starter_code": "balance=[100,40]\npending=balance.copy()\npending[0]-=30\nprint(pending, balance)",
   "easy_explanation": "Think of a bank transfer. apply both changes, then commit or roll back.",
   "diagram_mermaid": "flowchart TD\nN0[\"Bank transfer\"] --> N1[\"Apply both changes\"] --> N2[\"Commit or roll back\"]",
@@ -5042,7 +6013,79 @@
   "correct_answer": "ROLLBACK",
   "hinglish": "Dono updates saath save karo. Ek fail ho toh purani rakam bachni chahiye.",
   "slug": "transactions",
-  "originalBody": "A transaction groups related writes into a single unit. A commit makes the changes permanent. A rollback discards the pending changes."
+  "originalBody": "A transaction groups related writes into a single unit. A commit makes the changes permanent. A rollback discards the pending changes.",
+  "assessment": {
+   "related": "backups-and-rollback",
+   "goal": "Distinguish staged changes from committed state and roll back a failed batch.",
+   "quiz": [
+    {
+     "prompt": "What cancels an uncommitted transaction?",
+     "options": [
+      "COMMIT",
+      "ROLLBACK",
+      "SELECT"
+     ],
+     "key": 1,
+     "why": "ROLLBACK discards changes in the active uncommitted transaction."
+    },
+    {
+     "prompt": "A second write fails after the first write in one open transaction. How can you avoid a partial result?",
+     "options": [
+      "Commit the first change",
+      "Ignore the error",
+      "Roll back the transaction"
+     ],
+     "why": "Atomic changes must succeed together.",
+     "key": 2
+    },
+    {
+     "prompt": "What is pending[0] - balance[0] after the example?",
+     "options": [
+      "30",
+      "−30",
+      "0"
+     ],
+     "why": "Only the pending copy was reduced by thirty.",
+     "key": 1
+    },
+    {
+     "prompt": "What makes a successful transaction durable under normal settings?",
+     "options": [
+      "COMMIT",
+      "SELECT",
+      "A Python print"
+     ],
+     "why": "Commit finalizes the transaction.",
+     "key": 0
+    },
+    {
+     "prompt": "Why check intermediate balances?",
+     "options": [
+      "The last value is always smallest",
+      "It sorts the transactions",
+      "A temporary debit may violate a rule"
+     ],
+     "why": "A later credit can mask an earlier invalid state.",
+     "key": 2
+    }
+   ],
+   "sample": [
+    [
+     10,
+     [
+      -3,
+      -8,
+      20
+     ]
+    ],
+    10
+   ],
+   "hints": [
+    "Keep the original balance separate.",
+    "Update a temporary balance for each change.",
+    "Stop on the first negative result, even if a later credit could cover it."
+   ]
+  }
  },
  {
   "id": "bb18aa7e-805b-57fe-986e-0109ac55c035",
@@ -5280,7 +6323,7 @@
   "title": "Linux basics",
   "body": "A process has a working directory. A relative path starts there, while an absolute path starts at the filesystem root. Service startup directories often differ from a developer’s terminal, which explains many missing configuration files.\n\nWorked example\nThe first print shows the working directory. The second resolves app.py beneath it without creating a file. The browser uses its own virtual filesystem.",
   "project": "",
-  "practice": "Resolve a nested config/settings.json path. Check whether it actually exists.",
+  "practice": "Given [absolute_working_directory, path], return the normalized absolute POSIX path without accessing disk. Resolve . and .. and ignore the working directory for absolute paths. Inputs have no symlinks or double-leading slashes.",
   "starter_code": "from pathlib import Path\nprint(Path.cwd())\nprint(Path('app.py').absolute())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Working directory\"] --> N1[\"Resolve path\"] --> N2[\"File\"]",
@@ -5294,7 +6337,75 @@
   "correct_answer": "Path",
   "hinglish": "Relative path current folder se shuru hota hai. Absolute path banane se file nahi banti.",
   "slug": "linux-basics",
-  "originalBody": "A filesystem is a filing cabinet. Paths identify files, permissions control access and processes run programs. Explore the browser runtime filesystem here."
+  "originalBody": "A filesystem is a filing cabinet. Paths identify files, permissions control access and processes run programs. Explore the browser runtime filesystem here.",
+  "assessment": {
+   "related": "containers-and-images",
+   "goal": "Resolve relative Linux paths and distinguish them from absolute paths.",
+   "quiz": [
+    {
+     "prompt": "What identifies a file location?",
+     "options": [
+      "Token",
+      "Path",
+      "Port"
+     ],
+     "key": 1,
+     "why": "A filesystem path describes the location of a file or directory."
+    },
+    {
+     "prompt": "A file opens locally but fails under a service. What should you inspect?",
+     "options": [
+      "Its working directory and permissions",
+      "The website theme",
+      "The number of Git tags"
+     ],
+     "why": "Relative paths depend on the process environment.",
+     "key": 0
+    },
+    {
+     "prompt": "What does Path(\"app.py\").is_absolute() return?",
+     "options": [
+      "True",
+      "The file contents",
+      "False"
+     ],
+     "why": "The path lacks a root.",
+     "key": 2
+    },
+    {
+     "prompt": "Which path component means parent directory?",
+     "options": [
+      ".",
+      "..",
+      "~"
+     ],
+     "why": "Two dots move up a level in ordinary path resolution.",
+     "key": 1
+    },
+    {
+     "prompt": "Does normalizing a path prove the file exists?",
+     "options": [
+      "No",
+      "Yes",
+      "Only on Linux"
+     ],
+     "why": "Text normalization performs no file existence check.",
+     "key": 0
+    }
+   ],
+   "sample": [
+    [
+     "/srv/app",
+     "../logs/api.log"
+    ],
+    "/srv/logs/api.log"
+   ],
+   "hints": [
+    "Import posixpath.",
+    "Use join with the working directory first.",
+    "Normalize the result with normpath."
+   ]
+  }
  },
  {
   "id": "cdc71643-4a29-5a63-ac97-95283338bc1d",
@@ -5419,7 +6530,7 @@
   "title": "API integration tests",
   "body": "A route can pass a unit test yet fail when connected to the database. An integration test sends a known request across several components and checks an observable result. Use isolated fixtures so earlier runs cannot hide failures.\n\nWorked example\nThe small fake store assigns ID 7. The assertion checks creation status and reads the stored title back. In a real service replace the simulated call with a test client.",
   "project": "",
-  "practice": "Break the stored title and explain which assertion fails. Add an empty-title case.",
+  "practice": "Given [status, returned_id, stored_ids], return True only when status is 201, returned_id is a positive integer and that ID appears in stored_ids. Booleans are invalid IDs.",
   "starter_code": "books={}\nbooks[7]='Python'\nresponse={'status':201,'id':7}\nassert response['status']==201\nassert books[response['id']]=='Python'\nprint('Passed')",
   "easy_explanation": "Think of a dress rehearsal. send test request, then verify database.",
   "diagram_mermaid": "flowchart TD\nN0[\"Dress rehearsal\"] --> N1[\"Send test request\"] --> N2[\"Verify database\"]",
@@ -5433,7 +6544,79 @@
   "correct_answer": "Connected components",
   "hinglish": "Route aur storage ko saath check karo. Sirf status dekhna kaafi nahi.",
   "slug": "api-integration-tests",
-  "originalBody": "An integration test checks how routing, validation and persistence work together. TestClient sends simulated requests. Isolate test records from production data."
+  "originalBody": "An integration test checks how routing, validation and persistence work together. TestClient sends simulated requests. Isolate test records from production data.",
+  "assessment": {
+   "related": "unit-tests-with-pytest",
+   "goal": "Check a create response against the record actually stored.",
+   "quiz": [
+    {
+     "prompt": "What does an integration test exercise?",
+     "options": [
+      "Only formatting",
+      "Only comments",
+      "Connected components"
+     ],
+     "key": 2,
+     "why": "An integration test observes whether cooperating parts satisfy a shared contract."
+    },
+    {
+     "prompt": "A route returns 201 but the book disappears. What should the integration test add?",
+     "options": [
+      "Read the saved book by the returned ID",
+      "Check only response color",
+      "Remove all assertions"
+     ],
+     "why": "A successful status alone cannot prove persistence.",
+     "key": 0
+    },
+    {
+     "prompt": "What is books[response[\"id\"]] in the example?",
+     "options": [
+      "Python",
+      "7",
+      "201"
+     ],
+     "why": "The returned ID selects the stored title.",
+     "key": 0
+    },
+    {
+     "prompt": "How should test data be managed?",
+     "options": [
+      "Write into live student records",
+      "Use isolated fixtures with cleanup",
+      "Depend on earlier tests"
+     ],
+     "why": "Isolation makes tests repeatable.",
+     "key": 1
+    },
+    {
+     "prompt": "Which failure can a route plus database test reveal?",
+     "options": [
+      "A typo in an unrelated slide",
+      "A mismatch between saved and returned IDs",
+      "The user's screen size"
+     ],
+     "why": "The test crosses the persistence boundary.",
+     "key": 1
+    }
+   ],
+   "sample": [
+    [
+     201,
+     7,
+     [
+      6,
+      7
+     ]
+    ],
+    true
+   ],
+   "hints": [
+    "Check the exact success status.",
+    "Use type(value) is int and require a positive ID.",
+    "Check membership in stored_ids."
+   ]
+  }
  },
  {
   "id": "e327d8dc-a8ae-50bb-9a9a-cdec2b9b25ca",
@@ -5444,7 +6627,7 @@
   "title": "Virtual environments and pip",
   "body": "Two applications may require incompatible package versions. A virtual environment keeps an interpreter’s installed packages separate from other projects. Use python -m pip to install into the interpreter you actually intend to run.\n\nWorked example\nThe example prints the interpreter and whether its prefix differs from the base installation. In a local terminal create one with python -m venv .venv and compare before and after activation.",
   "project": "",
-  "practice": "On your computer run python -m pip --version and identify the installation directory.",
+  "practice": "Given [pins, installed], both dictionaries mapping exact package names to version strings, return sorted names of missing or mismatched pins. Ignore extra installed packages. Compare strings literally.",
   "starter_code": "import sys\nprint(sys.executable,sys.prefix!=sys.base_prefix)",
   "easy_explanation": "Think of a separate workshop. create environment, then install packages.",
   "diagram_mermaid": "flowchart TD\nN0[\"Separate workshop\"] --> N1[\"Create environment\"] --> N2[\"Install packages\"]",
@@ -5458,7 +6641,83 @@
   "correct_answer": "Project dependencies",
   "hinglish": "Har project ka alag environment rakho. Pip kis Python se juda hai check karo.",
   "slug": "virtual-environments-and-pip",
-  "originalBody": "Each project can have its own interpreter environment and installed packages. Using python -m pip ties the installer to the interpreter you selected."
+  "originalBody": "Each project can have its own interpreter environment and installed packages. Using python -m pip ties the installer to the interpreter you selected.",
+  "assessment": {
+   "related": "modules-and-packages",
+   "goal": "Check a project's pinned dependencies against its active environment.",
+   "quiz": [
+    {
+     "prompt": "What does a virtual environment isolate?",
+     "options": [
+      "Git history",
+      "Database rows",
+      "Project dependencies"
+     ],
+     "key": 2,
+     "why": "A virtual environment gives a project its own installed package set."
+    },
+    {
+     "prompt": "A package installs but your app cannot import it. What should you compare?",
+     "options": [
+      "The project logo",
+      "The interpreter running pip and the app",
+      "The number of commits"
+     ],
+     "why": "Different interpreters can see different environments.",
+     "key": 1
+    },
+    {
+     "prompt": "What does {\"web\":\"2\"}.get(\"db\") return?",
+     "options": [
+      "2",
+      "KeyError",
+      "None"
+     ],
+     "why": "Get supplies None for an absent key by default.",
+     "key": 2
+    },
+    {
+     "prompt": "Why use python -m pip with the chosen interpreter?",
+     "options": [
+      "Start a web server",
+      "Commit packages to Git",
+      "Target that interpreter's pip"
+     ],
+     "why": "The module runs under the selected Python executable.",
+     "key": 2
+    },
+    {
+     "prompt": "What should a teammate use to recreate dependencies?",
+     "options": [
+      "A maintained dependency specification",
+      "Your machine's absolute environment path",
+      "A screenshot of the console"
+     ],
+     "why": "A specification records what the project requires.",
+     "key": 0
+    }
+   ],
+   "sample": [
+    [
+     {
+      "web": "2",
+      "db": "1"
+     },
+     {
+      "web": "1"
+     }
+    ],
+    [
+     "db",
+     "web"
+    ]
+   ],
+   "hints": [
+    "Iterate over required packages.",
+    "Use get to check the installed version.",
+    "Sort only the names that differ."
+   ]
+  }
  },
  {
   "id": "e422e101-38b9-4b08-9e01-3bdc99488d29",
@@ -5469,7 +6728,7 @@
   "title": "GitHub Actions CI/CD",
   "body": "A workflow listens for events such as a pull request. Jobs run on runners and contain ordered steps. A deployment job should depend on successful tests so broken builds cannot reach users automatically.\n\nWorked example\nThe two checks represent build and test. The second fails so the conditional selects Blocked. In Actions a job dependency can express this same gate.",
   "project": "",
-  "practice": "Add a lint check and test the combinations that permit deployment.",
+  "practice": "Given [event, branch, checks, approved], return deploy only for a push to main with at least one check, all boolean checks true and approval true. Otherwise return hold.",
   "starter_code": "checks = [True, False]\nprint('Deploy' if all(checks) else 'Blocked')",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Push\"] --> N1[\"Tests\"] --> N2[\"Build\"] --> N3[\"Deploy\"]",
@@ -5483,7 +6742,80 @@
   "correct_answer": "Failed required test",
   "hinglish": "Build pass hone ke baad bhi tests fail hain toh deployment roko.",
   "slug": "github-actions-ci-cd",
-  "originalBody": "A workflow is an automated checklist triggered by changes. Run tests before building and releasing. This model blocks deployment after a failed check."
+  "originalBody": "A workflow is an automated checklist triggered by changes. Run tests before building and releasing. This model blocks deployment after a failed check.",
+  "assessment": {
+   "related": "continuous-integration",
+   "goal": "Identify a release trigger and prevent deployment when prerequisites fail.",
+   "quiz": [
+    {
+     "prompt": "What should block a release?",
+     "options": [
+      "Passing tests",
+      "Failed required test",
+      "New README"
+     ],
+     "key": 1,
+     "why": "A failed required test means the release has not met its quality gate."
+    },
+    {
+     "prompt": "A feature branch passes every test. What happens under this policy?",
+     "options": [
+      "Deploy immediately",
+      "Erase the branch",
+      "Hold deployment"
+     ],
+     "why": "The policy requires a push to main.",
+     "key": 2
+    },
+    {
+     "prompt": "What is all(checks) in the example?",
+     "options": [
+      "False",
+      "True",
+      "Blocked"
+     ],
+     "why": "The list contains a false value.",
+     "key": 0
+    },
+    {
+     "prompt": "Why explicitly reject an empty list of checks?",
+     "options": [
+      "Python all returns True for an empty iterable",
+      "An empty list is an error in Python",
+      "It triggers a build automatically"
+     ],
+     "why": "A missing check suite must not satisfy the release rule.",
+     "key": 0
+    },
+    {
+     "prompt": "How can a deployment job wait for its test job in Actions?",
+     "options": [
+      "Change its display color",
+      "Declare a needs dependency",
+      "Rename the repository"
+     ],
+     "why": "The dependency specifies which job must finish first.",
+     "key": 1
+    }
+   ],
+   "sample": [
+    [
+     "push",
+     "main",
+     [
+      true,
+      true
+     ],
+     true
+    ],
+    "deploy"
+   ],
+   "hints": [
+    "Compare both trigger strings exactly.",
+    "Ensure checks is nonempty before all.",
+    "Combine approval with the trigger and check conditions."
+   ]
+  }
  },
  {
   "id": "e72084e4-ad8b-55e4-a020-df7caab70fed",
@@ -5494,7 +6826,7 @@
   "title": "Git commits and branches",
   "body": "Git separates edits, staged content and committed snapshots. A branch names a line of work and moves forward when you commit on it. Publishing that work to another repository is a separate push operation.\n\nWorked example\nImagine staging version one and then editing the file again. The snapshot still contains version one until you stage the newer text. The two printed values differ.",
   "project": "",
-  "practice": "Stage the second value and compare. In a local repository inspect git diff and git diff --staged.",
+  "practice": "Given [committed, events], start with working and staged copies equal to the committed string. Events are [\"edit\", text], [\"stage\"] or [\"commit\"]. Edit changes working only, stage copies working into staged and commit copies staged into committed. Return [committed, staged, working].",
   "starter_code": "staged='version one'\nedited='version two'\nprint(staged,edited)",
   "easy_explanation": "Think of a snapshot. stage files, then commit history.",
   "diagram_mermaid": "flowchart TD\nN0[\"Snapshot\"] --> N1[\"Stage files\"] --> N2[\"Commit history\"]",
@@ -5508,7 +6840,94 @@
   "correct_answer": "git commit",
   "hinglish": "Commit mein staged version jaata hai. Baad ka edit dobara stage karo.",
   "slug": "git-commits-and-branches",
-  "originalBody": "Git records snapshots. Staging selects changes for the next commit, while a branch gives a movable name to a line of work."
+  "originalBody": "Git records snapshots. Staging selects changes for the next commit, while a branch gives a movable name to a line of work.",
+  "assessment": {
+   "related": "github-and-pull-requests",
+   "goal": "Predict which file version a commit captures after staging and editing.",
+   "quiz": [
+    {
+     "prompt": "What records staged changes locally?",
+     "options": [
+      "git push",
+      "git fetch",
+      "git commit"
+     ],
+     "key": 2,
+     "why": "A normal git commit records the staged snapshot locally."
+    },
+    {
+     "prompt": "You edit a staged file again. How do you include the newer text in a normal commit?",
+     "options": [
+      "Only fetch",
+      "Stage the file again",
+      "Change branches twice"
+     ],
+     "why": "The index still holds the earlier staged content.",
+     "key": 1
+    },
+    {
+     "prompt": "What is staged == edited in this example?",
+     "options": [
+      "False",
+      "True",
+      "None"
+     ],
+     "why": "The strings describe different versions.",
+     "key": 0
+    },
+    {
+     "prompt": "What does a branch name point to?",
+     "options": [
+      "A terminal window",
+      "A dependency file",
+      "A commit"
+     ],
+     "why": "A branch is a movable reference in history.",
+     "key": 2
+    },
+    {
+     "prompt": "Which operation publishes local commits to a remote branch?",
+     "options": [
+      "git status",
+      "git push",
+      "git add"
+     ],
+     "why": "Push updates the remote reference with local history.",
+     "key": 1
+    }
+   ],
+   "sample": [
+    [
+     "a",
+     [
+      [
+       "edit",
+       "b"
+      ],
+      [
+       "stage"
+      ],
+      [
+       "edit",
+       "c"
+      ],
+      [
+       "commit"
+      ]
+     ]
+    ],
+    [
+     "b",
+     "b",
+     "c"
+    ]
+   ],
+   "hints": [
+    "Maintain three separate strings.",
+    "Process events from first to last.",
+    "Commit must read the staged value even after later edits."
+   ]
+  }
  },
  {
   "id": "e9cd38b0-82f8-50ca-aa3f-9ca7eaa5da7d",
@@ -5711,7 +7130,7 @@
   "title": "Tables and keys",
   "body": "A table groups records with the same fields. A primary key identifies one row even when two people share a name. A foreign key connects another table to that identity and can prevent dangling references.\n\nWorked example\nThe dictionary models a users table. Looking up owner 2 returns Sam. The order stores an ID so a name change does not require rewriting orders.",
   "project": "",
-  "practice": "Rename Sam and look up the same order. Handle an unknown owner without crashing.",
+  "practice": "Given [user_ids, order_owner_ids], return zero-based positions of orders whose non-null owner ID does not exist. None means an optional unassigned owner. Preserve order.",
   "starter_code": "users={1:'Ada',2:'Sam'}\norder={'owner':2}\nprint(users[order['owner']])",
   "easy_explanation": "Think of a spreadsheet. unique row key, then related record.",
   "diagram_mermaid": "flowchart TD\nN0[\"Spreadsheet\"] --> N1[\"Unique row key\"] --> N2[\"Related record\"]",
@@ -5725,7 +7144,86 @@
   "correct_answer": "Primary key",
   "hinglish": "Naam badal sakta hai. ID se order ka sahi owner milta hai.",
   "slug": "tables-and-keys",
-  "originalBody": "Each row represents one record. A primary key identifies it uniquely. Foreign keys prevent references to records that do not exist."
+  "originalBody": "Each row represents one record. A primary key identifies it uniquely. Foreign keys prevent references to records that do not exist.",
+  "assessment": {
+   "related": "joins-and-aggregates",
+   "goal": "Identify missing parent records and distinguish them from optional relationships.",
+   "quiz": [
+    {
+     "prompt": "What uniquely identifies a row?",
+     "options": [
+      "Table name",
+      "Primary key",
+      "Row count"
+     ],
+     "key": 1,
+     "why": "A primary key uniquely identifies each row and cannot be null."
+    },
+    {
+     "prompt": "An order points to a nonexistent customer. Which constraint helps?",
+     "options": [
+      "A sort order",
+      "Foreign key",
+      "An extra description"
+     ],
+     "why": "A foreign key can require the referenced row to exist.",
+     "key": 1
+    },
+    {
+     "prompt": "What does users[order[\"owner\"]] return?",
+     "options": [
+      "Ada",
+      "Sam",
+      "2"
+     ],
+     "why": "The order points to user 2.",
+     "key": 1
+    },
+    {
+     "prompt": "Can several orders refer to the same customer?",
+     "options": [
+      "Never",
+      "Only one per database",
+      "Yes"
+     ],
+     "why": "Many child records can share a parent.",
+     "key": 2
+    },
+    {
+     "prompt": "What can a nullable owner column represent?",
+     "options": [
+      "A duplicate primary key",
+      "An invalid table name",
+      "An unassigned order"
+     ],
+     "why": "An optional relationship can have no referenced row.",
+     "key": 2
+    }
+   ],
+   "sample": [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      9,
+      null,
+      7
+     ]
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "hints": [
+    "Build a set of existing IDs.",
+    "Use enumerate on the order owners.",
+    "Skip None before checking membership."
+   ]
+  }
  },
  {
   "id": "faaa5d13-c2f8-576b-855f-489fe0907ba7",

@@ -1,8 +1,14 @@
 # Lesson audit
 
+## Original 20 assessment upgrade
+
+**74 of 74 lessons have individual assessments.** Rows 1–20 retain their lesson IDs, slugs, examples and original question. Each now includes four more questions, explanations for all five, a scenario, a code-reading prompt, three hints and a unique exercise. The current totals are 370 questions, 74 exercises and 222 hints. The Baseline column describes historical status.
+
+**Execution** — Chrome ran all 74 examples with local Pyodide 0.27.7. CPython ran the 20 original worked examples and all 20 new code-reading expressions. All 20 reference solutions passed 128 cases in Pyodide (20 examples and 108 private checks). No upgraded worked example or code-reading expression was skipped. The migration rehearsal retained all 74 existing passes and the original certificate UUID for a temporary learner.
+
 ## Batch 4 · URLs, DNS and HTTPS through Clients, servers and databases
 
-**All 74 lessons are expanded. No outlines remain.** Rows 63–74 retain their original slugs and IDs. Each includes objectives, a concept, a worked example, pitfalls, a Hinglish summary, related on-site reading, five explained questions including a scenario and code reading, and a dedicated three-hint exercise. The Baseline column describes the old content. Rows 21–74 have private exercise rubrics. The initial 20 lessons retain one-question quizzes and shared phase tasks.
+**All 74 lessons are expanded. No outlines remain.** Rows 63–74 retain their original slugs and IDs. Each includes objectives, a concept, a worked example, pitfalls, a Hinglish summary, related on-site reading, five explained questions including a scenario and code reading, and a dedicated three-hint exercise. The Baseline column describes the old content. Rows 21–74 have private exercise rubrics. At the end of Batch 4 the initial 20 still had single questions and shared phase tasks.
 
 **Execution** — All 12 worked examples and all 12 code-reading expressions ran in CPython. Chrome ran all 54 batch examples using the local Pyodide 0.27.7 package. The 12 new reference solutions passed 82 cases in Pyodide, comprising 12 samples and 70 private checks. Unexecuted Batch 4 snippets — none. The browser exercises use parsing and in-memory models. They do not connect to live databases, DNS, TLS, Redis or RabbitMQ. Password and JWT examples start from simulated verification results and do not authenticate credentials.
 
@@ -30,26 +36,26 @@ Baseline d59684f. Body words counted by whitespace, excluding code, quiz, practi
 
 |Lesson|Before words|Now words|Concept|Worked before|Worked now|Quiz|Exercise|Baseline|
 |---|---:|---:|---|---|---|---|---|---|
-| Load balancing | 19 | 59 | Yes | No | Yes | Yes | Yes | Stub |
-| Middleware | 21 | 63 | Yes | No | Yes | Yes | Yes | Stub |
-| Transactions | 21 | 64 | Yes | No | Yes | Yes | Yes | Stub |
-| API integration tests | 21 | 70 | Yes | No | Yes | Yes | Yes | Stub |
-| Tables and keys | 21 | 63 | Yes | No | Yes | Yes | Yes | Stub |
-| Identity and permissions | 22 | 64 | Yes | No | Yes | Yes | Yes | Stub |
-| Pagination and filtering | 22 | 62 | Yes | No | Yes | Yes | Yes | Stub |
-| Continuous integration | 22 | 59 | Yes | No | Yes | Yes | Yes | Stub |
-| Response models and errors | 22 | 62 | Yes | No | Yes | Yes | Yes | Stub |
-| Linux basics | 22 | 61 | Yes | No | Yes | Yes | Yes | Stub |
-| Git commits and branches | 22 | 63 | Yes | No | Yes | Yes | Yes | Stub |
-| Routers and dependencies | 23 | 65 | Yes | No | Yes | Yes | Yes | Stub |
-| REST and CRUD operations | 23 | 65 | Yes | No | Yes | Yes | Yes | Stub |
-| Flask routing | 23 | 59 | Yes | No | Yes | Yes | Yes | Stub |
-| Logs and monitoring | 23 | 57 | Yes | No | Yes | Yes | Yes | Stub |
-| Decorators | 23 | 57 | Yes | No | Yes | Yes | Yes | Stub |
-| Virtual environments and pip | 23 | 66 | Yes | No | Yes | Yes | Yes | Stub |
-| GitHub Actions CI/CD | 23 | 60 | Yes | No | Yes | Yes | Yes | Stub |
-| Nginx reverse proxy | 24 | 56 | Yes | No | Yes | Yes | Yes | Stub |
-| Conditions and comparisons | 24 | 59 | Yes | No | Yes | Yes | Yes | Stub |
+| Load balancing | 19 | 59 | Yes | No | Yes | 5 | Unique | Stub |
+| Middleware | 21 | 63 | Yes | No | Yes | 5 | Unique | Stub |
+| Transactions | 21 | 64 | Yes | No | Yes | 5 | Unique | Stub |
+| API integration tests | 21 | 70 | Yes | No | Yes | 5 | Unique | Stub |
+| Tables and keys | 21 | 63 | Yes | No | Yes | 5 | Unique | Stub |
+| Identity and permissions | 22 | 64 | Yes | No | Yes | 5 | Unique | Stub |
+| Pagination and filtering | 22 | 62 | Yes | No | Yes | 5 | Unique | Stub |
+| Continuous integration | 22 | 59 | Yes | No | Yes | 5 | Unique | Stub |
+| Response models and errors | 22 | 62 | Yes | No | Yes | 5 | Unique | Stub |
+| Linux basics | 22 | 61 | Yes | No | Yes | 5 | Unique | Stub |
+| Git commits and branches | 22 | 63 | Yes | No | Yes | 5 | Unique | Stub |
+| Routers and dependencies | 23 | 65 | Yes | No | Yes | 5 | Unique | Stub |
+| REST and CRUD operations | 23 | 65 | Yes | No | Yes | 5 | Unique | Stub |
+| Flask routing | 23 | 59 | Yes | No | Yes | 5 | Unique | Stub |
+| Logs and monitoring | 23 | 57 | Yes | No | Yes | 5 | Unique | Stub |
+| Decorators | 23 | 57 | Yes | No | Yes | 5 | Unique | Stub |
+| Virtual environments and pip | 23 | 66 | Yes | No | Yes | 5 | Unique | Stub |
+| GitHub Actions CI/CD | 23 | 60 | Yes | No | Yes | 5 | Unique | Stub |
+| Nginx reverse proxy | 24 | 56 | Yes | No | Yes | 5 | Unique | Stub |
+| Conditions and comparisons | 24 | 59 | Yes | No | Yes | 5 | Unique | Stub |
 | OpenAPI and API contracts | 24 | 166 | Yes | No | Yes | 5 | Unique | Stub |
 | Request models and validation | 24 | 159 | Yes | No | Yes | 5 | Unique | Stub |
 | Hosting an API | 24 | 153 | Yes | No | Yes | 5 | Unique | Stub |

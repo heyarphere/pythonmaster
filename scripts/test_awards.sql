@@ -1,4 +1,4 @@
--- Run with psql on a disposable post-batch4 database. Roll back fixtures and DDL.
+-- Run with psql on a disposable post-upgrade20 database. Roll back fixtures and DDL.
 \set ON_ERROR_STOP on
 begin;
 select set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
@@ -14,6 +14,9 @@ begin
  if (select count(*) from pypath_private.batch1)<>14 or (select count(*) from pypath_private.batch2)<>14
  or (select count(*) from pypath_private.batch3)<>14
  or (select count(*) from pypath_private.batch4)<>12
+ or (select count(*) from pypath_private.upgrade20)<>20
+ or has_table_privilege('authenticated','pypath_private.upgrade20','select')
+ or has_table_privilege('anon','pypath_private.upgrade20','select')
  or has_table_privilege('authenticated','pypath_private.batch4','select')
  or has_table_privilege('anon','pypath_private.batch4','select')
  or has_table_privilege('authenticated','pypath_private.batch3','select')
@@ -42,10 +45,12 @@ begin
   insert into public.pypath_awards(learner,recipient,basis) values(auth.uid(),'Fake','assessed');
   raise exception 'Direct writes allowed';
  exception when insufficient_privilege then null; end;
- if (select count(*) from fixture)<>54 or has_function_privilege('authenticated','public.pypath_grade_original(uuid,text,jsonb)','execute')
+ if (select count(*) from fixture)<>74 or has_function_privilege('authenticated','public.pypath_grade_original(uuid,text,jsonb)','execute')
  then raise exception 'Bad batch size or phase bypass'; end if;
  for r in select * from fixture loop
   if public.pypath_inputs(r.topic) is distinct from r.inputs then raise exception 'Input routing mismatch'; end if;
+  if public.pypath_grade(r.topic,'quiz',(select jsonb_build_array(correct_answer) from public.lessons where id=r.topic))
+  then raise exception 'Single-answer bypass'; end if;
   wrong:=jsonb_set(r.keys,'{0}',to_jsonb(((r.keys->>0)::int+1)%3));
   if public.pypath_grade(r.topic,'quiz',jsonb_set(wrong,'{1}',to_jsonb(((r.keys->>1)::int+1)%3)))
    or public.pypath_grade(r.topic,'quiz',r.keys-0)
@@ -59,14 +64,9 @@ begin
    or not public.pypath_grade(r.topic,'exercise',r.outputs)
   then raise exception '4/5, 5/5 or correct exercise rejected'; end if;
  end loop;
- if jsonb_array_length(public.pypath_results()->'passed')<>54 then raise exception 'Duplicate awards'; end if;
- for r in select l.id,l.correct_answer,p.position from public.lessons l join public.lessons p on l.parent_id=p.id where l.kind='lesson' and l.id not in (select topic from fixture) loop
-  if public.pypath_grade(r.id,'quiz','[false]') or public.pypath_grade(r.id,'exercise','[true]') then raise exception 'False pass'; end if;
-  if r.position=1 then
-   if not public.pypath_grade(r.id,'exercise','[0,8,-4]') then raise exception 'Exercise failed'; end if;
-  elsif not public.pypath_grade(r.id,'quiz',jsonb_build_array(r.correct_answer)) then raise exception 'Quiz failed'; end if;
- end loop;
+ if jsonb_array_length(public.pypath_results()->'passed')<>74 then raise exception 'Duplicate awards'; end if;
  award_id:=(public.pypath_claim()->>'id')::uuid;
+ if (public.pypath_claim()->>'id')::uuid is distinct from award_id then raise exception 'Certificate ID changed'; end if;
  if award_id=old_id or public.pypath_verify(award_id,'Assessment Fixture') is null or public.pypath_verify(award_id,'Wrong') is not null
  or public.pypath_basis(award_id,'Assessment Fixture') is distinct from 'assessed'
  or public.pypath_basis(old_id,'Assessment Fixture') is distinct from 'legacy self-reported'

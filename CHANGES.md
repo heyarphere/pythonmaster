@@ -1,3 +1,12 @@
+# Original 20 assessment upgrade
+
+- **Fixed** — Added 80 questions to the original 20, with explanations for all 100, plus 20 dedicated exercises, 60 hints and 108 private cases beyond the samples. Seeded supabase/upgrade20.sql privately. Rebuilt lesson snapshots, roadmap, redirects, sitemap and catalog. All 74 course lessons now use the same assessment format.
+- **Already OK** — Passes and certificate UUIDs are stored independently of assessment definitions. The migration never rewrites awards. scripts/test_upgrade20.sql earned 74 passes and a certificate under the previous rules, applied the migration and compared every award row and verification ID before rollback. Production had zero award rows before and after installation.
+- **Fixed** — scripts/test_awards.sql passed against all 74 rubrics including the 4/5 threshold, failed single-answer submissions and repeat claims. All 74 worked examples and 128 new exercise cases passed in Pyodide. The offline browser rerun passed auth, deployment, mobile and navigation checks. Link checks passed for 240 documents.
+- **Still open** — No built-in lesson still needs this conversion. Browser-executed Python can inspect runtime inputs. Private expected exercise outputs remain in Supabase. Server scoring verifies submitted results but cannot prove independent authorship.
+
+---
+
 # Batch 4 · URLs, DNS and HTTPS through Clients, servers and databases
 
 - **Fixed** — Expanded the final 12 outlines in audit order. Added 60 explained questions, 12 distinct exercises, 36 hints and 70 private checks beyond the samples. Corrected optional reading links. Rebuilt lesson snapshots, redirects, roadmap, sitemap and catalog with cached GitHub stats. Updated the service worker cache version.
