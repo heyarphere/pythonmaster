@@ -1,6 +1,6 @@
 # PyPath · Python Backend Developer Hub
 
-[Start learning](https://heyarphere.github.io/pythonmaster/) · [Open the Python editor](https://heyarphere.github.io/pythonmaster/?editor=1) · [Explore resources](https://heyarphere.github.io/pythonmaster/#resources) · [Try the HTTP lab](https://heyarphere.github.io/pythonmaster/#lab)
+[GitHub Pages mirror](https://heyarphere.github.io/pythonmaster/) · [Open the Python editor](https://heyarphere.github.io/pythonmaster/?editor=1) · [Explore resources](https://heyarphere.github.io/pythonmaster/#resources) · [Try the HTTP lab](https://heyarphere.github.io/pythonmaster/#lab)
 
 Learn backend development by reading a short explanation, tracing a diagram and running Python in your browser. The roadmap has **8 phases and 74 lessons**, from your first Python data structures to designing production services.
 
@@ -75,7 +75,7 @@ The course stores a completion against stable lesson and user IDs. PostgreSQL en
 ### Reusing this source in another project
 
 1. For a fresh Supabase project run `supabase/schema.sql`, `supabase/quizzes.sql`, `supabase/hub.sql`, `supabase/awards.sql`, `supabase/google-profile.sql` and `supabase/public-profile.sql`, then `supabase/resource-links.sql` in that order once in the SQL Editor. The connected PyPath project has already applied it. Set the owner email in the SQL before running it for a different site.
-2. In Authentication, enable email/password and email confirmation. In URL Configuration, set **Site URL** to your public site and add its full `index.html` URL under **Redirect URLs**. For this deployment these URLs are `https://heyarphere.github.io/pythonmaster/` and `https://heyarphere.github.io/pythonmaster/index.html`. The site also works by opening it directly after email verification.
+2. Enable Email and Confirm email, then follow the dual-host allow-list below.
 3. Configure your own email sender for public student confirmations in [SMTP settings](https://supabase.com/docs/guides/auth/auth-smtp). The default sender restricts recipients to the project organization's team.
 4. In `config.js` enter the project URL and **publishable** key from Supabase Connect. Keep privileged keys server-side. Publish the repository root to GitHub Pages. For local development, serve the repository root over HTTP, for example `python -m http.server 8000`.
 5. Create and verify the owner account using the configured email, then visit `admin.html`.
@@ -118,17 +118,52 @@ Roadmap completion measures checked topics. Completing a planned activity alone 
 
 ## Pages authentication
 
-Use config.js for the project URL and browser publishable key only. Never commit OAuth secrets or service credentials. Enable Email and Confirm email in Supabase Auth. Set the site URL to https://heyarphere.github.io/pythonmaster/ and allow https://heyarphere.github.io/pythonmaster/index.html plus http://127.0.0.1:8791/index.html for local tests. Keep the confirmation URL in the email templates. Configure SMTP, provider rate limits and email OTP expiry (at least 300 seconds) in Supabase. The one-minute UI cooldown does not set token expiry. Use the latest unused link. PKCE exchanges require the requesting browser. Test with a disposable account before rollout.
+Use config.js for the project URL and browser publishable key only. Never commit OAuth secrets or service credentials. Enable Email and Confirm email in Supabase Auth. Follow the dual-host URL settings below. Keep the confirmation URL in the email templates. Configure SMTP, provider rate limits and email OTP expiry (at least 300 seconds) in Supabase. The one-minute UI cooldown does not set token expiry. Use the latest unused link. PKCE exchanges require the requesting browser. Test with a disposable account before rollout.
 
 ## Course maintenance and testing
 
-Use the repository root for Pages. Run `npm run build` with Node and Python 3.10+ to refresh public GitHub API snapshots, render `course.json`, and rebuild the catalogs, reading guides and sitemap. No API token is used. GitHub rate limits or missing stats show as unavailable. Use `python scripts/course.py` followed by `python scripts/catalog.py` for an offline rebuild from saved stats. Run `npm run check:links` before committing. The alternative Sites worker uses `npm run build:worker`. Keep `learn-*.html` redirects for existing bookmarks. Canonical course pages are in `lessons/`. Edit scripts/repos.txt, scripts/projects.txt, library.json and planner-library.json to update the public catalogs. Keep lesson UUIDs stable. Supabase records with matching IDs override bundled values. Admin-only additions have ?lesson=UUID routes until added to the snapshot. Remove retired content from both the snapshot and database, and remove the retired generated page. curriculum.json remains the compatibility map for 48 legacy planner topics. No planner data migration is required.
+Use the repository root for GitHub Pages. Run `npm run build` with Node and Python 3.10+ to refresh public GitHub API snapshots, render `course.json`, and rebuild the catalogs, reading guides and sitemap. No API token is used. GitHub rate limits or missing stats show as unavailable. Use `python scripts/course.py` followed by `python scripts/catalog.py` for an offline rebuild from saved stats. Run `npm run check:links` before committing. The alternative Sites worker uses `npm run build:worker`. Keep `learn-*.html` redirects for existing bookmarks. Canonical course pages are in `lessons/`. Edit scripts/repos.txt, scripts/projects.txt, library.json and planner-library.json to update the public catalogs. Keep lesson UUIDs stable. Supabase records with matching IDs override bundled values. Admin-only additions have ?lesson=UUID routes until added to the snapshot. Remove retired content from both the snapshot and database, and remove the retired generated page. curriculum.json remains the compatibility map for 48 legacy planner topics. No planner data migration is required.
 
 Run `python -m http.server 8791 --bind 127.0.0.1`. In a second terminal, with Chrome and the Python playwright package installed, run `python scripts/test_pages.py` and `python scripts/test_auth.py`. The second suite mocks Supabase. Use `node scripts/check-student.mjs` for the planner adapter. See AUDIT.md for manual release checks.
 
 Use Ctrl/Cmd+K to find topics, resources and tools. Guest course progress and the guest planner have separate local stores. Course bookmarks, review dates, streaks and lesson notes stay on the current browser under the workspace ID. Use the signed-in planner for synchronized notes. Anyone with access to the browser profile could read local data. Keep private details out of snippets and local notes. Editor buffers survive lesson switches within the current document only.
 
 Run `supabase/assessed-awards.sql` once after `public-profile.sql`. Only server-graded passes count toward course completion. Prior awards remain labelled legacy self-reported. Reading marks and planner checklists never count. All 74 lessons have five questions and a dedicated exercise. Existing passes and verification IDs remain valid. For a new deployment apply supabase/batch1.sql after assessed-awards.sql and restore the private pypath_private.batch1 table through a trusted database connection. Next, apply `supabase/batch2.sql` with the private JSON array of [UUID, keys, inputs, outputs] rows supplied through the transaction-local `pypath.batch2_seed` setting. Apply `supabase/batch3.sql` next using the same format with a separate `pypath.batch3_seed` setting in that migration transaction. Supply the 12 Batch 4 rows using `pypath.batch4_seed` in the transaction that runs `supabase/batch4.sql`. Finally apply `supabase/upgrade20.sql` with the 20 earlier lesson rubrics in `pypath.upgrade20_seed` using the same transaction pattern. The public repository intentionally omits private fixtures. Each UUID needs keys (five zero-based indices), inputs (sample followed by hidden cases) and outputs (expected results in order). Keep course.json assessment questions, examples and private rubrics aligned. Each batch uses the versioned snapshot for graded content. Missing rubrics fail closed. Neither route proves authorship or identity. Claim an award first, then use Publish profile to share the name, UUID and issue date. Disable sharing revokes public display. Existing name-and-ID verification remains available. Offline reading begins after service worker installation; account, diagram and execution services require connectivity. Bump the service worker cache version when changing the shell list.
+
+## Deploying to Cloudflare Pages
+
+Production target **https://pypath.pages.dev/**. The links above stay on GitHub during migration. The default checkout remains a working GitHub Pages site. The static Pages build is independent of the older worker edition.
+
+1. In Cloudflare Workers & Pages choose **Create application → Pages → Connect to Git**. Authorize GitHub access to `heyarphere/pythonmaster`, select it and use branch `main`. Request project name `pypath`. Check the assigned pages.dev hostname before changing auth. No custom domain is needed.
+2. Set framework preset **None**, leave root directory at the repository root, set build command `python scripts/pages.py && node scripts/check-links.mjs dist` and output directory `dist`. Use Python 3.10+ and Node 20+. No package installation, private seed files, Supabase secrets or worker bindings are needed.
+3. Set these environment variables for both production and trusted preview builds. The defaults live in `hosting.json`. A bare `python scripts/pages.py` uses the GitHub target. Run builds from the repo root. The command replaces the generated dist directory.
+
+| Variable | Cloudflare production and preview | GitHub mirror |
+|---|---|---|
+| SITE_TARGET | cloudflare | github (default) |
+| SITE_ORIGIN | https://pypath.pages.dev | https://heyarphere.github.io |
+| SITE_BASE | / | /pythonmaster/ |
+
+4. Save and deploy. Keep the production origin for preview SEO. The login callback follows the actual browser host. Restrict preview access and only authorize specific trusted previews. Do not give untrusted forks production auth access. If the assigned domain differs, update SITE_ORIGIN and both providers before testing.
+5. Check the deployment URL, sitemap, robots, one legacy UUID and an unknown URL. Run `curl -I https://pypath.pages.dev/` and repeat for `sw.js`. Expect no-cache, CSP, nosniff, frame denial, referrer and permissions policies. Only content-addressed files under assets/versioned receive immutable caching. Query versions such as ?v=upgrade20 do not make filenames immutable.
+6. Roll back via the project's **Deployments** list by selecting a previous successful production deployment and choosing rollback. Revert the faulty commit before the next automatic build. During rollback keep both callback origins enabled.
+
+### Authentication on both hosts
+
+- Supabase Authentication → URL Configuration. Keep **Site URL** at `https://heyarphere.github.io/pythonmaster/` during validation. At cutover set it to `https://pypath.pages.dev/`. Add these exact **Redirect URLs** before testing and keep existing unexpired email link destinations.
+  - `https://pypath.pages.dev/`
+  - `https://heyarphere.github.io/pythonmaster/index.html`
+  - `https://heyarphere.github.io/pythonmaster/`
+  - For local development only, `http://127.0.0.1:8791/index.html`. For any trusted Cloudflare preview, add its exact HTTPS origin with a trailing slash. Avoid wildcard hosts.
+- Keep Supabase email confirmation and reset templates using the generated confirmation URL. Keep Email and Google enabled. Configure the Google web client ID and secret only in Supabase's Google provider. Do not put secrets in Pages.
+- Google Cloud → Google Auth Platform → Clients → web client. Authorized JavaScript origins are `https://pypath.pages.dev` and `https://heyarphere.github.io` (no paths), plus `http://127.0.0.1:8791` only if needed. Add the exact origin of each approved preview if required. The authorized redirect URI is **`https://aanxveworwcbwbcmkrnx.supabase.co/auth/v1/callback`**. Supabase exchanges Google's code and returns to the app. If the consent screen is in testing, add the test users. Check any provider or SMTP restrictions separately.
+- The site CSP derives the Supabase host from config.js. No new database, CORS proxy or service role is required. Guest storage, sessions and offline caches belong to each origin. Sign in again on the new site and confirm sync before retiring the old one.
+
+### Mirror and release checks
+
+Leave GitHub Pages publishing main from the repository root. Cloudflare builds in dist without rewriting that checkout. After cutover you can instead publish a separate GitHub Pages branch containing a redirect page and a matching 404.html. Map the old prefix to the new root, preserve the remaining path, query and fragment, and use a fixed trusted destination. Keep the old auth callback alive until outstanding links expire. Retire the old service worker at its original URL before replacing the mirror.
+
+Run `python scripts/test_deploy.py` with Playwright and Chrome. For the additional CSP check set PYODIDE_DIR, CODEMIRROR_DIR and SUPABASE_JS_DIR to the unpacked npm package directories for pyodide@0.27.7, codemirror@5.65.16 and @supabase/supabase-js@2.49.4 respectively. It serves those packages locally at their CDN URLs with mock REST responses. The two-release simulation runs even without these packages.
 
 ## Manual launch checklist
 

@@ -25,8 +25,8 @@ export function createClient(){
     async updateUser(){return {data:{user}}},
     async signOut(){session=null;emit('SIGNED_OUT');return {}},
     async signInWithPassword(){session={user};emit('SIGNED_IN');return {data:{session}}},
-    async signUp(){return {data:{session:null}}},
-    async resetPasswordForEmail(email){return email.startsWith('limit')?{error:{status:429}}:{}}
+    async signUp({options}){window.signupURL=options.emailRedirectTo;return {data:{session:null}}},
+    async resetPasswordForEmail(email,options){window.resetURL=options.redirectTo;return email.startsWith('limit')?{error:{status:429}}:{}}
    }
  };
 }
@@ -69,6 +69,7 @@ with sync_playwright() as playwright:
     page.fill('#reset-email','learner@example.org')
     page.click('#send-reset')
     page.wait_for_selector('#reset-notice')
+    assert page.evaluate("signupURL===resetURL && resetURL===new URL('index.html',location.href).href")
     page.click('#back-login')
     page.fill('#account-password','test-only')
     page.click('#auth-submit')

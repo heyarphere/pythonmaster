@@ -1,6 +1,9 @@
 import {readFileSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
+if(process.argv[2])process.chdir(process.argv[2]);
 const read=file=>readFileSync(file,'utf8');
+const canonical=read('robots.txt').match(/Sitemap: (.*)sitemap.xml/)[1];
+const clean=existsSync('_redirects');
 const items=JSON.parse(read('course.json')).filter(x=>x.kind==='lesson');
 const expected=new Set(items.map(x=>'lessons/'+x.slug+'.html'));
 const roadmap=read('index.html').split('<!-- phases -->')[1]?.split('<!-- /phases -->')[0];
@@ -8,9 +11,11 @@ assert(roadmap,'Missing static roadmap');
 const links=[...roadmap.matchAll(/<a\b[^>]*>/gi)];
 assert.equal(links.length,74);
 for(const [tag] of links){
-  const path=tag.match(/\shref=["']([^"']+)["']/i)?.[1];
+  const href=tag.match(/\shref=["']([^"']+)["']/i)?.[1];
+  const path=clean?href+".html":href;
   assert(expected.delete(path)&&existsSync(path)&&!/(?:target|onclick)\s*=/i.test(tag),'Invalid primary lesson link: '+tag);
   const html=read(path);
+  assert(html.includes('rel="canonical" href="'+canonical+href+'"'),href);
   assert(!/http-equiv=["']refresh/i.test(html),'Redirect on '+path);
   for(const [a] of html.matchAll(/<a\b[^>]*href="https?:[^>]+>/gi))
     assert(a.includes('target="_blank"')&&a.includes('noopener')&&!/youtube\.com\/(?:@|results)/i.test(a),a);
@@ -28,11 +33,22 @@ for(const doc of docs){
   for(const [,raw] of html.split('<script>const illustration=')[0].matchAll(/<(?:a|script|link|img)\b[^>]*?\s(?:href|src)="([^"]+)"/gi)){
     if(/^(https?:|data:)/.test(raw))continue;
     const [url,hash]=raw.split('#'),file=url.split('?')[0];
-    let target=file?resolve(dirname(doc),file):resolve(doc);
+    const prefix=new URL(canonical).pathname;
+    if(file.startsWith('/'))assert(file.startsWith(prefix),raw);
+    let target=file.startsWith('/')?resolve(file.slice(prefix.length)):file?resolve(dirname(doc),file):resolve(doc);
+    if(clean&&!existsSync(target)&&existsSync(target+'.html'))target+='.html';
     assert(existsSync(target),doc+' → '+raw);
     if(statSync(target).isDirectory())target=join(target,'index.html');
+    if(clean&&!existsSync(target)&&existsSync(target+'.html'))target+='.html';
     assert(existsSync(target),doc+' → '+raw);
     if(hash&&!target.endsWith('PyPath.html'))assert(read(target).includes('id="'+hash+'"'),doc+' → '+raw);
   }
+}
+if(clean){
+  const rules=read('_redirects').trim().split('\n');
+  assert.equal(rules.length,items.length*2);
+  const prefix=new URL(canonical).pathname;
+  for(const item of items)for(const suffix of ['', '.html'])
+    assert(rules.includes(prefix+'learn-'+item.id+suffix+' '+prefix+'lessons/'+item.slug+' 301'));
 }
 console.log(docs.length+' static documents checked');

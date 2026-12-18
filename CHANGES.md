@@ -1,3 +1,13 @@
+# Dual hosting for GitHub and Cloudflare Pages
+
+- **Fixed** — HOSTING_AUDIT.md inventories base dependencies. hosting.json and scripts/hosting.py configure generators. scripts/pages.py builds an isolated dist with public metadata, robots, sitemap, 404, external planner script, five header rules and 148 static legacy redirects. No rule reduction required. See README for build, previews, callbacks and rollback.
+- **Fixed** — app.js handles clean lesson URLs and derives all auth returns from the deployed module directory. The GitHub callback still includes index.html. Cache keys include the mount. Generated workers include a release fingerprint, retire old caches, preserve unrelated mounts and provide offline lessons with either suffix.
+- **Already OK** — Manifest scope, icon, local CSS assets, roadmap and reader base use relative paths. Existing GitHub static UUID redirects remain available.
+- **Fixed** — npm run check:links passed 246 mirror documents, and the artifact checker passed 173 documents plus 148 redirects. Mock auth, student sync, browser suite and 74 lesson routes passed. The combined deployment run exited early in this workspace. Both targets passed separately with TEST_TARGET=github and TEST_TARGET=cloudflare, including the CSP test with pinned CodeMirror, Pyodide and Supabase JS using intercepted CDN requests and simulated REST. scripts/test_awards.sql passed in disposable seeded PGlite with simulated auth roles. Production data was untouched.
+- **Still open** — Confirm the allocated Pages hostname and production headers after deployment. Configure trusted callbacks and run live signup, confirmation, password recovery, Google sign-in, offline reload and certificate verification before switching the Site URL. No production auth settings changed.
+
+---
+
 # Reference library, event maintenance and launch readiness
 
 - **Fixed** — Recorded the original gaps in SITE_AUDIT.md. Study tools and global search now link to six on-site pages. Added six cheat sheets, 121 glossary entries, 25 FAQ answers, 30 errors with causes and fixes, and 16 interview prompts. Updated the old sync answer.

@@ -1,5 +1,6 @@
 // Cache only the public course. Never cache auth callbacks, profiles or API traffic.
-const version='pypath-course-v12';
+const prefix='pypath-course:'+new URL(self.registration.scope).pathname+':';
+const version=prefix+'v13';
 const files=['./','i18n/en.json','i18n/hinglish.json','sync.js','index.html','reader.js','app.js','style.css','theme.js','guide.js','labs.js','challenges.js','course.json','library.json','hub.js','supabase-client.js','config.js','manifest.webmanifest','icon.svg'];
 const local=path=>new URL(path,self.registration.scope).href;
 const allowed=new Set(files.map(local));
@@ -13,13 +14,17 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
     await cache.put(url,response);
   }));
   // Build offline entries from the same public shell, with subdirectory-safe assets.
-  const html=await (await cache.match(local('index.html'))).text();
+  const shell=await cache.match(local('./'));
+  const html=await shell.text();
   const embedded=html.replace('<head>','<head><base href="'+local('./')+'">');
-  await cache.put(local('offline-reader'),new Response(embedded,{headers:{'Content-Type':'text/html;charset=utf-8'}}));
+  const headers=new Headers({'Content-Type':'text/html;charset=utf-8'});
+  const policy=shell.headers.get('Content-Security-Policy');
+  if(policy)headers.set('Content-Security-Policy',policy);
+  await cache.put(local('offline-reader'),new Response(embedded,{headers}));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  for(const key of await caches.keys())if(key.startsWith('pypath-course-')&&key!==version)await caches.delete(key);
+  for(const key of await caches.keys())if((/^pypath-course-v\d+$/.test(key)||key.startsWith(prefix))&&key!==version)await caches.delete(key);
   await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
@@ -27,7 +32,7 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET'||!url.href.startsWith(self.registration.scope))return;
   if([...url.searchParams.keys()].some(k=>k!=='v'))return;
   url.search='';
-  const lesson=/\/lessons\/[a-z0-9-]+\.html$/.test(url.pathname)&&!url.pathname.endsWith('/login.html');
+  const lesson=/^lessons\/(?!login(?:\.html)?$)[a-z0-9-]+(?:\.html)?$/.test(url.href.slice(self.registration.scope.length));
   if(!lesson&&!allowed.has(url.href))return;
   event.respondWith((async()=>{
     const cache=await caches.open(version);
@@ -36,7 +41,7 @@ self.addEventListener('fetch',event=>{
       if(response.ok&&!response.redirected)await cache.put(url.href,response.clone());
       return response;
     }catch{
-      return await cache.match(url.href)||await cache.match(local(lesson?'offline-reader':'./'))||Response.error();
+      return await cache.match(url.href)||(lesson?await cache.match(local('offline-reader')):null)||Response.error();
     }
   })());
 });

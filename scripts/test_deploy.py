@@ -1,48 +1,126 @@
-# Simulate two GitHub Pages releases under a project prefix, without editing the checkout.
+"""Serve two releases of each real artifact. No hosted database or credentials needed."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import threading, mimetypes
+from tempfile import TemporaryDirectory
+import threading, mimetypes, os, subprocess, sys
 from playwright.sync_api import sync_playwright
+from hosting import targets
 
 class Pages(BaseHTTPRequestHandler):
     release='first'
     def log_message(self,*args): pass
     def do_GET(self):
         path=self.path.split('?')[0]
-        root=Path.cwd()
-        f=(root/(path.removeprefix('/pythonmaster/') or 'index.html')).resolve()
-        if not path.startswith('/pythonmaster/') or not f.is_relative_to(root) or not f.is_file():
+        root=self.server.folder
+        prefix=self.server.prefix
+        rel=path.removeprefix(prefix)
+        if self.server.cloud and rel.endswith('.html'):
+            self.send_response(308)
+            self.send_header('Location',prefix+rel.removesuffix('.html').removesuffix('index'))
+            self.end_headers()
+            return
+        f=(root/(rel or 'index.html')).resolve()
+        if self.server.cloud and not f.suffix:
+            f=f.with_suffix('.html')
+        if not path.startswith(prefix) or not f.is_relative_to(root) or not f.is_file():
             return self.send_error(404)
         data=f.read_bytes()
         if f.name=='sw.js':
-            data=data.replace(b'pypath-course-v',b'pypath-course-'+self.release.encode()+b'-v')
+            data=data.replace(b"prefix+'v13",b"prefix+'"+self.release.encode()+b"-v13")
         if f.name=='index.html':
             data=data.replace(b'<body>',b'<body data-build="'+self.release.encode()+b'">')
         self.send_response(200)
+        if self.server.cloud:
+            for rule in (root/'_headers').read_text().strip().split('\n\n'):
+                pattern,*headers=rule.splitlines()
+                if path==pattern or pattern.endswith('*') and path.startswith(pattern[:-1]):
+                    for h in headers:
+                        name,value=h.strip().split(': ',1)
+                        self.send_header(name,value)
         self.send_header('Content-Type','application/javascript' if f.suffix=='.js' else mimetypes.guess_type(f)[0] or 'text/plain')
         self.end_headers()
         self.wfile.write(data)
 
-with ThreadingHTTPServer(('127.0.0.1',0),Pages) as server,sync_playwright() as w:
-    threading.Thread(target=server.serve_forever,daemon=True).start()
-    base=f'http://127.0.0.1:{server.server_port}/pythonmaster/'
-    browser=w.chromium.launch(channel='chrome')
-    p=browser.new_page()
-    p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
-    p.goto(base)
-    p.wait_for_function('!!navigator.serviceWorker.controller')
-    assert p.get_attribute('body','data-build')=='first'
-    p.click('#ui-language')
-    assert p.inner_text('#ui-language')=='English'
-    Pages.release='second'
-    p.evaluate('async()=>{const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",()=>resolve(true),{once:true}));await (await navigator.serviceWorker.ready).update();return changed}')
-    p.wait_for_function('async()=>{const keys=await caches.keys();return keys.some(k=>k.includes("second"))&&!keys.some(k=>k.includes("first"))}')
-    p.context.set_offline(True)
-    p.reload()
-    assert p.get_attribute('body','data-build')=='second'
-    p.wait_for_function('document.querySelector("#ui-language")?.textContent==="English"')
-    p.goto(base+'lessons/variables-and-data-types.html')
-    p.wait_for_selector('#lesson-dialog[open]')
-    browser.close()
-    server.shutdown()
-    print('Updated shell, cache retirement, language and offline deep link passed')
+def runtime(browser,base):
+    # Local copies of pinned CDN packages served at the actual CSP origins.
+    if not all(os.getenv(k) for k in ('CODEMIRROR_DIR','PYODIDE_DIR','SUPABASE_JS_DIR')):
+        print('SKIP CSP runtime packages (see README)')
+        return
+    page=browser.new_page(service_workers='block')
+    page.set_default_timeout(20000)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('console',lambda m:errors.append(m.text) if 'content security policy' in m.text.lower() else None)
+    def route(r):
+        u=r.request.url
+        headers={'Access-Control-Allow-Origin':'*'}
+        if u.startswith(base):
+            return r.continue_()
+        if 'supabase-js@' in u:
+            return r.fulfill(content_type='application/javascript',headers=headers,
+                body="import './umd/supabase.js'; export const createClient=globalThis.supabase.createClient;" if not u.endswith('supabase.js') else
+                (Path(os.environ['SUPABASE_JS_DIR'])/'dist/umd/supabase.js').read_text('utf8'))
+        if '.supabase.co/' in u:
+            return r.fulfill(headers={**headers,'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET, OPTIONS'},json=[])
+        for token,env in [('codemirror@5.65.16/','CODEMIRROR_DIR'),('/pyodide/v0.27.7/full/','PYODIDE_DIR')]:
+            if token in u:
+                asset=Path(os.environ[env])/u.split(token)[1]
+                return r.fulfill(path=asset,headers=headers,content_type={'.js':'application/javascript','.css':'text/css','.wasm':'application/wasm'}.get(asset.suffix,'application/octet-stream'))
+        r.abort()
+    page.context.route('**/*',route)
+    page.goto(base+'lessons/variables-and-data-types')
+    page.wait_for_selector('#lesson-dialog .CodeMirror')
+    page.eval_on_selector('.CodeMirror','el=>el.CodeMirror.setValue("print(6*7)")')
+    page.click('#execute')
+    print('Running Python')
+    page.locator('#output',has_text='42').wait_for(timeout=60000)
+    assert page.inner_text('#output').strip()=='42'
+    assert page.evaluate("""async()=>{const db=await (await import('./supabase-client.js')).getClient();
+        const result=await db.from('lessons').select('id');return !result.error}""")
+    assert not errors,errors
+    page.close()
+    print('CSP editor, worker Python and SDK with mock REST passed')
+
+with sync_playwright() as w:
+    for name,settings in targets.items():
+        if os.getenv('TEST_TARGET',name)!=name: continue
+        browser=w.chromium.launch(channel='chrome')
+        with TemporaryDirectory() as tmp, ThreadingHTTPServer(('127.0.0.1',0),Pages) as server:
+            server.folder=Path(tmp).resolve()
+            server.prefix=settings['base']
+            server.cloud=name=='cloudflare'
+            Pages.release='first'
+            subprocess.run([sys.executable,'-c','import sys;sys.path.insert(0,"scripts");from pages import build;build(sys.argv[1])',tmp],
+                           env={**os.environ,'SITE_TARGET':name,'SITE_BASE':server.prefix,'SITE_ORIGIN':settings['origin']},check=True)
+            threading.Thread(target=server.serve_forever,daemon=True).start()
+            base=f'http://127.0.0.1:{server.server_port}'+server.prefix
+            p=browser.new_page()
+            p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+            p.goto(base,wait_until='domcontentloaded')
+            p.evaluate('''async()=>{await navigator.serviceWorker.ready;
+                if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}))}''')
+            print(name,'worker active')
+            assert p.evaluate('navigator.serviceWorker.ready.then(r=>r.scope)')==base
+            assert p.get_attribute('body','data-build')=='first'
+            assert p.get_attribute('link[rel=canonical]','href')==settings['origin']+server.prefix
+            assert p.evaluate("import('./config.js').then(c=>c.AUTH_RETURN)")==base+('' if server.cloud else 'index.html')
+            assert p.evaluate("import('./config.js').then(c=>c.SITE_ROOT)")==base
+            p.click('#ui-language')
+            p.evaluate("Promise.all([caches.open('pypath-course-v12'),caches.open('pypath-course:/other/:v1')])")
+            Pages.release='second'
+            p.evaluate('async()=>{const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",()=>resolve(true),{once:true}));await (await navigator.serviceWorker.ready).update();return changed}')
+            p.wait_for_function('async()=>{const keys=await caches.keys();return keys.some(k=>k.includes("second"))&&!keys.some(k=>k.includes("first")||k.endsWith("v12"))&&keys.includes("pypath-course:/other/:v1")}')
+            print(name,'updated')
+            p.context.set_offline(True)
+            p.reload()
+            assert p.get_attribute('body','data-build')=='second'
+            p.wait_for_function('document.querySelector("#ui-language")?.textContent==="English"')
+            for suffix in ('.html',''):
+                p.goto(base+'lessons/variables-and-data-types'+suffix)
+                p.wait_for_selector('#lesson-dialog[open]')
+            p.context.set_offline(False)
+            p.close()
+            print(name,'scope, updated offline shell, cache cleanup and deep links passed')
+            if server.cloud: runtime(browser,base)
+            server.shutdown()
+        browser.close()

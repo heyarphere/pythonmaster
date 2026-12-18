@@ -25,7 +25,7 @@ class Document(HTMLParser):
                 self.links.append(url)
 
 root=Path.cwd()
-pages={path.resolve():Document(path) for path in Path('.').rglob('*.html')}
+pages={path.resolve():Document(path) for path in Path('.').rglob('*.html') if 'dist' not in path.parts}
 for path,doc in pages.items():
     for url in doc.links:
         target=(path.parent/url.path).resolve() if url.path else path
@@ -34,8 +34,9 @@ for path,doc in pages.items():
         assert target in pages,(path,url)
         if url.fragment and target.name!='PyPath.html':
             assert url.fragment in pages[target].ids,(path,url)
+from hosting import root as public_root
 for loc in ElementTree.parse('sitemap.xml').findall('.//{*}loc'):
-    assert (root/loc.text.split('/pythonmaster/')[1]).exists()
+    assert loc.text.startswith(public_root) and (root/loc.text.removeprefix(public_root)).exists()
 print(len(pages),'documents passed static link and ID checks')
 lessons=[x for x in json.loads(Path('course.json').read_text('utf8')) if x['kind']=='lesson']
 assert len(lessons)==74

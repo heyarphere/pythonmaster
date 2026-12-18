@@ -4,7 +4,7 @@ from pathlib import Path
 from stats import rows
 from roadmap import phases,ordered
 esc=html.escape
-root='https://heyarphere.github.io/pythonmaster/'
+from hosting import root
 course=json.loads(Path('course.json').read_text('utf8'))
 lessons={lesson['slug']:lesson for lesson in course if 'slug' in lesson}
 def slug(name):

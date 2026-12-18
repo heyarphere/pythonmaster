@@ -1,7 +1,7 @@
 """Run from repo root after changing course.json. Pages include a JS-free reading view."""
 import json,html,re
 from pathlib import Path
-root="https://heyarphere.github.io/pythonmaster/"
+from hosting import root
 rows=json.loads(Path('course.json').read_text('utf8'))
 urls=['','PyPath.html','lessons/login.html']
 esc=html.escape

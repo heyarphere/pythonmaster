@@ -5,6 +5,7 @@ import {challenges} from './challenges.js';
 import {external,showDiagram} from './hub.js';
 import {configured, getClient, pages, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from './supabase-client.js';
 
+import {AUTH_RETURN, SITE_ROOT, PUBLIC_ROOT, CLEAN_URLS} from './config.js';
 // History navigation must not change the root used by workers and relative links.
 if(!document.querySelector('base')){
   const base=document.createElement('base');
@@ -131,7 +132,7 @@ function showCertificate(award){
     $('#recipient').textContent=award?.recipient || sessionUser?.user_metadata?.full_name || sessionUser?.user_metadata?.name || 'Your name';
     $('#seal').textContent=award?'PYPATH • COURSE COMPLETED':'PREVIEW • NOT ISSUED';
     $('#issue').textContent=award?'Awarded on '+award.issued:'Complete the roadmap to unlock your dated certificate.';
-    $('#serial').textContent=award?'Verification ID · '+award.id+' · heyarphere.github.io/pythonmaster/#account':'Sample certificate';
+    $('#serial').textContent=award?'Verification ID · '+award.id+' · '+SITE_ROOT+'#account':'Sample certificate';
     $('#print-award').hidden=!award;
     $('#award').showModal();if(award)celebrate($('#award'));
     $('#basis').textContent=award?.basis==='legacy self-reported'
@@ -425,7 +426,7 @@ google.onclick = async () => {
     }
     sessionStorage.setItem(pendingGoogle,String(Date.now()));
     const {error} = await db.auth.signInWithOAuth({
-      provider:'google',options:{redirectTo:new URL('index.html',document.baseURI).href}
+      provider:'google',options:{redirectTo:AUTH_RETURN}
     });
     if(error) throw error;
   } catch {
@@ -468,7 +469,7 @@ $('#auth-form').onsubmit = async event => {
   $('#auth-submit').disabled = true; status('#auth-status','Connecting…');
   try {
     const result = signup ? await db.auth.signUp({email,password,options:{data:{full_name:name},
-      emailRedirectTo:new URL('index.html',document.baseURI).href}}) : await db.auth.signInWithPassword({email,password});
+      emailRedirectTo:AUTH_RETURN}}) : await db.auth.signInWithPassword({email,password});
     if (result.error) throw result.error;
     form.elements.password.value='';
     status('#auth-status',signup && !result.data.session ? 'Check your email for the confirmation link, then sign in.' : 'Signed in.');
@@ -491,7 +492,7 @@ $('#logout').onclick = async () => {
 
 // Capture the recovery hint before Supabase consumes the URL fragment.
 // A fragment alone must never authorize an update to a pre-existing session.
-const recoveryURL = new URL('index.html',document.baseURI).href;
+const recoveryURL = AUTH_RETURN;
 const resetForm = $('#reset-form'), resetEmail = $('#reset-email'), login = $('#auth-form');
 const recoveryDialog = $('#recovery-dialog'), recoveryForm = $('#recovery-form');
 const recoveryResult = $('#recovery-result'), cancelRecovery = $('#cancel-recovery');
@@ -1168,15 +1169,15 @@ function updateSocial(){
 function homeMeta(){
   document.title=homeTitle;
   description.content=homeDescription;
-  document.querySelector('link[rel=canonical]').href=new URL('./',document.baseURI).href;
+  document.querySelector('link[rel=canonical]').href=PUBLIC_ROOT;
   updateSocial();
 }
 const paths=new Map(baseline.filter(x=>x.kind==='lesson').map(x=>{
   const slug=x.slug||x.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  return [x.id,'lessons/'+slug+'.html'];
+  return [x.id,'lessons/'+slug+(CLEAN_URLS?'':'.html')];
 }));
 const lessonURL=id=>paths.get(id)||'./?lesson='+encodeURIComponent(id);
-const routeId=()=>[...paths].find(([,path])=>location.pathname.endsWith('/'+path))?.[0]||new URLSearchParams(location.search).get('lesson');
+const routeId=()=>[...paths].find(([,path])=>location.pathname.replace(/\.html$/,'')===new URL(path,SITE_ROOT).pathname.replace(/\.html$/,''))?.[0]||new URLSearchParams(location.search).get('lesson');
 const lastKey=()=> 'pypath.last.'+(sessionUser?.id||'guest');
 const viewer=$('#lesson-dialog');
 const drafts=new Map();
@@ -1215,7 +1216,7 @@ function routeLesson(){
 }
 function decorateLesson(item){
   document.title=item.title+' · PyPath';
-  document.querySelector('link[rel=canonical]').href=new URL(lessonURL(item.id),document.baseURI).href;
+  document.querySelector('link[rel=canonical]').href=new URL(lessonURL(item.id),PUBLIC_ROOT).href;
   document.querySelector('meta[name=description]').content=item.body;updateSocial();
   localStorage.setItem(lastKey(),item.id);
   resumeLesson();
@@ -1243,7 +1244,7 @@ function decorateLesson(item){
 viewer.addEventListener('close',()=>{
   if(!viewer.open && routeId()){
     history.replaceState(null,'','./'+(location.hash||'#roadmap'));
-    document.querySelector('link[rel=canonical]').href=new URL('./',document.baseURI).href;
+    document.querySelector('link[rel=canonical]').href=PUBLIC_ROOT;
     homeMeta();
   }
 });
@@ -1324,7 +1325,7 @@ $('#publish').onclick=()=>shareAward(true);
 $('#unpublish').onclick=()=>shareAward(false);
 
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline reading unavailable.'));
+  navigator.serviceWorker.register(new URL('sw.js',SITE_ROOT),{scope:SITE_ROOT,updateViaCache:'none'}).catch(()=>console.warn('Offline reading unavailable.'));
 }
 
 if(location.hash==='#verification')$('#verification').open=true;
