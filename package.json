@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check:links": "node scripts/check-links.mjs",
     "build": "node scripts/build.mjs",
     "validate": "node scripts/validate-artifact.mjs",
     "dev": "node scripts/preview.mjs"

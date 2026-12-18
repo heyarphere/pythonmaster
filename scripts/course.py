@@ -7,7 +7,9 @@ urls=['','PyPath.html','lessons/login.html']
 esc=html.escape
 for row in rows:
     if row['kind']!='lesson':continue
-    name='learn-'+row['id']+'.html'
+    name='lessons/'+row['slug']+'.html'
+    legacy=Path('learn-'+row['id']+'.html')
+    legacy.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>{esc(row["title"])} · PyPath</title><link rel="canonical" href="{root+name}"><meta http-equiv="refresh" content="0;url={name}"></head><body><a href="{name}">Continue to {esc(row["title"])}</a></body></html>\n',encoding='utf8',newline='\n')
     urls.append(name)
     title=esc(row['title'])
     phase=esc(next(p['title'] for p in rows if p['id']==row['parent_id']))
@@ -18,11 +20,11 @@ for row in rows:
 <link rel="canonical" href="{root+name}"><meta property="og:title" content="{title} · PyPath">
 <meta property="og:description" content="{desc}"><meta property="og:type" content="article">
 <meta property="og:url" content="{root+name}"><meta property="og:image" content="{root}assets/server-studio.jpg">
-<script src="theme.js"></script><link rel="stylesheet" href="style.css?v=review2">
-<script type="module" src="reader.js"></script></head>
-<body><main class="wrap"><a href="./#roadmap">Home › {phase}</a><h1>{title}</h1>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=review2">
+<script type="module" src="../reader.js"></script></head>
+<body><main class="wrap"><a href="../#roadmap">Home › {phase}</a><h1>{title}</h1>
 <p>{desc}</p><pre>{esc(row['starter_code'])}</pre><p>{esc(row['practice'])}</p>
-<a href="./?lesson={row['id']}">Practice this lesson</a></main></body></html>
+<aside class="glass optional"><h2>Optional further learning</h2><a href="{esc(row['doc_url'])}" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
 """,encoding='utf8',newline='\n')
 Path('sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+root+p+'</loc></url>\n' for p in urls)+'</urlset>\n',encoding='utf8',newline='\n')
 

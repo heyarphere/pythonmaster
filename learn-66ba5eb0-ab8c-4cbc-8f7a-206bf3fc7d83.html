@@ -1,16 +1,1 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Middleware · PyPath</title><meta name="description" content="Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response.">
-<link rel="canonical" href="https://heyarphere.github.io/pythonmaster/learn-66ba5eb0-ab8c-4cbc-8f7a-206bf3fc7d83.html"><meta property="og:title" content="Middleware · PyPath">
-<meta property="og:description" content="Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response."><meta property="og:type" content="article">
-<meta property="og:url" content="https://heyarphere.github.io/pythonmaster/learn-66ba5eb0-ab8c-4cbc-8f7a-206bf3fc7d83.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="theme.js"></script><link rel="stylesheet" href="style.css?v=review2">
-<script type="module" src="reader.js"></script></head>
-<body><main class="wrap"><a href="./#roadmap">Home › Python Backend Frameworks</a><h1>Middleware</h1>
-<p>Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response.</p><pre>def middleware(handler):
-    result = handler()
-    result[&#x27;trace&#x27;] = &#x27;demo&#x27;
-    return result
-
-print(middleware(lambda: {&#x27;status&#x27;: 200}))</pre><p></p>
-<a href="./?lesson=66ba5eb0-ab8c-4cbc-8f7a-206bf3fc7d83">Practice this lesson</a></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Middleware · PyPath</title><link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/middleware.html"><meta http-equiv="refresh" content="0;url=lessons/middleware.html"></head><body><a href="lessons/middleware.html">Continue to Middleware</a></body></html>

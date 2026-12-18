@@ -12,8 +12,7 @@
   "starter_code": "print('edit' in {'read','edit'})",
   "easy_explanation": "Think of a id check. verify identity, then check permissions.",
   "diagram_mermaid": "flowchart TD\nN0[\"ID check\"] --> N1[\"Verify identity\"] --> N2[\"Check permissions\"]",
-  "doc_url": "https://cheatsheetseries.owasp.org/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Identity%20and%20permissions%20Python%20backend%20tutorial",
+  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
   "quiz_question": "What checks permission to edit?",
   "quiz_options": [
    "Authentication",
@@ -21,7 +20,8 @@
    "Serialization"
   ],
   "correct_answer": "Authorization",
-  "hinglish": "Pehchaan verify karna aur edit ki permission dena alag checks hain."
+  "hinglish": "Pehchaan verify karna aur edit ki permission dena alag checks hain.",
+  "slug": "identity-and-permissions"
  },
  {
   "id": "030cc1a9-f7e9-40fd-bb20-401b5b036084",
@@ -36,8 +36,7 @@
   "starter_code": "rows = [{'id': 1}]\nfor row in rows:\n    row.setdefault('active', True)\nprint(rows)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Old rows\"] --> N1[\"Upgrade schema\"] --> N2[\"Backfilled rows\"]",
-  "doc_url": "https://alembic.sqlalchemy.org/en/latest/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Alembic%20schema%20migrations%20Python%20backend%20tutorial",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
   "quiz_question": "What changes a schema over time?",
   "quiz_options": [
    "Migration",
@@ -45,7 +44,8 @@
    "Socket"
   ],
   "correct_answer": "Migration",
-  "hinglish": "Migration se database ka structure step by step badalta hai. Purane rows ka bhi dhyan rakho."
+  "hinglish": "Migration se database ka structure step by step badalta hai. Purane rows ka bhi dhyan rakho.",
+  "slug": "alembic-schema-migrations"
  },
  {
   "id": "0366d783-60b4-5895-b649-a54f4ed2e1ec",
@@ -60,8 +60,7 @@
   "starter_code": "import secrets; print(len(secrets.token_bytes(16)))",
   "easy_explanation": "Think of a lock. verify password hash, then allow sign in.",
   "diagram_mermaid": "flowchart TD\nN0[\"Lock\"] --> N1[\"Verify password hash\"] --> N2[\"Allow sign in\"]",
-  "doc_url": "https://cheatsheetseries.owasp.org/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Password%20verification%20Python%20backend%20tutorial",
+  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
   "quiz_question": "What should a service store for password verification?",
   "quiz_options": [
    "Plain password",
@@ -69,7 +68,8 @@
    "Salted password hash"
   ],
   "correct_answer": "Salted password hash",
-  "hinglish": "Login mein password ko stored hash ke against verify karo."
+  "hinglish": "Login mein password ko stored hash ke against verify karo.",
+  "slug": "password-verification"
  },
  {
   "id": "04581f2e-a203-5b79-a396-ce1dda664581",
@@ -84,8 +84,7 @@
   "starter_code": "cache={'item':2}; cache.pop('item'); print(cache)",
   "easy_explanation": "Think of a nearby shelf. check stored result, then refresh stale copy.",
   "diagram_mermaid": "flowchart TD\nN0[\"Nearby shelf\"] --> N1[\"Check stored result\"] --> N2[\"Refresh stale copy\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Caching%20and%20invalidation%20Python%20backend%20tutorial",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
   "quiz_question": "What prevents stale reads after an update?",
   "quiz_options": [
    "Invalidate the cached value",
@@ -93,7 +92,8 @@
    "Disable writes"
   ],
   "correct_answer": "Invalidate the cached value",
-  "hinglish": "Data badle toh purani cached copy hatao, warna purana result milega."
+  "hinglish": "Data badle toh purani cached copy hatao, warna purana result milega.",
+  "slug": "caching-and-invalidation"
  },
  {
   "id": "088d5440-95cd-4e23-b1ad-664de2acbb6e",
@@ -108,8 +108,7 @@
   "starter_code": "path = '/api/books'\nprint('backend' if path.startswith('/api/') else 'static')",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Browser\"] --> N1[\"Nginx\"] --> N2[\"App server\"]",
-  "doc_url": "https://nginx.org/en/docs/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Nginx%20reverse%20proxy%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "What forwards requests to an upstream?",
   "quiz_options": [
    "Reverse proxy",
@@ -117,7 +116,8 @@
    "Generator"
   ],
   "correct_answer": "Reverse proxy",
-  "hinglish": "Nginx request lekar sahi backend service tak pahunchata hai."
+  "hinglish": "Nginx request lekar sahi backend service tak pahunchata hai.",
+  "slug": "nginx-reverse-proxy"
  },
  {
   "id": "0c533e14-83c3-5604-aa35-c34f09124afb",
@@ -151,8 +151,7 @@
   "starter_code": "import json; print(json.loads('{\"id\":7}')['id'])",
   "easy_explanation": "Think of a packing list. encode json, then write file.",
   "diagram_mermaid": "flowchart TD\nN0[\"Packing list\"] --> N1[\"Encode JSON\"] --> N2[\"Write file\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Files%20and%20JSON%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
   "quiz_question": "What parses JSON text?",
   "quiz_options": [
    "json.loads",
@@ -160,7 +159,8 @@
    "str"
   ],
   "correct_answer": "json.loads",
-  "hinglish": "JSON text ko Python object banane ke liye loads use karo."
+  "hinglish": "JSON text ko Python object banane ke liye loads use karo.",
+  "slug": "files-and-json"
  },
  {
   "id": "0eee2d81-85a7-5145-923f-b1cac23c3784",
@@ -175,8 +175,7 @@
   "starter_code": "def current_user(): return 'Ada'\nprint(current_user())",
   "easy_explanation": "Think of a plug socket. resolve dependency, then call endpoint.",
   "diagram_mermaid": "flowchart TD\nN0[\"Plug socket\"] --> N1[\"Resolve dependency\"] --> N2[\"Call endpoint\"]",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Routers%20and%20dependencies%20Python%20backend%20tutorial",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "quiz_question": "Which helper injects a FastAPI dependency?",
   "quiz_options": [
    "Response",
@@ -184,7 +183,8 @@
    "Depends"
   ],
   "correct_answer": "Depends",
-  "hinglish": "Router related endpoints jodta hai. Dependency common kaam sambhalti hai."
+  "hinglish": "Router related endpoints jodta hai. Dependency common kaam sambhalti hai.",
+  "slug": "routers-and-dependencies"
  },
  {
   "id": "0f2da001-92f7-5095-beb9-f84769140330",
@@ -218,8 +218,7 @@
   "starter_code": "print(3 in {1,2,3})",
   "easy_explanation": "Think of a phone book. choose lookup strategy, then measure work.",
   "diagram_mermaid": "flowchart TD\nN0[\"Phone book\"] --> N1[\"Choose lookup strategy\"] --> N2[\"Measure work\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Complexity%20and%20data%20structures%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "Average set membership complexity?",
   "quiz_options": [
    "O(n squared)",
@@ -227,7 +226,8 @@
    "O(1)"
   ],
   "correct_answer": "O(1)",
-  "hinglish": "Data badhne par kitne extra steps lagenge? Set mein membership check aam taur par tez hota hai."
+  "hinglish": "Data badhne par kitne extra steps lagenge? Set mein membership check aam taur par tez hota hai.",
+  "slug": "complexity-and-data-structures"
  },
  {
   "id": "1cdc1539-2c6d-400d-841a-3ad7ab577053",
@@ -243,7 +243,6 @@
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Password and salt\"] --> N1[\"Bcrypt\"] --> N2[\"Stored hash\"]",
   "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Bcrypt%20password%20hashing%20Python%20backend%20tutorial",
   "quiz_question": "Why use a random salt?",
   "quiz_options": [
    "Recover plaintext",
@@ -251,7 +250,8 @@
    "Shorten passwords"
   ],
   "correct_answer": "Distinguish equal passwords",
-  "hinglish": "Bcrypt salt aur work factor ke saath password ka hash banata hai."
+  "hinglish": "Bcrypt salt aur work factor ke saath password ka hash banata hai.",
+  "slug": "bcrypt-password-hashing"
  },
  {
   "id": "1fd3f96b-8bc9-5364-b197-c757786fa98d",
@@ -266,8 +266,7 @@
   "starter_code": "print({'GET':'read','POST':'create'})",
   "easy_explanation": "Think of a library desk. choose http method, then update resource.",
   "diagram_mermaid": "flowchart TD\nN0[\"Library desk\"] --> N1[\"Choose HTTP method\"] --> N2[\"Update resource\"]",
-  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-  "youtube_url": "https://www.youtube.com/results?search_query=REST%20and%20CRUD%20operations%20Python%20backend%20tutorial",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
   "quiz_question": "Which method retrieves a resource?",
   "quiz_options": [
    "DELETE",
@@ -275,7 +274,8 @@
    "PATCH"
   ],
   "correct_answer": "GET",
-  "hinglish": "GET se padho, POST se banao, PATCH se badlo aur DELETE se hatao."
+  "hinglish": "GET se padho, POST se banao, PATCH se badlo aur DELETE se hatao.",
+  "slug": "rest-and-crud-operations"
  },
  {
   "id": "283746e9-7e35-416f-9486-7d0a4bd1ab7f",
@@ -291,7 +291,6 @@
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Handshake\"] --> N1[\"Open connection\"] --> N2[\"Exchange messages\"] --> N3[\"Close\"]",
   "doc_url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
-  "youtube_url": "https://www.youtube.com/results?search_query=WebSockets%20Python%20backend%20tutorial",
   "quiz_question": "What stays open between messages?",
   "quiz_options": [
    "Connection",
@@ -299,7 +298,8 @@
    "File"
   ],
   "correct_answer": "Connection",
-  "hinglish": "WebSocket connection khula rehta hai taaki dono sides message bhej sakein."
+  "hinglish": "WebSocket connection khula rehta hai taaki dono sides message bhej sakein.",
+  "slug": "websockets"
  },
  {
   "id": "2ae5661e-4edf-426b-8101-1cd3b9f1c6c8",
@@ -314,8 +314,7 @@
   "starter_code": "for count in range(1,5):\n    print(200 if count <= 3 else 429)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Client\"] --> N1[\"Count requests\"] --> N2[\"Allow or return 429\"]",
-  "doc_url": "https://cheatsheetseries.owasp.org/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Rate%20limiting%20Python%20backend%20tutorial",
+  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
   "quiz_question": "Which status means too many requests?",
   "quiz_options": [
    "200",
@@ -323,7 +322,8 @@
    "429"
   ],
   "correct_answer": "429",
-  "hinglish": "Ek time window mein limit paar hui toh server 429 bhej sakta hai."
+  "hinglish": "Ek time window mein limit paar hui toh server 429 bhej sakta hai.",
+  "slug": "rate-limiting"
  },
  {
   "id": "2c1a883e-e85d-596c-bf9b-94fdfa852646",
@@ -338,8 +338,7 @@
   "starter_code": "def health(): return {'status':'ready'}\nprint(health())",
   "easy_explanation": "Think of a reception desk. match route, then return json.",
   "diagram_mermaid": "flowchart TD\nN0[\"Reception desk\"] --> N1[\"Match route\"] --> N2[\"Return JSON\"]",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Your%20first%20FastAPI%20route%20Python%20backend%20tutorial",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "quiz_question": "Which decorator registers a FastAPI GET route?",
   "quiz_options": [
    "@app.post",
@@ -347,7 +346,8 @@
    "@app.delete"
   ],
   "correct_answer": "@app.get",
-  "hinglish": "FastAPI mein decorator URL aur method ko Python function se jodta hai."
+  "hinglish": "FastAPI mein decorator URL aur method ko Python function se jodta hai.",
+  "slug": "your-first-fastapi-route"
  },
  {
   "id": "30132015-0fd9-499a-8a49-65b64df19fbd",
@@ -362,8 +362,7 @@
   "starter_code": "def home():\n    return 'Welcome'\n\nroutes = {'/': home}\nprint(routes['/']())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"URL\"] --> N1[\"View\"] --> N2[\"Response\"]",
-  "doc_url": "https://docs.djangoproject.com/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Django%20views%20and%20URLs%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
   "quiz_question": "What handles the matched request?",
   "quiz_options": [
    "Migration",
@@ -371,7 +370,8 @@
    "View"
   ],
   "correct_answer": "View",
-  "hinglish": "Django URL pattern match karke view ko request deta hai."
+  "hinglish": "Django URL pattern match karke view ko request deta hai.",
+  "slug": "django-views-and-urls"
  },
  {
   "id": "35b6bb21-0dce-5c24-966d-6d4e2c604e83",
@@ -405,8 +405,7 @@
   "starter_code": "import os\nport = int(os.getenv('PORT','8000'))\nprint('Listening on', port)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Repository\"] --> N1[\"Build\"] --> N2[\"Start service\"] --> N3[\"Health check\"]",
-  "doc_url": "https://render.com/docs/",
-  "youtube_url": "https://www.youtube.com/results?search_query=AWS%20and%20Render%20deployment%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "Where should runtime configuration come from?",
   "quiz_options": [
    "Public source secrets",
@@ -414,7 +413,8 @@
    "Environment"
   ],
   "correct_answer": "Environment",
-  "hinglish": "Deploy karte waqt start command, port aur health endpoint check karo."
+  "hinglish": "Deploy karte waqt start command, port aur health endpoint check karo.",
+  "slug": "aws-and-render-deployment"
  },
  {
   "id": "3b43cc9f-46fd-5614-9428-e67d02a494a3",
@@ -429,8 +429,7 @@
   "starter_code": "print(['client','API','database'])",
   "easy_explanation": "Think of a city map. estimate traffic, then choose components.",
   "diagram_mermaid": "flowchart TD\nN0[\"City map\"] --> N1[\"Estimate traffic\"] --> N2[\"Choose components\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=System%20design%20walkthrough%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "What should guide initial capacity planning?",
   "quiz_options": [
    "Expected workload",
@@ -438,7 +437,8 @@
    "Variable names"
   ],
   "correct_answer": "Expected workload",
-  "hinglish": "Pehle user ki zaroorat likho, phir request ka raasta draw karo."
+  "hinglish": "Pehle user ki zaroorat likho, phir request ka raasta draw karo.",
+  "slug": "system-design-walkthrough"
  },
  {
   "id": "3fb575e0-a9a1-5834-a227-5cdcf8315044",
@@ -453,8 +453,7 @@
   "starter_code": "print('GET /books HTTP/1.1')",
   "easy_explanation": "Think of a envelope. http headers, then message body.",
   "diagram_mermaid": "flowchart TD\nN0[\"Envelope\"] --> N1[\"HTTP headers\"] --> N2[\"Message body\"]",
-  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-  "youtube_url": "https://www.youtube.com/results?search_query=Anatomy%20of%20an%20HTTP%20request%20Python%20backend%20tutorial",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
   "quiz_question": "Which part identifies the requested action?",
   "quiz_options": [
    "HTTP method",
@@ -462,7 +461,8 @@
    "Cookie"
   ],
   "correct_answer": "HTTP method",
-  "hinglish": "Request mein method, path, headers aur kabhi body hoti hai."
+  "hinglish": "Request mein method, path, headers aur kabhi body hoti hai.",
+  "slug": "anatomy-of-an-http-request"
  },
  {
   "id": "42c07023-4a9a-502e-a078-418440a181b8",
@@ -477,8 +477,7 @@
   "starter_code": "print([x for x in range(5) if x>2])",
   "easy_explanation": "Think of a search form. filter rows, then update matching rows.",
   "diagram_mermaid": "flowchart TD\nN0[\"Search form\"] --> N1[\"Filter rows\"] --> N2[\"Update matching rows\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=SQL%20queries%20and%20updates%20Python%20backend%20tutorial",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
   "quiz_question": "Which SQL clause filters individual rows?",
   "quiz_options": [
    "ORDER BY",
@@ -486,7 +485,8 @@
    "WHERE"
   ],
   "correct_answer": "WHERE",
-  "hinglish": "UPDATE se pehle wahi WHERE lagakar SELECT se rows check karo."
+  "hinglish": "UPDATE se pehle wahi WHERE lagakar SELECT se rows check karo.",
+  "slug": "sql-queries-and-updates"
  },
  {
   "id": "43871d08-98cd-50d2-af6a-62fc7b7ce15d",
@@ -501,8 +501,7 @@
   "starter_code": "print({404:'Not found'}.get(404))",
   "easy_explanation": "Think of a delivery receipt. status code, then handle result.",
   "diagram_mermaid": "flowchart TD\nN0[\"Delivery receipt\"] --> N1[\"Status code\"] --> N2[\"Handle result\"]",
-  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-  "youtube_url": "https://www.youtube.com/results?search_query=Status%20codes%20and%20errors%20Python%20backend%20tutorial",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
   "quiz_question": "Which status means a missing resource?",
   "quiz_options": [
    "200",
@@ -510,7 +509,8 @@
    "404"
   ],
   "correct_answer": "404",
-  "hinglish": "Status code se pata chalta hai request successful thi ya problem aayi."
+  "hinglish": "Status code se pata chalta hai request successful thi ya problem aayi.",
+  "slug": "status-codes-and-errors"
  },
  {
   "id": "45aaf2cd-2f9c-4424-955a-f815d3de05c4",
@@ -525,8 +525,7 @@
   "starter_code": "from collections import deque\nqueue = deque(['report'])\nprint('Accepted')\nprint('Worker received', queue.popleft())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"API\"] --> N1[\"RabbitMQ\"] --> N2[\"Celery worker\"] --> N3[\"Result\"]",
-  "doc_url": "https://docs.celeryq.dev/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Celery%20and%20RabbitMQ%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/library/asyncio-task.html",
   "quiz_question": "Which is the message broker here?",
   "quiz_options": [
    "Celery worker",
@@ -534,7 +533,8 @@
    "RabbitMQ"
   ],
   "correct_answer": "RabbitMQ",
-  "hinglish": "RabbitMQ message sambhalta hai aur Celery worker task chalata hai."
+  "hinglish": "RabbitMQ message sambhalta hai aur Celery worker task chalata hai.",
+  "slug": "celery-and-rabbitmq"
  },
  {
   "id": "47619ac5-267b-58a1-80b6-abd12ef98e3d",
@@ -549,8 +549,7 @@
   "starter_code": "from urllib.parse import urlparse; print(urlparse('https://example.com/books').path)",
   "easy_explanation": "Think of a address book. resolve hostname, then secure connection.",
   "diagram_mermaid": "flowchart TD\nN0[\"Address book\"] --> N1[\"Resolve hostname\"] --> N2[\"Secure connection\"]",
-  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-  "youtube_url": "https://www.youtube.com/results?search_query=URLs%2C%20DNS%20and%20HTTPS%20Python%20backend%20tutorial",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
   "quiz_question": "What resolves a hostname to an IP address?",
   "quiz_options": [
    "JSON",
@@ -558,7 +557,8 @@
    "DNS"
   ],
   "correct_answer": "DNS",
-  "hinglish": "DNS naam se address dhoondhta hai. HTTPS connection ko encrypt karta hai."
+  "hinglish": "DNS naam se address dhoondhta hai. HTTPS connection ko encrypt karta hai.",
+  "slug": "urls-dns-and-https"
  },
  {
   "id": "498bd23d-f8c9-48e6-b37e-12528d3e36bc",
@@ -573,8 +573,7 @@
   "starter_code": "routes = {}\ndef route(path):\n    def register(fn):\n        routes[path] = fn\n        return fn\n    return register\n\n@route('/hello')\ndef hello(): return 'Hi'\n\nprint(routes['/hello']())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Path\"] --> N1[\"Route lookup\"] --> N2[\"Handler\"]",
-  "doc_url": "https://flask.palletsprojects.com/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Flask%20routing%20Python%20backend%20tutorial",
+  "doc_url": "https://flask.palletsprojects.com/en/stable/quickstart/",
   "quiz_question": "What maps a URL to a function?",
   "quiz_options": [
    "Route",
@@ -582,7 +581,8 @@
    "Queue"
   ],
   "correct_answer": "Route",
-  "hinglish": "Flask ka route batata hai kis URL par kaunsa function chalega."
+  "hinglish": "Flask ka route batata hai kis URL par kaunsa function chalega.",
+  "slug": "flask-routing"
  },
  {
   "id": "4b82f630-d930-4e9d-86ad-8cd50294069e",
@@ -597,8 +597,7 @@
   "starter_code": "servers = ['A','B']\nfor i in range(5):\n    print(servers[i % len(servers)])",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Requests\"] --> N1[\"Load balancer\"] --> N2[\"Healthy instance\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Load%20balancing%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "What distributes traffic?",
   "quiz_options": [
    "Load balancer",
@@ -606,7 +605,8 @@
    "Password hash"
   ],
   "correct_answer": "Load balancer",
-  "hinglish": "Load balancer requests ko healthy servers mein baantta hai."
+  "hinglish": "Load balancer requests ko healthy servers mein baantta hai.",
+  "slug": "load-balancing"
  },
  {
   "id": "4c4310d7-3d9b-54fe-93e1-8b11da78c7da",
@@ -621,8 +621,7 @@
   "starter_code": "score = 70; print(score >= 70)",
   "easy_explanation": "Think of a traffic light. check condition, then choose branch.",
   "diagram_mermaid": "flowchart TD\nN0[\"Traffic light\"] --> N1[\"Check condition\"] --> N2[\"Choose branch\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Conditions%20and%20comparisons%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
   "quiz_question": "Which comparison includes 70?",
   "quiz_options": [
    "score > 70",
@@ -630,7 +629,8 @@
    "score >= 70"
   ],
   "correct_answer": "score >= 70",
-  "hinglish": "Comparison ka result True ya False hota hai. Isi se branch chunti hai."
+  "hinglish": "Comparison ka result True ya False hota hai. Isi se branch chunti hai.",
+  "slug": "conditions-and-comparisons"
  },
  {
   "id": "4cc19d58-5174-564c-a1e2-497ce6970b44",
@@ -645,8 +645,7 @@
   "starter_code": "print({'paths':{'/books':{}}})",
   "easy_explanation": "Think of a menu. api schema, then client request.",
   "diagram_mermaid": "flowchart TD\nN0[\"Menu\"] --> N1[\"API schema\"] --> N2[\"Client request\"]",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=OpenAPI%20and%20API%20contracts%20Python%20backend%20tutorial",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "quiz_question": "Which standard describes HTTP API contracts?",
   "quiz_options": [
    "OpenAPI",
@@ -654,7 +653,8 @@
    "DNS"
   ],
   "correct_answer": "OpenAPI",
-  "hinglish": "OpenAPI batata hai endpoint kya lega aur kya lautayega."
+  "hinglish": "OpenAPI batata hai endpoint kya lega aur kya lautayega.",
+  "slug": "openapi-and-api-contracts"
  },
  {
   "id": "4d5e8de6-d62f-5370-a641-747cea440594",
@@ -669,8 +669,7 @@
   "starter_code": "assert 2+2==4; print('Passed')",
   "easy_explanation": "Think of a scale. compare expected result, then pass or fail.",
   "diagram_mermaid": "flowchart TD\nN0[\"Scale\"] --> N1[\"Compare expected result\"] --> N2[\"Pass or fail\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Unit%20tests%20with%20pytest%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "What checks an expected condition in pytest?",
   "quiz_options": [
    "yield",
@@ -678,7 +677,8 @@
    "import"
   ],
   "correct_answer": "assert",
-  "hinglish": "Chhote function ko known input do aur assert se expected output check karo."
+  "hinglish": "Chhote function ko known input do aur assert se expected output check karo.",
+  "slug": "unit-tests-with-pytest"
  },
  {
   "id": "4e00f326-2e2f-5a47-b061-8174dac07a71",
@@ -712,8 +712,7 @@
   "starter_code": "print(list(range(10))[3:6])",
   "easy_explanation": "Think of a book pages. filter rows, then return one page.",
   "diagram_mermaid": "flowchart TD\nN0[\"Book pages\"] --> N1[\"Filter rows\"] --> N2[\"Return one page\"]",
-  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-  "youtube_url": "https://www.youtube.com/results?search_query=Pagination%20and%20filtering%20Python%20backend%20tutorial",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
   "quiz_question": "Which option limits page size?",
   "quiz_options": [
    "limit",
@@ -721,7 +720,8 @@
    "sort"
   ],
   "correct_answer": "limit",
-  "hinglish": "Filter se matching rows chuno, phir page ki limit lagao."
+  "hinglish": "Filter se matching rows chuno, phir page ki limit lagao.",
+  "slug": "pagination-and-filtering"
  },
  {
   "id": "50f30567-7456-40b1-908b-fb806afad08e",
@@ -736,8 +736,7 @@
   "starter_code": "book = {'id': 1, 'title': 'Python'}\nfields = ['title']\nprint({k: book[k] for k in fields})",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Choose fields\"] --> N1[\"Resolve data\"] --> N2[\"Selected fields\"]",
-  "doc_url": "https://graphql.org/learn/",
-  "youtube_url": "https://www.youtube.com/results?search_query=REST%20vs%20GraphQL%20Python%20backend%20tutorial",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
   "quiz_question": "Which lets clients specify fields in a query?",
   "quiz_options": [
    "GraphQL",
@@ -745,7 +744,8 @@
    "TLS"
   ],
   "correct_answer": "GraphQL",
-  "hinglish": "REST mein resource ke endpoints hote hain. GraphQL mein client fields maangta hai."
+  "hinglish": "REST mein resource ke endpoints hote hain. GraphQL mein client fields maangta hai.",
+  "slug": "rest-vs-graphql"
  },
  {
   "id": "52d23ad1-49bd-533c-a6ac-4bf776cb5ca2",
@@ -760,8 +760,7 @@
   "starter_code": "print(all([True,True,False]))",
   "easy_explanation": "Think of a safety checklist. run checks, then approve build.",
   "diagram_mermaid": "flowchart TD\nN0[\"Safety checklist\"] --> N1[\"Run checks\"] --> N2[\"Approve build\"]",
-  "doc_url": "https://docs.docker.com/get-started/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Continuous%20integration%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "What can CI run on each push?",
   "quiz_options": [
    "Automated tests",
@@ -769,7 +768,8 @@
    "Manual review meetings"
   ],
   "correct_answer": "Automated tests",
-  "hinglish": "Har change par tests chalao taaki galti jaldi pakdo."
+  "hinglish": "Har change par tests chalao taaki galti jaldi pakdo.",
+  "slug": "continuous-integration"
  },
  {
   "id": "57a583e7-a8f2-58a8-acd7-6f4bd5b5851c",
@@ -784,8 +784,7 @@
   "starter_code": "print(['add column','backfill','validate'])",
   "easy_explanation": "Think of a translator. map objects, then store records.",
   "diagram_mermaid": "flowchart TD\nN0[\"Translator\"] --> N1[\"Map objects\"] --> N2[\"Store records\"]",
-  "doc_url": "https://docs.sqlalchemy.org/",
-  "youtube_url": "https://www.youtube.com/results?search_query=SQLAlchemy%20and%20migrations%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.sqlalchemy.org/en/20/tutorial/",
   "quiz_question": "What tracks database schema changes?",
   "quiz_options": [
    "Migrations",
@@ -793,7 +792,8 @@
    "HTTP logs"
   ],
   "correct_answer": "Migrations",
-  "hinglish": "ORM se tables ko objects ki tarah use karo. Schema ke changes migration mein rakho."
+  "hinglish": "ORM se tables ko objects ki tarah use karo. Schema ke changes migration mein rakho.",
+  "slug": "sqlalchemy-and-migrations"
  },
  {
   "id": "5a35eb28-0608-57f6-b9a3-d20528c10d54",
@@ -808,8 +808,7 @@
   "starter_code": "print([2**i for i in range(4)])",
   "easy_explanation": "Think of a extra lanes. distribute requests, then recover failures.",
   "diagram_mermaid": "flowchart TD\nN0[\"Extra lanes\"] --> N1[\"Distribute requests\"] --> N2[\"Recover failures\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Reliability%20and%20scaling%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "What spreads retries over increasing intervals?",
   "quiz_options": [
    "Busy waiting",
@@ -817,7 +816,8 @@
    "Exponential backoff"
   ],
   "correct_answer": "Exponential backoff",
-  "hinglish": "Traffic badhne par load baanto aur failure ka backup plan rakho."
+  "hinglish": "Traffic badhne par load baanto aur failure ka backup plan rakho.",
+  "slug": "reliability-and-scaling"
  },
  {
   "id": "5d776670-55e8-5edc-a9ea-d444504e765d",
@@ -832,8 +832,7 @@
   "starter_code": "class Book: title = 'Python'\nprint(Book().title)",
   "easy_explanation": "Think of a blueprint. build instance, then read attributes.",
   "diagram_mermaid": "flowchart TD\nN0[\"Blueprint\"] --> N1[\"Build instance\"] --> N2[\"Read attributes\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Classes%20and%20type%20hints%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/classes.html",
   "quiz_question": "What creates a Book instance?",
   "quiz_options": [
    "class Book",
@@ -841,7 +840,8 @@
    "import Book"
   ],
   "correct_answer": "Book()",
-  "hinglish": "Class ek blueprint hai. Type hints expected data samjhate hain."
+  "hinglish": "Class ek blueprint hai. Type hints expected data samjhate hain.",
+  "slug": "classes-and-type-hints"
  },
  {
   "id": "5eec6607-19b2-5af2-a890-6534a77cc56e",
@@ -856,8 +856,7 @@
   "starter_code": "print(90 < 120)",
   "easy_explanation": "Think of a wristband. validate session, then check expiry.",
   "diagram_mermaid": "flowchart TD\nN0[\"Wristband\"] --> N1[\"Validate session\"] --> N2[\"Check expiry\"]",
-  "doc_url": "https://cheatsheetseries.owasp.org/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Sessions%20and%20tokens%20Python%20backend%20tutorial",
+  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
   "quiz_question": "What should happen to an expired session?",
   "quiz_options": [
    "Require authentication again",
@@ -865,7 +864,8 @@
    "Keep it valid forever"
   ],
   "correct_answer": "Require authentication again",
-  "hinglish": "Session ya token se agli request mein pehle wala login pehchana jaata hai."
+  "hinglish": "Session ya token se agli request mein pehle wala login pehchana jaata hai.",
+  "slug": "sessions-and-tokens"
  },
  {
   "id": "66ba5eb0-ab8c-4cbc-8f7a-206bf3fc7d83",
@@ -880,8 +880,7 @@
   "starter_code": "def middleware(handler):\n    result = handler()\n    result['trace'] = 'demo'\n    return result\n\nprint(middleware(lambda: {'status': 200}))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Request\"] --> N1[\"Middleware\"] --> N2[\"Handler\"] --> N3[\"Response headers\"]",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Middleware%20Python%20backend%20tutorial",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "quiz_question": "What can wrap multiple routes?",
   "quiz_options": [
    "Migration",
@@ -889,7 +888,8 @@
    "Cache key"
   ],
   "correct_answer": "Middleware",
-  "hinglish": "Middleware request ke pehle ya response ke baad common kaam karta hai."
+  "hinglish": "Middleware request ke pehle ya response ke baad common kaam karta hai.",
+  "slug": "middleware"
  },
  {
   "id": "682f9e24-23e1-49aa-8a5a-0be58054a1a1",
@@ -905,7 +905,6 @@
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Token\"] --> N1[\"Verify signature\"] --> N2[\"Check claims\"] --> N3[\"Authorize\"]",
   "doc_url": "https://jwt.io/introduction",
-  "youtube_url": "https://www.youtube.com/results?search_query=JWT%20claims%20and%20expiry%20Python%20backend%20tutorial",
   "quiz_question": "Which claim records expiry?",
   "quiz_options": [
    "sub",
@@ -913,7 +912,8 @@
    "exp"
   ],
   "correct_answer": "exp",
-  "hinglish": "JWT mein expiry ka time dekho aur signature bhi verify karo."
+  "hinglish": "JWT mein expiry ka time dekho aur signature bhi verify karo.",
+  "slug": "jwt-claims-and-expiry"
  },
  {
   "id": "68cddf9c-3863-58aa-a7da-a62a2e4fa21d",
@@ -947,8 +947,7 @@
   "starter_code": "print({'client':'browser','server':'API'})",
   "easy_explanation": "Think of a restaurant guest. waiter takes order, then kitchen stores orders.",
   "diagram_mermaid": "flowchart TD\nN0[\"Restaurant guest\"] --> N1[\"Waiter takes order\"] --> N2[\"Kitchen stores orders\"]",
-  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-  "youtube_url": "https://www.youtube.com/results?search_query=Clients%2C%20servers%20and%20databases%20Python%20backend%20tutorial",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
   "quiz_question": "Where should durable records live?",
   "quiz_options": [
    "HTTP headers",
@@ -956,7 +955,8 @@
    "Browser console"
   ],
   "correct_answer": "Database",
-  "hinglish": "Client maangta hai, server process karta hai, database data rakhta hai."
+  "hinglish": "Client maangta hai, server process karta hai, database data rakhta hai.",
+  "slug": "clients-servers-and-databases"
  },
  {
   "id": "6db04b76-83bc-5916-93cd-6a92486a5172",
@@ -971,8 +971,7 @@
   "starter_code": "print({'id':1,'private':True}['id'])",
   "easy_explanation": "Think of a privacy screen. filter response, then send public fields.",
   "diagram_mermaid": "flowchart TD\nN0[\"Privacy screen\"] --> N1[\"Filter response\"] --> N2[\"Send public fields\"]",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Response%20models%20and%20errors%20Python%20backend%20tutorial",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "quiz_question": "What restricts fields returned by FastAPI?",
   "quiz_options": [
    "port",
@@ -980,7 +979,8 @@
    "timeout"
   ],
   "correct_answer": "response_model",
-  "hinglish": "Response model se sirf zaroori fields bahar bhejo."
+  "hinglish": "Response model se sirf zaroori fields bahar bhejo.",
+  "slug": "response-models-and-errors"
  },
  {
   "id": "6fcb3683-eeec-5064-8b52-ee5f75866e75",
@@ -995,8 +995,7 @@
   "starter_code": "print(isinstance(42,int))",
   "easy_explanation": "Think of a entry form. validate with pydantic, then accept or reject.",
   "diagram_mermaid": "flowchart TD\nN0[\"Entry form\"] --> N1[\"Validate with Pydantic\"] --> N2[\"Accept or reject\"]",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Request%20models%20and%20validation%20Python%20backend%20tutorial",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "quiz_question": "What checks request data against a model?",
   "quiz_options": [
    "Pydantic",
@@ -1004,7 +1003,8 @@
    "Docker"
   ],
   "correct_answer": "Pydantic",
-  "hinglish": "Request model galat format ko business logic se pehle rokta hai."
+  "hinglish": "Request model galat format ko business logic se pehle rokta hai.",
+  "slug": "request-models-and-validation"
  },
  {
   "id": "739a389d-8799-459b-89af-14c341dcf084",
@@ -1019,8 +1019,7 @@
   "starter_code": "scopes = {'books:read'}\nprint('books:write' in scopes)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Consent\"] --> N1[\"Access token\"] --> N2[\"Scope check\"]",
-  "doc_url": "https://oauth.net/2/",
-  "youtube_url": "https://www.youtube.com/results?search_query=OAuth2%20scopes%20Python%20backend%20tutorial",
+  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
   "quiz_question": "What limits delegated actions?",
   "quiz_options": [
    "Scopes",
@@ -1028,7 +1027,8 @@
    "Port"
   ],
   "correct_answer": "Scopes",
-  "hinglish": "Scope batata hai app ko kis kaam ki ijazat mili hai."
+  "hinglish": "Scope batata hai app ko kis kaam ki ijazat mili hai.",
+  "slug": "oauth2-scopes"
  },
  {
   "id": "78a9a75c-058c-4677-9be3-240e7c0c7531",
@@ -1043,8 +1043,7 @@
   "starter_code": "cache = {}\nfor key in ['book','book']:\n    if key not in cache:\n        print('Database read')\n        cache[key] = 42\n    print(cache[key])",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Key\"] --> N1[\"Check cache\"] --> N2[\"Fetch on miss\"] --> N3[\"Cache result\"]",
-  "doc_url": "https://redis.io/docs/latest/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Redis%20caching%20Python%20backend%20tutorial",
+  "doc_url": "https://redis.io/docs/latest/develop/get-started/",
   "quiz_question": "What happens on a cache miss?",
   "quiz_options": [
    "Delete the source",
@@ -1052,7 +1051,8 @@
    "Skip all checks"
   ],
   "correct_answer": "Read the source",
-  "hinglish": "Redis mein baar baar chahiye wala data temporary rakho."
+  "hinglish": "Redis mein baar baar chahiye wala data temporary rakho.",
+  "slug": "redis-caching"
  },
  {
   "id": "7a892314-7125-5da2-98a9-b298a445de7d",
@@ -1067,8 +1067,7 @@
   "starter_code": "import os; print(os.getenv('APP_MODE','dev'))",
   "easy_explanation": "Think of a locked cabinet. read configuration, then start app.",
   "diagram_mermaid": "flowchart TD\nN0[\"Locked cabinet\"] --> N1[\"Read configuration\"] --> N2[\"Start app\"]",
-  "doc_url": "https://docs.docker.com/get-started/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Configuration%20and%20secrets%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "Where should production secrets live?",
   "quiz_options": [
    "Public repository",
@@ -1076,7 +1075,8 @@
    "Client JavaScript"
   ],
   "correct_answer": "Secret manager",
-  "hinglish": "Secrets source code mein mat likho. Runtime pe server se lo."
+  "hinglish": "Secrets source code mein mat likho. Runtime pe server se lo.",
+  "slug": "configuration-and-secrets"
  },
  {
   "id": "7ba3e147-3baf-4484-b664-c02509f90977",
@@ -1091,8 +1091,7 @@
   "starter_code": "from html import escape\nprint(escape('Tea & <coffee>'))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Input\"] --> N1[\"Bind SQL parameters\"] --> N2[\"Encode output\"]",
-  "doc_url": "https://cheatsheetseries.owasp.org/",
-  "youtube_url": "https://www.youtube.com/results?search_query=SQL%20injection%20and%20XSS%20prevention%20Python%20backend%20tutorial",
+  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
   "quiz_question": "How should SQL values be supplied?",
   "quiz_options": [
    "Bound parameters",
@@ -1100,7 +1099,8 @@
    "HTML formatting"
   ],
   "correct_answer": "Bound parameters",
-  "hinglish": "SQL parameters alag bhejo aur HTML mein text safely dikhao."
+  "hinglish": "SQL parameters alag bhejo aur HTML mein text safely dikhao.",
+  "slug": "sql-injection-and-xss-prevention"
  },
  {
   "id": "7c4d9b1c-9ad4-4534-9fe7-4c6044a084d0",
@@ -1115,8 +1115,7 @@
   "starter_code": "import asyncio\nasync def job(n):\n    print('start', n)\n    await asyncio.sleep(0.1)\n    print('end', n)\n\nawait asyncio.gather(job(1), job(2))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Start tasks\"] --> N1[\"Await IO\"] --> N2[\"Resume tasks\"]",
-  "doc_url": "https://docs.python.org/3/library/asyncio.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Asyncio%20event%20loop%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/library/asyncio-task.html",
   "quiz_question": "What coordinates ready coroutines?",
   "quiz_options": [
    "Disk index",
@@ -1124,7 +1123,8 @@
    "Cookie"
   ],
   "correct_answer": "Event loop",
-  "hinglish": "Event loop waiting task ko rok kar ready task chalata hai."
+  "hinglish": "Event loop waiting task ko rok kar ready task chalata hai.",
+  "slug": "asyncio-event-loop"
  },
  {
   "id": "7c7d9f83-8ed4-514b-95f6-ba989a5032a0",
@@ -1158,8 +1158,7 @@
   "starter_code": "def fake_user(): return {'id':1}\nprint(fake_user())",
   "easy_explanation": "Think of a test kitchen. set up fixture, then clean up.",
   "diagram_mermaid": "flowchart TD\nN0[\"Test kitchen\"] --> N1[\"Set up fixture\"] --> N2[\"Clean up\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Fixtures%20and%20dependency%20overrides%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "What provides reusable test setup?",
   "quiz_options": [
    "Fixture",
@@ -1167,7 +1166,8 @@
    "Migration"
   ],
   "correct_answer": "Fixture",
-  "hinglish": "Fixture test ka setup deta hai. Override se asli dependency ki jagah test version lagao."
+  "hinglish": "Fixture test ka setup deta hai. Override se asli dependency ki jagah test version lagao.",
+  "slug": "fixtures-and-dependency-overrides"
  },
  {
   "id": "8323afe2-35c7-569c-9994-c6b6fff3abc1",
@@ -1182,8 +1182,7 @@
   "starter_code": "age = 21; print(age + 1)",
   "easy_explanation": "Think of a name tag. value, then type determines operations.",
   "diagram_mermaid": "flowchart TD\nN0[\"Name tag\"] --> N1[\"Value\"] --> N2[\"Type determines operations\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Variables%20and%20data%20types%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
   "quiz_question": "What does str(2) + '1' produce?",
   "quiz_options": [
    "The integer 3",
@@ -1191,7 +1190,8 @@
    "The integer 21"
   ],
   "correct_answer": "The string '21'",
-  "hinglish": "Number jodne par sum milta hai. Strings jodne par text judta hai."
+  "hinglish": "Number jodne par sum milta hai. Strings jodne par text judta hai.",
+  "slug": "variables-and-data-types"
  },
  {
   "id": "84cee52a-0588-5b66-8b09-af06e04b90d8",
@@ -1206,8 +1206,7 @@
   "starter_code": "print(list(range(3)))",
   "easy_explanation": "Think of a assembly line. process one item, then repeat.",
   "diagram_mermaid": "flowchart TD\nN0[\"Assembly line\"] --> N1[\"Process one item\"] --> N2[\"Repeat\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Loops%20and%20iteration%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
   "quiz_question": "What is the last value of range(3)?",
   "quiz_options": [
    "2",
@@ -1215,7 +1214,8 @@
    "4"
   ],
   "correct_answer": "2",
-  "hinglish": "Loop har item par wahi kaam dohrata hai."
+  "hinglish": "Loop har item par wahi kaam dohrata hai.",
+  "slug": "loops-and-iteration"
  },
  {
   "id": "870401df-2bcd-4df8-a09b-9dd63a9eac61",
@@ -1230,8 +1230,7 @@
   "starter_code": "rows = [(1,'Ana'), (2,'Jo')]\nprint([name for key,name in rows if key == 2])",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"SQL query\"] --> N1[\"Relational engine\"] --> N2[\"Matching rows\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=PostgreSQL%20and%20MySQL%20Python%20backend%20tutorial",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
   "quiz_question": "What language queries both systems?",
   "quiz_options": [
    "HTML",
@@ -1239,7 +1238,8 @@
    "SQL"
   ],
   "correct_answer": "SQL",
-  "hinglish": "Dono relational databases tables aur SQL se data sambhalte hain."
+  "hinglish": "Dono relational databases tables aur SQL se data sambhalte hain.",
+  "slug": "postgresql-and-mysql"
  },
  {
   "id": "87e7ff28-deeb-5c3d-b8dd-14884a4c5904",
@@ -1254,8 +1254,7 @@
   "starter_code": "print({'port':8000,'health':'ok'})",
   "easy_explanation": "Think of a storefront. start service, then accept traffic.",
   "diagram_mermaid": "flowchart TD\nN0[\"Storefront\"] --> N1[\"Start service\"] --> N2[\"Accept traffic\"]",
-  "doc_url": "https://docs.docker.com/get-started/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Hosting%20an%20API%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "What helps a host detect a failing service?",
   "quiz_options": [
    "README title",
@@ -1263,7 +1262,8 @@
    "Code comments"
   ],
   "correct_answer": "Health endpoint",
-  "hinglish": "Hosting mein API process ko reachable rakho aur health check lagao."
+  "hinglish": "Hosting mein API process ko reachable rakho aur health check lagao.",
+  "slug": "hosting-an-api"
  },
  {
   "id": "8ae59014-40e7-5783-9b74-099684ad6538",
@@ -1278,8 +1278,7 @@
   "starter_code": "from collections import deque; print(deque([1,2]).popleft())",
   "easy_explanation": "Think of a ticket counter. queue work, then worker processes job.",
   "diagram_mermaid": "flowchart TD\nN0[\"Ticket counter\"] --> N1[\"Queue work\"] --> N2[\"Worker processes job\"]",
-  "doc_url": "https://docs.python.org/3/library/asyncio.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Queues%20and%20background%20jobs%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/library/asyncio-task.html",
   "quiz_question": "What makes retrying a job safe?",
   "quiz_options": [
    "Longer names",
@@ -1287,7 +1286,8 @@
    "More retries alone"
   ],
   "correct_answer": "Idempotency",
-  "hinglish": "Slow task queue mein daalo taaki request ko jaldi jawab mile."
+  "hinglish": "Slow task queue mein daalo taaki request ko jaldi jawab mile.",
+  "slug": "queues-and-background-jobs"
  },
  {
   "id": "8c146f9d-ef83-50cc-8738-6efb5c670447",
@@ -1302,8 +1302,7 @@
   "starter_code": "print({'status':500,'duration_ms':42})",
   "easy_explanation": "Think of a dashboard gauge. collect metrics, then alert operator.",
   "diagram_mermaid": "flowchart TD\nN0[\"Dashboard gauge\"] --> N1[\"Collect metrics\"] --> N2[\"Alert operator\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Logs%20and%20monitoring%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "Which metric tracks response time?",
   "quiz_options": [
    "Disk capacity",
@@ -1311,7 +1310,8 @@
    "Latency"
   ],
   "correct_answer": "Latency",
-  "hinglish": "Logs batate hain kya hua. Metrics se badalta trend dikhta hai."
+  "hinglish": "Logs batate hain kya hua. Metrics se badalta trend dikhta hai.",
+  "slug": "logs-and-monitoring"
  },
  {
   "id": "8c90781d-4624-4e83-b705-1f3a1a1fbb50",
@@ -1326,8 +1326,7 @@
   "starter_code": "def in_stock(item): return item == 'book'\ndef order(item): return 'OK' if in_stock(item) else 'Wait'\nprint(order('book'))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Order service\"] --> N1[\"Inventory check\"] --> N2[\"Order result\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Monolith%20vs%20microservices%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "What can microservices do independently?",
   "quiz_options": [
    "Avoid all latency",
@@ -1335,7 +1334,8 @@
    "Eliminate failures"
   ],
   "correct_answer": "Deploy",
-  "hinglish": "Monolith ek saath deploy hota hai. Services ko alag deploy kar sakte ho."
+  "hinglish": "Monolith ek saath deploy hota hai. Services ko alag deploy kar sakte ho.",
+  "slug": "monolith-vs-microservices"
  },
  {
   "id": "90ba688f-5a79-492a-9318-7148fff39d39",
@@ -1350,8 +1350,7 @@
   "starter_code": "services = {'api': 'db', 'db': 'postgres'}\nprint(services['api'])",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Compose\"] --> N1[\"API container\"] --> N2[\"Database container\"]",
-  "doc_url": "https://docs.docker.com/get-started/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Docker%20Compose%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "What defines a multi-container application?",
   "quiz_options": [
    "JWT",
@@ -1359,7 +1358,8 @@
    "Compose file"
   ],
   "correct_answer": "Compose file",
-  "hinglish": "Compose ek file mein API aur database jaise services define karta hai."
+  "hinglish": "Compose ek file mein API aur database jaise services define karta hai.",
+  "slug": "docker-compose"
  },
  {
   "id": "986a81f4-f45b-5e7f-ba76-2889a2e9bab6",
@@ -1374,8 +1374,7 @@
   "starter_code": "try: int('abc')\nexcept ValueError: print('Invalid number')",
   "easy_explanation": "Think of a smoke alarm. catch error, then handle failure.",
   "diagram_mermaid": "flowchart TD\nN0[\"Smoke alarm\"] --> N1[\"Catch error\"] --> N2[\"Handle failure\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Errors%20and%20debugging%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/errors.html",
   "quiz_question": "Which error does int('abc') raise?",
   "quiz_options": [
    "ValueError",
@@ -1383,7 +1382,8 @@
    "IndexError"
   ],
   "correct_answer": "ValueError",
-  "hinglish": "Traceback ki last line se error samjho, phir apni code line dekho."
+  "hinglish": "Traceback ki last line se error samjho, phir apni code line dekho.",
+  "slug": "errors-and-debugging"
  },
  {
   "id": "9e6b6c0e-0273-5b08-bd9a-39c190c9c3f6",
@@ -1398,8 +1398,7 @@
   "starter_code": "def double(n): return n * 2;\nprint(double(4))",
   "easy_explanation": "Think of a recipe. function inputs, then return result.",
   "diagram_mermaid": "flowchart TD\nN0[\"Recipe\"] --> N1[\"Function inputs\"] --> N2[\"Return result\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Functions%20and%20scope%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
   "quiz_question": "What sends a value back to a caller?",
   "quiz_options": [
    "print",
@@ -1407,7 +1406,8 @@
    "return"
   ],
   "correct_answer": "return",
-  "hinglish": "Function ke andar bana local naam aam taur par bahar available nahi hota."
+  "hinglish": "Function ke andar bana local naam aam taur par bahar available nahi hota.",
+  "slug": "functions-and-scope"
  },
  {
   "id": "a22c86d8-2d7a-553b-bea4-fe98a989205f",
@@ -1422,8 +1422,7 @@
   "starter_code": "print({'branch':'feature','target':'main'})",
   "easy_explanation": "Think of a draft proposal. open pull request, then review and merge.",
   "diagram_mermaid": "flowchart TD\nN0[\"Draft proposal\"] --> N1[\"Open pull request\"] --> N2[\"Review and merge\"]",
-  "doc_url": "https://docs.github.com/",
-  "youtube_url": "https://www.youtube.com/results?search_query=GitHub%20and%20pull%20requests%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.github.com/en/get-started/using-github/hello-world",
   "quiz_question": "What is a pull request for?",
   "quiz_options": [
    "Reviewing proposed changes",
@@ -1431,7 +1430,8 @@
    "Creating a password"
   ],
   "correct_answer": "Reviewing proposed changes",
-  "hinglish": "Pull request par changes review karke merge karo."
+  "hinglish": "Pull request par changes review karke merge karo.",
+  "slug": "github-and-pull-requests"
  },
  {
   "id": "a8ba96d1-ddd5-50ae-8ccb-b566b65bfb00",
@@ -1446,8 +1446,7 @@
   "starter_code": "print({'image':'python','state':'running'})",
   "easy_explanation": "Think of a recipe card. build image, then run container.",
   "diagram_mermaid": "flowchart TD\nN0[\"Recipe card\"] --> N1[\"Build image\"] --> N2[\"Run container\"]",
-  "doc_url": "https://docs.docker.com/get-started/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Containers%20and%20images%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "What is a running image instance called?",
   "quiz_options": [
    "Commit",
@@ -1455,7 +1454,8 @@
    "Container"
   ],
   "correct_answer": "Container",
-  "hinglish": "Image packaged template hai. Container uska running instance hai."
+  "hinglish": "Image packaged template hai. Container uska running instance hai.",
+  "slug": "containers-and-images"
  },
  {
   "id": "aca68895-709f-4180-bb3f-2775ca7f52ca",
@@ -1470,8 +1470,7 @@
   "starter_code": "def total(price: int, count: int) -> int:\n    return price * count\n\nprint(total(25, 3))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Price and quantity\"] --> N1[\"Named function\"] --> N2[\"Total\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Clean%20code%20and%20type%20hints%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
   "quiz_question": "Which hint describes the return value?",
   "quiz_options": [
    "count",
@@ -1479,7 +1478,8 @@
    "-> int"
   ],
   "correct_answer": "-> int",
-  "hinglish": "Naam se kaam samajh aaye aur hints se expected types."
+  "hinglish": "Naam se kaam samajh aaye aur hints se expected types.",
+  "slug": "clean-code-and-type-hints"
  },
  {
   "id": "b78cd018-0dc6-47c7-b4a5-d8ef3050fe01",
@@ -1494,8 +1494,7 @@
   "starter_code": "def logged(fn):\n    def wrapper():\n        print('Called')\n        return fn()\n    return wrapper\n\n@logged\ndef greet():\n    print('Hi')\n\ngreet()",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Call\"] --> N1[\"Log visit\"] --> N2[\"Run function\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Decorators%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
   "quiz_question": "What does a decorator wrap here?",
   "quiz_options": [
    "A function",
@@ -1503,7 +1502,8 @@
    "A server"
   ],
   "correct_answer": "A function",
-  "hinglish": "Decorator function ko wrap karke extra behavior jodta hai."
+  "hinglish": "Decorator function ko wrap karke extra behavior jodta hai.",
+  "slug": "decorators"
  },
  {
   "id": "b9813984-a258-4be8-b835-2634e8aa555f",
@@ -1518,8 +1518,7 @@
   "starter_code": "def tickets():\n    for n in range(3):\n        yield n\n\nfor ticket in tickets():\n    print(ticket)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Request item\"] --> N1[\"Resume generator\"] --> N2[\"Yield value\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Generators%20and%20yield%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
   "quiz_question": "What pauses a generator?",
   "quiz_options": [
    "return",
@@ -1527,7 +1526,8 @@
    "break"
   ],
   "correct_answer": "yield",
-  "hinglish": "Yield ek value deta hai aur agli baar wahi se aage badhta hai."
+  "hinglish": "Yield ek value deta hai aur agli baar wahi se aage badhta hai.",
+  "slug": "generators-and-yield"
  },
  {
   "id": "ba81efa6-96de-597e-b39a-b4eaaa228675",
@@ -1542,8 +1542,7 @@
   "starter_code": "print(['BEGIN','UPDATE','ROLLBACK'])",
   "easy_explanation": "Think of a bank transfer. apply both changes, then commit or roll back.",
   "diagram_mermaid": "flowchart TD\nN0[\"Bank transfer\"] --> N1[\"Apply both changes\"] --> N2[\"Commit or roll back\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Transactions%20Python%20backend%20tutorial",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
   "quiz_question": "What cancels an uncommitted transaction?",
   "quiz_options": [
    "COMMIT",
@@ -1551,7 +1550,8 @@
    "SELECT"
   ],
   "correct_answer": "ROLLBACK",
-  "hinglish": "Transaction mein sab changes commit karo ya rollback karo."
+  "hinglish": "Transaction mein sab changes commit karo ya rollback karo.",
+  "slug": "transactions"
  },
  {
   "id": "bb18aa7e-805b-57fe-986e-0109ac55c035",
@@ -1566,8 +1566,7 @@
   "starter_code": "print({'a':10,'b':20}.get('b'))",
   "easy_explanation": "Think of a book index. find matching keys, then read rows.",
   "diagram_mermaid": "flowchart TD\nN0[\"Book index\"] --> N1[\"Find matching keys\"] --> N2[\"Read rows\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Indexes%20and%20query%20plans%20Python%20backend%20tutorial",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
   "quiz_question": "What can speed up selective lookups?",
   "quiz_options": [
    "A longer timeout",
@@ -1575,7 +1574,8 @@
    "An index"
   ],
   "correct_answer": "An index",
-  "hinglish": "Index lookup tez kar sakta hai. EXPLAIN se check karo ki database kya chunta hai."
+  "hinglish": "Index lookup tez kar sakta hai. EXPLAIN se check karo ki database kya chunta hai.",
+  "slug": "indexes-and-query-plans"
  },
  {
   "id": "be9aa93f-badd-52e3-88e7-0c54807f37b5",
@@ -1609,8 +1609,7 @@
   "starter_code": "import asyncio\nasync def task(): return 42\nprint(await task())",
   "easy_explanation": "Think of a restaurant waiter. await task, then resume work.",
   "diagram_mermaid": "flowchart TD\nN0[\"Restaurant waiter\"] --> N1[\"Await task\"] --> N2[\"Resume work\"]",
-  "doc_url": "https://docs.python.org/3/library/asyncio.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Async%20Python%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/library/asyncio-task.html",
   "quiz_question": "What pauses a coroutine until a result is ready?",
   "quiz_options": [
    "import",
@@ -1618,7 +1617,8 @@
    "global"
   ],
   "correct_answer": "await",
-  "hinglish": "Await ke dauran doosre ready tasks chal sakte hain."
+  "hinglish": "Await ke dauran doosre ready tasks chal sakte hain.",
+  "slug": "async-python"
  },
  {
   "id": "cc886340-a47c-4388-b0d7-1d5c52300ec9",
@@ -1633,8 +1633,7 @@
   "starter_code": "from pathlib import Path\nprint(Path.cwd())\nprint(Path('app.py').absolute())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Working directory\"] --> N1[\"Resolve path\"] --> N2[\"File\"]",
-  "doc_url": "https://linuxjourney.com/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Linux%20basics%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "What identifies a file location?",
   "quiz_options": [
    "Token",
@@ -1642,7 +1641,8 @@
    "Port"
   ],
   "correct_answer": "Path",
-  "hinglish": "pwd se current folder dekho aur ls se files."
+  "hinglish": "pwd se current folder dekho aur ls se files.",
+  "slug": "linux-basics"
  },
  {
   "id": "cdc71643-4a29-5a63-ac97-95283338bc1d",
@@ -1677,7 +1677,6 @@
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Browser origin\"] --> N1[\"Server headers\"] --> N2[\"Browser checks access\"]",
   "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
-  "youtube_url": "https://www.youtube.com/results?search_query=CORS%20and%20origins%20Python%20backend%20tutorial",
   "quiz_question": "Who enforces CORS on browser scripts?",
   "quiz_options": [
    "Database",
@@ -1685,7 +1684,8 @@
    "DNS resolver"
   ],
   "correct_answer": "Browser",
-  "hinglish": "Browser alag origin ka response padhne se pehle CORS headers check karta hai."
+  "hinglish": "Browser alag origin ka response padhne se pehle CORS headers check karta hai.",
+  "slug": "cors-and-origins"
  },
  {
   "id": "d4982808-77e4-51a6-a28b-8c038763fe0a",
@@ -1700,8 +1700,7 @@
   "starter_code": "print({'status':201,'id':7})",
   "easy_explanation": "Think of a dress rehearsal. send test request, then verify database.",
   "diagram_mermaid": "flowchart TD\nN0[\"Dress rehearsal\"] --> N1[\"Send test request\"] --> N2[\"Verify database\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/",
-  "youtube_url": "https://www.youtube.com/results?search_query=API%20integration%20tests%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
   "quiz_question": "What does an integration test exercise?",
   "quiz_options": [
    "Only formatting",
@@ -1709,7 +1708,8 @@
    "Connected components"
   ],
   "correct_answer": "Connected components",
-  "hinglish": "Integration test mein request se response tak components saath test karo."
+  "hinglish": "Integration test mein request se response tak components saath test karo.",
+  "slug": "api-integration-tests"
  },
  {
   "id": "e327d8dc-a8ae-50bb-9a9a-cdec2b9b25ca",
@@ -1724,8 +1724,7 @@
   "starter_code": "import sys; print(sys.version)",
   "easy_explanation": "Think of a separate workshop. create environment, then install packages.",
   "diagram_mermaid": "flowchart TD\nN0[\"Separate workshop\"] --> N1[\"Create environment\"] --> N2[\"Install packages\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Virtual%20environments%20and%20pip%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/venv.html",
   "quiz_question": "What does a virtual environment isolate?",
   "quiz_options": [
    "Git history",
@@ -1733,7 +1732,8 @@
    "Project dependencies"
   ],
   "correct_answer": "Project dependencies",
-  "hinglish": "Har project ka alag environment rakho taaki packages takraayein nahi."
+  "hinglish": "Har project ka alag environment rakho taaki packages takraayein nahi.",
+  "slug": "virtual-environments-and-pip"
  },
  {
   "id": "e422e101-38b9-4b08-9e01-3bdc99488d29",
@@ -1748,8 +1748,7 @@
   "starter_code": "checks = [True, False]\nprint('Deploy' if all(checks) else 'Blocked')",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Push\"] --> N1[\"Tests\"] --> N2[\"Build\"] --> N3[\"Deploy\"]",
-  "doc_url": "https://docs.github.com/",
-  "youtube_url": "https://www.youtube.com/results?search_query=GitHub%20Actions%20CI%2FCD%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.github.com/en/get-started/using-github/hello-world",
   "quiz_question": "What should block a release?",
   "quiz_options": [
    "Passing tests",
@@ -1757,7 +1756,8 @@
    "New README"
   ],
   "correct_answer": "Failed required test",
-  "hinglish": "Workflow mein test pass hone par hi deploy job chalao."
+  "hinglish": "Workflow mein test pass hone par hi deploy job chalao.",
+  "slug": "github-actions-ci-cd"
  },
  {
   "id": "e72084e4-ad8b-55e4-a020-df7caab70fed",
@@ -1772,8 +1772,7 @@
   "starter_code": "print(['edit','stage','commit'])",
   "easy_explanation": "Think of a snapshot. stage files, then commit history.",
   "diagram_mermaid": "flowchart TD\nN0[\"Snapshot\"] --> N1[\"Stage files\"] --> N2[\"Commit history\"]",
-  "doc_url": "https://docs.github.com/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Git%20commits%20and%20branches%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.github.com/en/get-started/using-github/hello-world",
   "quiz_question": "What records staged changes locally?",
   "quiz_options": [
    "git push",
@@ -1781,7 +1780,8 @@
    "git commit"
   ],
   "correct_answer": "git commit",
-  "hinglish": "Commit ek snapshot rakhta hai. Branch par alag changes karo."
+  "hinglish": "Commit ek snapshot rakhta hai. Branch par alag changes karo.",
+  "slug": "git-commits-and-branches"
  },
  {
   "id": "e9cd38b0-82f8-50ca-aa3f-9ca7eaa5da7d",
@@ -1796,8 +1796,7 @@
   "starter_code": "print(len(set([1,1,2])))",
   "easy_explanation": "Think of a filing cabinet. choose collection, then retrieve item.",
   "diagram_mermaid": "flowchart TD\nN0[\"Filing cabinet\"] --> N1[\"Choose collection\"] --> N2[\"Retrieve item\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Lists%2C%20dictionaries%20and%20sets%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/datastructures.html",
   "quiz_question": "Which collection keeps unique items?",
   "quiz_options": [
    "list",
@@ -1805,7 +1804,8 @@
    "tuple"
   ],
   "correct_answer": "set",
-  "hinglish": "Order ke liye list, key ke liye dict aur unique values ke liye set."
+  "hinglish": "Order ke liye list, key ke liye dict aur unique values ke liye set.",
+  "slug": "lists-dictionaries-and-sets"
  },
  {
   "id": "f0357406-9f02-598e-9c67-ffbcb3e75dfc",
@@ -1820,8 +1820,7 @@
   "starter_code": "print('/books/7?lang=en'.split('?'))",
   "easy_explanation": "Think of a street address. find resource, then apply query options.",
   "diagram_mermaid": "flowchart TD\nN0[\"Street address\"] --> N1[\"Find resource\"] --> N2[\"Apply query options\"]",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Path%20and%20query%20parameters%20Python%20backend%20tutorial",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "quiz_question": "Which is a query parameter in /books/7?lang=en?",
   "quiz_options": [
    "books",
@@ -1829,7 +1828,8 @@
    "lang"
   ],
   "correct_answer": "lang",
-  "hinglish": "Path mein resource ka ID aur query mein optional filter de sakte ho."
+  "hinglish": "Path mein resource ka ID aur query mein optional filter de sakte ho.",
+  "slug": "path-and-query-parameters"
  },
  {
   "id": "f3c75401-9ae6-5786-9c2c-519cbe61632e",
@@ -1844,8 +1844,7 @@
   "starter_code": "print({1:'Ada',2:'Sam'})",
   "easy_explanation": "Think of a spreadsheet. unique row key, then related record.",
   "diagram_mermaid": "flowchart TD\nN0[\"Spreadsheet\"] --> N1[\"Unique row key\"] --> N2[\"Related record\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Tables%20and%20keys%20Python%20backend%20tutorial",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
   "quiz_question": "What uniquely identifies a row?",
   "quiz_options": [
    "Table name",
@@ -1853,7 +1852,8 @@
    "Row count"
   ],
   "correct_answer": "Primary key",
-  "hinglish": "Primary key row pehchanti hai. Foreign key doosri table se jodti hai."
+  "hinglish": "Primary key row pehchanti hai. Foreign key doosri table se jodti hai.",
+  "slug": "tables-and-keys"
  },
  {
   "id": "faaa5d13-c2f8-576b-855f-489fe0907ba7",
@@ -1868,8 +1868,7 @@
   "starter_code": "import math; print(math.sqrt(81))",
   "easy_explanation": "Think of a toolbox. import module, then call helper.",
   "diagram_mermaid": "flowchart TD\nN0[\"Toolbox\"] --> N1[\"Import module\"] --> N2[\"Call helper\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Modules%20and%20packages%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.python.org/3/tutorial/modules.html",
   "quiz_question": "Which statement loads a module?",
   "quiz_options": [
    "load math",
@@ -1877,7 +1876,8 @@
    "use math"
   ],
   "correct_answer": "import math",
-  "hinglish": "Module code ko file mein aur package related modules ko group karta hai."
+  "hinglish": "Module code ko file mein aur package related modules ko group karta hai.",
+  "slug": "modules-and-packages"
  },
  {
   "id": "fc4dd03f-de98-50f4-9a4c-77d5f135ea1e",
@@ -1892,8 +1892,7 @@
   "starter_code": "print(['backup','restore','verify'])",
   "easy_explanation": "Think of a spare copy. restore backup, then verify records.",
   "diagram_mermaid": "flowchart TD\nN0[\"Spare copy\"] --> N1[\"Restore backup\"] --> N2[\"Verify records\"]",
-  "doc_url": "https://docs.docker.com/get-started/",
-  "youtube_url": "https://www.youtube.com/results?search_query=Backups%20and%20rollback%20Python%20backend%20tutorial",
+  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
   "quiz_question": "How do you verify a backup is usable?",
   "quiz_options": [
    "Test a restore",
@@ -1901,7 +1900,8 @@
    "Count files only"
   ],
   "correct_answer": "Test a restore",
-  "hinglish": "Backup restore karke dekho. Rollback se purana working version lao."
+  "hinglish": "Backup restore karke dekho. Rollback se purana working version lao.",
+  "slug": "backups-and-rollback"
  },
  {
   "id": "feaa2f52-925d-5f4a-ab60-0eaf01ea5b55",
@@ -1916,8 +1916,7 @@
   "starter_code": "print(sum([3,4,5]))",
   "easy_explanation": "Think of a matching name tags. join tables, then group totals.",
   "diagram_mermaid": "flowchart TD\nN0[\"Matching name tags\"] --> N1[\"Join tables\"] --> N2[\"Group totals\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial.html",
-  "youtube_url": "https://www.youtube.com/results?search_query=Joins%20and%20aggregates%20Python%20backend%20tutorial",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
   "quiz_question": "Which SQL function totals values?",
   "quiz_options": [
    "SUM",
@@ -1925,6 +1924,7 @@
    "MIN"
   ],
   "correct_answer": "SUM",
-  "hinglish": "JOIN related rows milata hai. SUM ya COUNT unka summary deta hai."
+  "hinglish": "JOIN related rows milata hai. SUM ya COUNT unka summary deta hai.",
+  "slug": "joins-and-aggregates"
  }
 ]

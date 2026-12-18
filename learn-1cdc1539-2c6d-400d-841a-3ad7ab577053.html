@@ -1,13 +1,1 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bcrypt password hashing · PyPath</title><meta name="description" content="Bcrypt makes checking guesses deliberately expensive. A random salt makes identical passwords produce different stored hashes. A real service uses a library to hash and verify. Inspect salt uniqueness here.">
-<link rel="canonical" href="https://heyarphere.github.io/pythonmaster/learn-1cdc1539-2c6d-400d-841a-3ad7ab577053.html"><meta property="og:title" content="Bcrypt password hashing · PyPath">
-<meta property="og:description" content="Bcrypt makes checking guesses deliberately expensive. A random salt makes identical passwords produce different stored hashes. A real service uses a library to hash and verify. Inspect salt uniqueness here."><meta property="og:type" content="article">
-<meta property="og:url" content="https://heyarphere.github.io/pythonmaster/learn-1cdc1539-2c6d-400d-841a-3ad7ab577053.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="theme.js"></script><link rel="stylesheet" href="style.css?v=review2">
-<script type="module" src="reader.js"></script></head>
-<body><main class="wrap"><a href="./#roadmap">Home › Authentication &amp; Security</a><h1>Bcrypt password hashing</h1>
-<p>Bcrypt makes checking guesses deliberately expensive. A random salt makes identical passwords produce different stored hashes. A real service uses a library to hash and verify. Inspect salt uniqueness here.</p><pre>import secrets
-salts = [secrets.token_hex(16) for _ in range(2)]
-print(salts[0] != salts[1])</pre><p></p>
-<a href="./?lesson=1cdc1539-2c6d-400d-841a-3ad7ab577053">Practice this lesson</a></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Bcrypt password hashing · PyPath</title><link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/bcrypt-password-hashing.html"><meta http-equiv="refresh" content="0;url=lessons/bcrypt-password-hashing.html"></head><body><a href="lessons/bcrypt-password-hashing.html">Continue to Bcrypt password hashing</a></body></html>

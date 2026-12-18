@@ -4,6 +4,12 @@ import {challenges} from './challenges.js';
 import {external,showDiagram} from './hub.js';
 import {configured, getClient, pages, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from './supabase-client.js';
 
+// History navigation must not change the root used by workers and relative links.
+if(!document.querySelector('base')){
+  const base=document.createElement('base');
+  base.href=new URL('./',import.meta.url).href;
+  document.head.prepend(base);
+}
 const $ = selector => document.querySelector(selector);
 const make = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -363,10 +369,14 @@ function openLesson(lesson) {
   $('#lesson-title').textContent = lesson.title;
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
   showDiagram(lesson);
-  $('#reading').replaceChildren();
-  for (const [label,url] of [['YouTube',lesson.youtube_url],['Documentation',lesson.doc_url]]) {
-    if (url?.startsWith('https://')) $('#reading').append(external(label,url));
-  }
+  const reading=$('#reading');
+  reading.replaceChildren(make('h3','Optional further learning'));
+  const original=baseline.find(x=>x.id===lesson.id);
+  const doc=original?.doc_url||lesson.doc_url;
+  if(/^https:\/\/[^/]+\/.+/.test(doc))reading.append(external('Documentation',doc));
+  if(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}/.test(lesson.youtube_url))
+    reading.append(external('Watch video',lesson.youtube_url));
+  reading.hidden=reading.children.length===1;
   $('#lesson-code').hidden = !lesson.code_sample;
   $('#lesson-code').textContent = lesson.code_sample;
   $('#exercise').hidden = !lesson.practice;
@@ -470,7 +480,7 @@ google.onclick = async () => {
     }
     sessionStorage.setItem(pendingGoogle,String(Date.now()));
     const {error} = await db.auth.signInWithOAuth({
-      provider:'google',options:{redirectTo:new URL('index.html',location.href).href}
+      provider:'google',options:{redirectTo:new URL('index.html',document.baseURI).href}
     });
     if(error) throw error;
   } catch {
@@ -513,7 +523,7 @@ $('#auth-form').onsubmit = async event => {
   $('#auth-submit').disabled = true; status('#auth-status','Connecting…');
   try {
     const result = signup ? await db.auth.signUp({email,password,options:{data:{full_name:name},
-      emailRedirectTo:new URL('index.html',location.href).href}}) : await db.auth.signInWithPassword({email,password});
+      emailRedirectTo:new URL('index.html',document.baseURI).href}}) : await db.auth.signInWithPassword({email,password});
     if (result.error) throw result.error;
     form.elements.password.value='';
     status('#auth-status',signup && !result.data.session ? 'Check your email for the confirmation link, then sign in.' : 'Signed in.');
@@ -536,7 +546,7 @@ $('#logout').onclick = async () => {
 
 // Capture the recovery hint before Supabase consumes the URL fragment.
 // A fragment alone must never authorize an update to a pre-existing session.
-const recoveryURL = new URL('index.html',location.href).href;
+const recoveryURL = new URL('index.html',document.baseURI).href;
 const resetForm = $('#reset-form'), resetEmail = $('#reset-email'), login = $('#auth-form');
 const recoveryDialog = $('#recovery-dialog'), recoveryForm = $('#recovery-form');
 const recoveryResult = $('#recovery-result'), cancelRecovery = $('#cancel-recovery');
@@ -1075,10 +1085,11 @@ const homeDescription='Learn Python backend development from fundamentals to dep
 function homeMeta(){
   document.title=homeTitle;
   description.content=homeDescription;
-  document.querySelector('link[rel=canonical]').href=new URL('./',location.href).href;
+  document.querySelector('link[rel=canonical]').href=new URL('./',document.baseURI).href;
 }
-const lessonURL=id=>baseline.some(x=>x.id===id)?'./learn-'+id+'.html':'./?lesson='+encodeURIComponent(id);
-const routeId=()=>location.pathname.match(/learn-([a-f0-9-]+)\.html$/)?.[1] || new URLSearchParams(location.search).get('lesson');
+const paths=new Map(baseline.filter(x=>x.slug).map(x=>[x.id,'lessons/'+x.slug+'.html']));
+const lessonURL=id=>paths.get(id)||'./?lesson='+encodeURIComponent(id);
+const routeId=()=>[...paths].find(([,path])=>location.pathname.endsWith('/'+path))?.[0]||new URLSearchParams(location.search).get('lesson');
 const lastKey=()=> 'pypath.last.'+(sessionUser?.id||'guest');
 const viewer=$('#lesson-dialog');
 const drafts=new Map();
@@ -1117,7 +1128,7 @@ function routeLesson(){
 }
 function decorateLesson(item){
   document.title=item.title+' · PyPath';
-  document.querySelector('link[rel=canonical]').href=new URL(lessonURL(item.id),location.href).href;
+  document.querySelector('link[rel=canonical]').href=new URL(lessonURL(item.id),document.baseURI).href;
   document.querySelector('meta[name=description]').content=item.body;
   localStorage.setItem(lastKey(),item.id);
   resumeLesson();
@@ -1140,7 +1151,7 @@ function decorateLesson(item){
 viewer.addEventListener('close',()=>{
   if(!viewer.open && routeId()){
     history.replaceState(null,'','./'+(location.hash||'#roadmap'));
-    document.querySelector('link[rel=canonical]').href=new URL('./',location.href).href;
+    document.querySelector('link[rel=canonical]').href=new URL('./',document.baseURI).href;
     homeMeta();
   }
 });
@@ -1211,7 +1222,7 @@ async function shareAward(enabled){
     if(error)throw error;
     if(!data){box.textContent='Claim your certificate first.';return;}
     if(!enabled){box.textContent='Your public profile is disabled.';return;}
-    const url=new URL('profile.html?id='+data,location.href);
+    const url=new URL('profile.html?id='+data,document.baseURI);
     const link=make('a',url.href,'inline');link.href=url.href;
     box.replaceChildren(link);
   }catch{box.textContent='Unable to change sharing. Please retry.';}

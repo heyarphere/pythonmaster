@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load balancing · PyPath</title><meta name="description" content="A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health.">
+<link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/load-balancing.html"><meta property="og:title" content="Load balancing · PyPath">
+<meta property="og:description" content="A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health."><meta property="og:type" content="article">
+<meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/load-balancing.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=review2">
+<script type="module" src="../reader.js"></script></head>
+<body><main class="wrap"><a href="../#roadmap">Home › Testing &amp; System Design</a><h1>Load balancing</h1>
+<p>A dispatcher sends jobs to available workers. Round robin rotates through servers. Real load balancers also check server health.</p><pre>servers = [&#x27;A&#x27;,&#x27;B&#x27;]
+for i in range(5):
+    print(servers[i % len(servers)])</pre><p></p>
+<aside class="glass optional"><h2>Optional further learning</h2><a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

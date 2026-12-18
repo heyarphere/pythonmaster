@@ -53,7 +53,7 @@ with sync_playwright() as w:
     go()
     assert p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     for lesson in lessons:
-        link='learn-'+lesson['id']+'.html'
+        link='lessons/'+lesson['slug']+'.html'
         assert (root/link) in pages
         p.locator('.lesson-row[href$="'+link+'"]').evaluate('el=>el.click()')
         assert p.inner_text('#lesson-title')==lesson['title']
@@ -61,7 +61,7 @@ with sync_playwright() as w:
         assert lesson['correct_answer'] in lesson['quiz_options']
         assert p.evaluate('document.querySelector("#lesson-dialog").scrollWidth <= 360')
         p.evaluate('document.querySelector("#lesson-close").click()')
-        p.wait_for_function("!location.pathname.includes('learn-')")
+        p.wait_for_function("!location.pathname.includes('/lessons/')")
     print('All 74 routes and starters passed')
     p.locator('.phase summary').first.click()
     p.locator('.lesson-row').first.click()

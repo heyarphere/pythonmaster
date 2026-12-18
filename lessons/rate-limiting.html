@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rate limiting · PyPath</title><meta name="description" content="A rate limit is a ticket quota per time window. Count requests per client and return 429 when the quota runs out. Production instances need a shared counter.">
+<link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/rate-limiting.html"><meta property="og:title" content="Rate limiting · PyPath">
+<meta property="og:description" content="A rate limit is a ticket quota per time window. Count requests per client and return 429 when the quota runs out. Production instances need a shared counter."><meta property="og:type" content="article">
+<meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/rate-limiting.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=review2">
+<script type="module" src="../reader.js"></script></head>
+<body><main class="wrap"><a href="../#roadmap">Home › Authentication &amp; Security</a><h1>Rate limiting</h1>
+<p>A rate limit is a ticket quota per time window. Count requests per client and return 429 when the quota runs out. Production instances need a shared counter.</p><pre>for count in range(1,5):
+    print(200 if count &lt;= 3 else 429)</pre><p></p>
+<aside class="glass optional"><h2>Optional further learning</h2><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

@@ -7,7 +7,7 @@ def ordered(items):
     return sorted(items,key=lambda x:x['position'])
 phases = ordered(x for x in rows if x['kind']=='phase')
 def path(row):
-    return 'learn-'+row['id']+'.html'
+    return 'lessons/'+row['slug']+'.html'
 def roadmap():
     blocks=[]
     for phase in phases:
