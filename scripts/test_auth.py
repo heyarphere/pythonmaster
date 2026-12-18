@@ -71,12 +71,13 @@ with sync_playwright() as playwright:
     page.click('#auth-submit')
     page.click('#logout')
     page.wait_for_selector('#auth-form')
-    for path in ['?code=signup','#access_token=valid&type=signup','#access_token=valid']:
+    for path in ['?code=signup&type=recovery','?code=signup','#access_token=valid&type=signup','#access_token=valid']:
         go(path)
         assert not page.is_visible('#recovery-dialog'),path
     for path in ['#type=recovery&error_code=otp_expired','?code=bad&type=recovery']:
         go(path)
         assert page.is_visible('#recovery-dialog') and not page.is_visible('#recovery-form')
+        assert 'Set New Password' not in page.inner_text('#recovery-title')
     for path in ['?code=reset','#type=recovery&access_token=valid']:
         go(path)
         page.fill('#new-password','test-only')

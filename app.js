@@ -641,6 +641,7 @@ window.addEventListener('pagehide',concealRecovery);
 function showRecovery(user) {
   recoveryUser = user?.id || null;
   concealRecovery();
+  $('#recovery-title').textContent=recoveryUser?'Set New Password':'Reset link unavailable';
   recoveryForm.hidden = !recoveryUser;
   busy(updatePassword,false);
   cancelRecovery.disabled = false;
@@ -721,7 +722,7 @@ async function watchRecovery() {
   const type = fragment.get('type') || query.get('type');
   // OAuth fragments can omit type. Leave them for the shared SDK client.
   const recentGoogle = Date.now()-Number(sessionStorage.getItem(pendingGoogle)) < 900000;
-  if(type !== 'recovery' && (fragment.has('provider_token') || (recentGoogle &&
+  if(type !== 'recovery' && (fragment.has('provider_token') || (!code && recentGoogle &&
       (code || fragment.has('access_token') || fragment.has('error') || query.has('error'))))) {
     sessionStorage.removeItem(pendingGoogle);
     if(fragment.has('error') || query.has('error')){
@@ -798,9 +799,14 @@ async function watchRecovery() {
       current = await db.auth.getSession();
     }
     listening = false;
-    if (type !== 'recovery' && !eventUser && !recoveryExchange) {
+    if (!exchangeError && !eventUser && !recoveryExchange && (code || type !== 'recovery')) {
       clean();
-      if (exchangeError) status('#auth-status','Unable to confirm this email link. Request a new one in this browser.',true);
+
+      return;
+    }
+    if(exchangeError && type!=='recovery'){
+      clean();
+      status('#auth-status','Invalid or expired email link. Request a new one from this browser.',true);
       return;
     }
     if (explicitError) return fail();
@@ -815,7 +821,9 @@ async function watchRecovery() {
     if (!matches(session))
       return fail('Could not verify this reset link. Open the complete link from your latest email or request a new one.');
     clean();
-    showRecovery(session.user);
+    const verified=await db.auth.getUser();
+    if(verified.error || verified.data.user?.id!==session.user.id)return fail();
+    showRecovery(verified.data.user);
   } catch {
     fail('Could not complete recovery. Check your connection and reopen the latest email.');
   }
