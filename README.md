@@ -74,13 +74,13 @@ The course stores a completion against stable lesson and user IDs. PostgreSQL en
 
 ### Reusing this source in another project
 
-1. For a fresh Supabase project run `supabase/schema.sql`, supabase/quizzes.sql and supabase/hub.sql in that order once in the SQL Editor. The connected PyPath project has already applied it. Set the owner email in the SQL before running it for a different site.
+1. For a fresh Supabase project run `supabase/schema.sql`, `supabase/quizzes.sql`, `supabase/hub.sql`, `supabase/awards.sql`, `supabase/google-profile.sql` and `supabase/public-profile.sql` in that order once in the SQL Editor. The connected PyPath project has already applied it. Set the owner email in the SQL before running it for a different site.
 2. In Authentication, enable email/password and email confirmation. In URL Configuration, set **Site URL** to your public site and add its full `index.html` URL under **Redirect URLs**. For this deployment these URLs are `https://heyarphere.github.io/pythonmaster/` and `https://heyarphere.github.io/pythonmaster/index.html`. The site also works by opening it directly after email verification.
 3. Configure your own email sender for public student confirmations in [SMTP settings](https://supabase.com/docs/guides/auth/auth-smtp). The default sender restricts recipients to the project organization's team.
-4. In `supabase-client.js` enter the project URL and **publishable** key from Supabase Connect. Keep privileged keys server-side. Publish the repository root to GitHub Pages. For local development, serve the repository root over HTTP, for example `python -m http.server 8000`.
+4. In `config.js` enter the project URL and **publishable** key from Supabase Connect. Keep privileged keys server-side. Publish the repository root to GitHub Pages. For local development, serve the repository root over HTTP, for example `python -m http.server 8000`.
 5. Create and verify the owner account using the configured email, then visit `admin.html`.
 
-The main entry points are `index.html`, `style.css`, `app.js` and `admin.html`. Admin actions live in `admin.js`; login and database configuration are shared via `supabase-client.js`. The head script `theme.js` restores a learner's color preference before the first paint. The public course previews `curriculum.json` while loading the database. Only database-backed lessons accept new account completions.
+The main entry points are `index.html`, `style.css`, `app.js` and `admin.html`. Admin actions live in `admin.js`; login and database configuration are shared via `supabase-client.js`. The head script `theme.js` restores a learner's color preference before the first paint. The public course previews `course.json` while loading the database. Only database-backed lessons accept new account completions.
 
 ## ChatGPT Sites edition
 
@@ -119,3 +119,13 @@ Roadmap completion measures checked topics. Completing a planned activity alone 
 ## Pages authentication
 
 Use config.js for the project URL and browser publishable key only. Never commit OAuth secrets or service credentials. Enable Email and Confirm email in Supabase Auth. Set the site URL to https://heyarphere.github.io/pythonmaster/ and allow https://heyarphere.github.io/pythonmaster/index.html plus http://127.0.0.1:8791/index.html for local tests. Keep the confirmation URL in the email templates. Configure SMTP, provider rate limits and email OTP expiry (at least 300 seconds) in Supabase. The one-minute UI cooldown does not set token expiry. Use the latest unused link. PKCE exchanges require the requesting browser. Test with a disposable account before rollout.
+
+## Course maintenance and testing
+
+Use the repository root for Pages. The npm build targets a different Sites worker. Edit course.json then run `python scripts/course.py` and commit the generated learn-*.html pages and sitemap. Keep lesson UUIDs stable. Supabase records with matching IDs override bundled values. Admin-only additions have ?lesson=UUID routes until added to the snapshot. Remove retired content from both the snapshot and database, and remove the retired generated page. curriculum.json remains the compatibility map for 48 legacy planner topics. No planner data migration is required.
+
+Run `python -m http.server 8791 --bind 127.0.0.1`. In a second terminal, with Chrome and the Python playwright package installed, run `python scripts/test_pages.py` and `python scripts/test_auth.py`. The second suite mocks Supabase. Use `node scripts/check-student.mjs` for the planner adapter. See AUDIT.md for manual release checks.
+
+Use Ctrl/Cmd+K to find topics, resources and tools. Guest course progress and the guest planner have separate local stores. Course bookmarks, review dates, streaks and lesson notes stay on the current browser under the workspace ID. Use the signed-in planner for synchronized notes. Anyone with access to the browser profile could read local data. Keep private details out of snippets and local notes. Editor buffers survive lesson switches within the current document only.
+
+Course completion is self-reported. Claim an award first, then use Publish profile to share the name, UUID and issue date. Disable sharing revokes public display. Existing name-and-ID verification remains available. Offline reading begins after service worker installation; account, diagram and execution services require connectivity. Bump the service worker cache version when changing the shell list.
