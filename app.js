@@ -327,6 +327,27 @@ function openLesson(lesson) {
   if (!$('#lesson-dialog').open || activeLesson?.id!==lesson.id || activeLesson?.version!==lesson.version) setupPractice(lesson);
   activeLesson = lesson;
   decorateLesson(lesson); notebook(lesson);
+  const guides=[
+    'Pehle input ka type dekho. Phir har line ke baad value kya hogi, likho.',
+    'Browser kya bhejta hai aur server kya jawab deta hai? Method aur status code pe dhyan do.',
+    'Route request ko function tak laata hai. Data validate karke response banao.',
+    'Socho data kis table mein hai aur sahi row kaise milegi. Query ka result pehle predict karo.',
+    'User kaun hai aur usko kya karne ki permission hai? Dono checks alag hain.',
+    'Jab ek kaam wait kar raha hai, tab doosra kaam kab chal sakta hai?',
+    'Local code ko server tak le jaane ke steps samjho. Agar deploy fail ho to rollback kaise karoge?',
+    'Ek normal case aur ek failure case test karo. Logs se problem kaise pakdoge?'
+  ];
+  function language(on){
+    $('#language').setAttribute('aria-pressed',String(on));
+    $('#language').textContent=on?'English only':'Hinglish summary';
+    $('#bilingual').hidden=!on;
+    $('#bilingual').textContent=lesson.title+' — '+(lesson.hinglish||guides[catalog.find(p=>p.id===lesson.parent_id)?.position-1]||'Example chalao aur result samjho.');
+  }
+  language(localStorage.getItem('pypath.hi')==='1');
+  $('#language').onclick=()=>{
+    const on=$('#bilingual').hidden;
+    localStorage.setItem('pypath.hi',on?'1':'0');language(on);
+  };
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
