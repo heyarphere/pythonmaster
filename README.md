@@ -129,3 +129,33 @@ Run `python -m http.server 8791 --bind 127.0.0.1`. In a second terminal, with Ch
 Use Ctrl/Cmd+K to find topics, resources and tools. Guest course progress and the guest planner have separate local stores. Course bookmarks, review dates, streaks and lesson notes stay on the current browser under the workspace ID. Use the signed-in planner for synchronized notes. Anyone with access to the browser profile could read local data. Keep private details out of snippets and local notes. Editor buffers survive lesson switches within the current document only.
 
 Run `supabase/assessed-awards.sql` once after `public-profile.sql`. Only server-graded passes count toward course completion. Prior awards remain labelled legacy self-reported. Reading marks and planner checklists never count. All 74 lessons have five questions and a dedicated exercise. Existing passes and verification IDs remain valid. For a new deployment apply supabase/batch1.sql after assessed-awards.sql and restore the private pypath_private.batch1 table through a trusted database connection. Next, apply `supabase/batch2.sql` with the private JSON array of [UUID, keys, inputs, outputs] rows supplied through the transaction-local `pypath.batch2_seed` setting. Apply `supabase/batch3.sql` next using the same format with a separate `pypath.batch3_seed` setting in that migration transaction. Supply the 12 Batch 4 rows using `pypath.batch4_seed` in the transaction that runs `supabase/batch4.sql`. Finally apply `supabase/upgrade20.sql` with the 20 earlier lesson rubrics in `pypath.upgrade20_seed` using the same transaction pattern. The public repository intentionally omits private fixtures. Each UUID needs keys (five zero-based indices), inputs (sample followed by hidden cases) and outputs (expected results in order). Keep course.json assessment questions, examples and private rubrics aligned. Each batch uses the versioned snapshot for graded content. Missing rubrics fail closed. Neither route proves authorship or identity. Claim an award first, then use Publish profile to share the name, UUID and issue date. Disable sharing revokes public display. Existing name-and-ID verification remains available. Offline reading begins after service worker installation; account, diagram and execution services require connectivity. Bump the service worker cache version when changing the shell list.
+
+## Manual launch checklist
+
+Use a test learner and two independent browser profiles on the deployed Pages URL.
+
+- [ ] Sign up, follow the email confirmation, sign in, reload and sign out. Confirm that a second account cannot see the first learner’s data.
+- [ ] Request a password reset, open the newest link in the requesting browser, set matching passwords of at least eight characters and sign in again. A reused or expired link must offer recovery without a usable password form.
+- [ ] Save a note, flashcard and project milestone on device A. Reopen the same account on B, confirm all three, then change a different field on each device and check convergence after reconnecting.
+- [ ] Confirm reading alone does not unlock a certificate. With a completed test account, claim an award, verify its ID and exact name in a second browser, then check a wrong name is rejected. Check that older self-reported awards show their legacy label.
+- [ ] In Supabase **Authentication → Sign In / Providers → Email**, enable **Prevent use of leaked passwords** and save on an eligible plan. [Supabase password security](https://supabase.com/docs/guides/auth/password-security) requires Pro or above. This switch is independent of the minimum length.
+
+## Compact learning events
+
+Apply `supabase/compact.sql` once after `supabase/learning-events.sql` on a disposable database first. Run `psql -v ON_ERROR_STOP=1 -f scripts/test_compact.sql` with fixture privileges. It rolls back the test account. Review a backup and the dry-run count before using a live database.
+
+From a signed-in client, call `await db.rpc('compact_learning_events')` and check both data and error. The default and explicit null are previews. Only `await db.rpc('compact_learning_events', {dry_run:false})` moves rows. Repeat the preview to confirm zero candidates if no new writes arrived. Do not schedule this automatically.
+
+The function takes the caller from auth.uid(). Per item it keeps the greatest (stamp, id), including null values, matching sync.js. It serializes compactions per owner. Concurrent appends wait for a future pass to be considered. Older rows move in one statement to learning_events_archive, readable only by the owner through RLS. Exact retries can be compacted again. A conflicting archived UUID aborts the transaction. Archiving reduces sync traffic, not database storage. Account deletion cascades to both tables.
+
+To restore one owner, pause compaction and run the following as a database administrator in psql with the owner UUID supplied via `-v owner=...`. Existing IDs are left intact. Keep the archive until you verify the restored values.
+
+```sql
+insert into public.learning_events(user_id,id,item,value,stamp)
+select user_id,id,item,value,stamp from public.learning_events_archive
+where user_id=:'owner'::uuid on conflict(user_id,id) do nothing;
+```
+
+## Editing the reference library
+
+Edit `scripts/reference.txt` and run `python scripts/catalog.py`. The interview bank also pulls the eight original prompts from PyPath.html. Keep English keys identical across `i18n/en.json` and `i18n/hinglish.json`. The site's shared theme script uses English when a translation is missing and saves a separate choice per account and guest in browser storage.

@@ -257,10 +257,10 @@ function openLesson(lesson) {
     $('#bilingual').hidden=!on;
     $('#bilingual').textContent=lesson.title+' — '+(lesson.hinglish||guides[catalog.find(p=>p.id===lesson.parent_id)?.position-1]||'Example chalao aur result samjho.');
   }
-  language(localStorage.getItem('pypath.hi')==='1');
+  language(window.pyLanguage.active);
   $('#language').onclick=()=>{
     const on=$('#bilingual').hidden;
-    localStorage.setItem('pypath.hi',on?'1':'0');language(on);uiLang(on);
+    window.pyLanguage.set(on);language(on);
   };
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
@@ -387,7 +387,7 @@ async function applySession(user) {
     $('#award').close(); status('#claim-status');
     $('#recipient').textContent=''; $('#serial').textContent='';
   }
-  ++refreshEpoch; sessionUser = user; reads=new Set();legacy=new Set();certificates=[];completed = new Set(); progressReady = false;
+  ++refreshEpoch; sessionUser = user; window.pyLanguage.account(user?.id); reads=new Set();legacy=new Set();certificates=[];completed = new Set(); progressReady = false;
   attachNotebook(user);
   $('#signed-in').hidden = !user;
   $('#share-tools').hidden=!user;
@@ -1260,8 +1260,8 @@ function results(){
     };
     box.append(link);
   }
-  for(const entry of document.querySelectorAll('#reference details,#visual article,[data-plan],#guide a[href="projects/"],#labs article')){
-    if(!normalize(entry.textContent).includes(term))continue;
+  for(const entry of document.querySelectorAll('nav [data-guide],#reference details,#visual article,[data-plan],#guide a[href="projects/"],#labs article')){
+    if(!normalize(entry.textContent+" "+(entry.dataset.guide||"")).includes(term))continue;
     if(entry.matches('a')){box.append(entry.cloneNode(true));continue;}
     const label=entry.querySelector('summary,h3').textContent;
     const jump=make('button',label,'secondary');
@@ -1285,26 +1285,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();$('#search-all').click();
   }
 });
-const labels = new Map();
-function uiLang(on){
-  for(const [selector,label] of Object.entries({
-    '#ui-language':'English','#search-all':'Khojein · Ctrl K',
-    'nav a[href="#roadmap"]':'Padhai ka raasta','nav a[href="#resources"]':'Seekhne ke links',
-    '#roadmap h2':'Python se backend tak','#resources h2':'Seekhne ke saadhan',
-    '#review h2':'Phir se yaad karein','#account h2':'Aapka account',
-    '#guide h2':'Padhai mein madad','#resume':'Jahaan chhoda tha, wahaan se shuru karein'
-  })){
-    const el=document.querySelector(selector);
-    if(!el||el.children.length)continue;
-    if(!labels.has(el))labels.set(el,el.textContent);
-    el.textContent=on?label:labels.get(el);
-  }
-}
-$('#ui-language').onclick=()=>{
-  const on=localStorage.getItem('pypath.hi')!=='1';
-  localStorage.setItem('pypath.hi',on?'1':'0');uiLang(on);
-};
-uiLang(localStorage.getItem('pypath.hi')==='1');
+window.pyLanguage.refresh();
 start();
 if(new URLSearchParams(location.search).get('search')==='1')$('#search-all').click();
 
@@ -1345,3 +1326,5 @@ $('#unpublish').onclick=()=>shareAward(false);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline reading unavailable.'));
 }
+
+if(location.hash==='#verification')$('#verification').open=true;

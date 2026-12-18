@@ -100,6 +100,8 @@ with sync_playwright() as w:
     p.locator('.phase summary').first.click()
     p.locator('.lesson-row').first.click()
     p.click('#language')
+    p.wait_for_function("document.querySelector('#card-add').textContent==='Flashcard banayein'")
+    p.click('#language')
     p.click('#notebook summary')
     p.fill('#memo','<b>literal text</b>')
     p.click('#bookmark')
@@ -157,6 +159,42 @@ with sync_playwright() as w:
             p.locator('input[type=checkbox]').first.check()
             p.reload()
             assert p.locator('input[type=checkbox]').first.is_checked()
+    go()
+    p.click('#ui-language')
+    p.wait_for_function("document.querySelector('#search-all').textContent.includes('Khojein')")
+    p.click('.study-menu summary')
+    assert p.locator('nav [data-guide]').count()==6
+    assert p.evaluate('document.documentElement.scrollWidth<=360')
+    p.click('.study-menu summary')
+    guides=[('cheat-sheets',6),('glossary',121),('common-errors',30),('faq',25),('interview',16),('certificates',3)]
+    p.click('#search-all')
+    for slug,total in guides:
+        href='resources/'+slug+'.html'
+        title=p.get_attribute('nav a[href="'+href+'"]','data-guide')
+        p.fill('#lookup-input',title)
+        assert p.locator('#matches a[href="'+href+'"]').count()>=1
+        p.fill('#lookup-input','')
+    p.click('#lookup-close')
+    assert p.inner_text('#percent').endswith('% poora')
+    p.evaluate("pyLanguage.account('test-a')")
+    assert p.inner_text('#ui-language')=='Hinglish'
+    p.click('#ui-language')
+    p.evaluate("pyLanguage.account('test-b')")
+    assert p.inner_text('#ui-language')=='Hinglish'
+    p.evaluate("pyLanguage.account('test-a')")
+    assert p.inner_text('#ui-language')=='English'
+    for slug,total in guides:
+        go('resources/'+slug+'.html')
+        assert p.locator('.entry').count()==total
+        assert p.inner_text('#ui-language')=='English'
+        if slug!='certificates':
+            p.fill('#filter','zzzzzz')
+            assert not p.locator('.entry:visible').count()
+        p.locator('[data-theme-switch]').first.click()
+        assert p.evaluate('document.documentElement.scrollWidth<=360')
+    for path in ['','admin.html','profile.html','projects/','repos/','lessons/variables-and-data-types.html']+['PyPath.html?guest=1#'+r for r in ['dashboard','roadmap','planner','projects','notes','practice','quizzes','resources','interview','job']]:
+        go(path)
+    print('360px Hinglish, account preferences, guide discovery and filters passed')
     mismatch=browser.new_page(service_workers='block',viewport={'width':360,'height':800})
     mismatch.route('**/*',lambda r:r.fulfill(content_type='text/html',body='<html><body><dialog id="lesson-dialog"></dialog></body></html>') if 'index.html?v=' in r.request.url else r.continue_() if '127.0.0.1:8791' in r.request.url else r.abort())
     mismatch.goto('http://127.0.0.1:8791/lessons/variables-and-data-types.html')

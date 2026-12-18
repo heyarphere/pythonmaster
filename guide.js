@@ -19,7 +19,7 @@ const sections={
     ['Address already in use','Check whether another dev server is running or choose a free port.','uvicorn main:app --port 8010']
   ],
   'FAQ':[
-    ['What syncs?','Account lesson marks and student planner records sync. Guest marks, lesson notes, review cards and streak dates stay in this browser. Use planner Notes for synced writing.'],
+    ['What syncs?','Account lesson marks, planner records, lesson notes, cards and project milestones sync. Guest work stays on this device.'],
     ['Can I run a web server here?','The browser runs Python snippets. Run FastAPI, Docker and network services in a local development environment.'],
     ['How do I earn a certificate?','Sign in and complete all published lessons. Claim it under Your account. A preview is not an issued award.']
   ]

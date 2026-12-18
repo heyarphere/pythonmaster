@@ -532,3 +532,14 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 #options .batch-question label{display:flex;align-items:center;gap:.6rem;padding:.45rem;cursor:pointer}
 #options .batch-question input{width:1rem;height:1rem;flex:none}
 #lesson-body,.batch-body{white-space:pre-line}
+
+.study-menu summary{cursor:pointer;padding:.5rem;text-align:center}
+.study-menu>div{position:absolute;z-index:20;width:min(19rem,90vw);max-height:55vh;overflow:auto;background:#102035;padding:.6rem}
+[data-theme=light] .study-menu>div{background:#fff}
+.study-menu>div a{display:block;margin:.25rem}
+@media(max-width:900px){.study-menu>div{right:4vw}}
+.entry{margin:1rem 0;padding:1rem;overflow-wrap:anywhere}
+.entry summary{cursor:pointer;font-weight:700}
+.entry pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+:lang(hi-Latn) :is(button,a,summary,label,h1,h2,h3){overflow-wrap:anywhere;white-space:normal}

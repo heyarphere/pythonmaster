@@ -101,8 +101,36 @@ def resources():
     home=Path('index.html').read_text('utf8')
     write('index.html',home.split('<!-- resources -->')[0]+'<!-- resources -->'+'\n'.join(cards)+'<!-- /resources -->'+home.split('<!-- /resources -->')[1])
     page('resources/detail.html','Resource guide','Additional material selected by your instructor.','<article id="resource" class="glass optional" role="status">Loading…</article>','<script type="module" src="detail.js"></script>')
+def references():
+    raw=Path('scripts/reference.txt').read_text('utf8')
+    for section in raw.strip().lstrip('#').split('\n#'):
+        heading,*entries=section.splitlines()
+        key,name,description=heading.split('|')
+        rows=[line.split('|') for line in entries]
+        body='<label>Filter entries<input type="search" id="filter"></label><p role="status" id="count"></p>'
+        if key=='interview':
+            planner=Path('PyPath.html').read_text('utf8')
+            questions=re.findall(r'^interview:(\[.*?\])}',planner,re.M)
+            assert len(questions)==8
+            rows.extend(map(json.loads,questions))
+            body+=link('../PyPath.html#interview','Practise in planner')
+        if key=='certificates':
+            body=link('../#verification','Verify a certificate')
+        for title,answer,*extra in rows:
+            block=''
+            if extra:
+                if key=='common-errors':
+                    block='<p><strong>Fix</strong> '+esc(extra[0])+'</p>'
+                else:
+                    block='<pre><code>'+esc(extra[0].replace('\\n','\n'))+'</code></pre>'
+            body+=f'<details class="glass entry" open><summary>{esc(title)}</summary><p>{esc(answer)}</p>{block}</details>'
+        if key=='interview':
+            body=body.replace('entry" open','entry"')
+        page('resources/'+key+'.html',name,description,body,'<script defer src="reference.js"></script>')
+
 if __name__=='__main__':
     resources()
     projects()
     repositories()
+    references()
     sitemap()

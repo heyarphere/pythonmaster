@@ -1,3 +1,14 @@
+# Reference library, event maintenance and launch readiness
+
+- **Fixed** — Recorded the original gaps in SITE_AUDIT.md. Study tools and global search now link to six on-site pages. Added six cheat sheets, 121 glossary entries, 25 FAQ answers, 30 errors with causes and fixes, and 16 interview prompts. Updated the old sync answer.
+- **Already OK** — The planner already tracked eight interview questions. The bank reuses them without changing saved records. Existing award verification and legacy labels remain intact.
+- **Fixed** — Added owner-scoped, preview-first event compaction and a read-only archive with RLS. README covers installation, replay, restore and the manual signup, reset, sync and certificate checks. Documented the Supabase leaked-password setting. Linked the certificate explanation from the preview, verifier and shared profile.
+- **Fixed** — Added 360 English and Hinglish dictionary entries including parameterized progress labels. Dynamic controls, form labels, tooltips and search use English fallback. Browser preferences are separated by account and guest. Updated the offline cache and added 360px route, filter and account-switch checks.
+- **Already OK** — check:links passed for 74 lesson links and 246 documents. Student sync, mocked auth, local two-release deployment, browser routes, mobile checks and all 74 Pyodide examples passed. The awards test ran in a rollback transaction on the linked Supabase project instead of the disposable database specified in AGENTS.md. It returned passed. The archive test ran separately on disposable local PGlite with simulated auth roles.
+- **Still open** — Production compaction was neither installed nor called. Live inbox, multi-device and issued-certificate launch checks are manual. No Supabase settings changed. Language preferences stay on the current browser. Some composed status messages and uncommon dialog text still fall back to English. Learning material and learner-entered text are not translation targets.
+
+---
+
 # Original 20 assessment upgrade
 
 - **Fixed** — Added 80 questions to the original 20, with explanations for all 100, plus 20 dedicated exercises, 60 hints and 108 private cases beyond the samples. Seeded supabase/upgrade20.sql privately. Rebuilt lesson snapshots, roadmap, redirects, sitemap and catalog. All 74 course lessons now use the same assessment format.

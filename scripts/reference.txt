@@ -1,0 +1,199 @@
+#glossary|Glossary|Backend vocabulary from Python objects to production traffic.
+Argument|A value supplied in a function call.
+Parameter|A named input in a function definition.
+Variable|A name bound to an object.
+Scope|The region where a name can be resolved.
+List|An ordered, mutable sequence.
+Tuple|An ordered sequence whose slots cannot be reassigned.
+Set|A collection of unique hashable values.
+Dictionary|A mapping from hashable keys to values.
+Hashable|Having a stable hash compatible with equality.
+Slice|A selection by start, exclusive stop and optional step.
+Iterable|An object that can provide an iterator.
+Iterator|An object that produces successive values through next().
+Generator|A lazy iterator that can suspend at yield.
+Comprehension|An expression building a collection from iteration and optional filters.
+Class|A definition of a type with shared behaviour.
+Instance|An individual object of a type.
+Method|A function bound through an object or class.
+Inheritance|Defining a class in terms of another class.
+Composition|Building behaviour by combining collaborating objects.
+Decorator|A callable that transforms a definition when applied.
+Closure|A function retaining access to enclosing bindings.
+Lambda|A small anonymous function defined by one expression.
+Exception|A signal that interrupts normal execution until handled.
+Traceback|The call path leading to an exception.
+Context manager|An object controlling entry and exit around a with block.
+Module|An importable unit of Python code.
+Package|A module that can contain submodules.
+Virtual environment|An isolated installation area for Python packages.
+Dependency|A library or service required by a program.
+Type hint|An annotation describing expected types without enforcing them by itself.
+Coroutine|A computation that can pause while awaiting another operation.
+Event loop|The scheduler that resumes ready asynchronous work.
+Concurrency|Making progress on multiple tasks over overlapping periods.
+Parallelism|Executing work simultaneously.
+Thread|An execution path sharing its process memory.
+Process|A running program with its own address space.
+Queue|A buffer holding work until consumers take it.
+Worker|A process or thread that handles assigned work.
+Client|The participant initiating a request.
+Server|The participant receiving requests and returning results.
+DNS|The lookup system that maps domain names to records such as IP addresses.
+IP address|A network address used to route packets.
+Port|A number identifying a transport endpoint on a host.
+TCP|Transport providing a reliable ordered byte stream.
+TLS|A protocol protecting data in transit and authenticating peers with certificates or keys.
+HTTPS|HTTP carried over a secure transport using TLS.
+HTTP|The request and response protocol of the web.
+URL|A resource address including a scheme and usually a host and path.
+Path|The part of a URL locating a resource under the host.
+Query string|URL parameters following the question mark.
+Header|A named metadata field on a request or response.
+Body|The payload of a message.
+Status code|A three-digit indication of an HTTP result.
+GET|An HTTP method intended to retrieve a representation.
+POST|A method asking a resource to process submitted data.
+PUT|A method for creating or replacing state at a target URL.
+PATCH|A method for applying changes to part of a resource.
+DELETE|A method requesting removal of a resource mapping.
+Idempotency|Repeating a request has the same intended effect as doing it once.
+API|An interface through which programs request behaviour or data.
+Endpoint|An exposed operation such as GET /books.
+REST|An architectural style using a uniform interface and stateless requests.
+GraphQL|A typed query language where clients select fields.
+JSON|A text format for objects, arrays and scalar values.
+Serialization|Encoding an object for storage or transmission.
+Schema|A description of the structure and constraints of data.
+Validation|Checking that data satisfies a contract.
+Middleware|A layer around request handling, often for logging or policy checks.
+Router|A component dispatching paths and methods to handlers.
+FastAPI|A Python web framework using type annotations for API contracts.
+ASGI|A Python interface between asynchronous web servers and applications.
+WSGI|A synchronous interface between Python web servers and applications.
+WebSocket|A persistent two-way message channel.
+CORS|Browser rules controlling script access to cross-origin responses.
+Origin|A combination of scheme, host and port.
+Cookie|Browser data sent automatically with matching requests.
+Session|Continuity of user state across requests.
+Authentication|Checking who is making a request.
+Authorization|Checking what the caller may do.
+Token|A value presented as evidence of a grant or identity.
+JWT|A compact format for claims, often signed but readable.
+OAuth|A framework for delegated access.
+RLS|Database policies controlling which rows a role can access.
+SQL|A language for querying and modifying relational data.
+Table|Rows of data sharing a set of columns.
+Primary key|A unique non-null identifier for a row.
+Foreign key|A constraint referencing a key in a related table.
+Index|An auxiliary structure that can speed lookups at a storage and write cost.
+Join|Combining rows from relations by a condition.
+Transaction|A unit of work that commits or rolls back together.
+Rollback|Discarding uncommitted changes.
+Migration|A versioned change to a database.
+ORM|A layer mapping database records to program objects.
+Connection pool|A set of reusable database connections.
+Pagination|Returning results in bounded pages.
+Cache|A reusable copy of data kept closer to consumers.
+TTL|Time until a cached entry expires.
+Redis|An in-memory data store often used for caches and queues.
+Git|A distributed version control system.
+Commit|A recorded project snapshot with metadata and parent history.
+Branch|A movable name pointing to a commit.
+Merge|Combining development histories.
+CI|Automatically integrating and checking changes.
+Container|An isolated running environment sharing a host kernel.
+Image|A packaged filesystem and configuration for starting containers.
+Dockerfile|Instructions for building an image.
+Volume|Storage managed separately from a container lifecycle.
+Reverse proxy|A server forwarding incoming requests to upstream applications.
+Load balancer|A component distributing work across servers.
+Latency|Elapsed time for an operation.
+Throughput|Work completed per unit of time.
+Timeout|A bound on waiting for an operation.
+Retry|Another attempt after a failure.
+Backoff|Increasing the wait between attempts.
+Rate limit|A bound on operations during a time window.
+Log|A recorded event with context.
+Metric|A numerical measurement tracked over time.
+Trace|Linked spans showing a request across components.
+Unit test|A focused check of one behaviour in isolation.
+Integration test|A check that multiple components work together.
+Fixture|Repeatable setup or data for a test.
+#common-errors|Common Python and backend errors|Read the last traceback line first. Match the symptom, then try the fix.
+SyntaxError|A delimiter or colon is missing, sometimes on the previous line.|Check matching brackets and put a colon after the if condition.
+IndentationError|A block has no indented body.|Indent the body four spaces or use pass for an empty block.
+TabError|Tabs and spaces disagree on indentation.|Convert indentation to spaces throughout the file.
+NameError|A name has no binding in this scope.|Check spelling and define or import it before use.
+UnboundLocalError|Assignment makes a name local but one branch reads it first.|Initialize it before branching or pass it in as a parameter.
+TypeError with +|Input returns text while the other operand is numeric.|Validate the text and convert it with int before addition.
+ValueError in int|The string is not an integer literal.|Handle ValueError and request a whole number.
+IndexError|A list position lies outside the sequence.|Iterate over items directly or check the length first.
+KeyError|A dictionary lacks the requested field.|Validate required keys and use get for optional fields.
+AttributeError on None|A lookup failed or a mutating method returned None.|Check the lookup result and avoid assigning list.sort() back to the list.
+ZeroDivisionError|A denominator can become zero.|Define the empty case before computing the ratio.
+ModuleNotFoundError|The active interpreter lacks the module.|Check sys.executable and install the dependency in that same environment.
+ImportError during startup|Circular imports expose partially initialized modules.|Move the shared types to a third module.
+FileNotFoundError|A relative path resolves from an unexpected working directory.|Inspect Path.cwd() and resolve assets relative to the module.
+UnicodeDecodeError|The decoder does not match the input bytes.|Confirm the source encoding and pass it to open.
+JSONDecodeError|The response is empty or HTML.|Check status and content type before calling response.json().
+Coroutine was never awaited|Calling async def only created the coroutine.|Await the call inside an async function.
+Event loop already running|A notebook or framework already owns the loop.|Use await within the active loop instead of nesting asyncio.run().
+Address already in use|Another process is listening on the port.|Identify your existing development server or choose another port.
+Connection refused|No service accepts connections at that host and port.|Check the listening address and container port mapping.
+HTTP 400|The request is malformed.|Compare the payload and content type with the endpoint contract.
+HTTP 401|The credentials are missing or expired.|Sign in again and send the expected authorization header.
+HTTP 403|The caller lacks permission.|Check ownership and the assigned role against the intended policy.
+HTTP 404|The route or requested record cannot be found.|Compare the router prefix, path and record ID.
+HTTP 405|The path exists but the method is unsupported.|Check the route declaration and use the documented method.
+FastAPI 422|A field fails request validation.|Inspect detail.loc and correct the named path, query or body field.
+HTTP 429|The caller exceeded a rate limit.|Respect Retry-After and space requests out.
+HTTP 500|An exception escaped the server handler.|Find the request ID in private logs and reproduce it with a test.
+CORS blocked|The browser lacks permission to read a cross-origin response.|Allow the precise frontend origin, methods and headers on the API.
+Unique constraint violation|A write repeats an existing unique key.|Roll back the failed transaction and report a conflict or use an intentional upsert.
+#cheat-sheets|Cheat sheets|Six small recipes for everyday backend work. Run shell commands in a local development project.
+Python|Count repeated values without overwriting earlier counts. Missing keys start at zero.|from collections import Counter\ncounts = Counter(["GET", "POST", "GET"])\nprint(counts["GET"], counts["DELETE"])  # 2 0
+HTTP|Inspect the response headers and body of a local endpoint. GET reads data. POST submits JSON. Check the status before parsing.|curl -i http://localhost:8000/books\ncurl -i -X POST -H 'Content-Type: application/json' -d '{"title":"Python"}' http://localhost:8000/books
+SQL|Count orders by customer. WHERE filters rows before grouping. HAVING filters groups. Break ties by customer ID.|SELECT customer_id, COUNT(*) AS total\nFROM orders WHERE status = 'paid'\nGROUP BY customer_id HAVING COUNT(*) >= 2\nORDER BY total DESC, customer_id LIMIT 10;
+Git|Start a branch, review only the intended change and commit it. Run after editing app.py on the new branch.|git switch -c add-health\n# Edit app.py now\ngit status --short\ngit diff -- app.py\ngit add app.py\ngit diff --cached\ngit commit -m "Add health endpoint"
+Docker|Build from the current Dockerfile and run an image whose server listens on 0.0.0.0:8000. Map only the local host port. Stop with Ctrl+C.|docker build -t books:dev .\ndocker run --rm -p 127.0.0.1:8000:8000 books:dev
+FastAPI|Save as main.py. Install fastapi and uvicorn in a virtual environment and run python -m uvicorn main:app --reload. Visit /books/3 to see a typed ID.|from fastapi import FastAPI\napp = FastAPI()\n\n@app.get("/books/{book_id}")\ndef book(book_id: int):\n    return {"id": book_id}
+#faq|FAQ|Quick answers about study, accounts, practice and verification.
+Where should I start?|Open Roadmap and choose Variables and data types. Change one value and predict the result before running it.
+Do I need an account?|You can read and practise as a guest. Sign in for account sync and server-recorded credit.
+How do I find a lesson?|Use Ctrl or Cmd + K and search for a topic. Select a result to open it.
+Can I study on a phone?|Yes. Scroll below the lesson text for practice. A hardware keyboard helps with indentation.
+How do I use Hinglish?|Select Hinglish to change controls. Open a lesson to read its short bilingual summary.
+What syncs?|Signed-in learners can sync planner entries, notes, cards and project milestones. Guest data stays in this browser.
+Why is my other device behind?|Check both accounts, reconnect the first device and reopen the second after sync. Keep local data until you confirm receipt.
+What if I forget my password?|Select Forgot password on Sign in. Request a new email and open the latest link in the requesting browser.
+Why did my reset link fail?|It may have expired or already been used. Request a fresh link and avoid opening it twice.
+How do I protect a shared computer?|Sign out before leaving. Avoid entering private information in guest notes on a shared device.
+Can I use the site offline?|Previously cached course pages may work offline. First-time runtime downloads and server checks need a connection.
+Why is the first Python run slow?|The browser downloads and initializes Pyodide. Wait for startup before retrying.
+Can I run Docker here?|No. Install Docker locally and run commands in your terminal.
+Where do I run FastAPI?|Use a local virtual environment with an ASGI server. The browser editor cannot host a public server.
+Why does an import fail?|Browser Python has a limited package set. Check spelling and use a local environment for unsupported dependencies.
+How do I debug a traceback?|Read the exception at the bottom and locate the last frame from your code. Inspect the values on that line.
+How should I practise SQL?|Start with a SELECT in the lab, predict the rows and add one WHERE condition at a time.
+Can I mark a lesson as read?|Yes. Reading tracks your place separately from a graded pass.
+How many answers must I get right?|Four of five gives 80 percent. You can also pass the graded exercise.
+Can I try again?|Yes. Review the explanation or hints and submit another attempt.
+What should I put on a flashcard?|Write one specific question and a short answer. Recall it before revealing the answer.
+How do I choose a project?|Pick a guide using tools you already know and finish its first milestone before adding features.
+How can I prepare for interviews?|Answer a bank question aloud, compare the model answer and record your progress in the planner.
+Does a preview count as a certificate?|No. Claim an issued certificate from your signed-in workspace after completing the required assessments.
+How do I check a certificate?|Use Verify a certificate with the exact holder name and verification ID. Read the basis shown in the result.
+#interview|Interview prep bank|Answer aloud before revealing each model answer. Explain one trade-off and give an example.
+Why does an empty default list keep earlier values?|Defaults are evaluated when a function is defined. Use None as the default and allocate a fresh list inside the call.
+When would you use a generator?|Stream a large input one record at a time to bound memory. A consumed iterator needs to be recreated for another pass.
+A payment request timed out. Should you repeat it?|The server might have committed. Reuse an idempotency key and check the stored result before creating another payment.
+Why can an index slow writes?|Each change must maintain extra structures. Compare query plans and write latency before adding an index.
+How can two buyers reserve the last item safely?|Use a conditional update requiring stock above zero. Check the affected row count within the transaction.
+Why might an async endpoint stall other requests?|Blocking work runs on the event loop. Use an async driver for network waits and move CPU-heavy work to a separate process.
+How would you investigate a slow endpoint?|Compare percentile latency by route, trace a slow request and isolate database time before changing code.
+When does a cache return stale results?|A write may change the source before expiry. Invalidate after commit or choose a TTL consistent with acceptable staleness.
+#certificates|How certificates work|A PyPath certificate records learning progress. It is not a professional licence, a degree or a job guarantee.
+What counts?|For each required lesson, pass the quiz with at least four of five answers or pass its exercise. Sign in so the server records credit. Reading alone earns no assessed credit.
+What does legacy self-reported mean?|Earlier records were based on learner checkmarks. An award carrying this label does not establish that every assessment was passed. Previously issued IDs remain valid.
+What does verification prove?|A matching name and ID confirm a PyPath award record and its stated basis. A preview or screenshot alone proves nothing. PyPath does not independently check legal identity, supervise attempts or certify workplace performance.
