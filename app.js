@@ -1073,7 +1073,7 @@ function results(){
     };
     box.append(link);
   }
-  for(const entry of document.querySelectorAll('#reference details,#visual article,[data-plan],#labs article')){
+  for(const entry of document.querySelectorAll('#reference details,#visual article,[data-plan],#guide a[href="projects/"],#labs article')){
     if(!normalize(entry.textContent).includes(term))continue;
     if(entry.matches('a')){box.append(entry.cloneNode(true));continue;}
     const label=entry.querySelector('summary,h3').textContent;

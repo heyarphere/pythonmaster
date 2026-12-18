@@ -546,6 +546,7 @@ function render(){
  $('#main').innerHTML=`<header><div class="flex">${ib('menu','Open navigation','menu')}<h1>${nav[page][0]}</h1></div><div class="flex topRight"><span class="today">${ic("date",18)}${fmt(today,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</span>${hosted && localMode ? '<a class="light signInLink" href="?student=1">Student login</a>' : ''}${btn('log:new','Log time','primary','plus')}</div></header>`+
  ({dashboard,roadmap,planner,projects,notes,practice,quizzes,resources,interview,job})[page]()
  document.title=nav[page][0]+' • PyPath'
+ document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(m=>m.content=document.title)
 }
 function streak(){
  const a=new Set(S.logs.map(x=>x.date))

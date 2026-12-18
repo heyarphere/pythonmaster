@@ -10,7 +10,7 @@ if(response.ok){
       document.querySelectorAll('[data-theme-switch]').forEach(b=>{
         b.textContent=document.documentElement.dataset.theme==='light'?'☾':'☀';
       });
-      await import('./app.js?v=review2');
+      await import('./app.js?v=course3');
     }catch(error){base.remove();document.body.replaceWith(fallback);console.warn(error);}
   }
 }

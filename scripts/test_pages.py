@@ -25,7 +25,7 @@ class Document(HTMLParser):
                 self.links.append(url)
 
 root=Path.cwd()
-pages={path.resolve():Document(path) for path in [*Path('.').glob('*.html'),*Path('lessons').glob('*.html')]}
+pages={path.resolve():Document(path) for path in Path('.').rglob('*.html')}
 for path,doc in pages.items():
     for url in doc.links:
         target=(path.parent/url.path).resolve() if url.path else path
@@ -41,9 +41,20 @@ lessons=[x for x in json.loads(Path('course.json').read_text('utf8')) if x['kind
 assert len(lessons)==74
 with sync_playwright() as w:
     browser=w.chromium.launch(channel='chrome')
+    static=browser.new_page(java_script_enabled=False,viewport={'width':360,'height':800})
+    static.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    static.goto('http://127.0.0.1:8791/')
+    assert static.locator('#phases a').count()==74
+    static.locator('.phase summary').first.click()
+    static.locator('.lesson-row').first.click()
+    assert static.url.endswith('/lessons/variables-and-data-types.html')
+    assert static.inner_text('h1')=='Variables and data types'
+    static.close()
     p=browser.new_page(viewport={'width':360,'height':800},reduced_motion='reduce')
     p.set_default_timeout(6000)
     errors=[]
+    # Third-party requests are intentionally blocked in this offline regression run.
+    p.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' and 'net::ERR_FAILED' not in msg.text and 'net::ERR_NETWORK_ACCESS_DENIED' not in msg.text else None)
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     def go(path=''):
@@ -52,11 +63,23 @@ with sync_playwright() as w:
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
     go()
     assert p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+    assert p.locator('[data-studio]').count()==1
+    assert p.locator('#resources-list a[href^="resources/"]').count()==22
+    assert p.locator('#planner-nav').get_attribute('href').endswith('guest=1#planner')
+    p.click('[data-studio]')
+    p.fill('#python','print(101)')
+    p.click('#studio-close')
+    p.click('[data-studio]')
+    assert p.input_value('#python')=='print(101)'
+    p.click('#studio-close')
     for lesson in lessons:
         link='lessons/'+lesson['slug']+'.html'
         assert (root/link) in pages
+        assert p.locator('.lesson-row[href="'+link+'"]').count()==1
         p.locator('.lesson-row[href$="'+link+'"]').evaluate('el=>el.click()')
         assert p.inner_text('#lesson-title')==lesson['title']
+        assert p.url.endswith('/'+link)
+        assert not p.locator('#lesson-dialog a[href^="http"]:not(#reading a)').count()
         assert p.input_value('#python')==lesson['starter_code']
         assert lesson['correct_answer'] in lesson['quiz_options']
         assert p.evaluate('document.querySelector("#lesson-dialog").scrollWidth <= 360')
@@ -82,7 +105,7 @@ with sync_playwright() as w:
     p.click('#lesson-close')
     p.wait_for_timeout(100)
     p.reload()
-    assert p.inner_text('#xp')=='10 XP'
+    p.wait_for_function("document.querySelector('#xp').textContent==='10 XP'")
     assert '<b>literal text</b>' in p.inner_text('#saved')
     assert p.locator('#due details').count()==1
     p.click('#send')
@@ -106,9 +129,23 @@ with sync_playwright() as w:
         p.evaluate('(x)=>location.hash=x',route)
         p.wait_for_timeout(120)
         assert p.evaluate('document.documentElement.scrollWidth<=360'),route
+        assert p.title()==p.get_attribute('meta[property="og:title"]','content')==p.get_attribute('meta[name="twitter:title"]','content')
+        if route=='resources':
+            assert p.locator('#main a.resource[href^="resources/"]').count()==20
+    for path in ['repos/','repos/fastapi-fastapi.html','projects/','resources/corey-schafer.html','lessons/variables-and-data-types.html']:
+        go(path)
+        assert p.title()==p.get_attribute('meta[property="og:title"]','content')==p.get_attribute('meta[name="twitter:title"]','content'),path
+        if path=='projects/':
+            assert p.locator('input[type=checkbox]').count()==36
+            p.locator('input[type=checkbox]').first.check()
+            p.reload()
+            assert p.locator('input[type=checkbox]').first.is_checked()
+    go('index.html?editor=1')
+    p.wait_for_selector('#studio[open]')
+    p.click('#studio-close')
     go('admin.html')
     go('profile.html')
     go('lessons/login.html')
-    assert not errors,errors
+    assert not errors,errors[:6]
     print('Mobile layout, guest tools, search, draft, preview, mock API and offline checks passed')
     browser.close()

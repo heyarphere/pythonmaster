@@ -17,3 +17,22 @@ for(const [tag] of links){
 }
 assert.equal(expected.size,0);
 console.log('74 local lesson links passed');
+
+// Cover catalog links and navigation, including static assets and fragment IDs.
+import {readdirSync,statSync} from 'node:fs';
+import {join,resolve,dirname} from 'node:path';
+const folders=['.','lessons','projects','repos','resources'];
+const docs=folders.flatMap(dir=>readdirSync(dir).filter(x=>x.endsWith('.html')).map(x=>join(dir,x)));
+for(const doc of docs){
+  const html=read(doc);
+  for(const [,raw] of html.split('<script>const illustration=')[0].matchAll(/<(?:a|script|link|img)\b[^>]*?\s(?:href|src)="([^"]+)"/gi)){
+    if(/^(https?:|data:)/.test(raw))continue;
+    const [url,hash]=raw.split('#'),file=url.split('?')[0];
+    let target=file?resolve(dirname(doc),file):resolve(doc);
+    assert(existsSync(target),doc+' → '+raw);
+    if(statSync(target).isDirectory())target=join(target,'index.html');
+    assert(existsSync(target),doc+' → '+raw);
+    if(hash&&!target.endsWith('PyPath.html'))assert(read(target).includes('id="'+hash+'"'),doc+' → '+raw);
+  }
+}
+console.log(docs.length+' static documents checked');
