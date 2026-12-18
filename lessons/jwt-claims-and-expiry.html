@@ -4,10 +4,10 @@
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/jwt-claims-and-expiry.html"><meta property="og:title" content="JWT claims and expiry · PyPath">
 <meta name="twitter:title" content="JWT claims and expiry · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A signed JWT is like a ticket with a seal and an expiry time. Verify signature, issuer, audience and expiry with a trusted library. This example checks only the time on already verified claims."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A signed JWT is like a ticket with a seal and an expiry time. Verify signature, issuer, audience and expiry with a trusted library. This example checks only the time on already verified claims."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/jwt-claims-and-expiry.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
-<script type="module" src="../reader.js?v=course5"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=batch1">
+<script type="module" src="../reader.js?v=batch1"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Authentication &amp; Security</a><h1>JWT claims and expiry</h1>
-<p>A signed JWT is like a ticket with a seal and an expiry time. Verify signature, issuer, audience and expiry with a trusted library. This example checks only the time on already verified claims.</p><pre>claims = {&#x27;exp&#x27;: 120}
+<p class="batch-body">A signed JWT is like a ticket with a seal and an expiry time. Verify signature, issuer, audience and expiry with a trusted library. This example checks only the time on already verified claims.</p><pre>claims = {&#x27;exp&#x27;: 120}
 for now in [90, 130]:
     print(now &lt; claims[&#x27;exp&#x27;])</pre><p></p>
 <details><summary>Quiz · Which claim records expiry?</summary><p>exp</p></details><details><summary>Hinglish</summary>JWT mein expiry ka time dekho aur signature bhi verify karo.</details><aside class="glass optional"><h2>Optional further learning</h2><a href="https://jwt.io/introduction" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>

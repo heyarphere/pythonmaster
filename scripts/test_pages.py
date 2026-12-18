@@ -82,6 +82,17 @@ with sync_playwright() as w:
         assert not p.locator('#lesson-dialog a[href^="http"]:not(#reading a)').count()
         assert p.input_value('#python')==lesson['starter_code']
         assert lesson['correct_answer'] in lesson['quiz_options']
+        if spec:=lesson.get('assessment'):
+            assert p.locator('.batch-question').count()==5
+            assert p.locator('#adjacent a').count()==1
+            assert p.locator('#adjacent a').first.get_attribute('href').endswith(spec['related']+'.html')
+            for i,q in enumerate(spec['quiz']):
+                p.locator('.batch-question').nth(i).locator('input').nth(q['key']).evaluate('el=>el.click()')
+            p.eval_on_selector('#options button','el=>el.click()')
+            assert '100%' in p.inner_text('#feedback')
+            for hint in spec['hints']:
+                p.eval_on_selector('#hint','el=>el.click()')
+                assert hint in p.text_content('#clue')
         assert p.evaluate('document.querySelector("#lesson-dialog").scrollWidth <= 360')
         p.evaluate('document.querySelector("#lesson-close").click()')
         p.wait_for_function("!location.pathname.includes('/lessons/')")

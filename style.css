@@ -525,3 +525,10 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
   .phase[open] .lessons{border-image:linear-gradient(to bottom,var(--emerald) var(--done,0%),var(--line) 0) 1}
   .toolgrid .glass:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 }
+
+#options:has(.batch-question){display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+#options .batch-question{min-width:0;padding:1rem 0;overflow-wrap:anywhere}
+#options .batch-question legend{max-width:100%;white-space:normal}
+#options .batch-question label{display:flex;align-items:center;gap:.6rem;padding:.45rem;cursor:pointer}
+#options .batch-question input{width:1rem;height:1rem;flex:none}
+#lesson-body,.batch-body{white-space:pre-line}

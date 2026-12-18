@@ -147,22 +147,88 @@
   "position": 9,
   "level": "Beginner",
   "title": "Files and JSON",
-  "body": "A JSON document stores structured data as text. Loads parses a string and dumps produces one. A with block closes a file even if reading fails.",
+  "body": "JSON is a text format for passing data between programs. A Python dictionary lives in memory. Serialization turns that dictionary into text. Parsing reconstructs Python values from the text. JSON supports strings, numbers, arrays, objects, booleans and null. A Python set needs a deliberate conversion before serialization.\n\nWorked example\nThe example opens a temporary file in the browser filesystem. dump writes an object to the open file. Closing the context flushes the write. The next context reads the file with load. Printing the saved field gives a Python boolean. Change True to None and inspect the difference between the JSON text null and Python None. A browser runtime may discard these files on reload.\n\nCommon mistakes\nUse loads for a string and load for an open file. A successful parse says nothing about required keys. Validate the shape before indexing an object.",
   "project": "",
-  "practice": "Save a list of sessions. Reload it and handle the case where the file is missing.",
-  "starter_code": "import json; print(json.loads('{\"id\":7}')['id'])",
+  "practice": "Given JSON text return its top-level name if it is a string. Return None for invalid JSON, other shapes or non-string names.",
+  "starter_code": "import json\nfrom tempfile import TemporaryDirectory\nfrom pathlib import Path\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"state.json\"\n    with path.open(\"w\", encoding=\"utf-8\") as out:\n        json.dump({\"saved\": True}, out)\n    with path.open(encoding=\"utf-8\") as src:\n        print(json.load(src)[\"saved\"])",
   "easy_explanation": "Think of a packing list. encode json, then write file.",
   "diagram_mermaid": "flowchart TD\nN0[\"Packing list\"] --> N1[\"Encode JSON\"] --> N2[\"Write file\"]",
   "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
-  "quiz_question": "What parses JSON text?",
+  "quiz_question": "A settings file parses to a list instead of an object. What next?",
   "quiz_options": [
-   "json.loads",
-   "json.dumps",
-   "str"
+   "Assume name exists",
+   "Call the list as a function",
+   "Reject the unexpected shape"
   ],
-  "correct_answer": "json.loads",
-  "hinglish": "JSON text ko Python object banane ke liye loads use karo.",
-  "slug": "files-and-json"
+  "correct_answer": "Reject the unexpected shape",
+  "hinglish": "Dictionary memory mein hoti hai. JSON uska text format hai. File ke liye load aur string ke liye loads use karo, phir keys check karo.",
+  "slug": "files-and-json",
+  "originalBody": "A JSON document stores structured data as text. Loads parses a string and dumps produces one. A with block closes a file even if reading fails.",
+  "assessment": {
+   "related": "errors-and-debugging",
+   "goal": "Distinguish JSON text from Python objects. Save and reload a record with explicit encoding.",
+   "quiz": [
+    {
+     "prompt": "A settings file parses to a list instead of an object. What next?",
+     "options": [
+      "Assume name exists",
+      "Call the list as a function",
+      "Reject the unexpected shape"
+     ],
+     "key": 2,
+     "why": "Parsing and schema validation are separate."
+    },
+    {
+     "prompt": "What is json.loads(\"null\")?",
+     "options": [
+      "The string null",
+      "None",
+      "False"
+     ],
+     "key": 1,
+     "why": "JSON null maps to Python None."
+    },
+    {
+     "prompt": "Which function writes to an open file?",
+     "options": [
+      "json.dump",
+      "json.loads",
+      "json.load"
+     ],
+     "key": 0,
+     "why": "Dump serializes into a writable stream."
+    },
+    {
+     "prompt": "Why use a with block for a file?",
+     "options": [
+      "Close it on exit",
+      "Encrypt it",
+      "Sort the records"
+     ],
+     "key": 0,
+     "why": "Context managers release the file on exit."
+    },
+    {
+     "prompt": "Which Python value needs conversion for standard JSON?",
+     "options": [
+      "A list",
+      "A set",
+      "An integer"
+     ],
+     "key": 1,
+     "why": "JSON has no native set type."
+    }
+   ],
+   "sample": [
+    "{\"name\":\"Ada\"}",
+    "Ada"
+   ],
+   "hints": [
+    "Import json and call loads.",
+    "Catch json.JSONDecodeError.",
+    "Check for a dictionary before using get."
+   ]
+  }
  },
  {
   "id": "0eee2d81-85a7-5145-923f-b1cac23c3784",
@@ -288,22 +354,93 @@
   "position": 5,
   "level": "Advanced",
   "title": "WebSockets",
-  "body": "A WebSocket is like an open phone call. Both ends can send messages over one connection. Model a chat stream by processing multiple messages in sequence.",
+  "body": "A normal HTTP exchange ends with a response. A WebSocket connection stays open after the initial handshake so either peer can send messages. A chat server can push a new message immediately instead of waiting for the next poll. Each connection consumes resources and may disappear if a phone loses its network.\n\nWorked example\nThis simulation follows one connection. The first message arrives before the open event and is ignored. The next message arrives while connected and increments the count. The close event stops delivery. The final message cannot use the closed connection. In an actual chat app, reconnecting opens a new connection. To recover missed messages, track the last message ID and request a replay.\n\nCommon mistakes\nSending before the handshake completes can fail. Blindly retrying a message after reconnect may create duplicates, so give each logical message a stable identifier.",
   "project": "",
-  "practice": "",
-  "starter_code": "for message in ['hello','ready','bye']:\n    print('Received:', message)",
+  "practice": "Given a list of open, close and msg events return the total messages received while connected, including after reconnects. Start disconnected.",
+  "starter_code": "connected = False\nreceived = 0\nfor event in [\"msg\", \"open\", \"msg\", \"close\", \"msg\"]:\n    if event == \"open\":\n        connected = True\n    elif event == \"close\":\n        connected = False\n    elif connected:\n        received += 1\nprint(received)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Handshake\"] --> N1[\"Open connection\"] --> N2[\"Exchange messages\"] --> N3[\"Close\"]",
   "doc_url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
-  "quiz_question": "What stays open between messages?",
+  "quiz_question": "A mobile chat reconnects after a tunnel. How can it fetch missed messages?",
   "quiz_options": [
-   "Connection",
-   "Transaction",
-   "File"
+   "Assume automatic replay",
+   "Request replay after the last known ID",
+   "Change the font"
   ],
-  "correct_answer": "Connection",
-  "hinglish": "WebSocket connection khula rehta hai taaki dono sides message bhej sakein.",
-  "slug": "websockets"
+  "correct_answer": "Request replay after the last known ID",
+  "hinglish": "Handshake ke baad connection khula rehta hai. Disconnect hone par naya connection banao aur last message ID se missing messages maango.",
+  "slug": "websockets",
+  "originalBody": "A WebSocket is like an open phone call. Both ends can send messages over one connection. Model a chat stream by processing multiple messages in sequence.",
+  "assessment": {
+   "related": "asyncio-event-loop",
+   "goal": "Trace a connection from handshake to close. Decide when a message may be sent.",
+   "quiz": [
+    {
+     "prompt": "A mobile chat reconnects after a tunnel. How can it fetch missed messages?",
+     "options": [
+      "Assume automatic replay",
+      "Request replay after the last known ID",
+      "Change the font"
+     ],
+     "key": 1,
+     "why": "A new socket has no automatic message history."
+    },
+    {
+     "prompt": "What does sum([True,False,True]) return?",
+     "options": [
+      "2",
+      "3",
+      "True"
+     ],
+     "key": 0,
+     "why": "Each true value contributes one."
+    },
+    {
+     "prompt": "When can the server push messages?",
+     "options": [
+      "Only after closing",
+      "Only on a fresh GET",
+      "While the socket is open"
+     ],
+     "key": 2,
+     "why": "Both peers can send on an open connection."
+    },
+    {
+     "prompt": "What starts the connection?",
+     "options": [
+      "A database commit",
+      "A file rename",
+      "A handshake"
+     ],
+     "key": 2,
+     "why": "The peers negotiate the connection first."
+    },
+    {
+     "prompt": "How can retries avoid duplicate messages?",
+     "options": [
+      "Reuse a stable message ID",
+      "Assign a fresh ID every retry",
+      "Remove all IDs"
+     ],
+     "key": 0,
+     "why": "The receiver can recognize a previously handled ID."
+    }
+   ],
+   "sample": [
+    [
+     "open",
+     "msg",
+     "close",
+     "msg"
+    ],
+    1
+   ],
+   "hints": [
+    "Track one boolean and a counter.",
+    "Open and close change only the boolean.",
+    "Increment only for msg while connected."
+   ]
+  }
  },
  {
   "id": "2ae5661e-4edf-426b-8101-1cd3b9f1c6c8",
@@ -360,22 +497,88 @@
   "position": 7,
   "level": "Intermediate",
   "title": "Django views and URLs",
-  "body": "Django is a furnished apartment with routing, models and admin tools. A URL pattern sends a request to a view. Model that dispatch with a dictionary.",
+  "body": "A Django URL configuration is an ordered list of patterns. Django tries them in order and calls the first matching view with a request and captured values. The view returns a response. A converter such as <int:pk> accepts a numeric path segment and supplies an integer. Query parameters are read separately from the request.\n\nWorked example\nThis plain Python model uses a regular expression instead of installing Django. The full match accepts books/12/ and captures 12. The view converts it to an integer and looks up the title. Try books/9/ and books/new/. The first matches but the record is absent. The second never reaches the view. Both can become HTTP 404 responses for different reasons.\n\nCommon mistakes\nA broad string pattern before a specific route can capture the word new. Keep the trailing slash consistent with the declared route and test both matching and missing records.",
   "project": "",
-  "practice": "",
-  "starter_code": "def home():\n    return 'Welcome'\n\nroutes = {'/': home}\nprint(routes['/']())",
+  "practice": "Given a path without a leading slash return the integer ID for books/<digits>/ with ASCII digits only. Return None on any other path.",
+  "starter_code": "import re\ndef view(pk):\n    return {12: \"Rain\"}.get(pk, \"missing record\")\n\nfor path in [\"books/12/\", \"books/9/\", \"books/new/\"]:\n    m = re.fullmatch(r\"books/([0-9]+)/\", path)\n    print(view(int(m[1])) if m else \"no route\")",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"URL\"] --> N1[\"View\"] --> N2[\"Response\"]",
   "doc_url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
-  "quiz_question": "What handles the matched request?",
+  "quiz_question": "A generic slug route captures new. What is the fix?",
   "quiz_options": [
-   "Migration",
-   "Index",
-   "View"
+   "Put the specific route first",
+   "Add more generic patterns first",
+   "Delete the view"
   ],
-  "correct_answer": "View",
-  "hinglish": "Django URL pattern match karke view ko request deta hai.",
-  "slug": "django-views-and-urls"
+  "correct_answer": "Put the specific route first",
+  "hinglish": "Django pehla matching pattern chunta hai. View data dhoondhta hai. URL match na hona aur record na milna alag problems hain.",
+  "slug": "django-views-and-urls",
+  "originalBody": "Django is a furnished apartment with routing, models and admin tools. A URL pattern sends a request to a view. Model that dispatch with a dictionary.",
+  "assessment": {
+   "related": "path-and-query-parameters",
+   "goal": "Map a URL to a view. Explain route ordering and distinguish a missing route from missing data.",
+   "quiz": [
+    {
+     "prompt": "A generic slug route captures new. What is the fix?",
+     "options": [
+      "Put the specific route first",
+      "Add more generic patterns first",
+      "Delete the view"
+     ],
+     "key": 0,
+     "why": "The first matching pattern wins."
+    },
+    {
+     "prompt": "What does int(\"007\") return?",
+     "options": [
+      "007 as text",
+      "An exception",
+      "7"
+     ],
+     "key": 2,
+     "why": "Decimal conversion removes leading zeros."
+    },
+    {
+     "prompt": "What is the role of a view?",
+     "options": [
+      "Install Django",
+      "Return a response",
+      "Start a container"
+     ],
+     "key": 1,
+     "why": "A view handles the matched request."
+    },
+    {
+     "prompt": "Where should an optional sort value be read?",
+     "options": [
+      "The port",
+      "Request query parameters",
+      "The hostname"
+     ],
+     "key": 1,
+     "why": "Query parameters are separate from route matching."
+    },
+    {
+     "prompt": "Can a valid route still return 404?",
+     "options": [
+      "Never",
+      "Only after a redirect",
+      "Yes, when its record is absent"
+     ],
+     "key": 2,
+     "why": "Matching a route does not guarantee a database row."
+    }
+   ],
+   "sample": [
+    "books/007/",
+    7
+   ],
+   "hints": [
+    "Use re.fullmatch.",
+    "Capture one or more digits with ([0-9]+).",
+    "Convert group 1 to int only on a match."
+   ]
+  }
  },
  {
   "id": "35b6bb21-0dce-5c24-966d-6d4e2c604e83",
@@ -475,22 +678,100 @@
   "position": 2,
   "level": "Intermediate",
   "title": "SQL queries and updates",
-  "body": "WHERE narrows the rows affected by a statement. Preview the matching rows with SELECT before changing them. Bind external values as parameters in application code.",
+  "body": "A table holds rows. SELECT chooses the columns you want to see and WHERE chooses the rows that qualify. UPDATE changes every matching row. Before changing a price, run a SELECT using the same condition and inspect the identifiers. Wrap related writes in a transaction so a failed check can be rolled back before commit.\n\nWorked example\nThis browser example models SQL operations with dictionaries. The preview corresponds to SELECT id FROM stock WHERE units < 3. The loop represents UPDATE stock SET units = units + 2 WHERE units < 3. Only row 1 qualifies, so the final counts are 4 and 5. Run the update loop again mentally. Neither row qualifies now. A real SQL update checks the condition at execution time, even if another writer changed a row after your preview.\n\nCommon mistakes\nAn omitted WHERE can change an entire table. Build queries with bound parameters for user values. A preview alone does not lock rows against concurrent changes.",
   "project": "",
-  "practice": "In your practice database, fetch tasks alphabetically and rename just one.",
-  "starter_code": "print([x for x in range(5) if x>2])",
+  "practice": "Given [counts, threshold, increment], return updated counts in order. Add increment only to values strictly below threshold.",
+  "starter_code": "stock = [{\"id\": 1, \"units\": 2}, {\"id\": 2, \"units\": 5}]\nprint([r[\"id\"] for r in stock if r[\"units\"] < 3])\nfor row in stock:\n    if row[\"units\"] < 3:\n        row[\"units\"] += 2\nprint(stock)",
   "easy_explanation": "Think of a search form. filter rows, then update matching rows.",
   "diagram_mermaid": "flowchart TD\nN0[\"Search form\"] --> N1[\"Filter rows\"] --> N2[\"Update matching rows\"]",
   "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
-  "quiz_question": "Which SQL clause filters individual rows?",
+  "quiz_question": "You need to change one order. Which preview is safest?",
   "quiz_options": [
-   "ORDER BY",
-   "LIMIT",
-   "WHERE"
+   "Select every tenth row",
+   "Select by its unique ID",
+   "Skip the condition"
   ],
-  "correct_answer": "WHERE",
-  "hinglish": "UPDATE se pehle wahi WHERE lagakar SELECT se rows check karo.",
-  "slug": "sql-queries-and-updates"
+  "correct_answer": "Select by its unique ID",
+  "hinglish": "WHERE se pehle matching rows dekho. UPDATE sab matching rows ko badalta hai. Galti ho toh commit se pehle rollback karo.",
+  "slug": "sql-queries-and-updates",
+  "originalBody": "WHERE narrows the rows affected by a statement. Preview the matching rows with SELECT before changing them. Bind external values as parameters in application code.",
+  "assessment": {
+   "related": "transactions",
+   "goal": "Predict which rows match a predicate. Preview and apply a targeted update.",
+   "quiz": [
+    {
+     "prompt": "You need to change one order. Which preview is safest?",
+     "options": [
+      "Select every tenth row",
+      "Select by its unique ID",
+      "Skip the condition"
+     ],
+     "key": 1,
+     "why": "A unique key identifies the intended order."
+    },
+    {
+     "prompt": "What is [x for x in [2,3] if x < 3]?",
+     "options": [
+      "[2]",
+      "[3]",
+      "[2,3]"
+     ],
+     "key": 0,
+     "why": "The comparison excludes equality."
+    },
+    {
+     "prompt": "Which clause filters rows?",
+     "options": [
+      "SET",
+      "FROM",
+      "WHERE"
+     ],
+     "key": 2,
+     "why": "WHERE supplies the predicate."
+    },
+    {
+     "prompt": "What does UPDATE without WHERE normally target?",
+     "options": [
+      "First row",
+      "No rows",
+      "Every row"
+     ],
+     "key": 2,
+     "why": "Without a filter every row qualifies."
+    },
+    {
+     "prompt": "What can undo an uncommitted transaction?",
+     "options": [
+      "ROLLBACK",
+      "SELECT",
+      "ORDER BY"
+     ],
+     "key": 0,
+     "why": "Rollback discards pending changes."
+    }
+   ],
+   "sample": [
+    [
+     [
+      2,
+      3,
+      5
+     ],
+     3,
+     2
+    ],
+    [
+     4,
+     3,
+     5
+    ]
+   ],
+   "hints": [
+    "Unpack the three inputs.",
+    "Test each count against the threshold.",
+    "Keep the original value in the else branch."
+   ]
+  }
  },
  {
   "id": "43871d08-98cd-50d2-af6a-62fc7b7ce15d",
@@ -646,22 +927,98 @@
   "position": 6,
   "level": "Intermediate",
   "title": "OpenAPI and API contracts",
-  "body": "OpenAPI describes paths, inputs and responses in machine-readable form. FastAPI derives the schema from your declarations. Clients can use it to discover your API.",
+  "body": "A mobile app needs to know how to ask for a book before the backend is finished. An OpenAPI document describes that agreement. Its paths group operations by URL template. Each operation can specify parameters, a request body and responses by status. A schema says what each value should look like. A required field must be present even if a particular example omits it. Documentation tools use this machine-readable description to build forms.\n\nWorked example\nImagine GET /books/7 returns a book. This Python dictionary models a fragment of its contract. First follow the template, then the lowercase method, then the response map. The printed codes are strings. Now remove the 404 entry and run again. The map changes, but a running server might still return 404. A contract test compares a real response to the documented possibilities.\n\nCommon mistakes\nUsing /books/7 as a separate specification for every book duplicates the operation. Renaming a response property can break existing clients even when the new name seems clearer.",
   "project": "",
-  "practice": "Compare the generated schema to your reading list design. Find one constraint that needs clearer documentation.",
-  "starter_code": "print({'paths':{'/books':{}}})",
+  "practice": "Given [required_names, payload], return the missing field names in required order. A present null value counts as present.",
+  "starter_code": "paths = {\"/books/{id}\": {\"get\": {\"responses\": {\n    \"200\": {\"description\": \"Found\"},\n    \"404\": {\"description\": \"Missing\"}\n}}}}\noperation = paths[\"/books/{id}\"][\"get\"]\nprint(sorted(operation[\"responses\"]))",
   "easy_explanation": "Think of a menu. api schema, then client request.",
   "diagram_mermaid": "flowchart TD\nN0[\"Menu\"] --> N1[\"API schema\"] --> N2[\"Client request\"]",
   "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
-  "quiz_question": "Which standard describes HTTP API contracts?",
+  "quiz_question": "An older app reads title. Which rollout protects it?",
   "quiz_options": [
-   "OpenAPI",
-   "CSV",
-   "DNS"
+   "Delete title immediately",
+   "Keep title while introducing name",
+   "Only rename the docs"
   ],
-  "correct_answer": "OpenAPI",
-  "hinglish": "OpenAPI batata hai endpoint kya lega aur kya lautayega.",
-  "slug": "openapi-and-api-contracts"
+  "correct_answer": "Keep title while introducing name",
+  "hinglish": "Contract ko app aur server ka agreement samjho. Path aur method se operation milta hai. Response badalne se pehle purane clients ka test karo.",
+  "slug": "openapi-and-api-contracts",
+  "originalBody": "OpenAPI describes paths, inputs and responses in machine-readable form. FastAPI derives the schema from your declarations. Clients can use it to discover your API.",
+  "assessment": {
+   "related": "request-models-and-validation",
+   "goal": "Read an operation by path and method. Predict which change will break an existing client.",
+   "quiz": [
+    {
+     "prompt": "An older app reads title. Which rollout protects it?",
+     "options": [
+      "Delete title immediately",
+      "Keep title while introducing name",
+      "Only rename the docs"
+     ],
+     "key": 1,
+     "why": "Old clients keep their field during the transition."
+    },
+    {
+     "prompt": "What does \"200\" in {\"200\": {}} return?",
+     "options": [
+      "True",
+      "False",
+      "200"
+     ],
+     "key": 0,
+     "why": "Dictionary membership compares the string key."
+    },
+    {
+     "prompt": "What distinguishes a read from a create at /books?",
+     "options": [
+      "Color scheme",
+      "Hostname alone",
+      "HTTP method"
+     ],
+     "key": 2,
+     "why": "Each method defines a separate operation."
+    },
+    {
+     "prompt": "Where should the shape of a book be described?",
+     "options": [
+      "A server log",
+      "The port",
+      "A schema"
+     ],
+     "key": 2,
+     "why": "Schemas define fields and types."
+    },
+    {
+     "prompt": "What detects drift between documentation and behavior?",
+     "options": [
+      "A contract test",
+      "Changing the page title",
+      "Sorting the paths"
+     ],
+     "key": 0,
+     "why": "Compare actual messages with the declared contract."
+    }
+   ],
+   "sample": [
+    [
+     [
+      "id",
+      "title"
+     ],
+     {
+      "id": 7
+     }
+    ],
+    [
+     "title"
+    ]
+   ],
+   "hints": [
+    "Unpack the pair.",
+    "Membership in a dictionary checks its keys.",
+    "Filter required names without sorting them."
+   ]
+  }
  },
  {
   "id": "4d5e8de6-d62f-5370-a641-747cea440594",
@@ -738,22 +1095,99 @@
   "position": 7,
   "level": "Beginner",
   "title": "REST vs GraphQL",
-  "body": "A REST endpoint offers a set menu. GraphQL lets a caller choose fields like ordering individual dishes. This example models field selection with a dictionary.",
+  "body": "A REST API commonly exposes resources such as /books/7 with a response shape chosen by the server. GraphQL lets a client describe the fields it needs from a typed schema. A selection can follow relationships such as book to author. Both designs still need authorization. The ability to ask for a field never grants permission to see it.\n\nWorked example\nImagine a small phone screen showing only a title. The dictionary models a resource response. A comprehension then models a selection of just title. Compare the two printed shapes. The second sends fewer fields but may require the same database work. A REST endpoint can also support sparse fields. Measure response size and database queries separately before choosing an approach.\n\nCommon mistakes\nOne GraphQL request can cause many database lookups. Avoid returning a full internal object just because a client requested a single public field.",
   "project": "",
-  "practice": "",
-  "starter_code": "book = {'id': 1, 'title': 'Python'}\nfields = ['title']\nprint({k: book[k] for k in fields})",
+  "practice": "Given [object, requested_fields], return a dictionary containing only requested keys that exist and are either id or title.",
+  "starter_code": "book = {\"id\": 7, \"title\": \"Rain\", \"pages\": 120}\nfields = [\"title\"]\nprint(book)\nprint({key: book[key] for key in fields})",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Choose fields\"] --> N1[\"Resolve data\"] --> N2[\"Selected fields\"]",
   "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
-  "quiz_question": "Which lets clients specify fields in a query?",
+  "quiz_question": "A phone needs only two of twenty fields. Which feature helps?",
   "quiz_options": [
-   "GraphQL",
-   "DNS",
-   "TLS"
+   "Field selection",
+   "Longer timeouts",
+   "Extra logging"
   ],
-  "correct_answer": "GraphQL",
-  "hinglish": "REST mein resource ke endpoints hote hain. GraphQL mein client fields maangta hai.",
-  "slug": "rest-vs-graphql"
+  "correct_answer": "Field selection",
+  "hinglish": "REST mein server aksar response ka shape decide karta hai. GraphQL mein client fields chunta hai. Dono mein permission check zaroori hai.",
+  "slug": "rest-vs-graphql",
+  "originalBody": "A REST endpoint offers a set menu. GraphQL lets a caller choose fields like ordering individual dishes. This example models field selection with a dictionary.",
+  "assessment": {
+   "related": "rest-and-crud-operations",
+   "goal": "Compare a resource endpoint with a field selection. Decide which interface fits a client.",
+   "quiz": [
+    {
+     "prompt": "A phone needs only two of twenty fields. Which feature helps?",
+     "options": [
+      "Field selection",
+      "Longer timeouts",
+      "Extra logging"
+     ],
+     "key": 0,
+     "why": "A selection can request a smaller shape."
+    },
+    {
+     "prompt": "What is {\"id\":7}.get(\"title\")?",
+     "options": [
+      "7",
+      "An exception",
+      "None"
+     ],
+     "key": 2,
+     "why": "get returns None for an absent key by default."
+    },
+    {
+     "prompt": "What describes available GraphQL fields?",
+     "options": [
+      "Cookie",
+      "Schema",
+      "Port"
+     ],
+     "key": 1,
+     "why": "The schema defines types and fields."
+    },
+    {
+     "prompt": "Does one HTTP request guarantee one database query?",
+     "options": [
+      "Always",
+      "No",
+      "Only on mobile"
+     ],
+     "key": 1,
+     "why": "Resolving relationships may trigger extra queries."
+    },
+    {
+     "prompt": "Who enforces access to private fields?",
+     "options": [
+      "Client display",
+      "URL length",
+      "Server"
+     ],
+     "key": 2,
+     "why": "Clients can construct their own requests."
+    }
+   ],
+   "sample": [
+    [
+     {
+      "id": 1,
+      "cost": 8
+     },
+     [
+      "id",
+      "cost"
+     ]
+    ],
+    {
+     "id": 1
+    }
+   ],
+   "hints": [
+    "Iterate over requested names.",
+    "Check both permission and presence.",
+    "A dictionary comprehension can filter keys."
+   ]
+  }
  },
  {
   "id": "52d23ad1-49bd-533c-a6ac-4bf776cb5ca2",
@@ -1000,22 +1434,90 @@
   "position": 3,
   "level": "Intermediate",
   "title": "Request models and validation",
-  "body": "A Pydantic model defines the expected body shape. Validation creates typed Python values before the route runs. Length or range constraints reject implausible inputs.",
+  "body": "A request body starts as untrusted data. A request model is a checklist for that data. It names fields, describes types and can constrain values. Parsing turns a representation into a Python value. Validation decides whether that value is allowed. A model can check a positive quantity, while checking current warehouse stock requires separate information. Keep those decisions separate so you can explain exactly why an order failed.\n\nWorked example\nThe example models strict validation in plain Python. Try the number 2, the string \"2\" and zero. Only the first produces an accepted order. The string would require a conversion policy and zero violates the business range. Running the same checks before a database write avoids leaving a half-created order behind. A framework model can perform these checks at the route boundary.\n\nCommon mistakes\nA truthiness check accepts negative numbers. In Python True is an instance of int, so use an exact type check for strictly numeric JSON integers.",
   "project": "",
-  "practice": "Try an empty title in the interactive docs. Read the validation error location.",
-  "starter_code": "print(isinstance(42,int))",
+  "practice": "Given a dictionary return True only if age is an exact integer from 18 through 100 inclusive. Missing values and booleans fail.",
+  "starter_code": "def order(data):\n    q = data.get(\"quantity\")\n    if type(q) is not int or q < 1:\n        return \"invalid quantity\"\n    return f\"accepted {q}\"\n\nfor value in [2, \"2\", 0]:\n    print(order({\"quantity\": value}))",
   "easy_explanation": "Think of a entry form. validate with pydantic, then accept or reject.",
   "diagram_mermaid": "flowchart TD\nN0[\"Entry form\"] --> N1[\"Validate with Pydantic\"] --> N2[\"Accept or reject\"]",
   "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
-  "quiz_question": "What checks request data against a model?",
+  "quiz_question": "A shopper requests five items. Where do you check available stock?",
   "quiz_options": [
-   "Pydantic",
-   "Git",
-   "Docker"
+   "In the order logic with current inventory",
+   "In the CSS",
+   "Only in the browser"
   ],
-  "correct_answer": "Pydantic",
-  "hinglish": "Request model galat format ko business logic se pehle rokta hai.",
-  "slug": "request-models-and-validation"
+  "correct_answer": "In the order logic with current inventory",
+  "hinglish": "Request ko save karne se pehle type aur range dono check karo. Quantity positive ho sakti hai, phir bhi stock alag se check karna padega.",
+  "slug": "request-models-and-validation",
+  "originalBody": "A Pydantic model defines the expected body shape. Validation creates typed Python values before the route runs. Length or range constraints reject implausible inputs.",
+  "assessment": {
+   "related": "response-models-and-errors",
+   "goal": "Separate input parsing from business rules. Reject invalid values before saving an order.",
+   "quiz": [
+    {
+     "prompt": "A shopper requests five items. Where do you check available stock?",
+     "options": [
+      "In the order logic with current inventory",
+      "In the CSS",
+      "Only in the browser"
+     ],
+     "key": 0,
+     "why": "Available stock changes independently of input shape."
+    },
+    {
+     "prompt": "What is type(True) is int?",
+     "options": [
+      "True",
+      "1",
+      "False"
+     ],
+     "key": 2,
+     "why": "The exact type is bool."
+    },
+    {
+     "prompt": "What does parsing do?",
+     "options": [
+      "Reserves inventory",
+      "Converts a representation to a value",
+      "Commits a transaction"
+     ],
+     "key": 1,
+     "why": "Parsing precedes decisions about acceptable values."
+    },
+    {
+     "prompt": "What should happen to a missing required field?",
+     "options": [
+      "Silently guess",
+      "Return a field error",
+      "Write the partial record"
+     ],
+     "key": 1,
+     "why": "A required field must be provided."
+    },
+    {
+     "prompt": "Which check enforces a positive quantity?",
+     "options": [
+      "q != 0",
+      "q < 1",
+      "q > 0"
+     ],
+     "key": 2,
+     "why": "Nonzero values can still be negative."
+    }
+   ],
+   "sample": [
+    {
+     "age": 19
+    },
+    true
+   ],
+   "hints": [
+    "Use get for the optional key.",
+    "Check type before comparing.",
+    "Use a chained inclusive comparison."
+   ]
+  }
  },
  {
   "id": "739a389d-8799-459b-89af-14c341dcf084",
@@ -1072,22 +1574,92 @@
   "position": 3,
   "level": "Advanced",
   "title": "Configuration and secrets",
-  "body": "Configuration changes between environments. Read private settings at runtime and keep real credentials out of source control. Fail at startup when a required setting is missing.",
+  "body": "The same code may connect to a development database on your laptop and another database in production. Supply the address through configuration. A secret such as a database password needs stricter handling than a public setting such as a page size. Inject secrets into the backend at runtime and avoid including them in public JavaScript or logs.\n\nWorked example\nThe example uses dummy values in a dictionary so it runs without private credentials. Reading the port requires conversion because environment values are strings. The token check strips whitespace and reports only whether a value exists. Replace the blank token with a dummy string. The status changes without disclosing the string. For a required production credential, stop initialization when the value is absent.\n\nCommon mistakes\nA value embedded in a frontend build is public even if it came from an environment variable. Printing all settings to debug a failure can expose sensitive entries.",
   "project": "",
-  "practice": "Write an example environment file with placeholder names only. Ignore your local .env in Git.",
-  "starter_code": "import os; print(os.getenv('APP_MODE','dev'))",
+  "practice": "Given a dictionary of environment strings return the sorted names of missing or whitespace-only required settings DB_URL and API_TOKEN. Never return their values.",
+  "starter_code": "config = {\"PORT\": \"9000\", \"TOKEN\": \"  \"}\nport = int(config.get(\"PORT\", \"8000\"))\nready = bool(config.get(\"TOKEN\", \"\").strip())\nprint(port, \"configured\" if ready else \"missing token\")",
   "easy_explanation": "Think of a locked cabinet. read configuration, then start app.",
   "diagram_mermaid": "flowchart TD\nN0[\"Locked cabinet\"] --> N1[\"Read configuration\"] --> N2[\"Start app\"]",
   "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
-  "quiz_question": "Where should production secrets live?",
+  "quiz_question": "A frontend build includes a private database password. What is the appropriate response?",
   "quiz_options": [
-   "Public repository",
-   "Secret manager",
-   "Client JavaScript"
+   "Hide it with CSS",
+   "Rename the variable",
+   "Rotate it and move its use to the backend"
   ],
-  "correct_answer": "Secret manager",
-  "hinglish": "Secrets source code mein mat likho. Runtime pe server se lo.",
-  "slug": "configuration-and-secrets"
+  "correct_answer": "Rotate it and move its use to the backend",
+  "hinglish": "Settings ko code se alag rakho. Secret backend mein inject karo, browser ya logs mein mat dikhao. Missing value par startup rok do.",
+  "slug": "configuration-and-secrets",
+  "originalBody": "Configuration changes between environments. Read private settings at runtime and keep real credentials out of source control. Fail at startup when a required setting is missing.",
+  "assessment": {
+   "related": "hosting-an-api",
+   "goal": "Separate deploy-time settings from application logic. Reject missing secrets without printing sensitive values.",
+   "quiz": [
+    {
+     "prompt": "A frontend build includes a private database password. What is the appropriate response?",
+     "options": [
+      "Hide it with CSS",
+      "Rename the variable",
+      "Rotate it and move its use to the backend"
+     ],
+     "key": 2,
+     "why": "A published credential must be treated as exposed."
+    },
+    {
+     "prompt": "What is bool(\"  \".strip())?",
+     "options": [
+      "True",
+      "False",
+      "None"
+     ],
+     "key": 1,
+     "why": "Stripping leaves an empty string."
+    },
+    {
+     "prompt": "How are environment values typically read in Python?",
+     "options": [
+      "As strings",
+      "As database rows",
+      "As encrypted integers"
+     ],
+     "key": 0,
+     "why": "Explicit parsing converts strings to other types."
+    },
+    {
+     "prompt": "What can safely identify a missing setting in a diagnostic?",
+     "options": [
+      "Its name",
+      "Its full secret value",
+      "All environment contents"
+     ],
+     "key": 0,
+     "why": "A name identifies the problem without exposing the value."
+    },
+    {
+     "prompt": "Where does a required secret belong?",
+     "options": [
+      "Public HTML",
+      "The backend runtime",
+      "An open repository"
+     ],
+     "key": 1,
+     "why": "The backend can restrict access to the value."
+    }
+   ],
+   "sample": [
+    {
+     "DB_URL": "demo"
+    },
+    [
+     "API_TOKEN"
+    ]
+   ],
+   "hints": [
+    "Use a fixed list of required names.",
+    "Use an empty default and strip whitespace.",
+    "Sort the missing names alphabetically."
+   ]
+  }
  },
  {
   "id": "7ba3e147-3baf-4484-b664-c02509f90977",
@@ -1120,22 +1692,92 @@
   "position": 3,
   "level": "Advanced",
   "title": "Asyncio event loop",
-  "body": "The event loop is a waiter serving another table while food cooks. Await lets other tasks run during a wait. Compare the order of messages below.",
+  "body": "An event loop schedules work that can pause. A coroutine runs until it finishes or gives control back, often while waiting for I/O. The loop can then resume another ready task. Think of a cook starting rice and chopping vegetables while it simmers. The waiting overlaps even though one person handles both tasks.\n\nWorked example\nThis example uses asyncio.sleep(0) to yield deliberately. The first task prints its start and pauses. The second gets a turn before the first finishes. Gather waits for both and returns values in input order. In a browser with an active loop schedule main as a task. In a regular Python script the fallback starts a loop. A long CPU calculation without a yield can still delay every other task.\n\nCommon mistakes\nCalling an async function creates a coroutine. It needs awaiting or scheduling. A blocking sleep inside a coroutine prevents other tasks from getting their turn.",
   "project": "",
-  "practice": "",
-  "starter_code": "import asyncio\nasync def job(n):\n    print('start', n)\n    await asyncio.sleep(0.1)\n    print('end', n)\n\nawait asyncio.gather(job(1), job(2))",
+  "practice": "Given nonnegative wait durations in seconds return the time saved by starting all waits together instead of sequentially, assuming zero overhead. An empty list saves zero.",
+  "starter_code": "import asyncio\nasync def job(label):\n    print(\"start\", label)\n    await asyncio.sleep(0)\n    return label\n\nasync def main():\n    print(await asyncio.gather(job(\"A\"), job(\"B\")))\n\ntry:\n    loop = asyncio.get_running_loop()\nexcept RuntimeError:\n    asyncio.run(main())\nelse:\n    task = loop.create_task(main())",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Start tasks\"] --> N1[\"Await IO\"] --> N2[\"Resume tasks\"]",
   "doc_url": "https://docs.python.org/3/library/asyncio-task.html",
-  "quiz_question": "What coordinates ready coroutines?",
+  "quiz_question": "A request handler calls blocking sleep. What happens to other tasks on that loop?",
   "quiz_options": [
-   "Disk index",
-   "Event loop",
-   "Cookie"
+   "They all finish sooner",
+   "They wait for the blocking call",
+   "They become threads"
   ],
-  "correct_answer": "Event loop",
-  "hinglish": "Event loop waiting task ko rok kar ready task chalata hai.",
-  "slug": "asyncio-event-loop"
+  "correct_answer": "They wait for the blocking call",
+  "hinglish": "Jab ek coroutine wait karti hai tab event loop doosri ready task ko time deta hai. Blocking kaam loop mein rakhoge toh sabko wait karna padega.",
+  "slug": "asyncio-event-loop",
+  "originalBody": "The event loop is a waiter serving another table while food cooks. Await lets other tasks run during a wait. Compare the order of messages below.",
+  "assessment": {
+   "related": "async-python",
+   "goal": "Trace when a coroutine yields. Compare concurrent waiting with sequential waiting.",
+   "quiz": [
+    {
+     "prompt": "A request handler calls blocking sleep. What happens to other tasks on that loop?",
+     "options": [
+      "They all finish sooner",
+      "They wait for the blocking call",
+      "They become threads"
+     ],
+     "key": 1,
+     "why": "The loop cannot schedule another task until control returns."
+    },
+    {
+     "prompt": "What is max([2,5]) for two overlapping waits?",
+     "options": [
+      "5",
+      "7",
+      "2"
+     ],
+     "key": 0,
+     "why": "The longer wait determines total time."
+    },
+    {
+     "prompt": "What does calling an async function produce?",
+     "options": [
+      "A new process",
+      "Its completed value immediately",
+      "A coroutine object"
+     ],
+     "key": 2,
+     "why": "The coroutine must run before returning a result."
+    },
+    {
+     "prompt": "How does gather order its result list?",
+     "options": [
+      "Fastest first",
+      "Alphabetically",
+      "Input order"
+     ],
+     "key": 2,
+     "why": "Result positions correspond to the supplied awaitables."
+    },
+    {
+     "prompt": "What work benefits most from cooperative scheduling?",
+     "options": [
+      "Independent I/O waits",
+      "An uninterrupted CPU loop",
+      "A single integer addition"
+     ],
+     "key": 0,
+     "why": "Waiting gives other ready work a turn."
+    }
+   ],
+   "sample": [
+    [
+     2,
+     5,
+     3
+    ],
+    5
+   ],
+   "hints": [
+    "Sequential time is a sum.",
+    "Concurrent time is the longest wait.",
+    "Use max with default zero."
+   ]
+  }
  },
  {
   "id": "7c7d9f83-8ed4-514b-95f6-ba989a5032a0",
@@ -1163,22 +1805,96 @@
   "position": 3,
   "level": "Advanced",
   "title": "Fixtures and dependency overrides",
-  "body": "A fixture supplies reusable test setup and cleanup. FastAPI dependency overrides let you supply a controlled dependency for a test and restore normal behavior afterwards.",
+  "body": "A fixture prepares a known starting state for a test. A dependency is a collaborator such as a clock or payment client. If the code reads the actual clock, a test near midnight might fail tomorrow. Supplying a fixed clock makes the result repeatable. In a framework, an override map can redirect a dependency to a test implementation.\n\nWorked example\nThe dictionary below stands in for that map. Save the old function before installing a predictable result. Calling the replacement returns 10. The finally block restores the original even if an assertion fails, so the next call returns 42. This is the same cleanup pattern a fixture can use after yielding a resource. A fresh fixture per test prevents changes leaking across tests.\n\nCommon mistakes\nReplacing the wrong function leaves the real dependency active. Forgetting cleanup creates tests that pass alone but fail when run together.",
   "project": "",
-  "practice": "Prepare two sample accounts and verify that one cannot edit the other’s resources.",
-  "starter_code": "def fake_user(): return {'id':1}\nprint(fake_user())",
+  "practice": "Given [defaults, overrides, key], return the override if the key exists, even if its value is false or null. Otherwise use the default or None.",
+  "starter_code": "providers = {\"clock\": lambda: 42}\nold = providers[\"clock\"]\ntry:\n    providers[\"clock\"] = lambda: 10\n    print(providers[\"clock\"]())\nfinally:\n    providers[\"clock\"] = old\nprint(providers[\"clock\"]())",
   "easy_explanation": "Think of a test kitchen. set up fixture, then clean up.",
   "diagram_mermaid": "flowchart TD\nN0[\"Test kitchen\"] --> N1[\"Set up fixture\"] --> N2[\"Clean up\"]",
   "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
-  "quiz_question": "What provides reusable test setup?",
+  "quiz_question": "A test fails only after another test runs. What should you inspect?",
   "quiz_options": [
-   "Fixture",
-   "Router",
-   "Migration"
+   "Screen size",
+   "URL spelling alone",
+   "Leaked overrides"
   ],
-  "correct_answer": "Fixture",
-  "hinglish": "Fixture test ka setup deta hai. Override se asli dependency ki jagah test version lagao.",
-  "slug": "fixtures-and-dependency-overrides"
+  "correct_answer": "Leaked overrides",
+  "hinglish": "Fixture har test ko known starting point deta hai. Fake dependency lagao aur finally mein original wapas rakho taaki agla test clean rahe.",
+  "slug": "fixtures-and-dependency-overrides",
+  "originalBody": "A fixture supplies reusable test setup and cleanup. FastAPI dependency overrides let you supply a controlled dependency for a test and restore normal behavior afterwards.",
+  "assessment": {
+   "related": "api-integration-tests",
+   "goal": "Build repeatable test data. Replace a dependency temporarily and restore it after failure.",
+   "quiz": [
+    {
+     "prompt": "A test fails only after another test runs. What should you inspect?",
+     "options": [
+      "Screen size",
+      "URL spelling alone",
+      "Leaked overrides"
+     ],
+     "key": 2,
+     "why": "Shared state can survive a test."
+    },
+    {
+     "prompt": "What does {\"x\":0}.get(\"x\",9) return?",
+     "options": [
+      "9",
+      "0",
+      "None"
+     ],
+     "key": 1,
+     "why": "A present zero is a valid result."
+    },
+    {
+     "prompt": "What is the purpose of a fixture?",
+     "options": [
+      "Prepare known state",
+      "Deploy a server",
+      "Hide failures"
+     ],
+     "key": 0,
+     "why": "Predictable setup makes comparisons meaningful."
+    },
+    {
+     "prompt": "Which block restores state when an assertion raises?",
+     "options": [
+      "finally",
+      "Only the next line after assert",
+      "An import"
+     ],
+     "key": 0,
+     "why": "Finally runs during exception unwinding."
+    },
+    {
+     "prompt": "How can a time-based test stay repeatable?",
+     "options": [
+      "Sleep longer",
+      "Inject a fixed clock",
+      "Depend on midnight"
+     ],
+     "key": 1,
+     "why": "A fixed input gives a stable result."
+    }
+   ],
+   "sample": [
+    [
+     {
+      "clock": 42
+     },
+     {
+      "clock": 10
+     },
+     "clock"
+    ],
+    10
+   ],
+   "hints": [
+    "Unpack both dictionaries.",
+    "Check membership instead of truthiness.",
+    "Use get with a fallback."
+   ]
+  }
  },
  {
   "id": "8323afe2-35c7-569c-9994-c6b6fff3abc1",
@@ -1259,22 +1975,92 @@
   "position": 6,
   "level": "Advanced",
   "title": "Hosting an API",
-  "body": "The host needs dependencies, a start command and a port. Listen on the address the host expects. Set runtime configuration in the host settings.",
+  "body": "Hosting means running your API where clients can reach it. A platform starts your process, supplies configuration and routes public traffic to a listening port. A port is a numbered door into a machine. A process listening only on its own loopback address may be unreachable from a separate proxy. In a container the process typically binds to the interface and port required by its host.\n\nWorked example\nThis simulation uses a dictionary in place of platform settings. Convert the supplied port string once. While storage is unavailable the readiness check returns 503, so a router can keep requests away. Switch the flag and observe 200. A separate liveness check can still say the process is running. Keeping the checks distinct avoids restarting healthy code during a temporary database outage.\n\nCommon mistakes\nHard-coding a development port ignores the host configuration. Reporting ready before initialization finishes can send real traffic to an unusable process.",
   "project": "",
-  "practice": "Follow the deployment guide. Verify /health over HTTPS and test one real API request.",
-  "starter_code": "print({'port':8000,'health':'ok'})",
+  "practice": "Given [listening, initialized, storage_ready] booleans return 200 when all three are true and 503 otherwise.",
+  "starter_code": "settings = {\"PORT\": \"8080\"}\nport = int(settings[\"PORT\"])\nfor storage_ready in [False, True]:\n    status = 200 if storage_ready else 503\n    print(port, status)",
   "easy_explanation": "Think of a storefront. start service, then accept traffic.",
   "diagram_mermaid": "flowchart TD\nN0[\"Storefront\"] --> N1[\"Start service\"] --> N2[\"Accept traffic\"]",
   "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
-  "quiz_question": "What helps a host detect a failing service?",
+  "quiz_question": "A deployment starts but its proxy cannot connect. What do you check first?",
   "quiz_options": [
-   "README title",
-   "Health endpoint",
-   "Code comments"
+   "Font choice",
+   "Quiz score",
+   "Bind address and port"
   ],
-  "correct_answer": "Health endpoint",
-  "hinglish": "Hosting mein API process ko reachable rakho aur health check lagao.",
-  "slug": "hosting-an-api"
+  "correct_answer": "Bind address and port",
+  "hinglish": "Hosting mein platform ka port use karo. Process chal raha hai aur traffic lene ke liye ready hai, ye do alag checks hain.",
+  "slug": "hosting-an-api",
+  "originalBody": "The host needs dependencies, a start command and a port. Listen on the address the host expects. Set runtime configuration in the host settings.",
+  "assessment": {
+   "related": "nginx-reverse-proxy",
+   "goal": "Trace traffic to a listening application. Distinguish a running process from one ready to receive requests.",
+   "quiz": [
+    {
+     "prompt": "A deployment starts but its proxy cannot connect. What do you check first?",
+     "options": [
+      "Font choice",
+      "Quiz score",
+      "Bind address and port"
+     ],
+     "key": 2,
+     "why": "The router must reach the listening socket."
+    },
+    {
+     "prompt": "What does int(\"8080\") + 1 produce?",
+     "options": [
+      "80801",
+      "8081",
+      "An error"
+     ],
+     "key": 1,
+     "why": "Conversion enables numeric addition."
+    },
+    {
+     "prompt": "What does readiness describe?",
+     "options": [
+      "Ability to serve traffic",
+      "Number of commits",
+      "Disk size"
+     ],
+     "key": 0,
+     "why": "The router needs to know when to send requests."
+    },
+    {
+     "prompt": "Which status suggests temporary unavailability?",
+     "options": [
+      "503",
+      "200",
+      "201"
+     ],
+     "key": 0,
+     "why": "503 signals unavailable service."
+    },
+    {
+     "prompt": "Why separate liveness from readiness?",
+     "options": [
+      "Make ports optional",
+      "Avoid restarts for temporary dependency outages",
+      "Disable checks"
+     ],
+     "key": 1,
+     "why": "A process can be alive while it waits for storage."
+    }
+   ],
+   "sample": [
+    [
+     true,
+     false,
+     true
+    ],
+    503
+   ],
+   "hints": [
+    "The input contains three flags.",
+    "All must pass.",
+    "Use all and a conditional expression."
+   ]
+  }
  },
  {
   "id": "8ae59014-40e7-5783-9b74-099684ad6538",
@@ -1332,22 +2118,99 @@
   "position": 9,
   "level": "Advanced",
   "title": "Monolith vs microservices",
-  "body": "A monolith ships together like one shop. Microservices deploy independently like specialist stores. Network calls add latency and failure cases. Model a local service boundary first.",
+  "body": "A monolith packages several features in one deployable application. It can still have clean internal modules. Microservices put some features behind separately deployed interfaces. This lets one team release independently, but a function call may become a network request that can time out after a remote change has already happened.\n\nWorked example\nImagine checkout calls inventory and payments. The dictionary below assigns each capability to a deployment. Inventory shares the shop process, while payments runs elsewhere. Count the calls that cross a boundary. Move inventory into its own deployment and run again. The count rises from one to two. Each remote call needs a timeout and a plan for an uncertain result. A payment retry should reuse an idempotency key so the customer is charged once.\n\nCommon mistakes\nSplitting every module into a service adds operational work. Start by identifying a concrete need such as independent release schedules, then compare that benefit with the failure modes introduced.",
   "project": "",
-  "practice": "",
-  "starter_code": "def in_stock(item): return item == 'book'\ndef order(item): return 'OK' if in_stock(item) else 'Wait'\nprint(order('book'))",
+  "practice": "Given [deployment_map, calls] where each call is [source, target] and every name is mapped, return the number of calls crossing deployment boundaries. Count repeats.",
+  "starter_code": "deployment = {\"checkout\": \"shop\", \"inventory\": \"shop\", \"pay\": \"billing\"}\ncalls = [\"inventory\", \"pay\"]\nremote = [name for name in calls\n          if deployment[name] != deployment[\"checkout\"]]\nprint(remote)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Order service\"] --> N1[\"Inventory check\"] --> N2[\"Order result\"]",
   "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
-  "quiz_question": "What can microservices do independently?",
+  "quiz_question": "A payment times out after the provider may have charged the card. What helps?",
   "quiz_options": [
-   "Avoid all latency",
-   "Deploy",
-   "Eliminate failures"
+   "Retry with the same idempotency key",
+   "Create a new charge each time",
+   "Ignore all responses"
   ],
-  "correct_answer": "Deploy",
-  "hinglish": "Monolith ek saath deploy hota hai. Services ko alag deploy kar sakte ho.",
-  "slug": "monolith-vs-microservices"
+  "correct_answer": "Retry with the same idempotency key",
+  "hinglish": "Monolith mein modules ek saath deploy hote hain. Alag services independent release de sakti hain, lekin network failure aur retry ka plan bhi chahiye.",
+  "slug": "monolith-vs-microservices",
+  "originalBody": "A monolith ships together like one shop. Microservices deploy independently like specialist stores. Network calls add latency and failure cases. Model a local service boundary first.",
+  "assessment": {
+   "related": "system-design-walkthrough",
+   "goal": "Identify a deployment boundary. Compare local calls with network calls and plan for partial failure.",
+   "quiz": [
+    {
+     "prompt": "A payment times out after the provider may have charged the card. What helps?",
+     "options": [
+      "Retry with the same idempotency key",
+      "Create a new charge each time",
+      "Ignore all responses"
+     ],
+     "key": 0,
+     "why": "A stable key lets the provider recognize duplicate requests."
+    },
+    {
+     "prompt": "What is sum([1!=2,2!=2])?",
+     "options": [
+      "2",
+      "0",
+      "1"
+     ],
+     "key": 2,
+     "why": "Only the first comparison is true."
+    },
+    {
+     "prompt": "Can a monolith have separate modules?",
+     "options": [
+      "No",
+      "Yes",
+      "Only on two hosts"
+     ],
+     "key": 1,
+     "why": "Code organization is separate from deployment."
+    },
+    {
+     "prompt": "What is a reason to split a service?",
+     "options": [
+      "Every function needs a server",
+      "Independent deployment needs",
+      "To remove all failures"
+     ],
+     "key": 1,
+     "why": "A release boundary can help independent teams."
+    },
+    {
+     "prompt": "What new failure can a remote call encounter?",
+     "options": [
+      "A missing Python indentation only",
+      "An impossible retry",
+      "Network timeout"
+     ],
+     "key": 2,
+     "why": "The caller may lose contact before receiving a result."
+    }
+   ],
+   "sample": [
+    [
+     {
+      "a": "x",
+      "b": "y"
+     },
+     [
+      [
+       "a",
+       "b"
+      ]
+     ]
+    ],
+    1
+   ],
+   "hints": [
+    "Unpack the map and pairs.",
+    "Look up both deployment names.",
+    "Sum the unequal comparisons."
+   ]
+  }
  },
  {
   "id": "90ba688f-5a79-492a-9318-7148fff39d39",
@@ -1356,22 +2219,93 @@
   "position": 9,
   "level": "Advanced",
   "title": "Docker Compose",
-  "body": "Compose is a cast list for an application. It defines services, networks and volumes. Services reach one another by service name. Model the connection below.",
+  "body": "Compose describes related services in a single project. A service is a recipe for running a container from an image or build. By default the services share a network and can find each other by service name. A published port connects a host port to a port inside a container. These are two different views of the same application.\n\nWorked example\nSuppose the API publishes 8080:8000. The Python model prints the address used from the host and then the address used by a worker on the Compose network. A browser on the host connects to localhost port 8080. The worker connects to api port 8000. Changing the published number changes the browser address, while the worker can keep its existing configuration.\n\nCommon mistakes\nInside a worker, localhost points to that worker. Startup order also does not prove the database is ready. Use readiness checks and handle transient connection failures.",
   "project": "",
-  "practice": "",
-  "starter_code": "services = {'api': 'db', 'db': 'postgres'}\nprint(services['api'])",
+  "practice": "Given [service, host_port, container_port, from_host], return the correct host:port string. Use localhost from the host and the service name from a peer.",
+  "starter_code": "service = \"api\"\nhost_port, internal_port = map(int, \"8080:8000\".split(\":\"))\nprint(f\"localhost:{host_port}\")\nprint(f\"{service}:{internal_port}\")",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Compose\"] --> N1[\"API container\"] --> N2[\"Database container\"]",
   "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
-  "quiz_question": "What defines a multi-container application?",
+  "quiz_question": "A worker connects to its own localhost instead of db. What should change?",
   "quiz_options": [
-   "JWT",
-   "SQL index",
-   "Compose file"
+   "Use the worker name",
+   "Use db and the internal port",
+   "Restart the browser"
   ],
-  "correct_answer": "Compose file",
-  "hinglish": "Compose ek file mein API aur database jaise services define karta hai.",
-  "slug": "docker-compose"
+  "correct_answer": "Use db and the internal port",
+  "hinglish": "Host se published port use karo. Do containers ke beech service ka naam aur internal port use hota hai. Localhost current container ko dikhata hai.",
+  "slug": "docker-compose",
+  "originalBody": "Compose is a cast list for an application. It defines services, networks and volumes. Services reach one another by service name. Model the connection below.",
+  "assessment": {
+   "related": "containers-and-images",
+   "goal": "Read a port mapping. Choose the correct network address for a service in Compose.",
+   "quiz": [
+    {
+     "prompt": "A worker connects to its own localhost instead of db. What should change?",
+     "options": [
+      "Use the worker name",
+      "Use db and the internal port",
+      "Restart the browser"
+     ],
+     "key": 1,
+     "why": "Service DNS directs traffic to the database."
+    },
+    {
+     "prompt": "What is \"8080:8000\".split(\":\")[1]?",
+     "options": [
+      "The string 8000",
+      "The integer 8080",
+      "The string 8080"
+     ],
+     "key": 0,
+     "why": "Split returns strings and index one selects the second."
+    },
+    {
+     "prompt": "What does a published port provide?",
+     "options": [
+      "An image tag",
+      "A database password",
+      "A host entry point"
+     ],
+     "key": 2,
+     "why": "It maps a host port into a container."
+    },
+    {
+     "prompt": "Does starting a database guarantee it accepts queries immediately?",
+     "options": [
+      "Yes",
+      "Only with a volume",
+      "No"
+     ],
+     "key": 2,
+     "why": "Initialization can take time."
+    },
+    {
+     "prompt": "What identifies a peer on the default project network?",
+     "options": [
+      "Service name",
+      "Host browser tab",
+      "Repository star count"
+     ],
+     "key": 0,
+     "why": "Compose provides service-name discovery."
+    }
+   ],
+   "sample": [
+    [
+     "api",
+     8080,
+     8000,
+     true
+    ],
+    "localhost:8080"
+   ],
+   "hints": [
+    "Check the last flag.",
+    "Pair localhost with the published port.",
+    "Convert the port to text with an f-string."
+   ]
+  }
  },
  {
   "id": "986a81f4-f45b-5e7f-ba76-2889a2e9bab6",
@@ -1833,22 +2767,91 @@
   "position": 2,
   "level": "Intermediate",
   "title": "Path and query parameters",
-  "body": "A parameter named in the path selects a resource. Other simple parameters can supply query options. A type declaration lets FastAPI parse and validate input.",
+  "body": "The path identifies the route. In /shops/3/items the number fills a variable segment for a particular shop. The query begins after the question mark and can refine the collection. Repeating tag twice can mean the client wants multiple filters. The API contract decides how to interpret those filters.\n\nWorked example\nIn this example urlsplit separates the path and query. Strip the surrounding slashes before splitting to get shops, 3 and items. The middle segment is still text. parse_qs decodes the query and groups repeated values into lists. The output keeps both tags. Remove the query and the default empty list makes the code work without a special branch.\n\nCommon mistakes\nSplitting an entire URL on slashes mixes path and query data. Converting the tag list to a single value silently loses filters.",
   "project": "",
-  "practice": "Call /books/4?short=true and /books/abc. Compare the responses.",
-  "starter_code": "print('/books/7?lang=en'.split('?'))",
+  "practice": "Given a URL string return all tag values in order, URL-decoded. Ignore blank values and return an empty list if absent.",
+  "starter_code": "from urllib.parse import urlsplit, parse_qs\nurl = urlsplit(\"/shops/3/items?tag=tea&tag=iced\")\nshop = url.path.strip(\"/\").split(\"/\")[1]\nprint(shop, parse_qs(url.query).get(\"tag\", []))",
   "easy_explanation": "Think of a street address. find resource, then apply query options.",
   "diagram_mermaid": "flowchart TD\nN0[\"Street address\"] --> N1[\"Find resource\"] --> N2[\"Apply query options\"]",
   "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
-  "quiz_question": "Which is a query parameter in /books/7?lang=en?",
+  "quiz_question": "A client needs an optional page number. Where is it usually placed?",
   "quiz_options": [
-   "books",
-   "7",
-   "lang"
+   "Query string",
+   "Hostname",
+   "HTTP method"
   ],
-  "correct_answer": "lang",
-  "hinglish": "Path mein resource ka ID aur query mein optional filter de sakte ho.",
-  "slug": "path-and-query-parameters"
+  "correct_answer": "Query string",
+  "hinglish": "Path se resource pehchano aur query se filters lagao. Ek key baar baar aa sakti hai, isliye saari values sambhal kar rakho.",
+  "slug": "path-and-query-parameters",
+  "originalBody": "A parameter named in the path selects a resource. Other simple parameters can supply query options. A type declaration lets FastAPI parse and validate input.",
+  "assessment": {
+   "related": "flask-routing",
+   "goal": "Separate a resource identifier from optional filters. Preserve repeated query keys when parsing a URL.",
+   "quiz": [
+    {
+     "prompt": "A client needs an optional page number. Where is it usually placed?",
+     "options": [
+      "Query string",
+      "Hostname",
+      "HTTP method"
+     ],
+     "key": 0,
+     "why": "Page selection refines a collection."
+    },
+    {
+     "prompt": "What does \"a/b\".split(\"/\")[1] return?",
+     "options": [
+      "a",
+      "a/b",
+      "b"
+     ],
+     "key": 2,
+     "why": "Index one selects the second segment."
+    },
+    {
+     "prompt": "Which symbol starts the query?",
+     "options": [
+      "#",
+      "?",
+      "@"
+     ],
+     "key": 1,
+     "why": "The question mark separates the query from the path."
+    },
+    {
+     "prompt": "How does parse_qs represent repeated values?",
+     "options": [
+      "Only the last value",
+      "A list",
+      "A set"
+     ],
+     "key": 1,
+     "why": "Lists retain the order and duplicates."
+    },
+    {
+     "prompt": "What should happen before treating a path ID as an integer?",
+     "options": [
+      "Append a slash",
+      "Base64 encode it",
+      "Parse and validate it"
+     ],
+     "key": 2,
+     "why": "URL segments begin as text."
+    }
+   ],
+   "sample": [
+    "/x?tag=a&tag=b",
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "hints": [
+    "Use urlsplit from urllib.parse.",
+    "Pass its query to parse_qs.",
+    "Use get with an empty list."
+   ]
+  }
  },
  {
   "id": "f3c75401-9ae6-5786-9c2c-519cbe61632e",

@@ -1,3 +1,20 @@
+# Batch 1 · 14 assessed lessons
+
+- **Fixed** — Expanded the first 14 remaining outlines in LESSON_AUDIT.md order, OpenAPI through Monolith vs microservices. Rebuilt static slugs, redirects, sitemap, roadmap and catalog. All 14 have objectives, concept, worked Python, pitfalls, Hinglish, related reading, a scenario and a code-reading question among five explained questions, and a unique exercise with three hints.
+- **Fixed** — Applied supabase/batch1.sql and privately seeded 14 rubrics. Server grading requires five valid answers and accepts 4/5 and 5/5. Exercises require the public example and all private cases. Anonymous practice runs the example only. The old phase grader cannot be invoked by students directly.
+- **Already OK** — Reading marks, existing passes, verification IDs, legacy labels and the one-award-per-lesson rule remain intact. The 60 lessons outside Batch 1 retain their existing grading.
+- **Fixed** — scripts/test_awards.sql now runs against the seeded schema inside a rollback. It passed before and after deployment. The original migration fixture remains in scripts/test_legacy_migration.sql. Browser checks passed all 74 routes including Batch 1 questions, explanations, related navigation and hints at 360px. check:links passed 240 documents. Auth, planner and service worker tests passed.
+- **Still open** — 40 outlines remain. Pyodide runs in the learner's browser, so runtime inputs are inspectable. Hidden expected outputs stay in Supabase. These are formative assessments, not proof of authorship. Direct CDN loading failed here. Chrome passed all 14 worked examples and reference solutions using the pinned local runtime. No AGENTS.md was present in the checkout.
+
+## Retest
+
+1. Open a Batch 1 lesson with JavaScript disabled. Check the example, hint disclosures and quiz explanations. Re-enable scripts and sign in.
+2. Submit three correct answers, then four. Check that only the second unlocks credit. Repeat for five and confirm no duplicate XP.
+3. In a different lesson add solve(n) beneath the example. Try the sample alone, then cover edge cases. Verify one pass after reload.
+4. Run scripts/test_batch_examples.py with Chrome, Playwright and the site on port 8791. Set PYODIDE_DIR to the local pyodide@0.27.7 package folder if CDN access is unavailable.
+
+---
+
 # Assessed certificates · 18 December 2026
 
 - **Fixed** — Mark as read and Mark unread only change reading status. Guest practice, planner checks, imported marks and legacy rows give zero certificate XP. Each assessed lesson earns 10 XP once.

@@ -1,5 +1,13 @@
 # Lesson audit
 
+## Batch 1 · OpenAPI and API contracts through Monolith vs microservices
+
+Rows 21–34 were the first 14 remaining outlines. Each now includes objectives, a concept, a worked example, common mistakes, a Hinglish recap, one related PyPath lesson, five explained questions and a unique three-hint exercise. The Baseline column records historical status. The 40 remaining outlines begin with Generators and yield.
+
+**Execution** — All 14 worked programs ran in CPython and Chrome with Pyodide 0.27.7. All 14 reference solutions also passed 76 cases (14 examples and 62 hidden checks) in Pyodide. Unexecuted Batch 1 programs — none. These are Python models of the concepts, without launching actual web servers, containers or databases. External CDN loading failed in this environment, so the browser run used the matching npm runtime via PYODIDE_DIR. Inline quiz expressions are reading prompts, outside the program count.
+
+## Audit order
+
 Baseline d59684f. Body words counted by whitespace, excluding code, quiz, practice and summary. A worked example requires a walkthrough or dedicated example field, not just runnable starter code. Stubs are bodies below 40 words. Ordered by original length with JSON order breaking ties. The first 20 have expanded lessons and retain their topic quizzes.
 
 |Lesson|Before words|Now words|Concept|Worked before|Worked now|Quiz|Exercise|Baseline|
@@ -24,20 +32,20 @@ Baseline d59684f. Body words counted by whitespace, excluding code, quiz, practi
 | GitHub Actions CI/CD | 23 | 60 | Yes | No | Yes | Yes | Yes | Stub |
 | Nginx reverse proxy | 24 | 56 | Yes | No | Yes | Yes | Yes | Stub |
 | Conditions and comparisons | 24 | 59 | Yes | No | Yes | Yes | Yes | Stub |
-| OpenAPI and API contracts | 24 | 24 | Yes | No | No | Yes | Yes | Stub |
-| Request models and validation | 24 | 24 | Yes | No | No | Yes | Yes | Stub |
-| Hosting an API | 24 | 24 | Yes | No | No | Yes | Yes | Stub |
-| SQL queries and updates | 25 | 25 | Yes | No | No | Yes | Yes | Stub |
-| REST vs GraphQL | 25 | 25 | Yes | No | No | Yes | No | Stub |
-| Fixtures and dependency overrides | 25 | 25 | Yes | No | No | Yes | Yes | Stub |
-| Docker Compose | 25 | 25 | Yes | No | No | Yes | No | Stub |
-| Path and query parameters | 25 | 25 | Yes | No | No | Yes | Yes | Stub |
-| Files and JSON | 26 | 26 | Yes | No | No | Yes | Yes | Stub |
-| WebSockets | 26 | 26 | Yes | No | No | Yes | No | Stub |
-| Django views and URLs | 26 | 26 | Yes | No | No | Yes | No | Stub |
-| Configuration and secrets | 26 | 26 | Yes | No | No | Yes | Yes | Stub |
-| Asyncio event loop | 26 | 26 | Yes | No | No | Yes | No | Stub |
-| Monolith vs microservices | 26 | 26 | Yes | No | No | Yes | No | Stub |
+| OpenAPI and API contracts | 24 | 166 | Yes | No | Yes | 5 | Unique | Stub |
+| Request models and validation | 24 | 159 | Yes | No | Yes | 5 | Unique | Stub |
+| Hosting an API | 24 | 153 | Yes | No | Yes | 5 | Unique | Stub |
+| SQL queries and updates | 25 | 162 | Yes | No | Yes | 5 | Unique | Stub |
+| REST vs GraphQL | 25 | 145 | Yes | No | Yes | 5 | Unique | Stub |
+| Fixtures and dependency overrides | 25 | 146 | Yes | No | Yes | 5 | Unique | Stub |
+| Docker Compose | 25 | 149 | Yes | No | Yes | 5 | Unique | Stub |
+| Path and query parameters | 25 | 132 | Yes | No | Yes | 5 | Unique | Stub |
+| Files and JSON | 26 | 142 | Yes | No | Yes | 5 | Unique | Stub |
+| WebSockets | 26 | 142 | Yes | No | Yes | 5 | Unique | Stub |
+| Django views and URLs | 26 | 146 | Yes | No | Yes | 5 | Unique | Stub |
+| Configuration and secrets | 26 | 152 | Yes | No | Yes | 5 | Unique | Stub |
+| Asyncio event loop | 26 | 151 | Yes | No | Yes | 5 | Unique | Stub |
+| Monolith vs microservices | 26 | 157 | Yes | No | Yes | 5 | Unique | Stub |
 | Generators and yield | 26 | 26 | Yes | No | No | Yes | No | Stub |
 | Lists, dictionaries and sets | 26 | 26 | Yes | No | No | Yes | Yes | Stub |
 | Backups and rollback | 26 | 26 | Yes | No | No | Yes | Yes | Stub |

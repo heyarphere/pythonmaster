@@ -1,0 +1,37 @@
+"""Optional online smoke test. Uses the same pinned Pyodide runtime as the worker."""
+import os
+import json
+import re
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+rows = [r for r in json.loads(Path("course.json").read_text("utf8")) if r.get("assessment")]
+assert len(rows) == 14
+base = re.search("const base='([^']+)'", Path('python-worker.js').read_text()).group(1)
+with sync_playwright() as w:
+    browser = w.chromium.launch(channel="chrome")
+    page = browser.new_page()
+    if folder:=os.getenv('PYODIDE_DIR'):
+        base='http://127.0.0.1:8791/runtime/'
+        def local_runtime(route):
+            asset=Path(folder)/route.request.url.split('/')[-1]
+            route.fulfill(path=asset,content_type={'.wasm':'application/wasm','.js':'application/javascript','.json':'application/json'}.get(asset.suffix,'application/octet-stream'))
+        page.context.route(base+'**',local_runtime)
+    page.goto("http://127.0.0.1:8791/icon.svg")
+    page.evaluate("""async base=>{
+      window.runner=new Worker(URL.createObjectURL(new Blob([
+        "importScripts("+JSON.stringify(base+'pyodide.js')+");"+
+        "const py=loadPyodide({indexURL:"+JSON.stringify(base)+"});"+
+        "onmessage=async e=>{try{const p=await py;await p.runPythonAsync(e.data);postMessage('ok')}catch(err){postMessage(String(err))}}"
+      ],{type:"text/javascript"})));
+    }""",base)
+    for lesson in rows:
+        result=page.evaluate("""code=>new Promise(resolve=>{
+          const timeout=setTimeout(()=>resolve('timeout'),60000);
+          runner.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};
+          runner.onerror=e=>resolve(e.message||'worker error');
+          runner.postMessage(code);
+        })""",lesson['starter_code'])
+        assert result=='ok',(lesson['title'],result)
+        print(lesson['title'],'passed')
+    browser.close()

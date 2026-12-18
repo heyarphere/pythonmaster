@@ -31,7 +31,7 @@ const sorted = (a,b) => a.position - b.position || a.id.localeCompare(b.id);
 
 
 // The snapshot contains public learning material only. Live edits win by ID.
-const baseline = await fetch('./course.json?v=course5').then(r=>r.json()).catch(()=>[]);
+const baseline = await fetch('./course.json?v=batch1').then(r=>r.json()).catch(()=>[]);
 const library=await fetch('./library.json?v=course5').then(r=>r.json()).catch(()=>[]);
 function resourceLink(item){
   const link=make('a',item.title+' →','inline');
@@ -45,7 +45,10 @@ function mergeLessons(rows) {
   for (const row of rows) {
     const original = map.get(row.id);
     const merged = {...original,...row};
-    if(original?.originalBody && row.body===original.originalBody){
+    if(original?.assessment){
+      // The versioned lesson, questions and task must match the server rubric.
+      for(const key of ['body','practice','starter_code','hinglish','quiz_question','quiz_options','correct_answer'])merged[key]=original[key];
+    }else if(original?.originalBody && row.body===original.originalBody){
       for(const key of ['body','practice','starter_code','hinglish'])merged[key]=original[key];
     }
     for(const key of ['starter_code','diagram_mermaid','easy_explanation','body'])
@@ -262,6 +265,9 @@ function openLesson(lesson) {
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
+  if(lesson.assessment){
+    $('#lesson-body').textContent='Learning objectives\n'+lesson.assessment.goal+'\n\n'+lesson.body;
+  }
   showDiagram(lesson);
   const reading=$('#reading');
   reading.replaceChildren(make('h3','Optional further learning'));
@@ -271,7 +277,7 @@ function openLesson(lesson) {
   if(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}/.test(lesson.youtube_url))
     reading.append(external('Watch video',lesson.youtube_url));
   reading.hidden=reading.children.length===1;
-  $('#lesson-code').hidden = !lesson.code_sample;
+  $('#lesson-code').hidden = Boolean(lesson.assessment)||!lesson.code_sample;
   $('#lesson-code').textContent = lesson.code_sample;
   $('#exercise').hidden = !lesson.practice;
   $('#lesson-exercise').textContent = lesson.practice;
@@ -299,12 +305,12 @@ $('#mark').onclick=async()=>{
   finally{marking=false;markLabel();}
 };
 
-async function grade(id,method,answers,localPass,epoch){
+async function grade(id,method,answers,localPass,epoch,prefix=''){
   if(epoch!==userEpoch)return;
-  const feedback=method==='quiz'?'#feedback':'#mark-status';
+  const feedback=method==='quiz'?'#feedback':'#score';
   const show=(text,success=false)=>{
     if(epoch!==userEpoch||activeLesson?.id!==id)return;
-    $(feedback).textContent=text;$(feedback).className=success?'correct':'status';
+    $(feedback).textContent=prefix+text;$(feedback).className=success?'correct':'status';
   };
   if(!sessionUser)return show(localPass?'Practice passed. Sign in and retry for credit.':'Try again.',localPass);
   show('Checking your answers…');
@@ -315,7 +321,7 @@ async function grade(id,method,answers,localPass,epoch){
     if(data!==true)return show('Try again. No credit awarded.');
     if(!completed.has(id)){completed.add(id);recordStudy();}
     renderCatalog();
-    show(method==='quiz'?'100% · Lesson passed.':'Exercise passed · Lesson complete.',true);
+    show(method==='quiz'?'Quiz passed · Lesson complete.':'Exercise passed · Lesson complete.',true);
   }catch{show('Could not confirm your result. Reconnect and retry.');}
 }
 
@@ -951,7 +957,103 @@ $('#studio-copy').onclick=async event=>{
 };
 if(new URLSearchParams(location.search).get('editor')==='1')openStudio();
 
+function setupBatch(lesson){
+  const {quiz,hints,sample}=lesson.assessment;
+  $('#challenge').hidden=false;
+  $('#challenge').open=false;
+  $('#task').textContent='Add def solve(n): below the example. '+lesson.practice+' Example input '+JSON.stringify(sample[0])+' → '+JSON.stringify(sample[1]);
+  let level=0;
+  const hint=$('#hint'),clue=$('#clue');
+  clue.hidden=true;
+  hint.textContent='Hint 1 of 3';
+  hint.onclick=()=>{
+    level=level%3+1;
+    clue.hidden=false;
+    clue.textContent=hints.slice(0,level).join(' · ');
+    hint.textContent=level===3?'Restart hints':'Hint '+(level+1)+' of 3';
+  };
+  const score=$('#score');
+  score.textContent='Sign in for hidden checks. Guests can run the example case.';
+  $('#grade').onclick=async()=>{
+    const epoch=userEpoch;
+    let inputs=[sample[0]];
+    if(sessionUser){
+      score.textContent='Loading cases…';
+      try{
+        const {data,error}=await db.rpc('pypath_inputs',{topic:lesson.id});
+        if(error||!Array.isArray(data)||data.length<4)throw Error();
+        inputs=data;
+      }catch{score.textContent='Cannot load checks. Reconnect and retry.';return;}
+    }
+    if(epoch!==userEpoch||activeLesson?.id!==lesson.id)return;
+    score.textContent='Running checks…';
+    // Data is encoded twice so quotes and escapes cannot change the Python program.
+    practice.execute(`
+import json
+_batch_inputs=json.loads(${JSON.stringify(JSON.stringify(inputs))})
+_batch_results=[solve(x) for x in _batch_inputs]
+json.dumps(_batch_results,allow_nan=False)
+`,result=>{
+      if(epoch!==userEpoch||activeLesson?.id!==lesson.id)return;
+      try{
+        const values=JSON.parse(result);
+        if(!sessionUser){
+          const normalize=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x;
+          score.textContent=JSON.stringify(normalize(values[0]))===JSON.stringify(normalize(sample[1]))?'Example passed. Sign in for hidden checks.':'Example failed. Check the hints.';
+          return;
+        }
+        grade(lesson.id,'exercise',values,false,epoch);
+      }catch{score.textContent='Return a JSON-compatible value from solve(n).';}
+    });
+  };
+  $('#quiz').hidden=false;
+  $('#question').textContent='Lesson quiz · Pass with 4 of 5';
+  $('#feedback').textContent='';
+  const box=$('#options');
+  box.replaceChildren();
+  const answers=Array(5).fill(null);
+  const notes=[];
+  const submit=make('button','Check answers','primary');
+  submit.type='button';
+  quiz.forEach((q,i)=>{
+    const group=make('fieldset',undefined,'batch-question');
+    group.append(make('legend',(i+1)+'. '+q.prompt));
+    q.options.forEach((option,j)=>{
+      const label=make('label'),radio=make('input');
+      radio.type='radio';radio.name='question-'+i;radio.value=j;
+      radio.onchange=()=>{
+        answers[i]=j;
+        notes.forEach(note=>note.textContent='');
+        $('#feedback').textContent='';
+      };
+      label.append(radio,document.createTextNode(option));group.append(label);
+    });
+    notes[i]=make('p');
+    group.append(notes[i]);box.append(group);
+  });
+  submit.onclick=()=>{
+    if(answers.includes(null)){$('#feedback').textContent='Answer all five questions first.';return;}
+    let hits=0;
+    quiz.forEach((q,i)=>{
+      const right=q.key===answers[i];
+      if(right)hits++;
+      notes[i].textContent=(right?'Correct. ':'Answer: '+q.options[q.key]+'. ')+q.why;
+    });
+    grade(lesson.id,'quiz',[...answers],hits>=4,userEpoch,hits*20+'% · ');
+  };
+  box.append(submit);
+}
+
 function setupPractice(lesson){
+  $('#score').textContent='';
+  $('#hint').textContent='Show hint';
+  $('#challenge summary').textContent=lesson.assessment?'Graded lesson exercise':'Graded phase exercise';
+  if(lesson.assessment){
+    practice.load(lesson.starter_code,drafts.get(localKey(lesson.id)));
+    $('#output').textContent='Output will appear here.';
+    setupBatch(lesson);
+    return;
+  }
   const challenge=challenges[catalog.find(x=>x.id===lesson.parent_id)?.position-1];
   $('#challenge').hidden=!challenge;
   $('#challenge').open=false;
@@ -1130,6 +1232,11 @@ function decorateLesson(item){
   const list=catalog.filter(x=>x.kind==='lesson'&&x.parent_id===item.parent_id).sort(sorted);
   const i=list.indexOf(item);
   $('#adjacent').replaceChildren();
+  if(item.assessment){
+    const related=catalog.find(x=>x.slug===item.assessment.related);
+    if(related)$('#adjacent').append(lessonLink(related,'Related · '+related.title));
+    return;
+  }
   if(i>0)$('#adjacent').append(lessonLink(list[i-1],'← '+list[i-1].title));
   if(list[i+1])$('#adjacent').append(lessonLink(list[i+1],list[i+1].title+' →'));
 }

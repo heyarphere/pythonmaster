@@ -4,10 +4,10 @@
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/routers-and-dependencies.html"><meta property="og:title" content="Routers and dependencies · PyPath">
 <meta name="twitter:title" content="Routers and dependencies · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A router groups related endpoints under a common prefix. A dependency supplies something a handler needs, such as the authenticated user. Supplying that value separately makes the handler easier to test and avoids repeating setup logic."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A router groups related endpoints under a common prefix. A dependency supplies something a handler needs, such as the authenticated user. Supplying that value separately makes the handler easier to test and avoids repeating setup logic."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/routers-and-dependencies.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course5">
-<script type="module" src="../reader.js?v=course5"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=batch1">
+<script type="module" src="../reader.js?v=batch1"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Python Backend Frameworks</a><h1>Routers and dependencies</h1>
-<p>A router groups related endpoints under a common prefix. A dependency supplies something a handler needs, such as the authenticated user. Supplying that value separately makes the handler easier to test and avoids repeating setup logic.
+<p class="batch-body">A router groups related endpoints under a common prefix. A dependency supplies something a handler needs, such as the authenticated user. Supplying that value separately makes the handler easier to test and avoids repeating setup logic.
 
 Worked example
 The example passes a user provider to a handler. Calling the provider returns Ada, so the handler greets Ada. FastAPI can supply the same dependency through Depends.</p><pre>def greet(provider): return &#x27;Hello &#x27;+provider()
