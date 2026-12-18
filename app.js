@@ -338,6 +338,7 @@ function markLabel() {
     completed.has(activeLesson?.id) ? '✓ Completed · Mark incomplete' : 'Mark lesson complete';
 }
 function openLesson(lesson) {
+  if (studio.open){studio.close();closeStudio();}
   if (!viewer.open || activeLesson?.id!==lesson.id || activeLesson?.version!==lesson.version) {
     if(activeLesson && activeLesson.id!==lesson.id)stashDraft();
     setupPractice(lesson);
@@ -948,7 +949,7 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
       try{await loadEngine();}catch{note.textContent='Plain editor · 60s limit · only run trusted code.';return;}
       finally{input.classList.remove('loading-editor');}
     }
-    if(!dialog.open)return;
+    if(!input.closest('dialog')?.open)return;
     if(!cm && window.CodeMirror){
       cm=CodeMirror.fromTextArea(input,{
         mode:'python',theme:'pypath',lineNumbers:true,styleActiveLine:true,
@@ -958,7 +959,7 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
           'Ctrl-M':()=>{tabMoves=!tabMoves;note.textContent=tabMoves?'Tab moves focus. Ctrl + M restores indentation.':'Tab indents. Ctrl + M releases Tab.';},
           Tab:view=>tabMoves?CodeMirror.Pass:view.somethingSelected()?view.indentSelection('add'):view.execCommand('insertSoftTab'),
           'Shift-Tab':view=>tabMoves?CodeMirror.Pass:view.indentSelection('subtract'),
-          Esc:()=>dialog.close()
+          Esc:()=>input.closest('dialog').close()
         }
       });
       if(cursor)cm.on('cursorActivity',view=>{
@@ -967,7 +968,7 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
       });
     }
     cm?.refresh();
-    if(cursor)cm?.focus();
+    if(studio.open)cm?.focus();
   }
   run.onclick=execute;
   reset.onclick=()=>{stop();setValue(original);};
@@ -977,25 +978,38 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
     stop();
   });
   window.addEventListener('load',()=>{if(dialog.open)mount();});
-  return {mount,value,execute,load(code,draft){
+  return {mount,value,execute,stop,load(code,draft){
     stop();
     original=code;
     setValue(draft??code);
     requestAnimationFrame(mount);
   }};
 }
-const practice=createWorkspace($('#lesson-dialog'),$('#python'),$('#execute'),$('#output'),$('#reset-code'),$('#clear-output'));
-const studio=$('#studio');
-const scratch=createWorkspace(studio,$('#scratch'),$('#studio-run'),$('#studio-output'),$('#studio-reset'),$('#studio-clear'),$('#cursor'));
+// One physical editor and worker, moved between the lesson and scratch dialog.
+const studio=$('#studio'),panel=$('.play'),dock=panel.parentElement;
+const practice=createWorkspace($('#lesson-dialog'),$('#python'),$('#execute'),$('#output'),$('#reset-code'),$('#clear-output'),$('#cursor'));
+const scratchDefault='def greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("PyPath"))';
+let scratchText=scratchDefault;
+function closeStudio(){
+  if(panel.parentElement!==studio)return;
+  scratchText=practice.value();
+  practice.stop();dock.append(panel);
+  $('#filename').textContent='practice.py';
+}
+studio.addEventListener('close',closeStudio);
 function openStudio(){
-  if(!studio.open)studio.showModal();
-  requestAnimationFrame(scratch.mount);
+  if(studio.open)return;
+  studio.append(panel);$('#filename').textContent='main.py';
+  $('#challenge').hidden=true;
+  studio.showModal();
+  practice.load(scratchDefault,scratchText);
+  $('#output').textContent='Ready · Ctrl / Cmd + Enter to run';
 }
 document.querySelectorAll('[data-studio]').forEach(button=>button.onclick=openStudio);
 $('#studio-close').onclick=()=>studio.close();
 $('#studio-copy').onclick=async event=>{
   const button=event.currentTarget;
-  try{await navigator.clipboard.writeText(scratch.value());button.textContent='Copied';}
+  try{await navigator.clipboard.writeText(practice.value());button.textContent='Copied';}
   catch{button.textContent='Copy failed';}
   setTimeout(()=>button.textContent='Copy',1600);
 };
@@ -1107,7 +1121,7 @@ const lastKey=()=> 'pypath.last.'+(sessionUser?.id||'guest');
 const viewer=$('#lesson-dialog');
 const drafts=new Map();
 function stashDraft(){
-  if(activeLesson)drafts.set(localKey(activeLesson.id),practice.value());
+  if(activeLesson && panel.parentElement===dock)drafts.set(localKey(activeLesson.id),practice.value());
 }
 viewer.addEventListener('close',stashDraft);
 function resumeLesson(){
@@ -1121,7 +1135,7 @@ function lessonLink(item,label=item.title){
   link.onclick=e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    $('#lookup').close();studio.close();$('#award').close();
+    $('#lookup').close();studio.close();closeStudio();$('#award').close();
     history.pushState(null,'',link.href);
     routeLesson();
   };

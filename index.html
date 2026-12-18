@@ -26,7 +26,7 @@
 <main id="main">
 <section class="hero wrap"><div><p class="label"><i></i> Python backend development</p><h1>Build the backend.<br><em>Understand every layer.</em></h1>
 <p class="lead">Go from your first Python function to a deployed API. Study the concept, test it in code, then use it in a project of your own.</p>
-<div class="actions"><a id="resume" hidden class="primary">Continue where you left off</a><button id="search-all" class="secondary">Search · Ctrl K</button><a class="primary" href="#roadmap">Explore the roadmap ↓</a><button class="studio-launch" type="button" data-studio aria-haspopup="dialog">&#128187; Code Editor</button><a class="secondary" href="lessons/variables-and-data-types.html">Try a lesson →</a></div>
+<div class="actions"><a id="resume" hidden class="primary">Continue where you left off</a><button id="search-all" class="secondary">Search · Ctrl K</button><a class="primary" href="#roadmap">Explore the roadmap ↓</a><a class="secondary" href="lessons/variables-and-data-types.html">Try a lesson →</a></div>
 <p class="counts" id="overview-counts">8 phases / 74 lessons</p></div>
 <section class="terminal glass" aria-label="Interactive FastAPI code example"><div class="terminal-title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>main.py</span><span>FastAPI</span></div>
 <pre class="editor"><code><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
@@ -213,28 +213,11 @@ app = <span class="fn">FastAPI</span>()
 </dialog>
 <dialog id="lookup" aria-label="Search PyPath"><button class="secondary" id="lookup-close">Close ×</button><label>Search lessons and resources<input type="search" id="lookup-input"></label><div id="matches"></div></dialog>
 <dialog id="lesson-dialog" aria-labelledby="lesson-title"><div class="dialog-top"><small id="lesson-phase"></small><button type="button" class="theme" data-theme-switch aria-label="Switch theme"></button><button class="secondary" id="lesson-close" aria-label="Close lesson">Close ×</button></div><div class="split"><article><div id="crumbs" class="actions"></div><h2 tabindex="-1" id="lesson-title"></h2><button id="language" class="secondary" aria-pressed="false">Hinglish summary</button><p id="bilingual" hidden></p><p id="lesson-body" class="prose"></p><details id="notebook"><summary>Bookmark, notes &amp; review</summary><p>Saved on this browser for your current workspace.</p><button id="bookmark" class="secondary"></button><label>Lesson notes<textarea id="memo" rows="4"></textarea></label><button id="card-add" class="secondary">Make a flashcard</button><p id="card-status" role="status"></p></details><figure id="diagram"></figure><div class="actions glass optional" id="reading"></div><pre id="lesson-code"></pre><section id="exercise"><h3>Try it yourself</h3><p id="lesson-exercise" class="prose"></p></section><fieldset id="quiz"><legend id="question"></legend><div id="options"></div><p id="feedback" role="status"></p></fieldset>
-<button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p><div class="actions" id="adjacent"></div></article><section class="play"><div class="dialog-top"><strong>practice.py</strong><button class="secondary" id="reset-code">Reset Code</button></div>
+<button class="primary" id="mark" type="button"></button><p class="status" role="status" id="mark-status"></p><div class="actions" id="adjacent"></div></article><section class="play"><div class="dialog-top"><strong id="filename">practice.py</strong><button id="studio-copy" class="secondary">Copy</button><button class="secondary" id="reset-code">Reset Code</button></div>
 <details id="challenge"><summary>Graded phase exercise</summary><p id="task"></p><button class="secondary" id="hint">Show hint</button><p id="clue" hidden></p><button class="primary" id="grade">Check solution</button><p id="score" role="status"></p></details><textarea id="python" aria-label="Python editor" rows="10" spellcheck="false"></textarea>
 <div class="actions"><button class="primary" id="execute">&#9654; Run Code</button><button class="secondary" id="clear-output">Clear Output</button></div>
-<pre id="output" role="status">Output will appear here.</pre></section></div></dialog>
-<!-- Standalone scratchpad keeps its own buffer while this tab is open. -->
-<dialog id="studio" aria-label="Python code editor">
-  <div class="studio-tools">
-    <strong class="file-tab">main.py</strong>
-    <button class="primary" id="studio-run" type="button">&#9654; Run Code</button>
-    <button id="studio-copy">Copy</button><button id="studio-reset">Reset</button>
-    <button id="studio-clear">Clear Output</button>
-    <button class="theme" data-theme-switch aria-label="Switch theme"></button>
-    <button id="studio-close">Close &times;</button>
-  </div>
-  <div id="source-pane"><textarea id="scratch" spellcheck="false" aria-label="main.py">def greet(name):
-    return f"Hello, {name}!"
-
-print(greet("PyPath"))</textarea></div>
-  <div class="console-title">Terminal <span>Ctrl / Cmd + Enter to run</span></div>
-  <pre id="studio-output" role="status">Ready to run main.py</pre>
-  <div class="studio-status"><span>Python 3 (Pyodide)</span><span>UTF-8</span><span>Spaces: 4</span><span id="cursor">Ln 1, Col 1</span></div>
-</dialog>
+<pre id="output" role="status">Output will appear here.</pre><div class="studio-status">Python 3 · UTF-8 · Spaces: 4 <span id="cursor">Ln 1, Col 1</span></div></section></div></dialog>
+<dialog id="studio" aria-label="Python code editor"><div class="studio-tools"><strong>Python workspace</strong><button data-theme-switch aria-label="Switch theme"></button><button id="studio-close">Close ×</button></div></dialog>
 <button class="secondary" id="to-top" hidden>↑ Top</button>
 <dialog id="award" aria-labelledby="award-title">
   <div class="paper">

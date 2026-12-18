@@ -497,3 +497,8 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 .optional{padding:18px;margin-block:18px}.optional h3{flex-basis:100%;margin:0}.optional a{overflow-wrap:anywhere}main.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
 
 #planner-nav small{display:block;font-size:.68rem;line-height:1.2;white-space:normal}#guest-offer{padding-block:10px}
+
+#studio[open]{display:block;overflow:auto;height:auto}
+#studio .play{margin:0;border:none}
+#studio .play .CodeMirror{height:clamp(220px,44vh,520px)}
+#output[aria-busy=true]::after{display:block;content:"";height:36px;margin-top:8px;background:linear-gradient(var(--line) 0 0) 0 0/75% 8px,linear-gradient(var(--line) 0 0) 0 16px/42% 8px;background-repeat:no-repeat}
