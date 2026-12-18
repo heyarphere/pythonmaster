@@ -24,6 +24,7 @@ function status(selector, message = '', error = false) {
   node.classList.toggle('error', error);
 }
 let db, sessionUser = null, catalog = [], completed = new Set(), filter = 'All';
+let reads=new Set(), legacy=new Set(), certificates=[];
 let activeLesson = null, cloudCatalog = false, progressReady = false, marking = false;
 let userEpoch = 0, refreshEpoch = 0, mode = 'login';
 const sorted = (a,b) => a.position - b.position || a.id.localeCompare(b.id);
@@ -101,7 +102,7 @@ function celebrate(host){
   }
 }
 function rewards(lessons){
-  if(!sessionUser)completed=new Set(cached('marks',[]));
+  if(!sessionUser)reads=new Set(cached('marks',[]));
   const count=lessons.filter(row=>completed.has(row.id)).length;
   const percent=Math.floor(100*count/Math.max(1,lessons.length));
   eligible=Boolean(sessionUser && progressReady && count && count===lessons.length && lessons.every(l=>published.has(l.id)));
@@ -114,8 +115,25 @@ function rewards(lessons){
   $('#meter').value=percent;
   $('#percent').textContent=percent+'% complete';
   $('#xp').textContent=count*10+' XP';
-  $('#earned').textContent=count+' of '+lessons.length+' lessons · 10 XP per lesson. '+(eligible?'Certificate unlocked!':'Complete all synced lessons to claim your certificate.');
+  $('#earned').textContent=count+' of '+lessons.length+' lessons · 10 XP per assessed lesson. Reading earns no XP. '+(eligible?'Certificate unlocked!':'Sign in and pass each quiz (80%+) or graded exercise.');
+  $('#history').replaceChildren();
+  for(const award of certificates){
+    const entry=make('button','View certificate · '+award.basis,'secondary');
+    entry.onclick=()=>showCertificate(award);
+    $('#history').append(entry);
+  }
   $('#claim').textContent=eligible?'🎓 Claim Certificate':'🎓 Preview Certificate';
+}
+function showCertificate(award){
+    $('#recipient').textContent=award?.recipient || sessionUser?.user_metadata?.full_name || sessionUser?.user_metadata?.name || 'Your name';
+    $('#seal').textContent=award?'PYPATH • COURSE COMPLETED':'PREVIEW • NOT ISSUED';
+    $('#issue').textContent=award?'Awarded on '+award.issued:'Complete the roadmap to unlock your dated certificate.';
+    $('#serial').textContent=award?'Verification ID · '+award.id+' · heyarphere.github.io/pythonmaster/#account':'Sample certificate';
+    $('#print-award').hidden=!award;
+    $('#award').showModal();if(award)celebrate($('#award'));
+    $('#basis').textContent=award?.basis==='legacy self-reported'
+      ? 'legacy self-reported · Based on a reading checklist without assessed passes.'
+      : 'Requires a quiz score of at least 80% or a passing exercise for each lesson. Answers are checked by PyPath. No proctoring or identity verification.';
 }
 $('#claim').onclick=async()=>{
   const owner=sessionUser?.id;
@@ -130,12 +148,7 @@ $('#claim').onclick=async()=>{
       if(sessionUser?.id!==owner || !eligible)return;
       award=data;
     }
-    $('#recipient').textContent=award?.recipient || sessionUser?.user_metadata?.full_name || sessionUser?.user_metadata?.name || 'Your name';
-    $('#seal').textContent=award?'PYPATH • COURSE COMPLETED':'PREVIEW • NOT ISSUED';
-    $('#issue').textContent=award?'Awarded on '+award.issued:'Complete the roadmap to unlock your dated certificate.';
-    $('#serial').textContent=award?'Verification ID · '+award.id+' · heyarphere.github.io/pythonmaster/#account':'Sample certificate';
-    $('#print-award').hidden=!award;
-    $('#award').showModal();if(award)celebrate($('#award'));
+    showCertificate(award);
   }catch{status('#claim-status','Could not confirm completion. Check your profile name and refresh your progress.',true)}
   finally{button.disabled=false}
 };
@@ -146,7 +159,10 @@ $('#verify').onsubmit=async e=>{
   try{
     const {data,error}=await db.rpc('pypath_verify',{award_id:fields.serial.value,holder:fields.holder.value});
     if(error)throw error;
-    status('#verified',data?'Verified · awarded '+data:'No matching certificate.',!data);
+    if(!data)return status('#verified','No matching certificate.',true);
+    const basis=await db.rpc('pypath_basis',{award_id:fields.serial.value,holder:fields.holder.value});
+    if(basis.error||!basis.data)throw Error();
+    status('#verified','Verified · '+basis.data+' · awarded '+data);
   }catch{status('#verified','Verification unavailable. Please retry.',true)}
 };
 $('#print-award').onclick=()=>window.print();
@@ -188,7 +204,7 @@ function renderCatalog() {
     const list = make('div',undefined,'lessons');
     for (const lesson of children) {
       const row = lessonLink(lesson,''); row.className='lesson-row';
-      row.append(make('span',lesson.title),make('small',completed.has(lesson.id) ? '✓ Complete' : 'Open →',completed.has(lesson.id) ? 'checked' : ''));
+      row.append(make('span',lesson.title),make('small',completed.has(lesson.id) ? 'Passed' : legacy.has(lesson.id)?'legacy self-reported':reads.has(lesson.id)?'Read':'Open',completed.has(lesson.id) ? 'checked' : ''));
 
       list.append(row);
     }
@@ -212,9 +228,7 @@ $('#levels').addEventListener('click', event => {
 });
 function markLabel() {
   $('#mark').disabled = marking || Boolean(sessionUser && (!cloudCatalog || !progressReady || !published.has(activeLesson?.id)));
-  $('#mark').textContent = !sessionUser ? (completed.has(activeLesson?.id)?'Undo device completion':'Complete on this device') :
-    !published.has(activeLesson?.id) ? 'Practice only · offline lesson' :
-    completed.has(activeLesson?.id) ? '✓ Completed · Mark incomplete' : 'Mark lesson complete';
+  $('#mark').textContent=reads.has(activeLesson?.id)?'Mark unread':'Mark as read';
 }
 function openLesson(lesson) {
   if (studio.open){studio.close();closeStudio();}
@@ -265,44 +279,62 @@ function openLesson(lesson) {
   if (!$('#lesson-dialog').open) $('#lesson-dialog').showModal();
 }
 $('#lesson-close').onclick = () => $('#lesson-dialog').close();
-$('#mark').onclick = () => saveCompletion(false);
-async function saveCompletion(quiz) {
-  if (!sessionUser) {
-    const id=activeLesson.id;
-    if(!completed.has(id)){completed.add(id);recordStudy();}
-    else if(!quiz)completed.delete(id);
-    remember('marks',[...completed]);renderCatalog();markLabel();
-    status('#mark-status','Guest progress stays on this device, separate from your account and planner.');
-    return;
-  }
-  if (marking || !progressReady || !cloudCatalog || !activeLesson || !published.has(activeLesson.id)) return;
-  const lesson = activeLesson.id, user = sessionUser.id, epoch = userEpoch;
-  marking = true; ++refreshEpoch; markLabel();
-  try {
-    const wasComplete = completed.has(lesson);
-    if (quiz && wasComplete) return;
-    const table = db.from('user_progress');
-    const result = wasComplete ? await table.delete().eq('user_id',user).eq('lesson_id',lesson)
-      : await table.upsert({user_id:user,lesson_id:lesson},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
-    if (result.error) throw result.error;
-    if (epoch !== userEpoch) return;
-    if (wasComplete) completed.delete(lesson); else {completed.add(lesson);recordStudy();}
-    renderCatalog(); status('#mark-status','Saved to your account.');
-  } catch { if (epoch === userEpoch) status('#mark-status','Could not save this change. Check your connection and try again.',true); }
-  finally { marking = false; markLabel(); }
+$('#mark').onclick=async()=>{
+  if(marking||!activeLesson)return;
+  const id=activeLesson.id,epoch=userEpoch,wasRead=reads.has(id);
+  marking=true;markLabel();
+  try{
+    if(sessionUser){
+      const user=sessionUser.id,table=db.from('user_progress');
+      const result=wasRead?await table.delete().eq('user_id',user).eq('lesson_id',id)
+        :await table.upsert({user_id:user,lesson_id:id},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
+      if(result.error)throw result.error;
+    }
+    if(epoch!==userEpoch)return;
+    if(wasRead)reads.delete(id);else reads.add(id);
+    if(!sessionUser)remember('marks',[...reads]);
+    renderCatalog();
+    if(activeLesson?.id===id)status('#mark-status','Reading saved separately. Pass the quiz or exercise for XP.');
+  }catch{if(epoch===userEpoch)status('#mark-status','Could not save reading status. Try again.',true);}
+  finally{marking=false;markLabel();}
 };
+
+async function grade(id,method,answers,localPass,epoch){
+  if(epoch!==userEpoch)return;
+  const feedback=method==='quiz'?'#feedback':'#mark-status';
+  const show=(text,success=false)=>{
+    if(epoch!==userEpoch||activeLesson?.id!==id)return;
+    $(feedback).textContent=text;$(feedback).className=success?'correct':'status';
+  };
+  if(!sessionUser)return show(localPass?'Practice passed. Sign in and retry for credit.':'Try again.',localPass);
+  show('Checking your answers…');
+  try{
+    const {data,error}=await db.rpc('pypath_grade',{topic:id,method,answers});
+    if(epoch!==userEpoch)return;
+    if(error)throw error;
+    if(data!==true)return show('Try again. No credit awarded.');
+    if(!completed.has(id)){completed.add(id);recordStudy();}
+    renderCatalog();
+    show(method==='quiz'?'100% · Lesson passed.':'Exercise passed · Lesson complete.',true);
+  }catch{show('Could not confirm your result. Reconnect and retry.');}
+}
 
 async function refreshCloud() {
   if (!db || marking) return;
   const current = ++refreshEpoch, user = sessionUser;
   try {
-    const [items,marks] = await Promise.all([
+    const [items,marks,results] = await Promise.all([
       pages(() => db.from('lessons').select('*').order('id')),
       user ? pages(() => db.from('user_progress').select('lesson_id').eq('user_id',user.id).order('lesson_id')) : [],
+      user ? db.rpc('pypath_results') : null,
     ]);
+    if(results?.error)throw results.error;
     if (current !== refreshEpoch) return;
     catalog = mergeLessons(items); cloudCatalog = true; progressReady = Boolean(user);
-    completed = new Set(marks.map(row => row.lesson_id));
+    reads = new Set(marks.map(row => row.lesson_id));
+    completed = new Set(results?.data?.passed||[]);
+    legacy = new Set(results?.data?.legacy||[]);
+    certificates=results?.data?.certificates||[];
     status('#course-status'); renderCatalog();
     if (!$('#lesson-dialog').open) routeLesson();
     if ($('#lesson-dialog').open) {
@@ -349,7 +381,7 @@ async function applySession(user) {
     $('#award').close(); status('#claim-status');
     $('#recipient').textContent=''; $('#serial').textContent='';
   }
-  ++refreshEpoch; sessionUser = user; completed = new Set(); progressReady = false;
+  ++refreshEpoch; sessionUser = user; reads=new Set();legacy=new Set();certificates=[];completed = new Set(); progressReady = false;
   attachNotebook(user);
   $('#signed-in').hidden = !user;
   $('#share-tools').hidden=!user;
@@ -827,18 +859,18 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
     input.value=code;
     if(cm){cm.setValue(code);cm.clearHistory();}
   }
-  function execute(extra){
+  function execute(extra,onResult){
     if(worker){stop();output.textContent='Stopped.';return;}
     busy(true);output.textContent='Loading Python...';
     const finish=text=>{output.textContent=text;stop();};
     try {
-      const task=new Worker('./python-worker.js?v=hub1');
+      const task=new Worker('./python-worker.js?v=assessed');
       worker=task;
       run.textContent='Stop';
       task.onmessage=event=>{
         if(task!==worker)return;
         const {done,text}=event.data;
-        if(done)finish(text);
+        if(done){finish(text);if(typeof onResult==='function'&&event.data.result!==undefined)onResult(event.data.result);}
         else output.textContent=text;
         output.scrollTop=output.scrollHeight;
       };
@@ -928,18 +960,29 @@ function setupPractice(lesson){
     $('#task').textContent='Add def solve(n): to the editor. '+task;
     $('#clue').hidden=true;
     $('#hint').onclick=()=>{ $('#clue').textContent=hint;$('#clue').hidden=false; };
-    $('#grade').onclick=()=>practice.execute(`
+    $('#grade').onclick=()=>{
+      const epoch=userEpoch;
+      practice.execute(`
 import json
 _cases=json.loads('${JSON.stringify(cases)}')
 _passed=0
+_answers=[]
 for _n, _want in _cases:
     _got=solve(_n)
+    _answers.append(_got if type(_got)==type(_want) else {'invalid':True})
     if type(_got)==type(_want) and _got==_want:
         _passed+=1
     else:
         print('For', _n, 'expected', repr(_want), 'received', repr(_got))
 print(f'{_passed}/{len(_cases)} passed')
-`);
+json.dumps(_answers,allow_nan=False)
+`,result=>{
+        try{
+          const values=JSON.parse(result);
+          grade(lesson.id,'exercise',values,JSON.stringify(values)===JSON.stringify(cases.map(c=>c[1])),epoch);
+        }catch{status('#mark-status','Exercise did not return valid answers.',true);}
+      });
+    };
   }
   const start=lesson.starter_code || 'print("Hello, Python!")';
   practice.load(start,drafts.get(localKey(lesson.id)));
@@ -953,9 +996,7 @@ print(f'{_passed}/{len(_cases)} passed')
     button.type='button';
     button.onclick=()=>{
       const correct=choice===lesson.correct_answer;
-      $('#feedback').className=correct?'correct':'';
-      $('#feedback').textContent=correct?'Correct!':'Try again.';
-      if(correct) saveCompletion(true);
+      grade(lesson.id,'quiz',[choice],correct,userEpoch);
     };
     $('#options').append(button);
   }

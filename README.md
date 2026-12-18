@@ -49,7 +49,7 @@ The CodeMirror editor includes syntax highlighting, line numbers, four-space ind
 
 ## Public website and Supabase accounts
 
-Open the [course](https://heyarphere.github.io/pythonmaster/) and choose **Sign in** to create an email/password account. Use your full name, confirm the address if prompted, then sign in. Expand a phase, open a lesson and choose **Mark lesson complete**. The same account loads the saved checklist on another device. Returning to a tab refreshes its data.
+Open the [course](https://heyarphere.github.io/pythonmaster/) and choose **Sign in** to create an email/password account. Use your full name, confirm the address if prompted, then sign in. Expand a phase, open a lesson and choose **Mark as read** to save reading status. Pass the quiz or graded exercise to earn 10 XP. The same account loads the saved checklist on another device. Returning to a tab refreshes its data.
 
 The [admin panel](https://heyarphere.github.io/pythonmaster/admin.html) opens for the verified owner account. Search by name or email. The roster lists students, their email addresses, registration dates and the last successful login in the viewer's time zone. An account awaiting its first login shows “No sign-in yet”. The editor supports adding, editing, moving and deleting lessons or phases. Deleting a phase also removes its lessons and their completion records. Content comes from the database so curriculum edits appear without a GitHub deployment.
 
@@ -64,7 +64,7 @@ The course uses live Supabase rows. The planner retains its original 48-topic sc
 | Email/password identity and session | Supabase Auth |
 | Student ID, name, email and last successful login | Supabase PostgreSQL, `profiles` |
 | Published phases, lessons, exercises and examples | Supabase PostgreSQL, `lessons` |
-| Account lesson checklist | Supabase PostgreSQL, `user_progress` |
+| Account reading marks | Supabase PostgreSQL, `user_progress` |
 | Daily planner, time logs, notes, quizzes and prior checklists | Supabase study_fields for signed-in learners, browser storage in guest mode |
 | Resource and certification directory | Supabase PostgreSQL, `resources` |
 | Standalone editor draft | Current browser tab until reload |
@@ -128,4 +128,4 @@ Run `python -m http.server 8791 --bind 127.0.0.1`. In a second terminal, with Ch
 
 Use Ctrl/Cmd+K to find topics, resources and tools. Guest course progress and the guest planner have separate local stores. Course bookmarks, review dates, streaks and lesson notes stay on the current browser under the workspace ID. Use the signed-in planner for synchronized notes. Anyone with access to the browser profile could read local data. Keep private details out of snippets and local notes. Editor buffers survive lesson switches within the current document only.
 
-Course completion is self-reported. Claim an award first, then use Publish profile to share the name, UUID and issue date. Disable sharing revokes public display. Existing name-and-ID verification remains available. Offline reading begins after service worker installation; account, diagram and execution services require connectivity. Bump the service worker cache version when changing the shell list.
+Run `supabase/assessed-awards.sql` once after `public-profile.sql`. Only server-graded passes count toward course completion. Prior awards remain labelled legacy self-reported. Reading marks and planner checklists never count. The quizzes currently have one question each. Exercises check output values for shared phase tasks. Neither route proves authorship or identity. Claim an award first, then use Publish profile to share the name, UUID and issue date. Disable sharing revokes public display. Existing name-and-ID verification remains available. Offline reading begins after service worker installation; account, diagram and execution services require connectivity. Bump the service worker cache version when changing the shell list.

@@ -17,7 +17,7 @@
 <meta name="twitter:image:alt" content="PyPath Python backend learning workspace">
 <title>PyPath — Python Backend Developer Hub</title><script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=course5"><script type="module" src="app.js?v=course5"></script>
+<link rel="stylesheet" href="style.css?v=course5"><script type="module" src="app.js?v=assessed1"></script>
 <noscript><style>#find-topic,#levels,#search-all,[data-studio]{display:none}</style></noscript></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">›_</b>PyPath</a>
@@ -169,7 +169,7 @@ app = <span class="fn">FastAPI</span>()
 <div class="heading"><strong id="percent">0% complete</strong><span class="mono" id="xp">0 XP</span></div>
 <progress id="meter" aria-label="Course completion" value="0" max="100"></progress>
 <p id="milestones"></p><section id="share-tools" hidden><p>Sharing publishes your certificate name, issue date and ID to anyone with the link.</p><button id="publish" class="secondary">Publish profile</button><button id="unpublish" class="secondary">Disable sharing</button><p role="status" id="share-result"></p></section><p id="earned" class="fine" aria-live="polite"></p>
-<button type="button" id="claim" class="secondary">🎓 Preview Certificate</button>
+<div id="history" class="actions"></div><button type="button" id="claim" class="secondary">🎓 Preview Certificate</button>
 <details><summary>Verify a certificate</summary><form id="verify"><label>Verification ID<input required name="serial" pattern="[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}"></label><label>Full name on certificate<input required name="holder"></label><button class="secondary">Verify</button><p id="verified" role="status"></p></form></details><p id="claim-status" role="status"></p></section>
 <a id="local-plan" class="inline" href="PyPath.html?guest=1#planner">Open local planner · saved on this device only</a></div>
 <div class="glass form-card">
@@ -247,7 +247,7 @@ app = <span class="fn">FastAPI</span>()
     <p>Certificate of completion awarded to</p>
     <h3 id="recipient"></h3>
     <p>For completing the PyPath Python backend development roadmap</p>
-    <p>Records a self-reported lesson checklist. No proctored exam or identity verification. Verify the ID and name on PyPath.</p><p id="issue"></p><small id="serial"></small>
+    <p id="basis"></p><p id="issue"></p><small id="serial"></small>
   </div>
   <div class="actions"><button class="primary" id="print-award">Download / Print PDF</button><button class="secondary" id="dismiss-award">Close</button></div>
 </dialog>

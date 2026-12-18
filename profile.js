@@ -10,6 +10,6 @@ if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)){
   if(data?.id===id.toLowerCase()){
     document.querySelector('#holder').textContent=data.recipient;
     document.querySelector('#number').textContent=data.id;
-    result.textContent='Verified course completion · '+data.issued;
+    result.textContent='Verified · '+data.basis+' · course completion · '+data.issued;
   }else result.textContent='This profile is private or unavailable.';
 }catch{result.textContent='Verification unavailable. Reconnect and reload.';}

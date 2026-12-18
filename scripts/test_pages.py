@@ -94,6 +94,8 @@ with sync_playwright() as w:
     p.click('#bookmark')
     p.click('#card-add')
     p.click('#mark')
+    assert p.inner_text('#mark')=='Mark unread'
+    assert p.text_content('#xp')=='0 XP'
     p.fill('#python','print(987)')
     p.locator('#adjacent a').last.click()
     p.locator('#adjacent a').first.click()
@@ -105,7 +107,7 @@ with sync_playwright() as w:
     p.click('#lesson-close')
     p.wait_for_timeout(100)
     p.reload()
-    p.wait_for_function("document.querySelector('#xp').textContent==='10 XP'")
+    p.wait_for_function("document.querySelector('#xp').textContent==='0 XP'")
     assert '<b>literal text</b>' in p.inner_text('#saved')
     assert p.locator('#due details').count()==1
     p.click('#send')

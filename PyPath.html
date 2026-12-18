@@ -459,7 +459,7 @@ async function prepareStudent(){
     openPlan(snapshot.data,user.id);
     if(new URLSearchParams(location.search).get('import')==='1'){
       history.replaceState(null,'','?student=1#planner');
-      if(!confirm('Copy guest planner entries and lesson completions from this device into your account? Check this is your data. Existing student entries are kept.'))return;
+      if(!confirm('Copy guest planner entries and reading marks from this device into your account? Check this is your data. Existing student entries are kept.'))return;
       try{
         const guest=JSON.parse(localStorage.getItem('pypath1')||'null')||initial();
         const marks=JSON.parse(localStorage.getItem('pypath.marks.guest')||'[]');

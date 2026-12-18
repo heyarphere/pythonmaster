@@ -15,7 +15,7 @@ self.onmessage=async event=>{
   try {
     const python=await loadPyodide({indexURL:base,stdout:log,stderr:log});
     const result=await python.runPythonAsync(event.data);
-    if(result!==undefined) log(String(result));
+    if(result!==undefined){postMessage({text:output+String(result),done:true,result:String(result)});return;}
   } catch(error){log(error.message);}
   postMessage({text:output || 'Finished without output.',done:true});
 };

@@ -1,3 +1,22 @@
+# Assessed certificates · 18 December 2026
+
+- **Fixed** — Mark as read and Mark unread only change reading status. Guest practice, planner checks, imported marks and legacy rows give zero certificate XP. Each assessed lesson earns 10 XP once.
+- **Fixed** — The server grades the submitted quiz answers (at least 80%, currently one of one) or all graded phase exercise outputs. Only quiz and exercise rows in pypath_awards count. The claim RPC requires every current lesson and at least 74 lessons. Clients cannot insert awards.
+- **Fixed** — The applied migration preserves old certificate IDs, dates, names and sharing settings. Existing reading records are copied as legacy self-reported, never upgraded to passes. Historical certificates keep that label in print, public profiles and verification. An assessed award has a separate ID. Live counts before the migration were zero old awards and zero progress rows. Tests used temporary fixtures.
+- **Already OK** — pypath_verify(award_id, holder) still returns the issue date or null. A companion pypath_basis lookup supplies the assessment label. Both exclude individual lesson records.
+- **Fixed** — scripts/test_awards.sql ran in a rolled-back transaction against the pre-migration schema. It checks all reads without passes, denied direct insert, incorrect submissions, both passing paths, legacy labels, separate IDs and incorrect names. To repeat, run psql -f scripts/test_awards.sql against a disposable pre-migration database. Browser tests cover the legacy print view and guest reading after reload. Link, student, auth, deployment and browser suites passed.
+- **Still open** — This is formative assessment. Quiz answer keys and phase examples are visible in the course. The server checks returned values, not who wrote the code or whether Python actually ran. Shared phase exercises repeat across lessons. Independent exams would need private questions and isolated server execution. A real learner walkthrough is still recommended.
+
+## Manual test checklist
+
+1. Sign in with a fresh account. Mark lessons read and reload. Confirm reading persists, XP stays zero and only a certificate preview is available.
+2. Submit an incorrect quiz answer, then the correct answer. Expect 0 then 10 XP. Repeat the pass and mark unread. XP must stay at 10.
+3. On another lesson run the graded exercise with a failing solution then a passing one. Expect another 10 XP only on success. Sign in on another device and compare.
+4. With one assessment missing, confirm no issued certificate. Pass it and claim. Verify the UUID and exact name, then try a wrong name.
+5. With a migrated test account, view and print the legacy certificate. Check its legacy self-reported label in verification and on an opted-in profile. After earning an assessed certificate, verify the old ID still has its original label.
+
+---
+
 # PyPath learning update · 18 December 2026
 
 Compared with d59684f. Earlier release notes follow below.

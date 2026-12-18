@@ -11,7 +11,9 @@ export function createClient(){
  const emit=e=>callbacks.forEach(f=>f(e,session));
  return {
    from:()=>({select(){return this},order(){return this},eq(){return this},range:async()=>({data:[]})}),
-   rpc:async()=>({data:false}),
+   rpc:async name=>({data:name==='pypath_results'?{
+     passed:[],legacy:[],certificates:[{id:'00000000-0000-4000-8000-000000000001',recipient:'Test Learner',basis:'legacy self-reported',issued:'2025-01-01'}]
+   }:false}),
    auth:{
     onAuthStateChange(cb){callbacks.push(cb);setTimeout(()=>cb('INITIAL_SESSION',session),5)},
     async getSession(){return {data:{session}}},
@@ -73,6 +75,11 @@ with sync_playwright() as playwright:
     page.wait_for_selector('#logout')
     assert not page.is_visible('#local-plan')
     assert 'student=1' in page.get_attribute('#planner-nav','href')
+    page.click('#history button')
+    assert 'legacy self-reported' in page.inner_text('#basis')
+    assert page.is_visible('#print-award')
+    page.click('#dismiss-award')
+    assert page.inner_text('#xp')=='0 XP'
     page.click('#logout')
     page.wait_for_selector('#auth-form')
     for path in ['?code=signup&type=recovery','?code=signup','#access_token=valid&type=signup','#access_token=valid']:
