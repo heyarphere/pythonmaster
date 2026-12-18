@@ -275,6 +275,8 @@ $('#to-top').onclick=()=>window.scrollTo({top:0,behavior:reduced.matches?'instan
 // Each record has a stable UUID. Reordering or renaming a lesson keeps its progress.
 function renderCatalog() {
   const term=normalize($('#find-topic').value);
+  const focusId=document.activeElement?.closest('.phase')?.dataset.id;
+  const focusHref=document.activeElement?.getAttribute('href');
   const opened = new Set([...document.querySelectorAll('.phase[open]')].map(el => el.dataset.id));
   const phases = catalog.filter(row => row.kind === 'phase').sort(sorted);
   const lessons = catalog.filter(row => row.kind === 'lesson');
@@ -309,6 +311,11 @@ function renderCatalog() {
   }
   if (!fragment.childNodes.length) fragment.append(make('p','No matches. Try a different search or level.'));
   $('#phases').replaceChildren(fragment);
+  if(focusId){
+    const phase=[...document.querySelectorAll('.phase')].find(x=>x.dataset.id===focusId);
+    const link=phase&&[...phase.querySelectorAll('a')].find(x=>x.getAttribute('href')===focusHref);
+    (link||phase?.querySelector('summary'))?.focus({preventScroll:true});
+  }
 }
 $('#levels').addEventListener('click', event => {
   const button = event.target.closest('button[data-level]');
@@ -324,7 +331,10 @@ function markLabel() {
     completed.has(activeLesson?.id) ? '✓ Completed · Mark incomplete' : 'Mark lesson complete';
 }
 function openLesson(lesson) {
-  if (!$('#lesson-dialog').open || activeLesson?.id!==lesson.id || activeLesson?.version!==lesson.version) setupPractice(lesson);
+  if (!viewer.open || activeLesson?.id!==lesson.id || activeLesson?.version!==lesson.version) {
+    if(activeLesson && activeLesson.id!==lesson.id)stashDraft();
+    setupPractice(lesson);
+  }
   activeLesson = lesson;
   decorateLesson(lesson); notebook(lesson);
   const guides=[
@@ -417,6 +427,8 @@ async function refreshCloud() {
 async function applySession(user) {
   const epoch = ++userEpoch;
   if(sessionUser?.id!==user?.id){
+    drafts.clear();
+    if(activeLesson && viewer.open)setupPractice(activeLesson);
     $('#award').close(); status('#claim-status');
     $('#recipient').textContent=''; $('#serial').textContent='';
   }
@@ -946,10 +958,10 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
     stop();
   });
   window.addEventListener('load',()=>{if(dialog.open)mount();});
-  return {mount,value,execute,load(code){
+  return {mount,value,execute,load(code,draft){
     stop();
     original=code;
-    setValue(code);
+    setValue(draft??code);
     requestAnimationFrame(mount);
   }};
 }
@@ -992,7 +1004,8 @@ for _n, _want in _cases:
 print(f'{_passed}/{len(_cases)} passed')
 `);
   }
-  practice.load(lesson.starter_code || 'print("Hello, Python!")');
+  const start=lesson.starter_code || 'print("Hello, Python!")';
+  practice.load(start,drafts.get(localKey(lesson.id)));
   $('#output').textContent='Output will appear here.';
   $('#quiz').hidden=!lesson.quiz_question;
   $('#question').textContent=lesson.quiz_question || '';
@@ -1055,10 +1068,22 @@ function shelf(){
   if(!due.children.length)due.textContent='No cards due. Create one in any lesson.';
 }
 const homeTitle='PyPath — Python backend development';
+const description=document.querySelector('meta[name=description]');
+const homeDescription='Learn Python backend development from fundamentals to deployment with 74 lessons, exercises and guided projects.';
+function homeMeta(){
+  document.title=homeTitle;
+  description.content=homeDescription;
+  document.querySelector('link[rel=canonical]').href=new URL('./',location.href).href;
+}
 const lessonURL=id=>baseline.some(x=>x.id===id)?'./learn-'+id+'.html':'./?lesson='+encodeURIComponent(id);
 const routeId=()=>location.pathname.match(/learn-([a-f0-9-]+)\.html$/)?.[1] || new URLSearchParams(location.search).get('lesson');
 const lastKey=()=> 'pypath.last.'+(sessionUser?.id||'guest');
 const viewer=$('#lesson-dialog');
+const drafts=new Map();
+function stashDraft(){
+  if(activeLesson)drafts.set(localKey(activeLesson.id),practice.value());
+}
+viewer.addEventListener('close',stashDraft);
 function resumeLesson(){
   const last=catalog.find(x=>x.id===localStorage.getItem(lastKey()));
   $('#resume').hidden=!last;
@@ -1080,7 +1105,7 @@ function routeLesson(){
   const item=catalog.find(x=>x.kind==='lesson'&&x.id===routeId());
   if(!item){
     if(viewer.open)viewer.close();
-    document.title=homeTitle;
+    homeMeta();
     if(routeId())status('#course-status','Lesson unavailable. Try the roadmap or reconnect.',true);
     return;
   }
@@ -1114,7 +1139,7 @@ viewer.addEventListener('close',()=>{
   if(!viewer.open && routeId()){
     history.replaceState(null,'','./'+(location.hash||'#roadmap'));
     document.querySelector('link[rel=canonical]').href=new URL('./',location.href).href;
-    document.title=homeTitle;
+    homeMeta();
   }
 });
 window.addEventListener('popstate',routeLesson);

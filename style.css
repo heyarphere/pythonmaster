@@ -485,3 +485,11 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 
 #visual ol{padding:0;list-style-position:inside}#visual li{padding:9px 12px;border-left:2px solid var(--line);color:var(--muted)}
 #visual li[aria-current=step]{background:var(--soft);color:var(--text);border-color:var(--emerald);border-radius:0 12px 12px 0}
+
+@media(max-width:600px){
+  .mast nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:4px}
+  body .mast nav a,.mast nav .studio-launch{white-space:normal;text-align:center;padding:7px 2px;font-size:.74rem;line-height:1.3}
+  .mast nav>*{justify-content:center}
+  :is(section,main)[id]{scroll-margin-top:175px}
+}
+#share-result{overflow-wrap:anywhere}
