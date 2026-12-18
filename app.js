@@ -277,7 +277,7 @@ function renderCatalog() {
   const opened = new Set([...document.querySelectorAll('.phase[open]')].map(el => el.dataset.id));
   const phases = catalog.filter(row => row.kind === 'phase').sort(sorted);
   const lessons = catalog.filter(row => row.kind === 'lesson');
-  rewards(lessons); resumeLesson();
+  rewards(lessons); resumeLesson(); shelf();
   $('#overview-counts').textContent = phases.length + ' phases  /  ' + lessons.length + ' lessons  /  ' + phases.filter(p => p.project).length + ' projects';
   $('#progress-summary').textContent = sessionUser && progressReady ? completed.size + ' / ' + lessons.length + ' completed' : '';
   const fragment = document.createDocumentFragment();
@@ -325,7 +325,7 @@ function markLabel() {
 function openLesson(lesson) {
   if (!$('#lesson-dialog').open || activeLesson?.id!==lesson.id || activeLesson?.version!==lesson.version) setupPractice(lesson);
   activeLesson = lesson;
-  decorateLesson(lesson);
+  decorateLesson(lesson); notebook(lesson);
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
@@ -407,6 +407,7 @@ async function applySession(user) {
   $('#student-name').textContent = user?.user_metadata?.full_name || user?.user_metadata?.name || 'Student workspace';
   $('#student-email').textContent = user?.email || '';
   markLabel(); renderCatalog();
+  if(activeLesson && viewer.open)notebook(activeLesson);
   await refreshCloud();
   if (!user || epoch !== userEpoch) return;
   if (new URLSearchParams(location.search).get('next')==='planner') return location.replace('PyPath.html?student=1');
@@ -985,6 +986,47 @@ print(f'{_passed}/{len(_cases)} passed')
     $('#options').append(button);
   }
 }
+function notebook(item){
+  const id=item.id, memo=$('#memo');
+  const get=()=>cached('shelf',{})[id]||{};
+  function change(patch){
+    remember('shelf',{...cached('shelf',{}),[id]:{...get(),...patch}});
+    shelf();label();
+  }
+  function label(){
+    $('#bookmark').textContent=get().star?'Remove bookmark':'Bookmark';
+    $('#card-add').disabled=Boolean(get().due);
+    $('#card-status').textContent=get().due?'Review on '+new Date(get().due).toLocaleDateString():'';
+  }
+  label();
+  memo.value=get().note||'';
+  memo.oninput=()=>change({note:memo.value});
+  $('#bookmark').onclick=()=>change({star:!get().star});
+  $('#card-add').onclick=()=>change({due:Date.now(),interval:0});
+}
+function shelf(){
+  const items=cached('shelf',{}),saved=$('#saved'),due=$('#due');
+  $('#plan-day').href='PyPath.html?'+(sessionUser?'student':'guest')+'=1#planner';
+  saved.replaceChildren();due.replaceChildren();
+  for(const item of catalog.filter(x=>x.kind==='lesson')){
+    const record=items[item.id];if(!record)continue;
+    if(record.star||record.note)saved.append(lessonLink(item),make('p',record.note||''));
+    if(!record.due||record.due>Date.now())continue;
+    const card=make('details');
+    card.append(make('summary',item.quiz_question||item.title),make('p',item.correct_answer||item.body));
+    for(const [text,days] of [['Again · tomorrow',1],['Remembered',Math.min(90,(record.interval||1)*2)]]){
+      const btn=make('button',text,'secondary');
+      btn.onclick=()=>{
+        record.interval=days;record.due=Date.now()+days*86400000;
+        remember('shelf',items);shelf();
+      };
+      card.append(btn);
+    }
+    due.append(card);
+  }
+  if(!saved.children.length)saved.textContent='Bookmark a lesson or add a note to find it here. ';
+  if(!due.children.length)due.textContent='No cards due. Create one in any lesson.';
+}
 const homeTitle='PyPath — Python backend development';
 const lessonURL=id=>baseline.some(x=>x.id===id)?'./learn-'+id+'.html':'./?lesson='+encodeURIComponent(id);
 const routeId=()=>location.pathname.match(/learn-([a-f0-9-]+)\.html$/)?.[1] || new URLSearchParams(location.search).get('lesson');
@@ -1063,6 +1105,9 @@ function results(){
   }
   if(!box.children.length)box.textContent='No matches.';
 }
+search.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();lookup.close();}
+});
 search.oninput=results;
 $('#lookup-close').onclick=()=>lookup.close();
 $('#search-all').onclick=()=>{results();lookup.showModal();search.focus();search.select();};
