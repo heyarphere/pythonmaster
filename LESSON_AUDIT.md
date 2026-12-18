@@ -1,8 +1,14 @@
 # Lesson audit
 
+## Batch 4 · URLs, DNS and HTTPS through Clients, servers and databases
+
+**All 74 lessons are expanded. No outlines remain.** Rows 63–74 retain their original slugs and IDs. Each includes objectives, a concept, a worked example, pitfalls, a Hinglish summary, related on-site reading, five explained questions including a scenario and code reading, and a dedicated three-hint exercise. The Baseline column describes the old content. Rows 21–74 have private exercise rubrics. The initial 20 lessons retain one-question quizzes and shared phase tasks.
+
+**Execution** — All 12 worked examples and all 12 code-reading expressions ran in CPython. Chrome ran all 54 batch examples using the local Pyodide 0.27.7 package. The 12 new reference solutions passed 82 cases in Pyodide, comprising 12 samples and 70 private checks. Unexecuted Batch 4 snippets — none. The browser exercises use parsing and in-memory models. They do not connect to live databases, DNS, TLS, Redis or RabbitMQ. Password and JWT examples start from simulated verification results and do not authenticate credentials.
+
 ## Batch 3 · AWS and Render deployment through Status codes and errors
 
-**62 of 74 lessons are expanded.** The 12 remaining outlines begin with URLs, DNS and HTTPS. Rows 49–62 retain their original order, UUIDs and slugs. Each has objectives, a concept, a worked example, mistakes, a Hinglish recap, a related on-site lesson, five explained questions including scenario and code reading, and a unique three-hint exercise. The last column describes the baseline.
+At the end of Batch 3, 62 lessons were expanded and 12 were still outlines. Rows 49–62 retain their original order, UUIDs and slugs. Each has objectives, a concept, a worked example, mistakes, a Hinglish recap, a related on-site lesson, five explained questions including scenario and code reading, and a unique three-hint exercise. The last column describes the baseline.
 
 **Execution** — All 14 worked examples ran in CPython and Chrome with Pyodide 0.27.7. All 14 code-reading expressions were evaluated in CPython. The reference solutions passed 92 cases in Pyodide (14 public samples and 78 private cases). No Batch 3 executable lesson snippet was skipped. Cloud probes, ORM schema differences, container persistence and similar examples model the behavior in Python. The SQL placeholder example prepares a string and parameters without issuing a query. The bcrypt example checks UTF-8 size only. No cloud resources, real password hashing or live application database queries were needed to run those examples.
 
@@ -86,15 +92,15 @@ Baseline d59684f. Body words counted by whitespace, excluding code, quiz, practi
 | Caching and invalidation | 30 | 172 | Yes | No | Yes | 5 | Unique | Stub |
 | Bcrypt password hashing | 30 | 180 | Yes | No | Yes | 5 | Unique | Stub |
 | Status codes and errors | 30 | 169 | Yes | No | Yes | 5 | Unique | Stub |
-| URLs, DNS and HTTPS | 30 | 30 | Yes | No | No | Yes | Yes | Stub |
-| Variables and data types | 30 | 30 | Yes | No | No | Yes | Yes | Stub |
-| PostgreSQL and MySQL | 30 | 30 | Yes | No | No | Yes | No | Stub |
-| Password verification | 31 | 31 | Yes | No | No | Yes | Yes | Stub |
-| Celery and RabbitMQ | 31 | 31 | Yes | No | No | Yes | No | Stub |
-| OAuth2 scopes | 31 | 31 | Yes | No | No | Yes | No | Stub |
-| Redis caching | 31 | 31 | Yes | No | No | Yes | No | Stub |
-| Complexity and data structures | 32 | 32 | Yes | No | No | Yes | Yes | Stub |
-| Sessions and tokens | 32 | 32 | Yes | No | No | Yes | Yes | Stub |
-| Errors and debugging | 32 | 32 | Yes | No | No | Yes | Yes | Stub |
-| JWT claims and expiry | 34 | 34 | Yes | No | No | Yes | No | Stub |
-| Clients, servers and databases | 34 | 34 | Yes | No | No | Yes | Yes | Stub |
+| URLs, DNS and HTTPS | 30 | 187 | Yes | No | Yes | 5 | Unique | Stub |
+| Variables and data types | 30 | 165 | Yes | No | Yes | 5 | Unique | Stub |
+| PostgreSQL and MySQL | 30 | 173 | Yes | No | Yes | 5 | Unique | Stub |
+| Password verification | 31 | 168 | Yes | No | Yes | 5 | Unique | Stub |
+| Celery and RabbitMQ | 31 | 169 | Yes | No | Yes | 5 | Unique | Stub |
+| OAuth2 scopes | 31 | 155 | Yes | No | Yes | 5 | Unique | Stub |
+| Redis caching | 31 | 187 | Yes | No | Yes | 5 | Unique | Stub |
+| Complexity and data structures | 32 | 168 | Yes | No | Yes | 5 | Unique | Stub |
+| Sessions and tokens | 32 | 168 | Yes | No | Yes | 5 | Unique | Stub |
+| Errors and debugging | 32 | 158 | Yes | No | Yes | 5 | Unique | Stub |
+| JWT claims and expiry | 34 | 184 | Yes | No | Yes | 5 | Unique | Stub |
+| Clients, servers and databases | 34 | 180 | Yes | No | Yes | 5 | Unique | Stub |

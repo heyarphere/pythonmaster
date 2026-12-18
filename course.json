@@ -131,22 +131,93 @@
   "position": 2,
   "level": "Intermediate",
   "title": "Password verification",
-  "body": "Registration stores a password hash using a password hashing library. During sign-in, verification checks the supplied password against the stored hash. A unique salt helps identical passwords produce different stored values.",
+  "body": "During registration a password library produces a salted password hash. At login the server looks up the account and uses the library's verification function with the submitted password and stored hash. The library handles the encoded parameters. A successful comparison is only one condition for starting a session. The account may also be disabled or require a second factor.\n\nWorked example\nThis browser example starts after the password library returns a boolean. It uses synthetic outcomes and never handles a real password. The first two attempts have different internal causes but return the same public failure. The third can proceed to the next authentication step. In a real endpoint, avoid revealing account existence through different response codes or timing. Rate-limit repeated attempts and use a suitable dummy verification for unknown accounts when needed.\n\nCommon mistakes\nComparing a newly salted hash directly with the stored string can reject a valid password. Never recover plaintext from a hash or log submitted passwords. Keep the final session behind required additional checks.",
   "project": "",
-  "practice": "Use sample text only. Hash it twice and compare the results. Verify both hashes.",
-  "starter_code": "import secrets; print(len(secrets.token_bytes(16)))",
+  "practice": "Given [active, password_ok, mfa_required, mfa_ok] booleans, return denied for an inactive account or failed password, challenge for an otherwise valid attempt still missing a required factor, and allow otherwise.",
+  "starter_code": "def login_step(active, verified):\n    if not active or not verified:\n        return \"Sign-in failed\"\n    return \"Continue\"\n\nfor outcome in [(False, True), (True, False), (True, True)]:\n    print(login_step(*outcome))",
   "easy_explanation": "Think of a lock. verify password hash, then allow sign in.",
   "diagram_mermaid": "flowchart TD\nN0[\"Lock\"] --> N1[\"Verify password hash\"] --> N2[\"Allow sign in\"]",
   "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
-  "quiz_question": "What should a service store for password verification?",
+  "quiz_question": "A disabled account supplies a matching password. What should happen?",
   "quiz_options": [
-   "Plain password",
-   "Base64 password",
-   "Salted password hash"
+   "Start a session",
+   "Deny sign-in",
+   "Remove the account policy"
   ],
-  "correct_answer": "Salted password hash",
-  "hinglish": "Login mein password ko stored hash ke against verify karo.",
-  "slug": "password-verification"
+  "correct_answer": "Deny sign-in",
+  "hinglish": "Password library se match check karo. Account active hai ya nahi aur doosra factor chahiye ya nahi, ye bhi dekho. Failure message se account ki details leak nahi honi chahiye.",
+  "slug": "password-verification",
+  "originalBody": "Registration stores a password hash using a password hashing library. During sign-in, verification checks the supplied password against the stored hash. A unique salt helps identical passwords produce different stored values.",
+  "assessment": {
+   "related": "bcrypt-password-hashing",
+   "goal": "Trace a password login from lookup to response. Keep verification separate from account policy and public error messages.",
+   "quiz": [
+    {
+     "prompt": "A disabled account supplies a matching password. What should happen?",
+     "options": [
+      "Start a session",
+      "Deny sign-in",
+      "Remove the account policy"
+     ],
+     "key": 1,
+     "why": "A match does not override account restrictions."
+    },
+    {
+     "prompt": "What does login_step(False, True) return?",
+     "options": [
+      "Continue",
+      "True",
+      "Sign-in failed"
+     ],
+     "key": 2,
+     "why": "The account must also be active."
+    },
+    {
+     "prompt": "Which component should compare a submitted password with its stored hash?",
+     "options": [
+      "The password library verifier",
+      "A browser text label",
+      "A database sort"
+     ],
+     "key": 0,
+     "why": "The verifier understands the stored salt and parameters."
+    },
+    {
+     "prompt": "Why use a common failure message?",
+     "options": [
+      "Reduce account disclosure",
+      "Make hashing faster",
+      "Avoid all additional checks"
+     ],
+     "key": 0,
+     "why": "Different messages may reveal which accounts exist."
+    },
+    {
+     "prompt": "When is a required second factor complete?",
+     "options": [
+      "When the challenge appears",
+      "After the additional proof is verified",
+      "When the user name exists"
+     ],
+     "key": 1,
+     "why": "Requesting proof alone does not verify it."
+    }
+   ],
+   "sample": [
+    [
+     true,
+     true,
+     true,
+     false
+    ],
+    "challenge"
+   ],
+   "hints": [
+    "Reject failed primary checks first.",
+    "Challenge only if the factor is required and incomplete.",
+    "An optional factor cannot block a valid attempt."
+   ]
+  }
  },
  {
   "id": "04581f2e-a203-5b79-a396-ce1dda664581",
@@ -453,22 +524,99 @@
   "position": 5,
   "level": "Advanced",
   "title": "Complexity and data structures",
-  "body": "Big O describes how work grows with input size. A nested scan over two long lists can grow quadratically. Building a set once can turn repeated membership checks into average constant-time lookups.",
+  "body": "Complexity describes how work grows as input grows. Searching a list from left to right may inspect every entry. With n entries that worst case is O(n). A Python set usually answers membership in average O(1) time, but creating the set from the list takes average O(n) work and additional memory. That preparation can pay off when the same collection serves many queries.\n\nWorked example\nConsider checking requested product IDs against a catalog. The example counts comparisons for three searches. Finding 10 takes one comparison, finding 30 takes three and missing 99 also takes three. A single set built outside the loop can answer the same questions without repeating the scans. If you double both catalog size and the number of unsuccessful searches, the nested scans do roughly four times the work.\n\nCommon mistakes\nBuilding a fresh set inside each query repeats the setup cost. A set loses duplicates and does not promise list order. Big-O describes growth and cannot predict an exact response time on its own.",
   "project": "",
-  "practice": "Compare the set approach with checking a list. Explain the trade-off in memory.",
-  "starter_code": "print(3 in {1,2,3})",
+  "practice": "Given [items, targets], return the total equality comparisons made by a left-to-right list search that restarts for each target and stops at its first match. A miss scans every item.",
+  "starter_code": "ids = [10, 20, 30]\nwanted = [10, 30, 99]\nchecks = 0\nfor key in wanted:\n    for item in ids:\n        checks += 1\n        if item == key:\n            break\nknown = set(ids)\nprint(checks, [key in known for key in wanted])",
   "easy_explanation": "Think of a phone book. choose lookup strategy, then measure work.",
   "diagram_mermaid": "flowchart TD\nN0[\"Phone book\"] --> N1[\"Choose lookup strategy\"] --> N2[\"Measure work\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
-  "quiz_question": "Average set membership complexity?",
+  "doc_url": "https://docs.python.org/3/tutorial/datastructures.html#sets",
+  "quiz_question": "A service checks thousands of IDs against one fixed catalog. What can reduce repeated work?",
   "quiz_options": [
-   "O(n squared)",
-   "O(n log n)",
-   "O(1)"
+   "Rebuild a set per lookup",
+   "Build one reusable set",
+   "Scan the list twice each time"
   ],
-  "correct_answer": "O(1)",
-  "hinglish": "Data badhne par kitne extra steps lagenge? Set mein membership check aam taur par tez hota hai.",
-  "slug": "complexity-and-data-structures"
+  "correct_answer": "Build one reusable set",
+  "hinglish": "List scan mein last item tak jaana pad sakta hai. Baar baar lookup ho toh set ek baar banao. Extra memory aur duplicates ka bhi dhyan rakho.",
+  "slug": "complexity-and-data-structures",
+  "originalBody": "Big O describes how work grows with input size. A nested scan over two long lists can grow quadratically. Building a set once can turn repeated membership checks into average constant-time lookups.",
+  "assessment": {
+   "related": "lists-dictionaries-and-sets",
+   "goal": "Compare a linear scan with a set lookup. Account for the work of building a lookup structure and the memory it uses.",
+   "quiz": [
+    {
+     "prompt": "A service checks thousands of IDs against one fixed catalog. What can reduce repeated work?",
+     "options": [
+      "Rebuild a set per lookup",
+      "Build one reusable set",
+      "Scan the list twice each time"
+     ],
+     "key": 1,
+     "why": "The setup cost can be shared across all queries."
+    },
+    {
+     "prompt": "What value does checks hold after the example?",
+     "options": [
+      "7",
+      "3",
+      "9"
+     ],
+     "key": 0,
+     "why": "The three searches cost one, three and three comparisons."
+    },
+    {
+     "prompt": "What is a missing target's cost in a linear scan of n items?",
+     "options": [
+      "Zero comparisons",
+      "n comparisons",
+      "Always one comparison"
+     ],
+     "key": 1,
+     "why": "A miss must examine every item."
+    },
+    {
+     "prompt": "Which property is lost when converting repeated events to a set?",
+     "options": [
+      "Membership of distinct values",
+      "All values",
+      "Multiplicity"
+     ],
+     "key": 2,
+     "why": "A set stores each distinct value once."
+    },
+    {
+     "prompt": "What does average O(1) lookup describe?",
+     "options": [
+      "Exactly one nanosecond",
+      "No memory is used",
+      "Expected work stays roughly constant as size grows"
+     ],
+     "key": 2,
+     "why": "Complexity describes scaling rather than a clock reading."
+    }
+   ],
+   "sample": [
+    [
+     [
+      10,
+      20,
+      30
+     ],
+     [
+      10,
+      30,
+      99
+     ]
+    ],
+    7
+   ],
+   "hints": [
+    "Use an outer loop for targets.",
+    "Increment a shared counter before checking equality.",
+    "Break only the inner loop on a match."
+   ]
+  }
  },
  {
   "id": "1cdc1539-2c6d-400d-841a-3ad7ab577053",
@@ -1508,22 +1656,92 @@
   "position": 4,
   "level": "Advanced",
   "title": "Celery and RabbitMQ",
-  "body": "An API hands a work ticket to RabbitMQ. A Celery worker picks it up and processes it later. This local queue models how a web request can finish before the job.",
+  "body": "A checkout API can record an order and schedule a receipt instead of keeping the buyer waiting for email delivery. Celery is a task system. The producer publishes a task message, RabbitMQ can act as the broker that routes and queues it, and a Celery worker executes the registered task. A result backend is a separate choice when callers need to retrieve task results.\n\nWorked example\nThe simulation puts a receipt job into a queue. The first attempt meets a temporary failure, so the worker schedules a second attempt. The second succeeds and the queue empties. A real worker should delay retries with backoff and cap the attempts. Acknowledgement timing affects whether an interrupted task can be delivered again. Use a stable business identifier so duplicate deliveries cannot issue a second receipt unintentionally.\n\nCommon mistakes\nA broker accepting a message does not prove the task finished. Retrying a permanently invalid email address wastes worker time. Avoid sending entire customer records through a queue when a record ID is enough.",
   "project": "",
-  "practice": "",
-  "starter_code": "from collections import deque\nqueue = deque(['report'])\nprint('Accepted')\nprint('Worker received', queue.popleft())",
+  "practice": "Given [outcome, attempt, max_attempts], return done for success. Return retry for temporary only when the current attempt is below the maximum. Otherwise return stop. Attempts start at one.",
+  "starter_code": "from collections import deque\nqueue = deque([(\"receipt-7\", 1)])\nwhile queue:\n    job, attempt = queue.popleft()\n    if attempt == 1:\n        print(job, \"retry\")\n        queue.append((job, attempt + 1))\n    else:\n        print(job, \"sent\", attempt)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"API\"] --> N1[\"RabbitMQ\"] --> N2[\"Celery worker\"] --> N3[\"Result\"]",
-  "doc_url": "https://docs.python.org/3/library/asyncio-task.html",
-  "quiz_question": "Which is the message broker here?",
+  "doc_url": "https://docs.celeryq.dev/en/stable/getting-started/introduction.html",
+  "quiz_question": "A receipt service is temporarily unavailable. What helps recovery?",
   "quiz_options": [
-   "Celery worker",
-   "Browser",
-   "RabbitMQ"
+   "Immediate infinite retries",
+   "Deleting the order",
+   "A capped delayed retry"
   ],
-  "correct_answer": "RabbitMQ",
-  "hinglish": "RabbitMQ message sambhalta hai aur Celery worker task chalata hai.",
-  "slug": "celery-and-rabbitmq"
+  "correct_answer": "A capped delayed retry",
+  "hinglish": "Celery task bhejta hai, RabbitMQ message ko queue mein rakhta hai aur worker kaam karta hai. Temporary failure par limited retry karo aur duplicate delivery ka dhyan rakho.",
+  "slug": "celery-and-rabbitmq",
+  "originalBody": "An API hands a work ticket to RabbitMQ. A Celery worker picks it up and processes it later. This local queue models how a web request can finish before the job.",
+  "assessment": {
+   "related": "queues-and-background-jobs",
+   "goal": "Distinguish a task producer, message broker and worker. Decide when a failed background task should be retried.",
+   "quiz": [
+    {
+     "prompt": "A receipt service is temporarily unavailable. What helps recovery?",
+     "options": [
+      "Immediate infinite retries",
+      "Deleting the order",
+      "A capped delayed retry"
+     ],
+     "key": 2,
+     "why": "A delay gives the dependency time to recover without unbounded work."
+    },
+    {
+     "prompt": "What is len(queue) after the loop?",
+     "options": [
+      "0",
+      "1",
+      "2"
+     ],
+     "key": 0,
+     "why": "The second attempt removes the final item and adds nothing."
+    },
+    {
+     "prompt": "Which component executes a registered Celery task?",
+     "options": [
+      "RabbitMQ queue",
+      "Worker",
+      "HTTP response"
+     ],
+     "key": 1,
+     "why": "The worker consumes the message and calls task code."
+    },
+    {
+     "prompt": "What does a broker accepting a message establish?",
+     "options": [
+      "The broker accepted the work for delivery",
+      "The email arrived",
+      "The result is stored forever"
+     ],
+     "key": 0,
+     "why": "Publication and task execution are separate stages."
+    },
+    {
+     "prompt": "Why give the receipt a stable business ID?",
+     "options": [
+      "Increase the number of retries",
+      "Hide every error",
+      "Recognize duplicate deliveries"
+     ],
+     "key": 2,
+     "why": "A durable ID can help make a repeated action safe."
+    }
+   ],
+   "sample": [
+    [
+     "temporary",
+     1,
+     3
+    ],
+    "retry"
+   ],
+   "hints": [
+    "Handle success first even on the last attempt.",
+    "Use an exact match for temporary.",
+    "The maximum includes the current attempt."
+   ]
+  }
  },
  {
   "id": "47619ac5-267b-58a1-80b6-abd12ef98e3d",
@@ -1532,22 +1750,92 @@
   "position": 2,
   "level": "Beginner",
   "title": "URLs, DNS and HTTPS",
-  "body": "A URL names a resource. DNS resolves a host to network addresses. With HTTPS the client sets up an encrypted connection and checks the server identity before sending HTTP data.",
+  "body": "Imagine following a link to the reviews section of a book page. The scheme selects HTTP or HTTPS. The hostname identifies the service. DNS can resolve that hostname to network addresses, sometimes using a cached answer. With HTTPS, the browser checks the server certificate against the hostname and establishes an encrypted connection using TLS. The HTTP request tells the application which resource to return.\n\nWorked example\nThe example parses a URL without contacting a server. Read the hostname and the explicit port separately. The request target combines the path and query. The fragment reviews helps the browser scroll after loading the page and stays out of the request. Remove the explicit port and print the parsed port again. Python now gives None, so the application must supply the default 443 for HTTPS. A DNS failure happens before an HTTP status such as 404 can arrive.\n\nCommon mistakes\nSending the entire URL to DNS includes information the resolver does not need. Splitting on slashes alone can mix the query with the path. A valid certificate establishes a connection to a named host but cannot guarantee trustworthy page content.",
   "project": "",
-  "practice": "Split a URL from your browser into scheme, host, path and query.",
-  "starter_code": "from urllib.parse import urlparse; print(urlparse('https://example.com/books').path)",
+  "practice": "Given a valid absolute HTTP or HTTPS URL with an ASCII hostname, return [lowercase_hostname, effective_port, request_target]. Default to 80 or 443, use / for an empty path, keep nonempty raw query text and omit fragments. Explicit ports are positive.",
+  "starter_code": "from urllib.parse import urlsplit\nu = urlsplit(\"https://books.example.test:8443/items/7?lang=en#reviews\")\ntarget = (u.path or \"/\") + (\"?\" + u.query if u.query else \"\")\nprint(u.hostname, u.port)\nprint(target)\nprint(u.fragment)",
   "easy_explanation": "Think of a address book. resolve hostname, then secure connection.",
   "diagram_mermaid": "flowchart TD\nN0[\"Address book\"] --> N1[\"Resolve hostname\"] --> N2[\"Secure connection\"]",
-  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
-  "quiz_question": "What resolves a hostname to an IP address?",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL",
+  "quiz_question": "A hostname cannot be resolved. Which step should you check first?",
   "quiz_options": [
-   "JSON",
-   "SQL",
-   "DNS"
+   "The page footer",
+   "DNS resolution",
+   "The SQL sort order"
   ],
-  "correct_answer": "DNS",
-  "hinglish": "DNS naam se address dhoondhta hai. HTTPS connection ko encrypt karta hai.",
-  "slug": "urls-dns-and-https"
+  "correct_answer": "DNS resolution",
+  "hinglish": "DNS host ka address dhoondhta hai. HTTPS connection ko protect karta hai. Path aur query server ko jaate hain, fragment browser mein rehta hai.",
+  "slug": "urls-dns-and-https",
+  "originalBody": "A URL names a resource. DNS resolves a host to network addresses. With HTTPS the client sets up an encrypted connection and checks the server identity before sending HTTP data.",
+  "assessment": {
+   "related": "anatomy-of-an-http-request",
+   "goal": "Separate the parts of a URL. Explain how DNS and TLS help a browser reach the right application.",
+   "quiz": [
+    {
+     "prompt": "A hostname cannot be resolved. Which step should you check first?",
+     "options": [
+      "The page footer",
+      "DNS resolution",
+      "The SQL sort order"
+     ],
+     "key": 1,
+     "why": "The browser needs an address before reaching the application."
+    },
+    {
+     "prompt": "What does u.port return in the example?",
+     "options": [
+      "8443",
+      "443",
+      "None"
+     ],
+     "key": 0,
+     "why": "An explicit port overrides the scheme default."
+    },
+    {
+     "prompt": "Which component stays in the browser during an ordinary HTTP request?",
+     "options": [
+      "Path",
+      "Query",
+      "Fragment"
+     ],
+     "key": 2,
+     "why": "A fragment identifies a position within the retrieved resource."
+    },
+    {
+     "prompt": "What protects HTTP data in transit on an HTTPS connection?",
+     "options": [
+      "The path separator",
+      "A database index",
+      "TLS"
+     ],
+     "key": 2,
+     "why": "TLS encrypts the channel and supports peer authentication."
+    },
+    {
+     "prompt": "Which target normally requests the root of a host?",
+     "options": [
+      "/",
+      "#",
+      "An empty hostname"
+     ],
+     "key": 0,
+     "why": "An empty URL path becomes a slash in the usual request target."
+    }
+   ],
+   "sample": [
+    "https://SHOP.test/books?q=tea#top",
+    [
+     "shop.test",
+     443,
+     "/books?q=tea"
+    ]
+   ],
+   "hints": [
+    "Use urlsplit to separate components.",
+    "Use the explicit port when present and otherwise check the scheme.",
+    "Append a question mark only when the query is nonempty."
+   ]
+  }
  },
  {
   "id": "498bd23d-f8c9-48e6-b37e-12528d3e36bc",
@@ -2308,22 +2596,109 @@
   "position": 3,
   "level": "Intermediate",
   "title": "Sessions and tokens",
-  "body": "A session ID refers to server-side state. A signed token carries claims. A valid signature protects integrity, while expiry limits lifetime. Signed JWT payloads can be read, so leave private data out.",
+  "body": "HTTP requests arrive separately. A session lets a server connect later requests to a successful login. With a server-side session, the browser can carry an opaque identifier in a cookie while the application stores the user ID and expiration. A bearer access token is another kind of credential. Whoever presents one may be able to use it, so avoid printing tokens in logs or placing them in URLs.\n\nWorked example\nThis example uses a deliberately fake session label and a dictionary as the server store. At time 49 the session resolves to Ada. Removing the entry models server-side logout. The same label now fails even before the original expiry. With a self-contained token, deleting a local copy alone may leave another copy usable until expiry. Plan revocation and lifetimes around the credential type.\n\nCommon mistakes\nA cookie is a transport and storage mechanism, not proof that a session is valid. Use secure cookie settings and rotate session identifiers after authentication. Treat unknown, revoked and expired sessions as unauthenticated.",
   "project": "",
-  "practice": "Describe how a user signs out. Compare deleting a server session with revoking a token.",
-  "starter_code": "print(90 < 120)",
+  "practice": "Given [sessions, revoked_ids, now], sessions contains [label, expiry] pairs with unique labels. Return active labels in input order, excluding revoked labels and any with expiry at or before now. Use synthetic labels only.",
+  "starter_code": "sessions = {\"demo\": (\"Ada\", 50)}\ndef current_user(label, now):\n    record = sessions.get(label)\n    if record is None or now >= record[1]:\n        return None\n    return record[0]\n\nprint(current_user(\"demo\", 49))\nsessions.pop(\"demo\")\nprint(current_user(\"demo\", 49))",
   "easy_explanation": "Think of a wristband. validate session, then check expiry.",
   "diagram_mermaid": "flowchart TD\nN0[\"Wristband\"] --> N1[\"Validate session\"] --> N2[\"Check expiry\"]",
-  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
-  "quiz_question": "What should happen to an expired session?",
+  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+  "quiz_question": "A copied opaque session ID is presented after server-side logout. What should happen?",
   "quiz_options": [
-   "Require authentication again",
-   "Grant admin access",
-   "Keep it valid forever"
+   "Reject the removed session",
+   "Recreate it automatically",
+   "Trust its original expiry alone"
   ],
-  "correct_answer": "Require authentication again",
-  "hinglish": "Session ya token se agli request mein pehle wala login pehchana jaata hai.",
-  "slug": "sessions-and-tokens"
+  "correct_answer": "Reject the removed session",
+  "hinglish": "Login ke baad browser session ID bhej sakta hai. Server har request par validity check karta hai. Logout mein server ki session entry bhi invalidate karo.",
+  "slug": "sessions-and-tokens",
+  "originalBody": "A session ID refers to server-side state. A signed token carries claims. A valid signature protects integrity, while expiry limits lifetime. Signed JWT payloads can be read, so leave private data out.",
+  "assessment": {
+   "related": "identity-and-permissions",
+   "goal": "Trace a session from login to logout. Distinguish the credential a client carries from the state a server checks.",
+   "quiz": [
+    {
+     "prompt": "A copied opaque session ID is presented after server-side logout. What should happen?",
+     "options": [
+      "Reject the removed session",
+      "Recreate it automatically",
+      "Trust its original expiry alone"
+     ],
+     "key": 0,
+     "why": "The server no longer has an active record."
+    },
+    {
+     "prompt": "What does current_user(\"demo\", 49) return after pop?",
+     "options": [
+      "Ada",
+      "50",
+      "None"
+     ],
+     "key": 2,
+     "why": "The lookup finds no record even though time has not advanced."
+    },
+    {
+     "prompt": "What does an opaque session identifier normally reference?",
+     "options": [
+      "Server-side state",
+      "A user's plaintext password",
+      "A public profile URL"
+     ],
+     "key": 0,
+     "why": "The identifier lets the server find a session record."
+    },
+    {
+     "prompt": "Why should bearer tokens stay out of logs?",
+     "options": [
+      "Logs cannot hold text",
+      "A reader could reuse a live credential",
+      "Tokens are always public"
+     ],
+     "key": 1,
+     "why": "Possession can be sufficient to exercise the grant."
+    },
+    {
+     "prompt": "What should happen at the expiry boundary in this model?",
+     "options": [
+      "Extend it forever",
+      "Reject the session",
+      "Ignore the clock"
+     ],
+     "key": 1,
+     "why": "The comparison rejects now equal to expiry."
+    }
+   ],
+   "sample": [
+    [
+     [
+      [
+       "a",
+       10
+      ],
+      [
+       "b",
+       20
+      ],
+      [
+       "c",
+       30
+      ]
+     ],
+     [
+      "b"
+     ],
+     10
+    ],
+    [
+     "c"
+    ]
+   ],
+   "hints": [
+    "Build a set of revoked labels.",
+    "A session is still valid when expiry is greater than now.",
+    "Filter while walking the original pairs."
+   ]
+  }
  },
  {
   "id": "66ba5eb0-ab8c-4cbc-8f7a-206bf3fc7d83",
@@ -2357,22 +2732,95 @@
   "position": 4,
   "level": "Intermediate",
   "title": "JWT claims and expiry",
-  "body": "A signed JWT is like a ticket with a seal and an expiry time. Verify signature, issuer, audience and expiry with a trusted library. This example checks only the time on already verified claims.",
+  "body": "A JSON Web Token can carry claims about an identity and its permitted use. In a common signed JWT, the header describes the format, the payload contains claims and the signature helps detect changes. Encoded payloads can be readable. A trusted library must verify the signature with an approved algorithm and trusted key before the application relies on the contents. Reading a payload alone proves nothing about who issued it.\n\nWorked example\nThe example checks synthetic, already verified claims for a service called books. The issuer identifies the authority and the audience identifies the intended recipient. The exp value is a timestamp in seconds. With zero clock tolerance, time 99 is still valid and time 100 is too late. Real systems use the current time in epoch seconds. Here the small numbers make the boundary easy to see. After checking the claims, the application must still check the action being requested.\n\nCommon mistakes\nMixing milliseconds with seconds produces incorrect expiry decisions. A token for a different API must not grant access merely because the signature is valid. Keep secrets out of ordinary signed payloads.",
   "project": "",
-  "practice": "",
-  "starter_code": "claims = {'exp': 120}\nfor now in [90, 130]:\n    print(now < claims['exp'])",
+  "practice": "Given [verified_claims, now] with integer now, return a boolean for this simplified policy. Require iss equal to school, a single aud string equal to books and an exact integer exp greater than now. Missing claims, booleans and noninteger expiry values fail. No actual tokens are used.",
+  "starter_code": "def claims_ok(claims, now):\n    return (claims.get(\"iss\") == \"school\"\n            and claims.get(\"aud\") == \"books\"\n            and now < claims[\"exp\"])\n\nverified = {\"iss\": \"school\", \"aud\": \"books\", \"exp\": 100}\nprint(claims_ok(verified, 99), claims_ok(verified, 100))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Token\"] --> N1[\"Verify signature\"] --> N2[\"Check claims\"] --> N3[\"Authorize\"]",
-  "doc_url": "https://jwt.io/introduction",
-  "quiz_question": "Which claim records expiry?",
+  "doc_url": "https://www.rfc-editor.org/rfc/rfc7519#section-4.1.4",
+  "quiz_question": "A signed token targets the payments API but reaches books. What should books do?",
   "quiz_options": [
-   "sub",
-   "aud",
-   "exp"
+   "Accept any valid signature",
+   "Reject the incorrect audience",
+   "Ignore the audience"
   ],
-  "correct_answer": "exp",
-  "hinglish": "JWT mein expiry ka time dekho aur signature bhi verify karo.",
-  "slug": "jwt-claims-and-expiry"
+  "correct_answer": "Reject the incorrect audience",
+  "hinglish": "JWT ko decode karna verification nahi hai. Pehle trusted library se signature verify karo, phir issuer, audience aur expiry check karo. Expiry ke barabar time par is example mein access band hai.",
+  "slug": "jwt-claims-and-expiry",
+  "originalBody": "A signed JWT is like a ticket with a seal and an expiry time. Verify signature, issuer, audience and expiry with a trusted library. This example checks only the time on already verified claims.",
+  "assessment": {
+   "related": "sessions-and-tokens",
+   "goal": "Interpret issuer, audience and expiry claims. Apply a precise time boundary to claims that have already passed cryptographic verification.",
+   "quiz": [
+    {
+     "prompt": "A signed token targets the payments API but reaches books. What should books do?",
+     "options": [
+      "Accept any valid signature",
+      "Reject the incorrect audience",
+      "Ignore the audience"
+     ],
+     "key": 1,
+     "why": "A signature alone does not establish that this service is the intended recipient."
+    },
+    {
+     "prompt": "What is claims_ok(verified, 100)?",
+     "options": [
+      "False",
+      "True",
+      "100"
+     ],
+     "key": 0,
+     "why": "The current time must be strictly before exp."
+    },
+    {
+     "prompt": "What does iss identify?",
+     "options": [
+      "The destination port",
+      "The expiry time",
+      "The issuer"
+     ],
+     "key": 2,
+     "why": "The issuer is the authority that issued the token."
+    },
+    {
+     "prompt": "What should happen before trusting signed claims?",
+     "options": [
+      "Verify the signature with a trusted configuration",
+      "Only decode the payload",
+      "Count the characters"
+     ],
+     "key": 0,
+     "why": "Decoding alone cannot establish integrity or authenticity."
+    },
+    {
+     "prompt": "Which unit does a JWT NumericDate use?",
+     "options": [
+      "Milliseconds since login",
+      "Seconds since the Unix epoch",
+      "Whole calendar months"
+     ],
+     "key": 1,
+     "why": "The timestamp is measured in seconds relative to the epoch."
+    }
+   ],
+   "sample": [
+    [
+     {
+      "iss": "school",
+      "aud": "books",
+      "exp": 100
+     },
+     99
+    ],
+    true
+   ],
+   "hints": [
+    "Read exp with get first.",
+    "Use type(exp) is int before comparing it with time.",
+    "Combine the issuer and audience checks with the strict expiry check."
+   ]
+  }
  },
  {
   "id": "68cddf9c-3863-58aa-a7da-a62a2e4fa21d",
@@ -2400,22 +2848,103 @@
   "position": 1,
   "level": "Beginner",
   "title": "Clients, servers and databases",
-  "body": "A client asks for something. A server runs the rules and returns a response. A database keeps durable records. For a task list, the server checks who can read the tasks before querying them.",
+  "body": "Imagine opening a shopping app to see a book. The client sends a request identifying the book. The backend matches the route, checks the request and asks its data store for a matching record. A database can retain fields that the client should never receive, such as supplier costs. The backend constructs a response containing only the public fields. The client decides how to display them.\n\nWorked example\nThe example uses a dictionary as a miniature database. Calling get_book with 7 looks up the record, constructs a new dictionary and returns a success status. Notice that the response leaves out cost. Calling it with 8 follows the missing-record branch and returns 404. Change the stored title and rerun to see how the response changes without modifying the client. A real API would serialize the response and send it over HTTP.\n\nCommon mistakes\nHiding a field visually after sending it still exposes the value. Keep database credentials on the server. A failed database connection is a service problem and should not be confused with a successful lookup that found no row.",
   "project": "",
-  "practice": "Draw the round trip for saving a note. Where would you enforce a title length limit?",
-  "starter_code": "print({'client':'browser','server':'API'})",
+  "practice": "Given [online, records, key] with string keys and records containing title, return [503, {}] if the database is offline, [404, {}] for a missing key, or [200, {\"id\": key, \"title\": title}] for a match. Never expose other fields.",
+  "starter_code": "books = {7: {\"title\": \"Rain\", \"cost\": 80}}\ndef get_book(book_id):\n    row = books.get(book_id)\n    if row is None:\n        return 404, {\"error\": \"missing\"}\n    return 200, {\"id\": book_id, \"title\": row[\"title\"]}\n\nprint(get_book(7))\nprint(get_book(8))",
   "easy_explanation": "Think of a restaurant guest. waiter takes order, then kitchen stores orders.",
   "diagram_mermaid": "flowchart TD\nN0[\"Restaurant guest\"] --> N1[\"Waiter takes order\"] --> N2[\"Kitchen stores orders\"]",
   "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
-  "quiz_question": "Where should durable records live?",
+  "quiz_question": "A client should never see the supplier cost. Where should the field be omitted?",
   "quiz_options": [
-   "HTTP headers",
-   "Database",
-   "Browser console"
+   "Only in the page styling",
+   "After the browser downloads it",
+   "In the server response construction"
   ],
-  "correct_answer": "Database",
-  "hinglish": "Client maangta hai, server process karta hai, database data rakhta hai.",
-  "slug": "clients-servers-and-databases"
+  "correct_answer": "In the server response construction",
+  "hinglish": "Client book maangta hai, backend database se record laata hai aur sirf public fields bhejta hai. Record missing hona aur database unavailable hona alag situations hain.",
+  "slug": "clients-servers-and-databases",
+  "originalBody": "A client asks for something. A server runs the rules and returns a response. A database keeps durable records. For a task list, the server checks who can read the tasks before querying them.",
+  "assessment": {
+   "related": "rest-and-crud-operations",
+   "goal": "Follow a request from a client to a database and back. Decide which fields belong in a public API response.",
+   "quiz": [
+    {
+     "prompt": "A client should never see the supplier cost. Where should the field be omitted?",
+     "options": [
+      "Only in the page styling",
+      "After the browser downloads it",
+      "In the server response construction"
+     ],
+     "key": 2,
+     "why": "Any transmitted field can be inspected by the client."
+    },
+    {
+     "prompt": "What is get_book(8)[0] in the example?",
+     "options": [
+      "200",
+      "404",
+      "8"
+     ],
+     "key": 1,
+     "why": "The record is missing and the first returned item is the status."
+    },
+    {
+     "prompt": "Which component initiates the request in this example?",
+     "options": [
+      "Database index",
+      "Table row",
+      "Client"
+     ],
+     "key": 2,
+     "why": "The shopping app asks the service for data."
+    },
+    {
+     "prompt": "What is the role of the database here?",
+     "options": [
+      "Store and retrieve records",
+      "Draw the mobile interface",
+      "Choose a page font"
+     ],
+     "key": 0,
+     "why": "The backend queries the data store for the requested book."
+    },
+    {
+     "prompt": "Why distinguish an outage from a missing record?",
+     "options": [
+      "They always mean the same thing",
+      "A failed lookup cannot prove absence",
+      "Every error should return 200"
+     ],
+     "key": 1,
+     "why": "A service failure and a missing resource need different recovery actions."
+    }
+   ],
+   "sample": [
+    [
+     true,
+     {
+      "7": {
+       "title": "Rain",
+       "cost": 80
+      }
+     },
+     "7"
+    ],
+    [
+     200,
+     {
+      "id": "7",
+      "title": "Rain"
+     }
+    ]
+   ],
+   "hints": [
+    "Check connectivity before looking up a record.",
+    "Use key membership to distinguish a missing row.",
+    "Construct a new dictionary containing only id and title."
+   ]
+  }
  },
  {
   "id": "6db04b76-83bc-5916-93cd-6a92486a5172",
@@ -2541,22 +3070,96 @@
   "position": 5,
   "level": "Intermediate",
   "title": "OAuth2 scopes",
-  "body": "OAuth2 lets you grant limited access like lending a valet key. A user approves scopes and a client gets a token. The API must check the granted scope for each action.",
+  "body": "OAuth 2.0 lets a client receive limited access to protected resources. Scopes are permission labels defined by the service. A calendar app might request calendar:read without permission to change events. The authorization server may grant fewer scopes than requested. The resource server must check what was actually granted after validating the access token.\n\nWorked example\nImagine a report endpoint requiring both orders:read and reports:export. The example splits the granted string into complete labels and checks whether every required label is present. The first result is false because export is missing. Adding the label in our simulation produces true. Real grants come from a trusted authorization process. The client cannot give itself permission by editing a string. A separate rule must still check which organization's orders the user can access.\n\nCommon mistakes\nSubstring matching can confuse read with read_all. Scope names are case-sensitive. A valid scope does not prove that the caller owns a particular record.",
   "project": "",
-  "practice": "",
-  "starter_code": "scopes = {'books:read'}\nprint('books:write' in scopes)",
+  "practice": "Given [granted_text, required_names], return a sorted list of distinct missing scope names. Split granted_text on whitespace and compare complete case-sensitive names.",
+  "starter_code": "granted = set(\"orders:read profile\".split())\nrequired = {\"orders:read\", \"reports:export\"}\nprint(required <= granted)\ngranted.add(\"reports:export\")\nprint(required <= granted)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Consent\"] --> N1[\"Access token\"] --> N2[\"Scope check\"]",
-  "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
-  "quiz_question": "What limits delegated actions?",
+  "doc_url": "https://www.rfc-editor.org/rfc/rfc6749#section-3.3",
+  "quiz_question": "A client requested write but received only read. What can the API rely on?",
   "quiz_options": [
-   "Scopes",
-   "CSS",
-   "Port"
+   "The validated grant",
+   "The original wish list",
+   "The button label"
   ],
-  "correct_answer": "Scopes",
-  "hinglish": "Scope batata hai app ko kis kaam ki ijazat mili hai.",
-  "slug": "oauth2-scopes"
+  "correct_answer": "The validated grant",
+  "hinglish": "Scope permission ka exact naam hai. Token validate karne ke baad granted scopes check karo. Record kis user ka hai, woh alag se verify karo.",
+  "slug": "oauth2-scopes",
+  "originalBody": "OAuth2 lets you grant limited access like lending a valet key. A user approves scopes and a client gets a token. The API must check the granted scope for each action.",
+  "assessment": {
+   "related": "identity-and-permissions",
+   "goal": "Read a space-separated scope string. Check the permissions a route requires while keeping ownership checks separate.",
+   "quiz": [
+    {
+     "prompt": "A client requested write but received only read. What can the API rely on?",
+     "options": [
+      "The validated grant",
+      "The original wish list",
+      "The button label"
+     ],
+     "key": 0,
+     "why": "Requested permissions can exceed granted ones."
+    },
+    {
+     "prompt": "What is {\"read\"} <= {\"read_all\"}?",
+     "options": [
+      "True",
+      "False",
+      "A list"
+     ],
+     "key": 1,
+     "why": "Set membership compares whole strings."
+    },
+    {
+     "prompt": "What does the subset check require?",
+     "options": [
+      "Any single scope",
+      "Only the first scope",
+      "Every required scope"
+     ],
+     "key": 2,
+     "why": "All members on the left must appear on the right."
+    },
+    {
+     "prompt": "Who defines the meaning of orders:read?",
+     "options": [
+      "Python sorting rules",
+      "DNS",
+      "The service's authorization policy"
+     ],
+     "key": 2,
+     "why": "Scope names have application-specific meaning."
+    },
+    {
+     "prompt": "Why check record ownership separately?",
+     "options": [
+      "Scope strings contain every database ID",
+      "A broad action grant may cover only certain resources",
+      "All users own every record"
+     ],
+     "key": 1,
+     "why": "Authorization decisions can include both an action and a resource."
+    }
+   ],
+   "sample": [
+    [
+     "orders:read profile",
+     [
+      "orders:read",
+      "reports:export"
+     ]
+    ],
+    [
+     "reports:export"
+    ]
+   ],
+   "hints": [
+    "Use split without a separator.",
+    "Convert both collections to sets.",
+    "Subtract granted names from required names and sort."
+   ]
+  }
  },
  {
   "id": "78a9a75c-058c-4677-9be3-240e7c0c7531",
@@ -2565,22 +3168,104 @@
   "position": 10,
   "level": "Intermediate",
   "title": "Redis caching",
-  "body": "Think of Redis as a nearby shelf for popular results. Look up a key first. On a miss, read the database and store a temporary copy. This dictionary models the lookup.",
+  "body": "Redis can hold frequently requested values in memory. Suppose rendering a public product card requires several database reads. The API first asks Redis for the card. A hit lets the API reuse a stored result. On a miss it loads the source data and writes a new cache entry with a time to live, or TTL. The database remains the authority for the product.\n\nWorked example\nIn the simulation a key includes the shop and product IDs so two shops can have a product numbered 7. We store a price of zero with an expiry time of 110. At 109 the entry is valid, even though zero is false in a Python condition. At exactly 110 our lookup reports a miss. An actual Redis client can set a value and its expiration in one operation. Choose a TTL based on how long outdated data is acceptable.\n\nCommon mistakes\nUsing only a product ID can mix tenants. A cache miss does not establish that a product is missing from the database. Setting a value separately from its expiration can leave a persistent entry if the second operation fails.",
   "project": "",
-  "practice": "",
-  "starter_code": "cache = {}\nfor key in ['book','book']:\n    if key not in cache:\n        print('Database read')\n        cache[key] = 42\n    print(cache[key])",
+  "practice": "Given [entries, now], entries are [key, written_at, ttl_seconds] with distinct keys and nonnegative integer TTLs. Assume every write occurred by now. Return a dictionary mapping only unexpired keys to their remaining seconds.",
+  "starter_code": "key = \"shop:4:product:7\"\ncache = {key: (0, 100 + 10)}\ndef read_at(now):\n    value, expires = cache[key]\n    return value if now < expires else None\n\nprint(read_at(109))\nprint(read_at(110))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Key\"] --> N1[\"Check cache\"] --> N2[\"Fetch on miss\"] --> N3[\"Cache result\"]",
-  "doc_url": "https://redis.io/docs/latest/develop/get-started/",
-  "quiz_question": "What happens on a cache miss?",
+  "doc_url": "https://redis.io/docs/latest/commands/expire/",
+  "quiz_question": "Two shops both have product 7. What belongs in the cache key?",
   "quiz_options": [
-   "Delete the source",
-   "Read the source",
-   "Skip all checks"
+   "Only product 7",
+   "Only the response size",
+   "Both shop and product IDs"
   ],
-  "correct_answer": "Read the source",
-  "hinglish": "Redis mein baar baar chahiye wala data temporary rakho.",
-  "slug": "redis-caching"
+  "correct_answer": "Both shop and product IDs",
+  "hinglish": "Redis mein key ke andar shop aur product dono rakho. TTL khatam ho toh source se fresh data lao. Zero price bhi valid cache hit ho sakta hai.",
+  "slug": "redis-caching",
+  "originalBody": "Think of Redis as a nearby shelf for popular results. Look up a key first. On a miss, read the database and store a temporary copy. This dictionary models the lookup.",
+  "assessment": {
+   "related": "caching-and-invalidation",
+   "goal": "Construct cache keys for separate accounts. Calculate when a cached response expires and what a miss means.",
+   "quiz": [
+    {
+     "prompt": "Two shops both have product 7. What belongs in the cache key?",
+     "options": [
+      "Only product 7",
+      "Only the response size",
+      "Both shop and product IDs"
+     ],
+     "key": 2,
+     "why": "Namespacing prevents cross-shop collisions."
+    },
+    {
+     "prompt": "What does read_at(109) return?",
+     "options": [
+      "None",
+      "0",
+      "110"
+     ],
+     "key": 1,
+     "why": "The entry has one second left and its stored value is zero."
+    },
+    {
+     "prompt": "What should a cache-aside reader do on a miss?",
+     "options": [
+      "Always return 404",
+      "Delete the database row",
+      "Consult the source of truth"
+     ],
+     "key": 2,
+     "why": "Missing cache data does not imply a missing record."
+    },
+    {
+     "prompt": "What does TTL limit?",
+     "options": [
+      "Entry lifetime",
+      "Request body size",
+      "Number of fields"
+     ],
+     "key": 0,
+     "why": "The value expires after a defined duration."
+    },
+    {
+     "prompt": "Why set the value and expiration together?",
+     "options": [
+      "Avoid a write with no expiry after interruption",
+      "Guarantee every read is a hit",
+      "Eliminate key names"
+     ],
+     "key": 0,
+     "why": "One operation avoids a gap between the two changes."
+    }
+   ],
+   "sample": [
+    [
+     [
+      [
+       "a",
+       10,
+       5
+      ],
+      [
+       "b",
+       9,
+       3
+      ]
+     ],
+     12
+    ],
+    {
+     "a": 3
+    }
+   ],
+   "hints": [
+    "Compute expiry by adding write time and TTL.",
+    "Subtract now to find the remaining time.",
+    "Keep only strictly positive results."
+   ]
+  }
  },
  {
   "id": "7a892314-7125-5da2-98a9-b298a445de7d",
@@ -2990,22 +3675,98 @@
   "position": 1,
   "level": "Beginner",
   "title": "Variables and data types",
-  "body": "A name refers to a value. Its type determines what operations mean. Adding integers performs arithmetic, while adding strings joins text. Even if someone types digits, input() returns a string.",
+  "body": "A variable is a name that refers to a value. The value has a type that determines which operations make sense. A string holds text, an integer counts whole units, a float represents a floating-point number and a boolean records True or False. None often represents an absent value. Assigning another value to the same name changes what it refers to.\n\nWorked example\nA checkout form sends the quantity as the text \"3\". Multiplying that string by two repeats the text and produces \"33\". After int converts the string, multiplication gives the number 6. The comparison produces a boolean that a later condition can use. Try changing the text to \"03\". The numeric quantity stays three, but a product code with leading zeros should usually remain text because its spelling matters.\n\nCommon mistakes\nPrinting a value can hide its type. Use type when diagnosing unexpected behavior. A nonempty string such as \"false\" is truthy. Decide which spellings a form accepts instead of applying bool blindly.",
   "project": "",
-  "practice": "Install Python 3 if needed. Save the example as first.py and run python first.py in a terminal. Replace '21' with input('Age? '). What would happen with 'twenty'?",
-  "starter_code": "age = 21; print(age + 1)",
+  "practice": "Given a list of JSON values, return a list of labels in order. Use missing for None, flag for bool, count for int, decimal for float, text for str and collection for lists or dictionaries.",
+  "starter_code": "raw = \"3\"\nprint(raw * 2)\nquantity = int(raw)\nprint(quantity * 2)\nprint(type(quantity).__name__, quantity > 0)\nmissing = None\nprint(missing is None)",
   "easy_explanation": "Think of a name tag. value, then type determines operations.",
   "diagram_mermaid": "flowchart TD\nN0[\"Name tag\"] --> N1[\"Value\"] --> N2[\"Type determines operations\"]",
   "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
-  "quiz_question": "What does str(2) + '1' produce?",
+  "quiz_question": "A customer code is 007 and must keep its zeros. Which type fits?",
   "quiz_options": [
-   "The integer 3",
-   "The string '21'",
-   "The integer 21"
+   "str",
+   "int",
+   "bool"
   ],
-  "correct_answer": "The string '21'",
-  "hinglish": "Number jodne par sum milta hai. Strings jodne par text judta hai.",
-  "slug": "variables-and-data-types"
+  "correct_answer": "str",
+  "hinglish": "Variable ek naam hai jo value ko refer karta hai. Text ko number banane ke liye int use karo. Code ke leading zero important hon toh use string hi rakho.",
+  "slug": "variables-and-data-types",
+  "originalBody": "A name refers to a value. Its type determines what operations mean. Adding integers performs arithmetic, while adding strings joins text. Even if someone types digits, input() returns a string.",
+  "assessment": {
+   "related": "functions-and-scope",
+   "goal": "Identify common Python values and their types. Convert text to a number before doing arithmetic.",
+   "quiz": [
+    {
+     "prompt": "A customer code is 007 and must keep its zeros. Which type fits?",
+     "options": [
+      "str",
+      "int",
+      "bool"
+     ],
+     "key": 0,
+     "why": "An identifier can require its original spelling."
+    },
+    {
+     "prompt": "What does raw * 2 produce before conversion?",
+     "options": [
+      "The integer 6",
+      "The integer 33",
+      "The string 33"
+     ],
+     "key": 2,
+     "why": "Multiplication repeats a string."
+    },
+    {
+     "prompt": "Which expression checks specifically for a missing value?",
+     "options": [
+      "value == 0",
+      "value is None",
+      "value == False"
+     ],
+     "key": 1,
+     "why": "An explicit identity test distinguishes None from valid zero values."
+    },
+    {
+     "prompt": "What type does quantity > 0 produce here?",
+     "options": [
+      "str",
+      "bool",
+      "float"
+     ],
+     "key": 1,
+     "why": "The comparison gives a true or false result."
+    },
+    {
+     "prompt": "Why can bool(\"false\") surprise you?",
+     "options": [
+      "Python translates it to False",
+      "It always raises",
+      "Nonempty strings are truthy"
+     ],
+     "key": 2,
+     "why": "The characters are text rather than a parsed boolean."
+    }
+   ],
+   "sample": [
+    [
+     true,
+     3,
+     "3",
+     null
+    ],
+    [
+     "flag",
+     "count",
+     "text",
+     "missing"
+    ]
+   ],
+   "hints": [
+    "Check for None explicitly.",
+    "Test booleans before integers or use type(value) as a dictionary key.",
+    "Use a default label for lists and dictionaries."
+   ]
+  }
  },
  {
   "id": "84cee52a-0588-5b66-8b09-af06e04b90d8",
@@ -3114,22 +3875,95 @@
   "position": 8,
   "level": "Intermediate",
   "title": "PostgreSQL and MySQL",
-  "body": "Both databases store related records like linked spreadsheets. They share core SQL and differ in features and dialects. Use Python to model filtering rows before trying SELECT on a server.",
+  "body": "PostgreSQL and MySQL are relational database systems. Both let you describe tables, query related rows with SQL and enforce constraints such as a unique primary key. A backend usually sends queries through a driver and receives rows in return. The engines differ in SQL details and available features, so test migrations and queries with the engine you deploy.\n\nWorked example\nSuppose a wallet must transfer 30 credits between two accounts. This browser model copies the current balances into a proposed state. It subtracts 30 from Ada and adds 30 to Sam. The total remains 100. Only after checking for negative balances does it replace the current state. A database transaction groups both writes and lets the server commit or roll them back together. In a concurrent system, also choose appropriate locking or conditional updates to prevent competing transfers from spending the same funds.\n\nCommon mistakes\nCommitting after only the debit can leave money missing. A Python dictionary cannot coordinate separate workers. A primary key guarantees identity but does not enforce a nonnegative balance.",
   "project": "",
-  "practice": "",
-  "starter_code": "rows = [(1,'Ana'), (2,'Jo')]\nprint([name for key,name in rows if key == 2])",
+  "practice": "Given [source_balance, destination_balance, amount] in whole credits, return the updated pair only for a positive amount no larger than the source balance. For a rejected transfer return the original pair. Starting balances are nonnegative.",
+  "starter_code": "balances = {\"ada\": 80, \"sam\": 20}\nproposed = balances.copy()\nproposed[\"ada\"] -= 30\nproposed[\"sam\"] += 30\nif min(proposed.values()) >= 0:\n    balances = proposed\nprint(balances, sum(balances.values()))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"SQL query\"] --> N1[\"Relational engine\"] --> N2[\"Matching rows\"]",
   "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
-  "quiz_question": "What language queries both systems?",
+  "quiz_question": "A debit succeeds but its matching credit fails. What should the transaction do?",
   "quiz_options": [
-   "HTML",
-   "CSS",
-   "SQL"
+   "Commit just the debit",
+   "Create another account",
+   "Roll back both changes"
   ],
-  "correct_answer": "SQL",
-  "hinglish": "Dono relational databases tables aur SQL se data sambhalte hain.",
-  "slug": "postgresql-and-mysql"
+  "correct_answer": "Roll back both changes",
+  "hinglish": "PostgreSQL aur MySQL tables mein related data rakhte hain. Transfer ka debit aur credit ek transaction mein karo taaki aadha update save na ho.",
+  "slug": "postgresql-and-mysql",
+  "originalBody": "Both databases store related records like linked spreadsheets. They share core SQL and differ in features and dialects. Use Python to model filtering rows before trying SELECT on a server.",
+  "assessment": {
+   "related": "transactions",
+   "goal": "Describe how tables and constraints protect stored data. Explain why a transaction must cover every step of a transfer.",
+   "quiz": [
+    {
+     "prompt": "A debit succeeds but its matching credit fails. What should the transaction do?",
+     "options": [
+      "Commit just the debit",
+      "Create another account",
+      "Roll back both changes"
+     ],
+     "key": 2,
+     "why": "The two writes form one logical operation."
+    },
+    {
+     "prompt": "What is sum(balances.values()) after the example?",
+     "options": [
+      "70",
+      "100",
+      "130"
+     ],
+     "key": 1,
+     "why": "The same amount was deducted and credited."
+    },
+    {
+     "prompt": "What identifies a row uniquely in a table?",
+     "options": [
+      "Primary key",
+      "An arbitrary description",
+      "The current page number"
+     ],
+     "key": 0,
+     "why": "A primary key cannot repeat within its table."
+    },
+    {
+     "prompt": "Why test a query on the chosen engine?",
+     "options": [
+      "SQL dialects and features can differ",
+      "Only one engine has tables",
+      "All SQL is identical"
+     ],
+     "key": 0,
+     "why": "Engine-specific syntax and behavior matter."
+    },
+    {
+     "prompt": "Which rule can reject a negative stored balance?",
+     "options": [
+      "A column alias",
+      "A sort order",
+      "A suitable CHECK constraint"
+     ],
+     "key": 2,
+     "why": "An enforced check can reject rows that violate the condition."
+    }
+   ],
+   "sample": [
+    [
+     80,
+     20,
+     30
+    ],
+    [
+     50,
+     50
+    ]
+   ],
+   "hints": [
+    "Unpack the three integers.",
+    "Check both the lower and upper bounds before changing either value.",
+    "Subtract and add the same amount."
+   ]
+  }
  },
  {
   "id": "87e7ff28-deeb-5c3d-b8dd-14884a4c5904",
@@ -3556,22 +4390,101 @@
   "position": 6,
   "level": "Beginner",
   "title": "Errors and debugging",
-  "body": "An exception interrupts normal control flow. Read the last line of the traceback for the type and message, then trace it back to your code. Catch the specific failure you can handle.",
+  "body": "A traceback is a record of the calls leading to an exception. Start with the final line to identify the exception type and message. Then find the most relevant frame in your own code. Reproduce the problem with the smallest input that still fails. Before editing, state what should happen for that input. This turns an investigation into a repeatable test.\n\nWorked example\nAn API receives a page number as text. The string two cannot become an integer through int, so the conversion raises ValueError. The example catches that specific failure and returns an explanation. Zero converts successfully but fails a separate range check. The last input returns page 3. The assertions record two expectations so future changes cannot silently accept zero or change valid results.\n\nCommon mistakes\nA bare except can hide unrelated bugs. Keep the try block small and include unexpected tracebacks in protected diagnostics. Avoid sending those tracebacks or sensitive request values back to clients.",
   "project": "",
-  "practice": "Ask for a positive integer until the input is valid. Test a blank input, zero and 12.",
-  "starter_code": "try: int('abc')\nexcept ValueError: print('Invalid number')",
+  "practice": "Given a list of short strings, return only the failures as [zero_based_index, reason] pairs. Use invalid integer if Python int conversion raises ValueError and out of range for integers below 1. Preserve order.",
+  "starter_code": "def page_number(text):\n    try:\n        value = int(text)\n    except ValueError:\n        return \"invalid integer\"\n    if value < 1:\n        return \"out of range\"\n    return value\n\nfor raw in [\"two\", \"0\", \"3\"]:\n    print(page_number(raw))\nassert page_number(\"0\") == \"out of range\"\nassert page_number(\"3\") == 3",
   "easy_explanation": "Think of a smoke alarm. catch error, then handle failure.",
   "diagram_mermaid": "flowchart TD\nN0[\"Smoke alarm\"] --> N1[\"Catch error\"] --> N2[\"Handle failure\"]",
   "doc_url": "https://docs.python.org/3/tutorial/errors.html",
-  "quiz_question": "Which error does int('abc') raise?",
+  "quiz_question": "An endpoint fails only for one request. What helps reproduce it?",
   "quiz_options": [
-   "ValueError",
-   "KeyError",
-   "IndexError"
+   "A minimal failing input with expected behavior",
+   "An unrelated rewrite",
+   "Ignoring the exception"
   ],
-  "correct_answer": "ValueError",
-  "hinglish": "Traceback ki last line se error samjho, phir apni code line dekho.",
-  "slug": "errors-and-debugging"
+  "correct_answer": "A minimal failing input with expected behavior",
+  "hinglish": "Traceback ki last line se error type dekho, phir apni code line dhoondho. Chhota failing input banao aur fix ke baad uska test rakho.",
+  "slug": "errors-and-debugging",
+  "originalBody": "An exception interrupts normal control flow. Read the last line of the traceback for the type and message, then trace it back to your code. Catch the specific failure you can handle.",
+  "assessment": {
+   "related": "functions-and-scope",
+   "goal": "Read an exception message and traceback. Separate expected input failures from programming errors and test a correction.",
+   "quiz": [
+    {
+     "prompt": "An endpoint fails only for one request. What helps reproduce it?",
+     "options": [
+      "A minimal failing input with expected behavior",
+      "An unrelated rewrite",
+      "Ignoring the exception"
+     ],
+     "key": 0,
+     "why": "A focused case isolates the failure and becomes a regression test."
+    },
+    {
+     "prompt": "What does page_number(\"0\") return?",
+     "options": [
+      "invalid integer",
+      "0",
+      "out of range"
+     ],
+     "key": 2,
+     "why": "Zero parses correctly but violates the lower bound."
+    },
+    {
+     "prompt": "Where can you usually find the exception type in a Python traceback?",
+     "options": [
+      "The HTML title",
+      "The final error line",
+      "The package name alone"
+     ],
+     "key": 1,
+     "why": "The final error line summarizes the exception."
+    },
+    {
+     "prompt": "Why catch ValueError specifically here?",
+     "options": [
+      "It fixes all bugs",
+      "It silently retries the request",
+      "It handles the expected conversion failure"
+     ],
+     "key": 2,
+     "why": "Unrelated programming errors remain visible."
+    },
+    {
+     "prompt": "What does a regression test protect against?",
+     "options": [
+      "The same failure returning later",
+      "All possible future failures",
+      "Every network outage"
+     ],
+     "key": 0,
+     "why": "It records the expected result for a known case."
+    }
+   ],
+   "sample": [
+    [
+     "2",
+     "bad",
+     "0"
+    ],
+    [
+     [
+      1,
+      "invalid integer"
+     ],
+     [
+      2,
+      "out of range"
+     ]
+    ]
+   ],
+   "hints": [
+    "Enumerate the input to retain positions.",
+    "Reuse page_number from the example.",
+    "Its error results are strings and its successful results are integers."
+   ]
+  }
  },
  {
   "id": "9e6b6c0e-0273-5b08-bd9a-39c190c9c3f6",

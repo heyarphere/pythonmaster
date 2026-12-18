@@ -108,8 +108,12 @@ with sync_playwright() as w:
     assert p.inner_text('#mark')=='Mark unread'
     assert p.text_content('#xp')=='0 XP'
     p.fill('#python','print(987)')
+    original_url=p.url
     p.locator('#adjacent a').last.click()
-    p.locator('#adjacent a').first.click()
+    assert p.url != original_url
+    p.go_back()
+    p.wait_for_url(original_url)
+    p.wait_for_function("document.querySelector('#python').value==='print(987)'")
     assert p.input_value('#python')=='print(987)'
     p.keyboard.press('Control+k')
     p.fill('#lookup-input','Redis')

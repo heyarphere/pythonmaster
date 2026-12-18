@@ -1,3 +1,12 @@
+# Batch 4 · URLs, DNS and HTTPS through Clients, servers and databases
+
+- **Fixed** — Expanded the final 12 outlines in audit order. Added 60 explained questions, 12 distinct exercises, 36 hints and 70 private checks beyond the samples. Corrected optional reading links. Rebuilt lesson snapshots, redirects, roadmap, sitemap and catalog with cached GitHub stats. Updated the service worker cache version.
+- **Fixed** — Applied supabase/batch4.sql with the transaction-local private seed. The rollback awards suite passed before and after installation for 54 batch lessons, including the 4/5 boundary, tampered results, restricted rubric access, duplicate passes and legacy verification. The draft navigation test now follows a related lesson and uses browser Back to return.
+- **Already OK** — Stable IDs, slugs, existing reader and certificate rules were preserved. The link check and browser suite passed for 74 lesson routes and 240 static documents, including 360px checks. Student, synthetic auth, offline and deployment tests passed. Chrome ran 54 batch programs and the 12 new reference solutions passed 82 cases. See LESSON_AUDIT.md for execution scope.
+- **Still open** — No outline lessons remain. The first 20 previously expanded lessons still use single questions and shared phase exercises. Browser code can inspect runtime inputs. Expected exercise outputs stay in Supabase.
+
+---
+
 # Batch 3 · AWS and Render deployment through Status codes and errors
 
 - **Fixed** — Expanded audit rows 49–62 with 70 explained questions, 14 individual exercises, 42 hints and 78 private checks beyond the samples. Updated unrelated documentation references. Rebuilt lesson snapshots, redirects, roadmap, catalog and sitemap using cached repository stats. Updated the cache version.
