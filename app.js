@@ -195,10 +195,37 @@ async function syncResources(){
 $('#find-topic').oninput=renderCatalog;
 $('#search-resource').oninput=drawResources;
 $('#category').onchange=drawResources;
+// Only course marks sync. Activity dates stay local to this browser and account.
+function localKey(name){return 'pypath.'+name+'.'+(sessionUser?.id||'guest');}
+function cached(key,fallback){
+  try{return JSON.parse(localStorage.getItem(localKey(key)))??fallback;}catch{return fallback;}
+}
+function remember(key,data){localStorage.setItem(localKey(key),JSON.stringify(data));}
+function dateKey(d){return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');}
+function recordStudy(){
+  const dates=new Set(cached('days',[]));
+  dates.add(dateKey(new Date()));remember('days',[...dates]);
+  if(!reduced.matches){
+    const host=viewer.open?viewer:document.body;
+    for(let i=0;i<18;i++){
+      const bit=make('i',undefined,'celebrate');host.append(bit);
+      bit.style.left=(20+Math.random()*60)+'%';
+      bit.style.background=i%2?'var(--emerald)':'var(--cyan)';
+      bit.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-'+(80+Math.random()*160)+'px) rotate(300deg)',opacity:0}],{duration:750}).finished.finally(()=>bit.remove());
+    }
+  }
+}
 function rewards(lessons){
+  if(!sessionUser)completed=new Set(cached('marks',[]));
   const count=lessons.filter(row=>completed.has(row.id)).length;
   const percent=Math.floor(100*count/Math.max(1,lessons.length));
   eligible=Boolean(sessionUser && progressReady && count && count===lessons.length && lessons.every(l=>published.has(l.id)));
+  const days=new Set(cached('days',[])),d=new Date();
+  if(!days.has(dateKey(d)))d.setDate(d.getDate()-1);
+  let streak=0;
+  while(days.has(dateKey(d))){streak++;d.setDate(d.getDate()-1);}
+  const badges=[[1,'First step'],[10,'Builder'],[40,'Problem solver'],[lessons.length,'Finisher']].filter(([n])=>n&&count>=n).map(x=>x[1]);
+  $('#milestones').textContent='Level '+(1+Math.floor(count/10))+' · '+streak+' day streak on this device'+(badges.length?' · '+badges.join(' · '):'');
   $('#meter').value=percent;
   $('#percent').textContent=percent+'% complete';
   $('#xp').textContent=count*10+' XP';
@@ -291,7 +318,7 @@ $('#levels').addEventListener('click', event => {
 });
 function markLabel() {
   $('#mark').disabled = marking || Boolean(sessionUser && (!cloudCatalog || !progressReady || !published.has(activeLesson?.id)));
-  $('#mark').textContent = !sessionUser ? 'Sign in to track this lesson' :
+  $('#mark').textContent = !sessionUser ? (completed.has(activeLesson?.id)?'Undo device completion':'Complete on this device') :
     !published.has(activeLesson?.id) ? 'Practice only · offline lesson' :
     completed.has(activeLesson?.id) ? '✓ Completed · Mark incomplete' : 'Mark lesson complete';
 }
@@ -317,7 +344,14 @@ function openLesson(lesson) {
 $('#lesson-close').onclick = () => $('#lesson-dialog').close();
 $('#mark').onclick = () => saveCompletion(false);
 async function saveCompletion(quiz) {
-  if (!sessionUser) { $('#lesson-dialog').close(); location.hash = 'account'; $('#account').scrollIntoView(); return; }
+  if (!sessionUser) {
+    const id=activeLesson.id;
+    if(!completed.has(id)){completed.add(id);recordStudy();}
+    else if(!quiz)completed.delete(id);
+    remember('marks',[...completed]);renderCatalog();markLabel();
+    status('#mark-status','Guest progress stays on this device, separate from your account and planner.');
+    return;
+  }
   if (marking || !progressReady || !cloudCatalog || !activeLesson || !published.has(activeLesson.id)) return;
   const lesson = activeLesson.id, user = sessionUser.id, epoch = userEpoch;
   marking = true; ++refreshEpoch; markLabel();
@@ -329,7 +363,7 @@ async function saveCompletion(quiz) {
       : await table.upsert({user_id:user,lesson_id:lesson},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
     if (result.error) throw result.error;
     if (epoch !== userEpoch) return;
-    if (wasComplete) completed.delete(lesson); else completed.add(lesson);
+    if (wasComplete) completed.delete(lesson); else {completed.add(lesson);recordStudy();}
     renderCatalog(); status('#mark-status','Saved to your account.');
   } catch { if (epoch === userEpoch) status('#mark-status','Could not save this change. Check your connection and try again.',true); }
   finally { marking = false; markLabel(); }
@@ -945,8 +979,8 @@ print(f'{_passed}/{len(_cases)} passed')
     button.onclick=()=>{
       const correct=choice===lesson.correct_answer;
       $('#feedback').className=correct?'correct':'';
-      $('#feedback').textContent=correct?'Correct!'+(sessionUser?'':' Sign in and answer again to save progress.'):'Try again.';
-      if(correct && sessionUser) saveCompletion(true);
+      $('#feedback').textContent=correct?'Correct!':'Try again.';
+      if(correct) saveCompletion(true);
     };
     $('#options').append(button);
   }

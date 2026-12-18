@@ -472,3 +472,10 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 .toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
 .toolgrid>*{padding:22px;min-width:0}.toolgrid :is(input,textarea,select){display:block;width:100%;margin-block:12px}
 .toolgrid pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px}
+
+.celebrate{pointer-events:none;position:fixed;bottom:12%;height:12px;width:7px;border-radius:2px;z-index:100}
+@media(prefers-reduced-motion:no-preference){
+#meter::-webkit-progress-value{transition:width .5s ease}
+.phase[open] .lessons{border-left:2px solid var(--emerald);padding-left:12px;animation:drawPath .4s ease}
+@keyframes drawPath{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+}
