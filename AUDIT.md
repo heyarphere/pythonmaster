@@ -15,6 +15,10 @@ Before findings below reference **2225d4f**. After references use the updated so
 | Mobile, SEO and accessibility | Broken → Works in targeted checks | style.css final mobile and focus rules, workspace-theme.css final rules, scripts/test_pages.py:40–end. 360px reduced-motion Chrome, 10 planner routes, persistence of light theme, search Escape, valid internal URLs and sitemap. No full WCAG, screen-reader, live Lighthouse or composited contrast certification. robots.txt in the project directory cannot set host-wide crawling rules. Admin and profile use noindex. |
 | Offline | Missing → Works | sw.js:1–end, manifest.webmanifest. Offline reader reload and all 74 catalog rows verified after installation. No Supabase responses cached by this worker. Network still required for authentication, live data and CDN runtimes. |
 
+## Published smoke test · 7afaf1a
+
+Works — GitHub Pages served the upgraded index.html and the generated Variables and data types route. In the existing authenticated browser session, the editor ran the starter and returned 22, a diagram rendered, the SQLite query returned title / Python, and the live API check returned HTTP 200 OK with ready status. The admin link appeared for the owner. No errors in the sampled console. This supersedes the local CDN limitation for these smoke checks only. The bare directory URL still showed an older build during the check. Use the explicit index.html URL while caches refresh.
+
 ## Local verification
 
 Used python -m http.server on loopback with Chrome and Playwright. Browser requests for Google Fonts and jsDelivr returned ERR_NETWORK_ACCESS_DENIED. Regression tests explicitly block third parties and run a separate synthetic Auth suite. No uncaught page errors in final tested paths. No login credentials, inboxes, real submissions or existing student records used. node scripts/check-student.mjs and node scripts/check.mjs passed. The second suite covers the separate worker edition. All tracked JavaScript passed node --check.
