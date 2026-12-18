@@ -468,3 +468,7 @@ body:has(#award[open]) {overflow:hidden}
 dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 @media(max-width:600px){dialog .dialog-top,.actions,.workspace-top{flex-wrap:wrap}dialog :is(article,section,figure,pre,textarea,.CodeMirror){min-width:0;max-width:100%}dialog pre{overflow:auto}dialog svg{max-width:100%}dialog input{min-width:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.toolgrid>*{padding:22px;min-width:0}.toolgrid :is(input,textarea,select){display:block;width:100%;margin-block:12px}
+.toolgrid pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px}

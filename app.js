@@ -1,3 +1,4 @@
+import './labs.js';
 import {challenges} from './challenges.js';
 import {external,showDiagram} from './hub.js';
 import {configured, getClient, pages, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from './supabase-client.js';
