@@ -1,3 +1,4 @@
+import {challenges} from './challenges.js';
 import {external,showDiagram} from './hub.js';
 import {configured, getClient, pages, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from './supabase-client.js';
 
@@ -830,7 +831,7 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
     input.value=code;
     if(cm){cm.setValue(code);cm.clearHistory();}
   }
-  function execute(){
+  function execute(extra){
     if(worker){stop();output.textContent='Stopped.';return;}
     busy(true);output.textContent='Loading Python...';
     const finish=text=>{output.textContent=text;stop();};
@@ -847,7 +848,7 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
       };
       task.onerror=()=>{if(task===worker)finish('Python could not load. Please retry.');};
       timer=setTimeout(()=>finish('Execution timed out.'),60000);
-      task.postMessage(value());
+      task.postMessage(value()+(typeof extra==='string'?extra:''));
     }catch{finish('Could not start Python. Please retry.');}
   }
   async function mount(){
@@ -885,7 +886,7 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
     stop();
   });
   window.addEventListener('load',()=>{if(dialog.open)mount();});
-  return {mount,value,load(code){
+  return {mount,value,execute,load(code){
     stop();
     original=code;
     setValue(code);
@@ -910,6 +911,27 @@ $('#studio-copy').onclick=async event=>{
 if(new URLSearchParams(location.search).get('editor')==='1')openStudio();
 
 function setupPractice(lesson){
+  const challenge=challenges[catalog.find(x=>x.id===lesson.parent_id)?.position-1];
+  $('#challenge').hidden=!challenge;
+  $('#challenge').open=false;
+  if(challenge){
+    const [task,hint,cases]=challenge;
+    $('#task').textContent='Add def solve(n): to the editor. '+task;
+    $('#clue').hidden=true;
+    $('#hint').onclick=()=>{ $('#clue').textContent=hint;$('#clue').hidden=false; };
+    $('#grade').onclick=()=>practice.execute(`
+import json
+_cases=json.loads('${JSON.stringify(cases)}')
+_passed=0
+for _n, _want in _cases:
+    _got=solve(_n)
+    if type(_got)==type(_want) and _got==_want:
+        _passed+=1
+    else:
+        print('For', _n, 'expected', repr(_want), 'received', repr(_got))
+print(f'{_passed}/{len(_cases)} passed')
+`);
+  }
   practice.load(lesson.starter_code || 'print("Hello, Python!")');
   $('#output').textContent='Output will appear here.';
   $('#quiz').hidden=!lesson.quiz_question;
