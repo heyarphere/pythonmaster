@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Celery and RabbitMQ · PyPath</title><meta name="description" content="An API hands a work ticket to RabbitMQ. A Celery worker picks it up and processes it later. This local queue models how a web request can finish before the job.">
+<link rel="canonical" href="https://heyarphere.github.io/pythonmaster/learn-45aaf2cd-2f9c-4424-955a-f815d3de05c4.html"><meta property="og:title" content="Celery and RabbitMQ · PyPath">
+<meta property="og:description" content="An API hands a work ticket to RabbitMQ. A Celery worker picks it up and processes it later. This local queue models how a web request can finish before the job."><meta property="og:type" content="article">
+<meta property="og:url" content="https://heyarphere.github.io/pythonmaster/learn-45aaf2cd-2f9c-4424-955a-f815d3de05c4.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
+<script src="theme.js"></script><link rel="stylesheet" href="style.css?v=review2">
+<script type="module" src="reader.js"></script></head>
+<body><main class="wrap"><a href="./#roadmap">Home › Async Python &amp; Background Tasks</a><h1>Celery and RabbitMQ</h1>
+<p>An API hands a work ticket to RabbitMQ. A Celery worker picks it up and processes it later. This local queue models how a web request can finish before the job.</p><pre>from collections import deque
+queue = deque([&#x27;report&#x27;])
+print(&#x27;Accepted&#x27;)
+print(&#x27;Worker received&#x27;, queue.popleft())</pre><p></p>
+<a href="./?lesson=45aaf2cd-2f9c-4424-955a-f815d3de05c4">Practice this lesson</a></main></body></html>

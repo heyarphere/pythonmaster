@@ -1,0 +1,27 @@
+"""Run from repo root after changing course.json. Pages include a JS-free reading view."""
+import json,html,re
+from pathlib import Path
+root="https://heyarphere.github.io/pythonmaster/"
+rows=json.loads(Path('course.json').read_text('utf8'))
+urls=['','PyPath.html','lessons/login.html']
+esc=html.escape
+for row in rows:
+    if row['kind']!='lesson':continue
+    name='learn-'+row['id']+'.html'
+    urls.append(name)
+    title=esc(row['title'])
+    phase=esc(next(p['title'] for p in rows if p['id']==row['parent_id']))
+    desc=esc(row['body'])
+    Path(name).write_text(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} · PyPath</title><meta name="description" content="{desc}">
+<link rel="canonical" href="{root+name}"><meta property="og:title" content="{title} · PyPath">
+<meta property="og:description" content="{desc}"><meta property="og:type" content="article">
+<meta property="og:url" content="{root+name}"><meta property="og:image" content="{root}assets/server-studio.jpg">
+<script src="theme.js"></script><link rel="stylesheet" href="style.css?v=review2">
+<script type="module" src="reader.js"></script></head>
+<body><main class="wrap"><a href="./#roadmap">Home › {phase}</a><h1>{title}</h1>
+<p>{desc}</p><pre>{esc(row['starter_code'])}</pre><p>{esc(row['practice'])}</p>
+<a href="./?lesson={row['id']}">Practice this lesson</a></main></body></html>
+""",encoding='utf8',newline='\n')
+Path('sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+root+p+'</loc></url>\n' for p in urls)+'</urlset>\n',encoding='utf8',newline='\n')

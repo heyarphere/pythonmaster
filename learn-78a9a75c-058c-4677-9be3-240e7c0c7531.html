@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redis caching · PyPath</title><meta name="description" content="Think of Redis as a nearby shelf for popular results. Look up a key first. On a miss, read the database and store a temporary copy. This dictionary models the lookup.">
+<link rel="canonical" href="https://heyarphere.github.io/pythonmaster/learn-78a9a75c-058c-4677-9be3-240e7c0c7531.html"><meta property="og:title" content="Redis caching · PyPath">
+<meta property="og:description" content="Think of Redis as a nearby shelf for popular results. Look up a key first. On a miss, read the database and store a temporary copy. This dictionary models the lookup."><meta property="og:type" content="article">
+<meta property="og:url" content="https://heyarphere.github.io/pythonmaster/learn-78a9a75c-058c-4677-9be3-240e7c0c7531.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
+<script src="theme.js"></script><link rel="stylesheet" href="style.css?v=review2">
+<script type="module" src="reader.js"></script></head>
+<body><main class="wrap"><a href="./#roadmap">Home › Databases &amp; ORM</a><h1>Redis caching</h1>
+<p>Think of Redis as a nearby shelf for popular results. Look up a key first. On a miss, read the database and store a temporary copy. This dictionary models the lookup.</p><pre>cache = {}
+for key in [&#x27;book&#x27;,&#x27;book&#x27;]:
+    if key not in cache:
+        print(&#x27;Database read&#x27;)
+        cache[key] = 42
+    print(cache[key])</pre><p></p>
+<a href="./?lesson=78a9a75c-058c-4677-9be3-240e7c0c7531">Practice this lesson</a></main></body></html>
