@@ -495,3 +495,5 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 #share-result{overflow-wrap:anywhere}
 
 .optional{padding:18px;margin-block:18px}.optional h3{flex-basis:100%;margin:0}.optional a{overflow-wrap:anywhere}main.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#planner-nav small{display:block;font-size:.68rem;line-height:1.2;white-space:normal}#guest-offer{padding-block:10px}

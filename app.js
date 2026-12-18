@@ -1062,6 +1062,11 @@ function notebook(item){
 }
 function shelf(){
   const items=cached('shelf',{}),saved=$('#saved'),due=$('#due');
+  $('#local-plan').hidden=Boolean(sessionUser);
+  $('#planner-nav').replaceChildren('Study planner');
+  if(!sessionUser)$('#planner-nav').append(make('small','saved on this device only'));
+  $('#guest-offer').hidden=!sessionUser || Boolean(localStorage.getItem(localKey('imported'))) ||
+    !(localStorage.getItem('pypath1')||JSON.parse(localStorage.getItem('pypath.marks.guest')||'[]').length);
   $('#planner-nav').href='PyPath.html?'+(sessionUser?'student':'guest')+'=1#planner';
   document.querySelectorAll('[data-plan]').forEach(link=>{
     link.href='PyPath.html?'+(sessionUser?'student':'guest')+'=1#'+link.dataset.plan;

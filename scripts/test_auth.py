@@ -48,6 +48,7 @@ with sync_playwright() as playwright:
         page.goto('http://127.0.0.1:8791/'+path)
         page.wait_for_timeout(300)
     go('#account')
+    assert 'saved on this device only' in page.inner_text('#planner-nav')
     page.click('[data-mode=signup]')
     assert not page.is_visible('#forgot-password')
     page.fill('[name=full_name]','Test Learner')
@@ -69,6 +70,9 @@ with sync_playwright() as playwright:
     page.click('#back-login')
     page.fill('#account-password','test-only')
     page.click('#auth-submit')
+    page.wait_for_selector('#logout')
+    assert not page.is_visible('#local-plan')
+    assert 'student=1' in page.get_attribute('#planner-nav','href')
     page.click('#logout')
     page.wait_for_selector('#auth-form')
     for path in ['?code=signup&type=recovery','?code=signup','#access_token=valid&type=signup','#access_token=valid']:

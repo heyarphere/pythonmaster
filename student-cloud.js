@@ -69,7 +69,7 @@ export async function studentStore(db,user,empty,isValid){
     if(!isValid(data)) throw Error('Invalid saved plan');
     return {values,data:structuredClone(data)};
   }
-  async function write(plan){
+  async function write(plan,guestMarks=[]){
     const next=fields(structuredClone(plan));
     const edits={},mark=[],unmark=[];
     for(const key of new Set([...baseline.keys(),...next.keys()])){
@@ -80,10 +80,22 @@ export async function studentStore(db,user,empty,isValid){
       } else edits[key]=after??null;
     }
     const {error}=await db.rpc('pypath_save_plan',{
-      p_user_id:user.id,p_fields:edits,p_mark:mark,p_unmark:unmark
+      p_user_id:user.id,p_fields:edits,p_mark:[...new Set([...mark,...guestMarks])],p_unmark:unmark
     });
     if(error) throw Error(error.message);
     baseline=next;
   }
   return {read,write,accept(snapshot){baseline=snapshot.values}};
+}
+
+// Import only missing entries. Repeating an import cannot duplicate a note or task.
+export function mergeGuest(student,guest,existing){
+  const result=structuredClone(student);
+  const combine=(left,right)=>[...left,...right.filter(x=>!left.some(y=>y.id===x.id))];
+  for(const key of records)result[key]={...guest[key],...student[key]};
+  for(const key of lists)result[key]=combine(student[key],guest[key]);
+  for(const [day,tasks] of Object.entries(guest.plans))
+    result.plans[day]=combine(student.plans[day]||[],tasks);
+  result.goals=student.goals.map((n,i)=>existing.has('goal/'+i)?n:guest.goals[i]);
+  return result;
 }

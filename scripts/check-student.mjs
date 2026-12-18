@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {studentStore} from '../student-cloud.js';
+import {studentStore,mergeGuest} from '../student-cloud.js';
 
 const seed=JSON.parse(readFileSync('curriculum.json','utf8'));
 global.fetch=async()=>({ok:true,json:async()=>seed});
@@ -49,3 +49,13 @@ phone.plan.done['t0-0']=false;
 await phone.store.write(phone.plan);
 assert.equal(state('first').marks.size,0);
 console.log('Shared checklist, concurrent notes, removal and account isolation passed.');
+
+const guest=empty();
+guest.notes.push({id:'one',text:'Guest conflict'},{id:'two',text:'New note'});
+const imported=mergeGuest(phone.plan,guest,new Map());
+assert.equal(imported.notes.length,2);
+assert.equal(imported.notes[0].text,'API');
+assert.equal(mergeGuest(imported,guest,new Map()).notes.length,2);
+await phone.store.write(imported,[seed[1].id]);
+assert.equal((await open('first')).plan.notes.length,2);
+assert(state('first').marks.has(seed[1].id));
