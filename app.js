@@ -2250,7 +2250,7 @@ google.onclick = async () => {
     }
     sessionStorage.setItem(pendingGoogle,String(Date.now()));
     const {error} = await db.auth.signInWithOAuth({
-      provider:'google',options:{redirectTo:'https://heyarphere.github.io/pythonmaster/index.html'}
+      provider:'google',options:{redirectTo:new URL('index.html',location.href).href}
     });
     if(error) throw error;
   } catch {
@@ -2297,18 +2297,26 @@ $('#auth-form').onsubmit = async event => {
     if (result.error) throw result.error;
     form.elements.password.value='';
     status('#auth-status',signup && !result.data.session ? 'Check your email for the confirmation link, then sign in.' : 'Signed in.');
-  } catch (error) {status('#auth-status',error.message || 'Sign-in failed. Please try again.',true);}
+  } catch (error) {status('#auth-status',error.status===429 ? 'Too many attempts. Wait a few minutes and retry.' :
+    error.code==='invalid_credentials' ? 'Email or password is incorrect.' :
+    error.code==='email_not_confirmed' ? 'Confirm your email before signing in.' :
+    error.message || 'Sign-in failed. Please try again.',true);}
   finally { $('#auth-submit').disabled=false; }
 };
 $('#logout').onclick = async () => {
-  const {error} = await db.auth.signOut({scope:'local'});
-  status('#auth-status',error ? error.message : 'Signed out on this device.',Boolean(error));
+  $('#logout').disabled=true;
+  try {
+    const {error}=await db.auth.signOut({scope:'local'});
+    if(error) throw error;
+    status('#auth-status','Signed out on this device.');
+  } catch { status('#auth-status','Sign out failed. Check your connection and try again.',true); }
+  finally { $('#logout').disabled=false; }
 };
 
 
 // Capture the recovery hint before Supabase consumes the URL fragment.
 // A fragment alone must never authorize an update to a pre-existing session.
-const recoveryURL = 'https://heyarphere.github.io/pythonmaster/index.html';
+const recoveryURL = new URL('index.html',location.href).href;
 const resetForm = $('#reset-form'), resetEmail = $('#reset-email'), login = $('#auth-form');
 const recoveryDialog = $('#recovery-dialog'), recoveryForm = $('#recovery-form');
 const recoveryResult = $('#recovery-result'), cancelRecovery = $('#cancel-recovery');
@@ -2359,6 +2367,8 @@ function recoveryMessage(error, updating) {
 resetForm.onsubmit = async event => {
   event.preventDefault();
   if (sendReset.disabled || !resetForm.reportValidity()) return;
+  if(Date.now() - Number(sessionStorage.getItem('pypath.reset.sent')) < 60000)
+    return status('#reset-error','Wait one minute before requesting another link.',true);
   const request = ++resetRequest;
   status('#reset-error');
   busy(sendReset,true,'Sending…');
@@ -2367,6 +2377,7 @@ resetForm.onsubmit = async event => {
     const {error} = await db.auth.resetPasswordForEmail(resetEmail.value.trim(), {redirectTo:recoveryURL});
     if (error) throw error;
     if (request !== resetRequest) return;
+    sessionStorage.setItem('pypath.reset.sent',String(Date.now()));
     $('#reset-notice').hidden = false;
   } catch (error) {
     if (request === resetRequest) status('#reset-error',recoveryMessage(error,false),true);
@@ -2493,7 +2504,12 @@ async function watchRecovery() {
   const errorCode = fragment.get('error_code') || query.get('error_code');
   const explicitError = errorCode === 'otp_expired' || (type === 'recovery' &&
     (errorCode || fragment.has('error') || query.has('error')));
-  if (!code && !token && type !== 'recovery' && !explicitError) return;
+  if (!code && type !== 'recovery' && !explicitError) return;
+  if (explicitError && type !== 'recovery') {
+    history.replaceState(null,'',location.pathname+'#account');
+    status('#auth-status','This email link expired or was already used. Request a fresh link.',true);
+    return;
+  }
   if (code) {
     query.delete('code');
     const search = query.toString();
@@ -2528,11 +2544,12 @@ async function watchRecovery() {
       }
     });
 
-    let exchanged = null, exchangeError = null;
+    let exchanged = null, exchangeError = null, recoveryExchange = false;
     if (code) {
       const result = await db.auth.exchangeCodeForSession(code);
       exchanged = result.data?.session;
       exchangeError = result.error;
+      recoveryExchange = result.data?.redirectType?.toLowerCase() === 'recovery';
     }
     // INITIAL_SESSION may be empty or describe the previous user. Wait for
     // the SDK to settle and read the stored session after any code exchange.
@@ -2551,7 +2568,11 @@ async function watchRecovery() {
       current = await db.auth.getSession();
     }
     listening = false;
-    if (type && type !== 'recovery' && !explicitError) return;
+    if (type !== 'recovery' && !eventUser && !recoveryExchange) {
+      clean();
+      if (exchangeError) status('#auth-status','Unable to confirm this email link. Request a new one in this browser.',true);
+      return;
+    }
     if (explicitError) return fail();
     if (exchangeError || current.error) {
       const error = exchangeError || current.error;

@@ -115,3 +115,7 @@ The preview resets when its process stops. Production uses authenticated identit
 ## Progress
 
 Roadmap completion measures checked topics. Completing a planned activity alone leaves mastery to the learner. Study time, the daily streak and the weekly activity chart use actual time entries. Weekly targets are in minutes, starting Monday, with the calendar based on India Standard Time.
+
+## Pages authentication
+
+Use config.js for the project URL and browser publishable key only. Never commit OAuth secrets or service credentials. Enable Email and Confirm email in Supabase Auth. Set the site URL to https://heyarphere.github.io/pythonmaster/ and allow https://heyarphere.github.io/pythonmaster/index.html plus http://127.0.0.1:8791/index.html for local tests. Keep the confirmation URL in the email templates. Configure SMTP, provider rate limits and email OTP expiry (at least 300 seconds) in Supabase. The one-minute UI cooldown does not set token expiry. Use the latest unused link. PKCE exchanges require the requesting browser. Test with a disposable account before rollout.
