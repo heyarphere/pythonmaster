@@ -1,0 +1,142 @@
+[
+ {
+  "category": "Python",
+  "title": "CS50’s Introduction to Programming with Python",
+  "description": "Watch the first lecture and work through the problem sets.",
+  "url": "https://cs50.harvard.edu/python/notes/0/",
+  "slug": "planner-1"
+ },
+ {
+  "category": "Python",
+  "title": "The Python Tutorial",
+  "description": "Look up syntax, data structures, functions and exceptions.",
+  "url": "https://docs.python.org/3/tutorial/controlflow.html",
+  "slug": "planner-2"
+ },
+ {
+  "category": "Python",
+  "title": "Exercism • Python track",
+  "description": "Solve small coding problems and compare approaches.",
+  "url": "https://exercism.org/tracks/python",
+  "slug": "planner-3"
+ },
+ {
+  "category": "GitHub",
+  "title": "GitHub • Hello World",
+  "description": "Create a branch, make a commit and open a pull request.",
+  "url": "https://docs.github.com/en/get-started/using-github/hello-world",
+  "slug": "planner-4"
+ },
+ {
+  "category": "GitHub",
+  "title": "Pro Git",
+  "description": "Read chapters 1–3 for local history, remotes and branching.",
+  "url": "https://git-scm.com/book/en/v2",
+  "slug": "planner-5"
+ },
+ {
+  "category": "Backend",
+  "title": "MDN • Server-side introduction",
+  "description": "Trace what a server does when a page needs data.",
+  "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction",
+  "slug": "planner-6"
+ },
+ {
+  "category": "APIs",
+  "title": "MDN • Overview of HTTP",
+  "description": "Study requests, responses, headers and status codes.",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+  "slug": "planner-7"
+ },
+ {
+  "category": "FastAPI",
+  "title": "FastAPI tutorial",
+  "description": "Build a small API, from your first route to request validation.",
+  "url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+  "slug": "planner-8"
+ },
+ {
+  "category": "Databases",
+  "title": "PostgreSQL tutorial",
+  "description": "Practise creating tables, joins, aggregates and transactions.",
+  "url": "https://www.postgresql.org/docs/current/tutorial.html",
+  "slug": "planner-9"
+ },
+ {
+  "category": "Databases",
+  "title": "SQLAlchemy Unified Tutorial",
+  "description": "Map Python objects to tables and manage sessions.",
+  "url": "https://docs.sqlalchemy.org/en/20/tutorial/",
+  "slug": "planner-10"
+ },
+ {
+  "category": "Testing",
+  "title": "pytest • Get started",
+  "description": "Write your first assertions and test expected exceptions.",
+  "url": "https://docs.pytest.org/en/stable/getting-started.html",
+  "slug": "planner-11"
+ },
+ {
+  "category": "FastAPI",
+  "title": "FastAPI • Testing",
+  "description": "Send requests to your app with TestClient.",
+  "url": "https://fastapi.tiangolo.com/tutorial/testing/",
+  "slug": "planner-12"
+ },
+ {
+  "category": "APIs",
+  "title": "FastAPI • OAuth2 and JWT",
+  "description": "Work through password hashing, token expiry and user lookup.",
+  "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/",
+  "slug": "planner-13"
+ },
+ {
+  "category": "Deployment",
+  "title": "Docker • Get started",
+  "description": "Package an app and understand ports, images and volumes.",
+  "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
+  "slug": "planner-14"
+ },
+ {
+  "category": "Deployment",
+  "title": "FastAPI • Deployment",
+  "description": "Study workers, startup, HTTPS and restarts.",
+  "url": "https://fastapi.tiangolo.com/deployment/",
+  "slug": "planner-15"
+ },
+ {
+  "category": "GitHub",
+  "title": "GitHub Actions",
+  "description": "Build a test workflow for pull requests.",
+  "url": "https://docs.github.com/en/actions/get-started/quickstart",
+  "slug": "planner-16"
+ },
+ {
+  "category": "Deployment",
+  "title": "Render • Deploy FastAPI",
+  "description": "Follow the steps to take a FastAPI project online. Check plan costs before deploying.",
+  "url": "https://render.com/docs/deploy-fastapi",
+  "slug": "planner-17"
+ },
+ {
+  "category": "Python",
+  "title": "Python • asyncio",
+  "description": "Compare coroutines, tasks and timeouts.",
+  "url": "https://docs.python.org/3/library/asyncio.html",
+  "slug": "planner-18"
+ },
+ {
+  "category": "Projects",
+  "title": "Backend project ideas",
+  "description": "Choose a project brief and define your own acceptance tests.",
+  "url": "https://roadmap.sh/backend/projects",
+  "slug": "planner-19"
+ },
+ {
+  "category": "Backend",
+  "title": "Backend developer roadmap",
+  "description": "Check which advanced topics to explore next.",
+  "url": "https://roadmap.sh/backend",
+  "slug": "planner-20"
+ }
+]

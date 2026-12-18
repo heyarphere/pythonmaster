@@ -15,13 +15,13 @@ insert into public.resources(category,title,description,url) select * from jsonb
   "category": "YouTube",
   "title": "Corey Schafer",
   "description": "Python fundamentals, classes and decorators",
-  "url": "https://www.youtube.com/@coreyms"
+  "url": "https://www.youtube.com/watch?v=FsAPt_9Bf3U"
  },
  {
   "category": "YouTube",
   "title": "ArjanCodes",
   "description": "Refactoring, architecture and type hints",
-  "url": "https://www.youtube.com/@ArjanCodes"
+  "url": "https://www.youtube.com/watch?v=U4sPMwAiXco"
  },
  {
   "category": "YouTube",
@@ -33,67 +33,67 @@ insert into public.resources(category,title,description,url) select * from jsonb
   "category": "YouTube",
   "title": "Tech With Tim",
   "description": "Python projects and web apps",
-  "url": "https://www.youtube.com/@TechWithTim"
+  "url": "https://www.youtube.com/watch?v=DLn3jOsNRVE"
  },
  {
   "category": "YouTube",
   "title": "Telusko",
   "description": "Python basics and object-oriented programming",
-  "url": "https://www.youtube.com/@Telusko"
+  "url": "https://www.youtube.com/watch?v=Eaz5e6M8tL4"
  },
  {
   "category": "YouTube",
   "title": "CodeWithHarry",
   "description": "Hindi Python tutorials and practice projects",
-  "url": "https://www.youtube.com/@CodeWithHarry"
+  "url": "https://www.youtube.com/watch?v=UrsmFxEIp5k"
  },
  {
   "category": "YouTube",
   "title": "Hussein Nasser",
   "description": "HTTP, proxies, databases and backend engineering",
-  "url": "https://www.youtube.com/@hnasr"
+  "url": "https://www.youtube.com/watch?v=J6G8DdLgdJ4"
  },
  {
   "category": "YouTube",
   "title": "FastAPI talks",
   "description": "Find conference presentations by Sebastian Ramirez",
-  "url": "https://www.youtube.com/results?search_query=Sebastian+Ramirez+FastAPI+PyCon"
+  "url": "https://www.youtube.com/watch?v=07QqFYILP4w"
  },
  {
   "category": "Docs",
   "title": "Python Docs",
   "description": "Syntax, collections and standard library",
-  "url": "https://docs.python.org/3/"
+  "url": "https://docs.python.org/3/tutorial/controlflow.html"
  },
  {
   "category": "Docs",
   "title": "FastAPI Docs",
   "description": "Routes, validation, dependency injection and security",
-  "url": "https://fastapi.tiangolo.com/tutorial/"
+  "url": "https://fastapi.tiangolo.com/tutorial/first-steps/"
  },
  {
   "category": "Docs",
   "title": "Django Docs",
   "description": "Views, models, forms and migrations",
-  "url": "https://docs.djangoproject.com/en/stable/"
+  "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/"
  },
  {
   "category": "Docs",
   "title": "PostgreSQL Docs",
   "description": "Queries, indexes and transactions",
-  "url": "https://www.postgresql.org/docs/current/"
+  "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
  },
  {
   "category": "Docs",
   "title": "Docker Docs",
   "description": "Images, containers and Compose",
-  "url": "https://docs.docker.com/"
+  "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/"
  },
  {
   "category": "Docs",
   "title": "Real Python",
   "description": "Worked tutorials on testing, web apps and Python patterns",
-  "url": "https://realpython.com/"
+  "url": "https://realpython.com/python-exceptions/"
  },
  {
   "category": "Certification",
@@ -377,7 +377,7 @@ update public.lessons l set parent_id=r.parent_id,position=r.position,level=r.le
   "position": 1,
   "diagram_mermaid": "flowchart TD\nN0[\"Reception desk\"] --> N1[\"Match route\"] --> N2[\"Return JSON\"]",
   "youtube_url": "https://www.youtube.com/results?search_query=Your%20first%20FastAPI%20route%20Python%20backend%20tutorial",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "id": "2c1a883e-e85d-596c-bf9b-94fdfa852646",
   "easy_explanation": "Think of a reception desk. match route, then return json."
  },
@@ -387,7 +387,7 @@ update public.lessons l set parent_id=r.parent_id,position=r.position,level=r.le
   "position": 2,
   "diagram_mermaid": "flowchart TD\nN0[\"Street address\"] --> N1[\"Find resource\"] --> N2[\"Apply query options\"]",
   "youtube_url": "https://www.youtube.com/results?search_query=Path%20and%20query%20parameters%20Python%20backend%20tutorial",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "id": "f0357406-9f02-598e-9c67-ffbcb3e75dfc",
   "easy_explanation": "Think of a street address. find resource, then apply query options."
  },
@@ -397,7 +397,7 @@ update public.lessons l set parent_id=r.parent_id,position=r.position,level=r.le
   "position": 3,
   "diagram_mermaid": "flowchart TD\nN0[\"Entry form\"] --> N1[\"Validate with Pydantic\"] --> N2[\"Accept or reject\"]",
   "youtube_url": "https://www.youtube.com/results?search_query=Request%20models%20and%20validation%20Python%20backend%20tutorial",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "id": "6fcb3683-eeec-5064-8b52-ee5f75866e75",
   "easy_explanation": "Think of a entry form. validate with pydantic, then accept or reject."
  },
@@ -407,7 +407,7 @@ update public.lessons l set parent_id=r.parent_id,position=r.position,level=r.le
   "position": 4,
   "diagram_mermaid": "flowchart TD\nN0[\"Privacy screen\"] --> N1[\"Filter response\"] --> N2[\"Send public fields\"]",
   "youtube_url": "https://www.youtube.com/results?search_query=Response%20models%20and%20errors%20Python%20backend%20tutorial",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "id": "6db04b76-83bc-5916-93cd-6a92486a5172",
   "easy_explanation": "Think of a privacy screen. filter response, then send public fields."
  },
@@ -417,7 +417,7 @@ update public.lessons l set parent_id=r.parent_id,position=r.position,level=r.le
   "position": 5,
   "diagram_mermaid": "flowchart TD\nN0[\"Plug socket\"] --> N1[\"Resolve dependency\"] --> N2[\"Call endpoint\"]",
   "youtube_url": "https://www.youtube.com/results?search_query=Routers%20and%20dependencies%20Python%20backend%20tutorial",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "id": "0eee2d81-85a7-5145-923f-b1cac23c3784",
   "easy_explanation": "Think of a plug socket. resolve dependency, then call endpoint."
  },
@@ -427,7 +427,7 @@ update public.lessons l set parent_id=r.parent_id,position=r.position,level=r.le
   "position": 6,
   "diagram_mermaid": "flowchart TD\nN0[\"Menu\"] --> N1[\"API schema\"] --> N2[\"Client request\"]",
   "youtube_url": "https://www.youtube.com/results?search_query=OpenAPI%20and%20API%20contracts%20Python%20backend%20tutorial",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "id": "4cc19d58-5174-564c-a1e2-497ce6970b44",
   "easy_explanation": "Think of a menu. api schema, then client request."
  },
@@ -770,7 +770,7 @@ select 'lesson',r.* from jsonb_to_recordset($data$[
   "position": 7,
   "diagram_mermaid": "flowchart TD\nN0[\"URL\"] --> N1[\"View\"] --> N2[\"Response\"]",
   "youtube_url": "https://www.youtube.com/results?search_query=Django%20views%20and%20URLs%20Python%20backend%20tutorial",
-  "doc_url": "https://docs.djangoproject.com/en/stable/",
+  "doc_url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
   "title": "Django views and URLs",
   "body": "Django is a furnished apartment with routing, models and admin tools. A URL pattern sends a request to a view. Model that dispatch with a dictionary.",
   "starter_code": "def home():\n    return 'Welcome'\n\nroutes = {'/': home}\nprint(routes['/']())",
@@ -806,7 +806,7 @@ select 'lesson',r.* from jsonb_to_recordset($data$[
   "position": 9,
   "diagram_mermaid": "flowchart TD\nN0[\"Request\"] --> N1[\"Middleware\"] --> N2[\"Handler\"] --> N3[\"Response headers\"]",
   "youtube_url": "https://www.youtube.com/results?search_query=Middleware%20Python%20backend%20tutorial",
-  "doc_url": "https://fastapi.tiangolo.com/tutorial/",
+  "doc_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
   "title": "Middleware",
   "body": "Middleware works like a checkpoint around a handler. It can record time before the request and attach headers after the response.",
   "starter_code": "def middleware(handler):\n    result = handler()\n    result['trace'] = 'demo'\n    return result\n\nprint(middleware(lambda: {'status': 200}))",

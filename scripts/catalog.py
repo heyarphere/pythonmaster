@@ -77,7 +77,28 @@ def projects():
 {link('../repos/'+slug(repo)+'.html','Reference repo · '+repo)}</article>""")
     page('projects/index.html','12 guided projects','Build in order or choose a standalone brief. Each checklist saves on this device.',
          '<p id="project-count" role="status"></p><div class="toolgrid">'+''.join(cards)+'</div>','<script defer src="checklist.js"></script>')
+def resources():
+    library=json.loads(Path('library.json').read_text('utf8'))
+    planner=json.loads(Path('planner-library.json').read_text('utf8'))
+    cards=[]
+    for item in library+planner:
+        target='resources/'+item['slug']+'.html'
+        title=item['title']
+        description=item['description']
+        body='<article class="glass optional"><h2>Practice goal</h2><p>'+esc(item.get('summary',description))+'</p></article>'
+        if 'lesson' in item:
+            body+=related(item['lesson'])
+            cards.append(f'<article class="glass resource"><small>{esc(item["category"])}</small>{link(target,title)}<p>{esc(description)}</p></article>')
+        else:
+            description=item['category']+' · Study planner reference'
+            body+=link('../PyPath.html#resources','Back to planner resources')
+        body+=optional(item['url'],'Watch video' if item['category']=='YouTube' else 'Read source')
+        page(target,title,description,body)
+    home=Path('index.html').read_text('utf8')
+    write('index.html',home.split('<!-- resources -->')[0]+'<!-- resources -->'+'\n'.join(cards)+'<!-- /resources -->'+home.split('<!-- /resources -->')[1])
+    page('resources/detail.html','Resource guide','Additional material selected by your instructor.','<article id="resource" class="glass optional" role="status">Loading…</article>','<script type="module" src="detail.js"></script>')
 if __name__=='__main__':
+    resources()
     projects()
     repositories()
     sitemap()

@@ -1,0 +1,200 @@
+[
+ {
+  "category": "YouTube",
+  "title": "Corey Schafer",
+  "description": "Python fundamentals, classes and decorators",
+  "url": "https://www.youtube.com/watch?v=FsAPt_9Bf3U",
+  "lesson": "decorators",
+  "summary": "Wrap a function to record when it runs without changing its return value.",
+  "slug": "corey-schafer"
+ },
+ {
+  "category": "YouTube",
+  "title": "ArjanCodes",
+  "description": "Refactoring, architecture and type hints",
+  "url": "https://www.youtube.com/watch?v=U4sPMwAiXco",
+  "lesson": "clean-code-and-type-hints",
+  "summary": "Refactor a long function into named steps. Compare the number of decisions the caller must understand.",
+  "slug": "arjancodes"
+ },
+ {
+  "category": "YouTube",
+  "title": "freeCodeCamp",
+  "description": "Full FastAPI course with databases and deployment",
+  "url": "https://www.youtube.com/watch?v=0sOvCWFmrtA",
+  "lesson": "your-first-fastapi-route",
+  "summary": "Start with a single route. Save a sample JSON request and add a test before connecting a database.",
+  "slug": "freecodecamp"
+ },
+ {
+  "category": "YouTube",
+  "title": "Tech With Tim",
+  "description": "Python projects and web apps",
+  "url": "https://www.youtube.com/watch?v=DLn3jOsNRVE",
+  "lesson": "loops-and-iteration",
+  "summary": "Pick one small project. Separate input, processing and output into three testable functions.",
+  "slug": "tech-with-tim"
+ },
+ {
+  "category": "YouTube",
+  "title": "Telusko",
+  "description": "Python basics and object-oriented programming",
+  "url": "https://www.youtube.com/watch?v=Eaz5e6M8tL4",
+  "lesson": "lists-dictionaries-and-sets",
+  "summary": "Create a list of three books. Change one entry, remove a second and inspect how the indexes shift.",
+  "slug": "telusko"
+ },
+ {
+  "category": "YouTube",
+  "title": "CodeWithHarry",
+  "description": "Hindi Python tutorials and practice projects",
+  "url": "https://www.youtube.com/watch?v=UrsmFxEIp5k",
+  "lesson": "variables-and-data-types",
+  "summary": "Write an input converter in Python and compare how text and numbers behave when added.",
+  "slug": "codewithharry"
+ },
+ {
+  "category": "YouTube",
+  "title": "Hussein Nasser",
+  "description": "HTTP, proxies, databases and backend engineering",
+  "url": "https://www.youtube.com/watch?v=J6G8DdLgdJ4",
+  "lesson": "anatomy-of-an-http-request",
+  "summary": "Trace a request from browser to server and identify which headers describe the body.",
+  "slug": "hussein-nasser"
+ },
+ {
+  "category": "YouTube",
+  "title": "FastAPI talks",
+  "description": "Find conference presentations by Sebastian Ramirez",
+  "url": "https://www.youtube.com/watch?v=07QqFYILP4w",
+  "lesson": "request-models-and-validation",
+  "summary": "Follow a typed parameter from the function signature to the generated API schema.",
+  "slug": "fastapi-talks"
+ },
+ {
+  "category": "Docs",
+  "title": "Python Docs",
+  "description": "Syntax, collections and standard library",
+  "url": "https://docs.python.org/3/tutorial/controlflow.html",
+  "lesson": "functions-and-scope",
+  "summary": "Implement a function with a default argument. Call it by position and by keyword.",
+  "slug": "python-docs"
+ },
+ {
+  "category": "Docs",
+  "title": "FastAPI Docs",
+  "description": "Routes, validation, dependency injection and security",
+  "url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+  "lesson": "your-first-fastapi-route",
+  "summary": "Return a dictionary from a GET endpoint. Inspect its JSON response and interactive documentation.",
+  "slug": "fastapi-docs"
+ },
+ {
+  "category": "Docs",
+  "title": "Django Docs",
+  "description": "Views, models, forms and migrations",
+  "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+  "lesson": "django-views-and-urls",
+  "summary": "Create a view, wire up the URL pattern and trace the request through the resolver.",
+  "slug": "django-docs"
+ },
+ {
+  "category": "Docs",
+  "title": "PostgreSQL Docs",
+  "description": "Queries, indexes and transactions",
+  "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+  "lesson": "joins-and-aggregates",
+  "summary": "Join customers to orders. Compare an inner join with a left join for a customer without orders.",
+  "slug": "postgresql-docs"
+ },
+ {
+  "category": "Docs",
+  "title": "Docker Docs",
+  "description": "Images, containers and Compose",
+  "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
+  "lesson": "containers-and-images",
+  "summary": "Explain how two containers can share an image while retaining different running states.",
+  "slug": "docker-docs"
+ },
+ {
+  "category": "Docs",
+  "title": "Real Python",
+  "description": "Worked tutorials on testing, web apps and Python patterns",
+  "url": "https://realpython.com/python-exceptions/",
+  "lesson": "errors-and-debugging",
+  "summary": "Catch one specific exception, then test the failure path and the successful path separately.",
+  "slug": "real-python"
+ },
+ {
+  "category": "Certification",
+  "title": "PCEP · Python Institute",
+  "description": "Entry level: types, control flow, collections and functions",
+  "url": "https://pythoninstitute.org/pcep",
+  "lesson": "variables-and-data-types",
+  "summary": "Prepare a practice set covering simple types, comparisons, loops and function calls.",
+  "slug": "pcep-python-institute"
+ },
+ {
+  "category": "Certification",
+  "title": "PCAP · Python Institute",
+  "description": "Associate: modules, exceptions, OOP, strings and file handling",
+  "url": "https://pythoninstitute.org/pcap",
+  "lesson": "classes-and-type-hints",
+  "summary": "Practice class inheritance, exceptions, modules and object behavior with a small library model.",
+  "slug": "pcap-python-institute"
+ },
+ {
+  "category": "Certification",
+  "title": "PCPP1 · Python Institute",
+  "description": "Professional: advanced OOP, conventions, GUI, networking and files",
+  "url": "https://pythoninstitute.org/pcpp1",
+  "lesson": "decorators",
+  "summary": "Build a package with structured logging, file handling and a documented public interface.",
+  "slug": "pcpp1-python-institute"
+ },
+ {
+  "category": "Certification",
+  "title": "AWS Certified Developer – Associate",
+  "description": "Develop, secure, deploy and debug cloud applications",
+  "url": "https://aws.amazon.com/certification/certified-developer-associate/",
+  "lesson": "aws-and-render-deployment",
+  "summary": "Review an application deployment scenario. Identify its identity permissions, configuration and monitoring needs.",
+  "slug": "aws-certified-developer-associate"
+ },
+ {
+  "category": "Certification",
+  "title": "Linux Foundation LFCS",
+  "description": "Linux commands, users, networking, storage and administration",
+  "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
+  "lesson": "linux-basics",
+  "summary": "Practice navigating files, setting permissions and inspecting service logs in a dedicated Linux sandbox.",
+  "slug": "linux-foundation-lfcs"
+ },
+ {
+  "category": "Certification",
+  "title": "Linux Foundation CKA",
+  "description": "Kubernetes clusters, workloads, services, storage and troubleshooting",
+  "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+  "lesson": "containers-and-images",
+  "summary": "Sketch a container deployment and explain how a service routes traffic to its replicas.",
+  "slug": "linux-foundation-cka"
+ },
+ {
+  "category": "Docs",
+  "title": "Redis Docs",
+  "description": "Cache data and explore Redis commands.",
+  "url": "https://redis.io/docs/latest/develop/get-started/",
+  "lesson": "redis-caching",
+  "summary": "Cache a result under a predictable key. Explain when it expires and how writes invalidate it.",
+  "slug": "redis-docs"
+ },
+ {
+  "category": "Docs",
+  "title": "SQLAlchemy tutorial",
+  "description": "Map Python objects to database tables.",
+  "url": "https://docs.sqlalchemy.org/en/20/tutorial/",
+  "lesson": "sqlalchemy-and-migrations",
+  "summary": "Create a local engine and compare a raw query with its SQLAlchemy expression.",
+  "slug": "sqlalchemy-tutorial"
+ }
+]

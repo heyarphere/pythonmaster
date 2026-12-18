@@ -13,7 +13,7 @@
   document.addEventListener('keydown',event=>{
     if(document.getElementById('lookup')||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='k')return;
     event.preventDefault();
-    const url=new URL(location.pathname.endsWith('/lessons/login.html')?'../?search=1':'./?search=1',location.href);
+    const url=new URL(/\/(lessons|resources|projects|repos)\//.test(location.pathname)?'../?search=1':'./?search=1',location.href);
     window.open(url,'_blank','noopener');
   });
   let preference;

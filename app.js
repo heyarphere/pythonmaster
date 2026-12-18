@@ -30,140 +30,12 @@ const sorted = (a,b) => a.position - b.position || a.id.localeCompare(b.id);
 
 // The snapshot contains public learning material only. Live edits win by ID.
 const baseline = await fetch('./course.json').then(r=>r.json()).catch(()=>[]);
-const library = [
- {
-  "category": "YouTube",
-  "title": "Corey Schafer",
-  "description": "Python fundamentals, classes and decorators",
-  "url": "https://www.youtube.com/@coreyms"
- },
- {
-  "category": "YouTube",
-  "title": "ArjanCodes",
-  "description": "Refactoring, architecture and type hints",
-  "url": "https://www.youtube.com/@ArjanCodes"
- },
- {
-  "category": "YouTube",
-  "title": "freeCodeCamp",
-  "description": "Full FastAPI course with databases and deployment",
-  "url": "https://www.youtube.com/watch?v=0sOvCWFmrtA"
- },
- {
-  "category": "YouTube",
-  "title": "Tech With Tim",
-  "description": "Python projects and web apps",
-  "url": "https://www.youtube.com/@TechWithTim"
- },
- {
-  "category": "YouTube",
-  "title": "Telusko",
-  "description": "Python basics and object-oriented programming",
-  "url": "https://www.youtube.com/@Telusko"
- },
- {
-  "category": "YouTube",
-  "title": "CodeWithHarry",
-  "description": "Hindi Python tutorials and practice projects",
-  "url": "https://www.youtube.com/@CodeWithHarry"
- },
- {
-  "category": "YouTube",
-  "title": "Hussein Nasser",
-  "description": "HTTP, proxies, databases and backend engineering",
-  "url": "https://www.youtube.com/@hnasr"
- },
- {
-  "category": "YouTube",
-  "title": "FastAPI talks",
-  "description": "Find conference presentations by Sebastian Ramirez",
-  "url": "https://www.youtube.com/results?search_query=Sebastian+Ramirez+FastAPI+PyCon"
- },
- {
-  "category": "Docs",
-  "title": "Python Docs",
-  "description": "Syntax, collections and standard library",
-  "url": "https://docs.python.org/3/"
- },
- {
-  "category": "Docs",
-  "title": "FastAPI Docs",
-  "description": "Routes, validation, dependency injection and security",
-  "url": "https://fastapi.tiangolo.com/tutorial/"
- },
- {
-  "category": "Docs",
-  "title": "Django Docs",
-  "description": "Views, models, forms and migrations",
-  "url": "https://docs.djangoproject.com/en/stable/"
- },
- {
-  "category": "Docs",
-  "title": "PostgreSQL Docs",
-  "description": "Queries, indexes and transactions",
-  "url": "https://www.postgresql.org/docs/current/"
- },
- {
-  "category": "Docs",
-  "title": "Docker Docs",
-  "description": "Images, containers and Compose",
-  "url": "https://docs.docker.com/"
- },
- {
-  "category": "Docs",
-  "title": "Real Python",
-  "description": "Worked tutorials on testing, web apps and Python patterns",
-  "url": "https://realpython.com/"
- },
- {
-  "category": "Certification",
-  "title": "PCEP · Python Institute",
-  "description": "Entry level: types, control flow, collections and functions",
-  "url": "https://pythoninstitute.org/pcep"
- },
- {
-  "category": "Certification",
-  "title": "PCAP · Python Institute",
-  "description": "Associate: modules, exceptions, OOP, strings and file handling",
-  "url": "https://pythoninstitute.org/pcap"
- },
- {
-  "category": "Certification",
-  "title": "PCPP1 · Python Institute",
-  "description": "Professional: advanced OOP, conventions, GUI, networking and files",
-  "url": "https://pythoninstitute.org/pcpp1"
- },
- {
-  "category": "Certification",
-  "title": "AWS Certified Developer – Associate",
-  "description": "Develop, secure, deploy and debug cloud applications",
-  "url": "https://aws.amazon.com/certification/certified-developer-associate/"
- },
- {
-  "category": "Certification",
-  "title": "Linux Foundation LFCS",
-  "description": "Linux commands, users, networking, storage and administration",
-  "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/"
- },
- {
-  "category": "Certification",
-  "title": "Linux Foundation CKA",
-  "description": "Kubernetes clusters, workloads, services, storage and troubleshooting",
-  "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/"
- },
- {
-  "category": "Docs",
-  "title": "Redis Docs",
-  "description": "Cache data and explore Redis commands.",
-  "url": "https://redis.io/docs/latest/"
- },
- {
-  "category": "Docs",
-  "title": "SQLAlchemy tutorial",
-  "description": "Map Python objects to database tables.",
-  "url": "https://docs.sqlalchemy.org/en/20/tutorial/"
- }
-];
+const library=await fetch('./library.json').then(r=>r.json()).catch(()=>[]);
+function resourceLink(item){
+  const link=make('a',item.title+' →','inline');
+  link.href=item.slug?'resources/'+item.slug+'.html':'resources/detail.html?id='+encodeURIComponent(item.id);
+  return link;
+}
 let published = new Set(), eligible = false;
 function mergeLessons(rows) {
   const map = new Map(baseline.map(row=>[row.id,row]));
@@ -182,12 +54,13 @@ let directory = library;
 function drawResources(){
   const term=normalize($('#search-resource').value), category=$('#category').value;
   const list=$('#resources-list');
+  if(!directory.length)return;
   list.replaceChildren();
   for(const item of directory){
     if(category!=='All' && category!==item.category)continue;
     if(!normalize([item.title,item.description,item.category].join(' ')).includes(term))continue;
     const card=make('article',undefined,'glass resource');
-    card.append(make('small',item.category),external(item.title,item.url),make('p',item.description));
+    card.append(make('small',item.category),resourceLink(item),make('p',item.description));
     list.append(card);
   }
   if(!list.children.length)list.append(make('p','No matches. Try a shorter search or select All.'));
@@ -195,7 +68,7 @@ function drawResources(){
 async function syncResources(){
   try{
     const live=await pages(()=>db.from('resources').select('*').order('id'));
-    directory=[...live,...library.filter(x=>!live.some(y=>x.url===y.url || normalize(x.title)===normalize(y.title)))];
+    directory=[...live.map(item=>({...library.find(x=>x.url===item.url&&normalize(x.title)===normalize(item.title)),...item})),...library.filter(x=>!live.some(y=>x.url===y.url || normalize(x.title)===normalize(y.title)))];
     drawResources();
   }catch{ /* Keep the bundled library available. */ }
 }
@@ -1194,7 +1067,7 @@ function results(){
   box.replaceChildren();
   for(const x of [...catalog,...directory]){
     if(!normalize([x.title,x.description,x.body,x.category].join(' ')).includes(term))continue;
-    const link=x.kind==='lesson'?lessonLink(x):x.kind==='phase'?make('button',x.title,'secondary'):external(x.title,x.url);
+    const link=x.kind==='lesson'?lessonLink(x):x.kind==='phase'?make('button',x.title,'secondary'):resourceLink(x);
     if(x.kind==='phase')link.onclick=()=>{
       lookup.close();viewer.close();$('#find-topic').value=x.title;$('#levels button').click();location.hash='roadmap';
     };

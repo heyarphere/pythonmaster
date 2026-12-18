@@ -1,0 +1,13 @@
+update public.resources set url='https://www.youtube.com/watch?v=FsAPt_9Bf3U' where id=1 and url='https://www.youtube.com/@coreyms';
+update public.resources set url='https://www.youtube.com/watch?v=U4sPMwAiXco' where id=2 and url='https://www.youtube.com/@ArjanCodes';
+update public.resources set url='https://www.youtube.com/watch?v=DLn3jOsNRVE' where id=4 and url='https://www.youtube.com/@TechWithTim';
+update public.resources set url='https://www.youtube.com/watch?v=Eaz5e6M8tL4' where id=5 and url='https://www.youtube.com/@Telusko';
+update public.resources set url='https://www.youtube.com/watch?v=UrsmFxEIp5k' where id=6 and url='https://www.youtube.com/@CodeWithHarry';
+update public.resources set url='https://www.youtube.com/watch?v=J6G8DdLgdJ4' where id=7 and url='https://www.youtube.com/@hnasr';
+update public.resources set url='https://www.youtube.com/watch?v=07QqFYILP4w' where id=8 and url='https://www.youtube.com/results?search_query=Sebastian+Ramirez+FastAPI+PyCon';
+update public.resources set url='https://docs.python.org/3/tutorial/controlflow.html' where id=9 and url='https://docs.python.org/3/';
+update public.resources set url='https://fastapi.tiangolo.com/tutorial/first-steps/' where id=10 and url='https://fastapi.tiangolo.com/tutorial/';
+update public.resources set url='https://docs.djangoproject.com/en/stable/intro/tutorial01/' where id=11 and url='https://docs.djangoproject.com/en/stable/';
+update public.resources set url='https://www.postgresql.org/docs/current/tutorial-join.html' where id=12 and url='https://www.postgresql.org/docs/current/';
+update public.resources set url='https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/' where id=13 and url='https://docs.docker.com/';
+update public.resources set url='https://realpython.com/python-exceptions/' where id=14 and url='https://realpython.com/';
