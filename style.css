@@ -458,3 +458,5 @@ body:has(#award[open]) {overflow:hidden}
 #google-login:hover {border-color:var(--cyan)}
 .email-divider {display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8rem}
 .email-divider::before,.email-divider::after {content:"";height:1px;background:var(--line);flex:1}
+
+#lookup{width:min(580px,94vw);padding:24px}#matches{display:grid;gap:10px;margin-top:20px;max-height:56vh;overflow:auto}#matches a{padding:10px}#crumbs,#adjacent{font-size:.86rem;margin-block:18px;overflow-wrap:anywhere}#adjacent{justify-content:space-between}

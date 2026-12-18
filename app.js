@@ -2103,7 +2103,7 @@ function renderCatalog() {
   const opened = new Set([...document.querySelectorAll('.phase[open]')].map(el => el.dataset.id));
   const phases = catalog.filter(row => row.kind === 'phase').sort(sorted);
   const lessons = catalog.filter(row => row.kind === 'lesson');
-  rewards(lessons);
+  rewards(lessons); resumeLesson();
   $('#overview-counts').textContent = phases.length + ' phases  /  ' + lessons.length + ' lessons  /  ' + phases.filter(p => p.project).length + ' projects';
   $('#progress-summary').textContent = sessionUser && progressReady ? completed.size + ' / ' + lessons.length + ' completed' : '';
   const fragment = document.createDocumentFragment();
@@ -2124,10 +2124,9 @@ function renderCatalog() {
     if (phase.project) content.append(make('p','Project · ' + phase.project));
     const list = make('div',undefined,'lessons');
     for (const lesson of children) {
-      const row = make('button',undefined,'lesson-row');
-      row.type = 'button';
+      const row = lessonLink(lesson,''); row.className='lesson-row';
       row.append(make('span',lesson.title),make('small',completed.has(lesson.id) ? '✓ Complete' : 'Open →',completed.has(lesson.id) ? 'checked' : ''));
-      row.addEventListener('click',() => openLesson(lesson));
+
       list.append(row);
     }
     if (!children.length) list.append(make('p','Lessons will appear here as they are published.'));
@@ -2152,6 +2151,7 @@ function markLabel() {
 function openLesson(lesson) {
   if (!$('#lesson-dialog').open || activeLesson?.id!==lesson.id || activeLesson?.version!==lesson.version) setupPractice(lesson);
   activeLesson = lesson;
+  decorateLesson(lesson);
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
@@ -2200,6 +2200,7 @@ async function refreshCloud() {
     catalog = mergeLessons(items); cloudCatalog = true; progressReady = Boolean(user);
     completed = new Set(marks.map(row => row.lesson_id));
     status('#course-status'); renderCatalog();
+    if (!$('#lesson-dialog').open) routeLesson();
     if ($('#lesson-dialog').open) {
       const fresh = catalog.find(x => x.id === activeLesson?.id);
       if (fresh) openLesson(fresh); else $('#lesson-dialog').close();
@@ -2631,7 +2632,7 @@ function traceStep() {
 $('#trace-next').onclick=()=>{step=(step+1)%trace.length;traceStep();}; traceStep();
 
 async function start() {
-  catalog=baseline; renderCatalog(); drawResources();
+  catalog=baseline; renderCatalog(); drawResources(); routeLesson();
   try {
     await recoveryStartup;
     db=await getClient();
@@ -2754,8 +2755,90 @@ function setupPractice(lesson){
     $('#options').append(button);
   }
 }
+const homeTitle='PyPath — Python backend development';
+const lessonURL=id=>'./?lesson='+encodeURIComponent(id);
+const routeId=()=>new URLSearchParams(location.search).get('lesson');
+const lastKey=()=> 'pypath.last.'+(sessionUser?.id||'guest');
+const viewer=$('#lesson-dialog');
+function resumeLesson(){
+  const last=catalog.find(x=>x.id===localStorage.getItem(lastKey()));
+  $('#resume').hidden=!last;
+  if(last) $('#resume').href=lessonURL(last.id);
+}
+function lessonLink(item,label=item.title){
+  const link=make('a',label,'inline');
+  link.href=lessonURL(item.id);
+  link.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    $('#lookup').close();
+    history.pushState(null,'',link.href);
+    routeLesson();
+  };
+  return link;
+}
+function routeLesson(){
+  const item=catalog.find(x=>x.kind==='lesson'&&x.id===routeId());
+  if(!item){
+    if(viewer.open)viewer.close();
+    document.title=homeTitle;
+    if(routeId())status('#course-status','Lesson unavailable. Try the roadmap or reconnect.',true);
+    return;
+  }
+  openLesson(item);
+  viewer.scrollTop=0;
+  $('#lesson-title').focus({preventScroll:true});
+}
+function decorateLesson(item){
+  document.title=item.title+' · PyPath';
+  localStorage.setItem(lastKey(),item.id);
+  resumeLesson();
+  const phase=catalog.find(x=>x.id===item.parent_id);
+  const home=make('a','Home','inline'),back=make('button',phase?.title||'Roadmap','secondary');
+  home.href='./';
+  back.onclick=()=>{
+    filter='All';$('#find-topic').value='';$('#levels button').click();
+    viewer.close();
+    const target=[...document.querySelectorAll('.phase')].find(x=>x.dataset.id===item.parent_id);
+    if(target){target.open=true;target.querySelector('summary').focus();}
+  };
+  $('#crumbs').replaceChildren(home,' › ',back,' › ',item.title);
+  const list=catalog.filter(x=>x.kind==='lesson'&&x.parent_id===item.parent_id).sort(sorted);
+  const i=list.indexOf(item);
+  $('#adjacent').replaceChildren();
+  if(i>0)$('#adjacent').append(lessonLink(list[i-1],'← '+list[i-1].title));
+  if(list[i+1])$('#adjacent').append(lessonLink(list[i+1],list[i+1].title+' →'));
+}
+viewer.addEventListener('close',()=>{
+  if(!viewer.open && routeId()){
+    history.replaceState(null,'','./'+(location.hash||'#roadmap'));
+    document.title=homeTitle;
+  }
+});
+window.addEventListener('popstate',routeLesson);
+const lookup=$('#lookup'), search=$('#lookup-input');
+function results(){
+  const box=$('#matches'),term=normalize(search.value);
+  box.replaceChildren();
+  for(const x of [...catalog,...directory]){
+    if(!normalize([x.title,x.description,x.body,x.category].join(' ')).includes(term))continue;
+    const link=x.kind==='lesson'?lessonLink(x):x.kind==='phase'?make('button',x.title,'secondary'):external(x.title,x.url);
+    if(x.kind==='phase')link.onclick=()=>{
+      lookup.close();viewer.close();$('#find-topic').value=x.title;$('#levels button').click();location.hash='roadmap';
+    };
+    box.append(link);
+  }
+  if(!box.children.length)box.textContent='No matches.';
+}
+search.oninput=results;
+$('#lookup-close').onclick=()=>lookup.close();
+$('#search-all').onclick=()=>{results();lookup.showModal();search.focus();search.select();};
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!recoveryDialog.open){
+    e.preventDefault();$('#search-all').click();
+  }
+});
 start();
-
 
 // Observe dynamically generated cards without hiding content when motion is reduced.
 if(!reduced.matches && 'IntersectionObserver' in window){
