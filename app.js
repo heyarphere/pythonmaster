@@ -1043,6 +1043,7 @@ function notebook(item){
 }
 function shelf(){
   const items=cached('shelf',{}),saved=$('#saved'),due=$('#due');
+  $('#planner-nav').href='PyPath.html?'+(sessionUser?'student':'guest')+'=1#planner';
   document.querySelectorAll('[data-plan]').forEach(link=>{
     link.href='PyPath.html?'+(sessionUser?'student':'guest')+'=1#'+link.dataset.plan;
   });
@@ -1095,7 +1096,7 @@ function lessonLink(item,label=item.title){
   link.onclick=e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    $('#lookup').close();
+    $('#lookup').close();studio.close();$('#award').close();
     history.pushState(null,'',link.href);
     routeLesson();
   };
@@ -1155,6 +1156,18 @@ function results(){
     };
     box.append(link);
   }
+  for(const entry of document.querySelectorAll('#reference details,#visual article,[data-plan],#labs article')){
+    if(!normalize(entry.textContent).includes(term))continue;
+    if(entry.matches('a')){box.append(entry.cloneNode(true));continue;}
+    const label=entry.querySelector('summary,h3').textContent;
+    const jump=make('button',label,'secondary');
+    jump.onclick=()=>{
+      lookup.close(); viewer.close(); studio.close();
+      if(entry.matches('details'))entry.open=true;
+      entry.scrollIntoView({block:'center'});entry.querySelector('summary,button')?.focus({preventScroll:true});
+    };
+    box.append(jump);
+  }
   if(!box.children.length)box.textContent='No matches.';
 }
 search.addEventListener('keydown',event=>{
@@ -1169,6 +1182,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 start();
+if(new URLSearchParams(location.search).get('search')==='1')$('#search-all').click();
 
 // Observe dynamically generated cards without hiding content when motion is reduced.
 if(!reduced.matches && 'IntersectionObserver' in window){

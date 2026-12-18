@@ -9,6 +9,13 @@
       button.title = button.ariaLabel = light ? 'Switch to dark mode' : 'Switch to light mode';
     });
   }
+  // Secondary pages keep their form state when launching course search.
+  document.addEventListener('keydown',event=>{
+    if(document.getElementById('lookup')||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='k')return;
+    event.preventDefault();
+    const url=new URL(location.pathname.endsWith('/lessons/login.html')?'../?search=1':'./?search=1',location.href);
+    window.open(url,'_blank','noopener');
+  });
   let preference;
   try { preference = localStorage.getItem(key); } catch {}
   apply(preference);
