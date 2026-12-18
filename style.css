@@ -479,3 +479,6 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 .phase[open] .lessons{border-left:2px solid var(--emerald);padding-left:12px;animation:drawPath .4s ease}
 @keyframes drawPath{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 }
+
+#reference,.actions+.toolgrid{margin-top:18px}.toolgrid summary,#notebook summary,#challenge summary{cursor:pointer;padding-block:10px;font-weight:600}
+#saved p,#memo{white-space:pre-wrap;overflow-wrap:anywhere}#memo{width:100%}

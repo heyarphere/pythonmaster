@@ -1,4 +1,5 @@
 import './labs.js';
+import './guide.js';
 import {challenges} from './challenges.js';
 import {external,showDiagram} from './hub.js';
 import {configured, getClient, pages, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from './supabase-client.js';
@@ -1006,6 +1007,9 @@ function notebook(item){
 }
 function shelf(){
   const items=cached('shelf',{}),saved=$('#saved'),due=$('#due');
+  document.querySelectorAll('[data-plan]').forEach(link=>{
+    link.href='PyPath.html?'+(sessionUser?'student':'guest')+'=1#'+link.dataset.plan;
+  });
   $('#plan-day').href='PyPath.html?'+(sessionUser?'student':'guest')+'=1#planner';
   saved.replaceChildren();due.replaceChildren();
   for(const item of catalog.filter(x=>x.kind==='lesson')){
