@@ -1,3 +1,12 @@
+# Batch 2 · Generators and yield through Rate limiting
+
+- **Fixed** — Expanded audit rows 35–48. Added 70 explained questions, 14 distinct exercises, 42 hints and 73 private checks beyond the samples. Rebuilt slugs, redirects, roadmap, catalog and sitemap with cached repository stats. Updated the reader and service worker cache versions.
+- **Fixed** — Applied supabase/batch2.sql with a private transaction-local seed. Both batch tables feed the same restricted grading functions. The awards test passed in rollback before installation and again after installation, covering 28 assessments, the 80% boundary, altered exercise outputs, duplicate credit, access restrictions and legacy verification.
+- **Already OK** — The existing reader, lesson IDs, browser editor, reading marks and certificate rules support the new material. Link checks passed for 74 lessons and 240 documents. Planner, auth, 360px browser, offline and deployment checks passed. Chrome ran all 28 batch examples with the local Pyodide 0.27.7 package. All 87 Batch 2 exercise cases passed. See LESSON_AUDIT.md for execution scope.
+- **Still open** — 26 outlines remain from AWS and Render deployment onward. The 20 earlier expanded lessons still use single-question assessments. Runtime inputs are visible to a browser running Python. Private expected outputs stay in Supabase.
+
+---
+
 # Contributor guide
 
 - **Fixed** — Added root AGENTS.md with the Pages build order, generated files, grading dependencies, tests and contribution rules.

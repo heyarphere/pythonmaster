@@ -15,12 +15,12 @@ Run `npm run build` from the root with Node, npm and Python. It runs these gener
 
 ## Lessons and grading
 
-LESSON_AUDIT.md records 74 lessons across 8 phases. The first 20 were expanded earlier. Batch 1 expanded rows 21–34. **40 outlines remain**, starting with Generators and yield.
+LESSON_AUDIT.md records 74 lessons across 8 phases. The first 20 were expanded earlier. Batches 1 and 2 expanded rows 21–48. **26 outlines remain**, starting with AWS and Render deployment.
 
-Preserve UUIDs and slugs. Batch 1 uses the versioned `course.json` assessment, five explained questions, a unique `solve(n)` exercise, a sample and three hints. Keep question order and zero-based keys aligned with the server. The other 60 lessons use single questions and phase exercises from `challenges.js`.
+Preserve UUIDs and slugs. Each batch uses the versioned `course.json` assessment, five explained questions, a unique `solve(n)` exercise, a sample and three hints. Keep question order and zero-based keys aligned with the server. The other 46 lessons use single questions and phase exercises from `challenges.js`.
 
 - `supabase/assessed-awards.sql` separates reading marks from assessed passes. Only server-recorded passes in `pypath_awards` earn certificate credit.
-- `supabase/batch1.sql` wraps `pypath_grade`. A quiz needs 4/5 or the exercise must pass every case. Signed-in clients receive inputs via `pypath_inputs`. Seed `pypath_private.batch1` separately with lesson UUID, keys, ordered inputs and expected outputs. Private fixtures are absent from Git. For future batches update SQL routing, private rubrics and tests together.
+- `supabase/batch1.sql` wraps `pypath_grade`. A quiz needs 4/5 or the exercise must pass every case. Signed-in clients receive inputs via `pypath_inputs`. Seed `pypath_private.batch1` separately with lesson UUID, keys, ordered inputs and expected outputs. Apply `supabase/batch2.sql` next. Supply the private JSON array of [UUID, keys, inputs, outputs] rows in the transaction-local `pypath.batch2_seed` setting. The migration checks all 14 IDs and routes both batches through `pypath_private.assessments`. Private fixtures are absent from Git. For future batches update SQL routing, private rubrics and tests together.
 
 ## Checks
 
@@ -35,7 +35,7 @@ python scripts/test_batch_examples.py
 
 Auth uses a mock SDK. The deploy test serves two local releases itself. If the CDN is unavailable, set `PYODIDE_DIR` to the unpacked `pyodide@0.27.7` package directory for the batch example test.
 
-Run `psql -f scripts/test_awards.sql` against a **disposable, seeded post-Batch-1 Supabase database** with fixture privileges. The test rolls back its transaction.
+Run `psql -f scripts/test_awards.sql` against a **disposable, seeded post-Batch-2 Supabase database** with fixture privileges. The test rolls back its transaction.
 
 ## Rules
 

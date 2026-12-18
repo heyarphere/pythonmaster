@@ -1,8 +1,14 @@
 # Lesson audit
 
+## Batch 2 · Generators and yield through Rate limiting
+
+Rows 35–48 in the original audit order now have objectives, a concept, a worked example, common mistakes, a Hinglish summary and one related PyPath lesson each. Each has five explained questions including a scenario and a code-reading prompt, plus a unique exercise with three hints. The Baseline column is historical. **48 of 74 lessons are expanded. The remaining 26 outlines start with AWS and Render deployment.**
+
+**Execution** — All 14 worked programs ran in CPython and Chrome with Pyodide 0.27.7. The Async Python example uses top-level await in PyPath. All 14 code-reading expressions ran in CPython. All 14 reference solutions ran against 87 cases in Pyodide (14 samples and 73 private cases). No Batch 2 worked example or quiz expression was skipped. The examples model hosting and framework behavior in Python. No live FastAPI server, Alembic database migration or pytest discovery process was needed for those snippets.
+
 ## Batch 1 · OpenAPI and API contracts through Monolith vs microservices
 
-Rows 21–34 were the first 14 remaining outlines. Each now includes objectives, a concept, a worked example, common mistakes, a Hinglish recap, one related PyPath lesson, five explained questions and a unique three-hint exercise. The Baseline column records historical status. The 40 remaining outlines begin with Generators and yield.
+Rows 21–34 were the first 14 remaining outlines. Each now includes objectives, a concept, a worked example, common mistakes, a Hinglish recap, one related PyPath lesson, five explained questions and a unique three-hint exercise. The Baseline column records historical status. At the end of Batch 1 the 40 remaining outlines began with Generators and yield.
 
 **Execution** — All 14 worked programs ran in CPython and Chrome with Pyodide 0.27.7. All 14 reference solutions also passed 76 cases (14 examples and 62 hidden checks) in Pyodide. Unexecuted Batch 1 programs — none. These are Python models of the concepts, without launching actual web servers, containers or databases. External CDN loading failed in this environment, so the browser run used the matching npm runtime via PYODIDE_DIR. Inline quiz expressions are reading prompts, outside the program count.
 
@@ -46,20 +52,20 @@ Baseline d59684f. Body words counted by whitespace, excluding code, quiz, practi
 | Configuration and secrets | 26 | 152 | Yes | No | Yes | 5 | Unique | Stub |
 | Asyncio event loop | 26 | 151 | Yes | No | Yes | 5 | Unique | Stub |
 | Monolith vs microservices | 26 | 157 | Yes | No | Yes | 5 | Unique | Stub |
-| Generators and yield | 26 | 26 | Yes | No | No | Yes | No | Stub |
-| Lists, dictionaries and sets | 26 | 26 | Yes | No | No | Yes | Yes | Stub |
-| Backups and rollback | 26 | 26 | Yes | No | No | Yes | Yes | Stub |
-| Alembic schema migrations | 27 | 27 | Yes | No | No | Yes | No | Stub |
-| Your first FastAPI route | 27 | 27 | Yes | No | No | Yes | Yes | Stub |
-| Anatomy of an HTTP request | 27 | 27 | Yes | No | No | Yes | Yes | Stub |
-| Unit tests with pytest | 27 | 27 | Yes | No | No | Yes | Yes | Stub |
-| Reliability and scaling | 27 | 27 | Yes | No | No | Yes | Yes | Stub |
-| Classes and type hints | 27 | 27 | Yes | No | No | Yes | Yes | Stub |
-| Loops and iteration | 27 | 27 | Yes | No | No | Yes | Yes | Stub |
-| Queues and background jobs | 27 | 27 | Yes | No | No | Yes | Yes | Stub |
-| Async Python | 27 | 27 | Yes | No | No | Yes | Yes | Stub |
-| CORS and origins | 27 | 27 | Yes | No | No | Yes | No | Stub |
-| Rate limiting | 28 | 28 | Yes | No | No | Yes | No | Stub |
+| Generators and yield | 26 | 162 | Yes | No | Yes | 5 | Unique | Stub |
+| Lists, dictionaries and sets | 26 | 163 | Yes | No | Yes | 5 | Unique | Stub |
+| Backups and rollback | 26 | 169 | Yes | No | Yes | 5 | Unique | Stub |
+| Alembic schema migrations | 27 | 171 | Yes | No | Yes | 5 | Unique | Stub |
+| Your first FastAPI route | 27 | 169 | Yes | No | Yes | 5 | Unique | Stub |
+| Anatomy of an HTTP request | 27 | 167 | Yes | No | Yes | 5 | Unique | Stub |
+| Unit tests with pytest | 27 | 168 | Yes | No | Yes | 5 | Unique | Stub |
+| Reliability and scaling | 27 | 161 | Yes | No | Yes | 5 | Unique | Stub |
+| Classes and type hints | 27 | 176 | Yes | No | Yes | 5 | Unique | Stub |
+| Loops and iteration | 27 | 165 | Yes | No | Yes | 5 | Unique | Stub |
+| Queues and background jobs | 27 | 167 | Yes | No | Yes | 5 | Unique | Stub |
+| Async Python | 27 | 167 | Yes | No | Yes | 5 | Unique | Stub |
+| CORS and origins | 27 | 170 | Yes | No | Yes | 5 | Unique | Stub |
+| Rate limiting | 28 | 168 | Yes | No | Yes | 5 | Unique | Stub |
 | AWS and Render deployment | 28 | 28 | Yes | No | No | Yes | No | Stub |
 | SQLAlchemy and migrations | 28 | 28 | Yes | No | No | Yes | Yes | Stub |
 | SQL injection and XSS prevention | 28 | 28 | Yes | No | No | Yes | No | Stub |

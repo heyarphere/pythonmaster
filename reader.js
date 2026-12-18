@@ -1,5 +1,5 @@
 // Upgrade the static lesson to the same interactive shell as the roadmap.
-const response=await fetch(new URL('./index.html?v=batch1',import.meta.url),{cache:'no-cache'}).catch(()=>null);
+const response=await fetch(new URL('./index.html?v=batch2',import.meta.url),{cache:'no-cache'}).catch(()=>null);
 if(response?.ok){
   const page=new DOMParser().parseFromString(await response.text(),'text/html');
   const fallback=document.body;
@@ -10,7 +10,7 @@ if(response?.ok){
       document.querySelectorAll('[data-theme-switch]').forEach(b=>{
         b.textContent=document.documentElement.dataset.theme==='light'?'☾':'☀';
       });
-      await import('./app.js?v=batch1');
+      await import('./app.js?v=batch2');
       if(!document.querySelector('#lesson-dialog[open]'))throw Error('Static reader retained');
     }catch(error){base.remove();document.body.replaceWith(fallback);console.warn(error);}
   }
