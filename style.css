@@ -460,3 +460,6 @@ body:has(#award[open]) {overflow:hidden}
 .email-divider::before,.email-divider::after {content:"";height:1px;background:var(--line);flex:1}
 
 #lookup{width:min(580px,94vw);padding:24px}#matches{display:grid;gap:10px;margin-top:20px;max-height:56vh;overflow:auto}#matches a{padding:10px}#crumbs,#adjacent{font-size:.86rem;margin-block:18px;overflow-wrap:anywhere}#adjacent{justify-content:space-between}
+
+.loading-editor,pre[aria-busy=true]{background:linear-gradient(105deg,var(--soft),var(--wash),var(--soft));background-size:220% 100%}
+@media(prefers-reduced-motion:no-preference){.loading-editor,pre[aria-busy=true]{animation:loading 1.6s linear infinite}@keyframes loading{to{background-position:220% 0}}}

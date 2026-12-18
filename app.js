@@ -2649,12 +2649,33 @@ async function start() {
     window.addEventListener('online',refreshCloud);
   } catch {status('#auth-status','Unable to connect to Supabase. Reload to retry.',true);}
 }
-// One isolated worker and one independent document per editor.
+// Shared lazy editor engine. Keep the lesson and scratch buffers independent.
+let engine;
+function loadEngine(){
+  if(engine)return engine;
+  engine=(async()=>{
+    const base='https://cdn.jsdelivr.net/npm/codemirror@5.65.16/';
+    const sheet=document.createElement('link');
+    sheet.rel='stylesheet';sheet.href=base+'lib/codemirror.css';
+    document.head.prepend(sheet);
+    for(const path of ['lib/codemirror','mode/python/python','addon/edit/closebrackets','addon/selection/active-line']){
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src=base+path+'.js';script.onload=resolve;script.onerror=reject;
+        document.head.append(script);
+      });
+    }
+  })();
+  return engine;
+}
 function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
-  let cm, worker, timer;
+  const note=make('small','Browser Python · 60s limit · no server or interactive input. Run only trusted code. Ctrl + M releases Tab.','fine');
+  output.after(note);
+  let cm, worker, timer, tabMoves=false;
+  const busy=value=>output.setAttribute('aria-busy',String(value));
   let original=input.value;
   function stop(){
-    clearTimeout(timer);
+    busy(false);clearTimeout(timer);
     worker?.terminate();
     worker=null;
     run.textContent='\u25b6 Run Code';
@@ -2666,7 +2687,7 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
   }
   function execute(){
     if(worker){stop();output.textContent='Stopped.';return;}
-    output.textContent='Loading Python...';
+    busy(true);output.textContent='Loading Python...';
     const finish=text=>{output.textContent=text;stop();};
     try {
       const task=new Worker('./python-worker.js?v=hub1');
@@ -2684,15 +2705,22 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
       task.postMessage(value());
     }catch{finish('Could not start Python. Please retry.');}
   }
-  function mount(){
+  async function mount(){
+    if(!cm){
+      input.classList.add('loading-editor');
+      try{await loadEngine();}catch{note.textContent='Plain editor · 60s limit · only run trusted code.';return;}
+      finally{input.classList.remove('loading-editor');}
+    }
+    if(!dialog.open)return;
     if(!cm && window.CodeMirror){
       cm=CodeMirror.fromTextArea(input,{
         mode:'python',theme:'pypath',lineNumbers:true,styleActiveLine:true,
         autoCloseBrackets:true,indentUnit:4,tabSize:4,smartIndent:true,indentWithTabs:false,
         ariaLabel:'Python editor', extraKeys:{
           'Ctrl-Enter':execute,'Cmd-Enter':execute,
-          Tab:view=>view.somethingSelected()?view.indentSelection('add'):view.execCommand('insertSoftTab'),
-          'Shift-Tab':view=>view.indentSelection('subtract'),
+          'Ctrl-M':()=>{tabMoves=!tabMoves;note.textContent=tabMoves?'Tab moves focus. Ctrl + M restores indentation.':'Tab indents. Ctrl + M releases Tab.';},
+          Tab:view=>tabMoves?CodeMirror.Pass:view.somethingSelected()?view.indentSelection('add'):view.execCommand('insertSoftTab'),
+          'Shift-Tab':view=>tabMoves?CodeMirror.Pass:view.indentSelection('subtract'),
           Esc:()=>dialog.close()
         }
       });

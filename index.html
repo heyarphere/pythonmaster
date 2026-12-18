@@ -18,10 +18,7 @@
 <title>PyPath — Python backend development</title><script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css?v=google1"><script type="module" src="app.js?v=google1"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
-<script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.js"></script><script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.js"></script></head><body>
+</head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap navrow"><a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">›_</b>PyPath</a>
 <nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="#resources">Resources</a><a href="#lab">Request lab</a><a href="PyPath.html?student=1">Study planner</a><button class="studio-launch" type="button" data-studio aria-haspopup="dialog">&#128187; Code Editor</button></nav>
@@ -47,7 +44,7 @@ app = <span class="fn">FastAPI</span>()
 <div class="filters" id="levels" aria-label="Filter by level" role="group"><button data-level="All" aria-pressed="true">All phases</button><button data-level="Beginner" aria-pressed="false">Beginner</button><button data-level="Intermediate" aria-pressed="false">Intermediate</button><button data-level="Advanced" aria-pressed="false">Advanced</button></div>
 <p class="status" id="course-status" role="status"></p><div id="phases" class="phase-grid"></div><noscript>Enable JavaScript to open the interactive curriculum.</noscript></div></section>
 
-<section class="wrap lab" id="lab"><div><p class="label">Request lab</p><h2>Trace an HTTP request</h2><p>Follow a browser request for lesson 1. Advance a step to see what each part of the system does.</p>
+<section class="wrap lab" id="lab"><div><p class="label">Request lab</p><h2>Trace an HTTP request</h2><small>Simulated API walkthrough</small><p>Follow a browser request for lesson 1. Advance a step to see what each part of the system does.</p>
 <a class="inline" href="lessons/login.html">Read the login walkthrough →</a></div>
 <div class="glass flow-card"><div class="flow" aria-hidden="true" data-step="0"><b>Client</b><i></i><b>Server</b><i></i><b>Response</b></div><div class="trace" aria-live="polite"><span id="trace-stage" class="label"></span><pre id="trace-code"></pre><p id="trace-info"></p></div><button class="secondary" type="button" id="trace-next">Next step →</button></div></section>
 
