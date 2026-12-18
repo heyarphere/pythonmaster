@@ -831,7 +831,7 @@ async function watchRecovery() {
 }
 const recoveryStartup = watchRecovery();
 
-// The terminal checks the live database. The request lab steps through a worked example.
+// The terminal simulates a health response. The request lab steps through a worked example.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function runTerminal() {
@@ -839,9 +839,7 @@ async function runTerminal() {
   if (button.disabled) return;
   button.disabled = true; out.textContent = 'GET /health\nAwaiting response…';
   try {
-    const client = await getClient();
-    const {data,error,status} = await client.rpc('pypath_health', {}, {get:true});
-    if (error) throw error;
+    const status=200,data={status:'ready'}; // Teaching simulation, no network request.
     if (!reduced.matches) await sleep(350);
     const response='HTTP ' + status + ' OK\n' + JSON.stringify(data);
     for(let n=1;n<response.length && !reduced.matches;n+=2){
@@ -1106,13 +1104,20 @@ function shelf(){
   if(!saved.children.length)saved.textContent='Bookmark a lesson or add a note to find it here. ';
   if(!due.children.length)due.textContent='No cards due. Create one in any lesson.';
 }
-const homeTitle='PyPath — Python backend development';
+const homeTitle='PyPath — Python Backend Developer Hub';
 const description=document.querySelector('meta[name=description]');
 const homeDescription='Learn Python backend development from fundamentals to deployment with 74 lessons, exercises and guided projects.';
+function updateSocial(){
+  for(const name of ['og:title','twitter:title','og:description','twitter:description','og:url']){
+    const tag=document.querySelector('meta[property="'+name+'"],meta[name="'+name+'"]');
+    if(tag)tag.content=name.endsWith('title')?document.title:name.endsWith('url')?document.querySelector('link[rel=canonical]').href:description.content;
+  }
+}
 function homeMeta(){
   document.title=homeTitle;
   description.content=homeDescription;
   document.querySelector('link[rel=canonical]').href=new URL('./',document.baseURI).href;
+  updateSocial();
 }
 const paths=new Map(baseline.filter(x=>x.slug).map(x=>[x.id,'lessons/'+x.slug+'.html']));
 const lessonURL=id=>paths.get(id)||'./?lesson='+encodeURIComponent(id);
@@ -1156,7 +1161,7 @@ function routeLesson(){
 function decorateLesson(item){
   document.title=item.title+' · PyPath';
   document.querySelector('link[rel=canonical]').href=new URL(lessonURL(item.id),document.baseURI).href;
-  document.querySelector('meta[name=description]').content=item.body;
+  document.querySelector('meta[name=description]').content=item.body;updateSocial();
   localStorage.setItem(lastKey(),item.id);
   resumeLesson();
   const phase=catalog.find(x=>x.id===item.parent_id);

@@ -18,7 +18,7 @@ for row in rows:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · PyPath</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{root+name}"><meta property="og:title" content="{title} · PyPath">
-<meta property="og:description" content="{desc}"><meta property="og:type" content="article">
+<meta name="twitter:title" content="{title} · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{root}assets/server-studio.jpg"><meta property="og:description" content="{desc}"><meta property="og:type" content="article">
 <meta property="og:url" content="{root+name}"><meta property="og:image" content="{root}assets/server-studio.jpg">
 <script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=review2">
 <script type="module" src="../reader.js"></script></head>
