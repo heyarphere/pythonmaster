@@ -7,10 +7,12 @@ from playwright.sync_api import sync_playwright
 
 rows = [r for r in json.loads(Path("course.json").read_text("utf8")) if r.get("assessment")]
 audit = [line.split('|')[1].strip() for line in Path('LESSON_AUDIT.md').read_text('utf8').splitlines() if line.endswith('| Stub |')]
-assert len(rows) == 28 and {r['title'] for r in rows} == set(audit[20:48])
+assert len(rows) == 42 and {r['title'] for r in rows} == set(audit[20:62])
 for r in rows:
     spec=r['assessment']
     assert len(spec['quiz'])==5 and len(spec['hints'])==3 and len(spec['sample'])==2
+    assert r['hinglish'] and spec['goal'] and r['starter_code']
+    assert spec['related']!=r['slug'] and (Path('lessons')/(spec['related']+'.html')).is_file()
     assert all(q['why'] and 0<=q['key']<len(q['options'])==3 for q in spec['quiz'])
 assert len({r['practice'] for r in rows})==len(rows)
 base = re.search("const base='([^']+)'", Path('python-worker.js').read_text()).group(1)

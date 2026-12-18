@@ -155,22 +155,118 @@
   "position": 7,
   "level": "Intermediate",
   "title": "Caching and invalidation",
-  "body": "A cache reuses expensive results. Cache keys must include all factors that affect a result, including user scope. Expiry bounds staleness, while invalidation can remove outdated values after a write.",
+  "body": "A cache stores a reusable answer close to the caller. With cache-aside, a reader checks the cache first. On a miss it loads from the source of truth and saves a copy for next time. The difficult part is deciding how long the copy remains valid. A time to live limits staleness. Explicit invalidation removes a known outdated value after a successful write.\n\nWorked example\nThe first lookup copies the price 40 into the dictionary. The store then changes to 55. The second lookup still returns 40 because the cache has no way to discover that change automatically. Removing the entry makes the next lookup fetch 55. In a real service, invalidate after the database transaction commits. Concurrent readers can still repopulate stale values, so sensitive workflows may need versions or a stronger consistency design.\n\nCommon mistakes\nUsing a truthiness check treats a cached zero like a miss. A key that omits the account or currency can return the wrong result. A cache without expiry or invalidation can keep old answers indefinitely.",
   "project": "",
-  "practice": "Design a cache for public book details. Describe what readers see immediately after an edit.",
-  "starter_code": "cache={'item':2}; cache.pop('item'); print(cache)",
+  "practice": "Given [initial_store, events], simulate an initially empty cache. Each event is [\"get\", key] or [\"set\", key, value]. A set writes the store and evicts that key. Cache successful reads including zero. Missing keys return None and are never cached. Return [read_results, miss_count].",
+  "starter_code": "prices = {\"tea\": 40}\ncache = {}\ndef price(key):\n    if key not in cache:\n        cache[key] = prices[key]\n    return cache[key]\n\nprint(price(\"tea\"))\nprices[\"tea\"] = 55\nprint(price(\"tea\"))\ncache.pop(\"tea\", None)\nprint(price(\"tea\"))",
   "easy_explanation": "Think of a nearby shelf. check stored result, then refresh stale copy.",
   "diagram_mermaid": "flowchart TD\nN0[\"Nearby shelf\"] --> N1[\"Check stored result\"] --> N2[\"Refresh stale copy\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
-  "quiz_question": "What prevents stale reads after an update?",
+  "doc_url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+  "quiz_question": "A price changes but readers see the old price. What is a likely cause?",
   "quiz_options": [
-   "Invalidate the cached value",
-   "Cache forever",
-   "Disable writes"
+   "The dictionary was empty",
+   "The price was never requested",
+   "The cached entry survived the update"
   ],
-  "correct_answer": "Invalidate the cached value",
-  "hinglish": "Data badle toh purani cached copy hatao, warna purana result milega.",
-  "slug": "caching-and-invalidation"
+  "correct_answer": "The cached entry survived the update",
+  "hinglish": "Cache hit par purana answer jaldi milta hai. Database update commit hone ke baad related key hatao. Agli read par fresh value cache mein aayegi.",
+  "slug": "caching-and-invalidation",
+  "originalBody": "A cache reuses expensive results. Cache keys must include all factors that affect a result, including user scope. Expiry bounds staleness, while invalidation can remove outdated values after a write.",
+  "assessment": {
+   "related": "redis-caching",
+   "goal": "Trace cache hits and misses. Decide when to invalidate a cached value after a write.",
+   "quiz": [
+    {
+     "prompt": "A price changes but readers see the old price. What is a likely cause?",
+     "options": [
+      "The dictionary was empty",
+      "The price was never requested",
+      "The cached entry survived the update"
+     ],
+     "key": 2,
+     "why": "A hit can return an older copy until it expires or is removed."
+    },
+    {
+     "prompt": "What does price(\"tea\") return after the final print?",
+     "options": [
+      "40",
+      "55",
+      "None"
+     ],
+     "key": 1,
+     "why": "The last lookup refilled the cache from the updated store."
+    },
+    {
+     "prompt": "Which test distinguishes a cached zero from an absent key?",
+     "options": [
+      "key in cache",
+      "bool(cache.get(key))",
+      "cache.get(key) == 1"
+     ],
+     "key": 0,
+     "why": "Membership tests presence independently of value."
+    },
+    {
+     "prompt": "What does a time to live limit?",
+     "options": [
+      "How long an entry remains valid",
+      "The number of database tables",
+      "The size of a request URL"
+     ],
+     "key": 0,
+     "why": "An expired entry should no longer serve as a valid hit."
+    },
+    {
+     "prompt": "When should an ordinary successful update trigger invalidation?",
+     "options": [
+      "Before checking permission",
+      "After the transaction commits",
+      "Only at server startup"
+     ],
+     "key": 1,
+     "why": "Removing the copy after commit lets later misses see the committed value."
+    }
+   ],
+   "sample": [
+    [
+     {
+      "a": 1
+     },
+     [
+      [
+       "get",
+       "a"
+      ],
+      [
+       "get",
+       "a"
+      ],
+      [
+       "set",
+       "a",
+       2
+      ],
+      [
+       "get",
+       "a"
+      ]
+     ]
+    ],
+    [
+     [
+      1,
+      1,
+      2
+     ],
+     2
+    ]
+   ],
+   "hints": [
+    "Keep store and cache separate.",
+    "On get, increment misses when the key is absent from cache.",
+    "After set, pop only the affected cache entry."
+   ]
+  }
  },
  {
   "id": "088d5440-95cd-4e23-b1ad-664de2acbb6e",
@@ -381,22 +477,93 @@
   "position": 6,
   "level": "Intermediate",
   "title": "Bcrypt password hashing",
-  "body": "Bcrypt makes checking guesses deliberately expensive. A random salt makes identical passwords produce different stored hashes. A real service uses a library to hash and verify. Inspect salt uniqueness here.",
+  "body": "Password verification needs a way to check a guess without recovering the original password. A password hashing library combines a password with a random salt and a configurable work factor. The salt means that two accounts using the same password can have different stored hashes. The verifier reads the stored parameters and checks the submitted password through the library. For new systems consider Argon2id. This lesson focuses on maintaining an existing bcrypt integration.\n\nWorked example\nMany bcrypt integrations impose a 72-byte input limit. Our browser program only checks the UTF-8 size of synthetic strings. It does not hash passwords. The first value is 72 ASCII bytes. The second has 25 characters but each euro sign takes three bytes, giving 75. Reject unsupported lengths clearly before calling a library with that limit. Check the actual library's behavior and use its supported verification function. Never print real passwords in this exercise.\n\nCommon mistakes\nSilently truncating a password can make distinct inputs equivalent. A fast general-purpose digest alone is unsuitable for password storage. Avoid logging submitted passwords or implementing a custom hashing algorithm.",
   "project": "",
-  "practice": "",
-  "starter_code": "import secrets\nsalts = [secrets.token_hex(16) for _ in range(2)]\nprint(salts[0] != salts[1])",
+  "practice": "Given a list of synthetic strings, return the zero-based indices whose UTF-8 representation exceeds 72 bytes. Return indices only. This exercise checks length, not password strength.",
+  "starter_code": "def size_check(text):\n    length = len(text.encode(\"utf-8\"))\n    return length, length <= 72\n\nprint(size_check(\"a\" * 72))\nprint(size_check(\"€\" * 25))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Password and salt\"] --> N1[\"Bcrypt\"] --> N2[\"Stored hash\"]",
   "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
-  "quiz_question": "Why use a random salt?",
+  "quiz_question": "Two users choose the same password. What helps their stored hashes differ?",
   "quiz_options": [
-   "Recover plaintext",
-   "Distinguish equal passwords",
-   "Shorten passwords"
+   "A common fixed salt",
+   "Independent random salts",
+   "The same username"
   ],
-  "correct_answer": "Distinguish equal passwords",
-  "hinglish": "Bcrypt salt aur work factor ke saath password ka hash banata hai.",
-  "slug": "bcrypt-password-hashing"
+  "correct_answer": "Independent random salts",
+  "hinglish": "Salt har account ka hash alag banane mein madad karta hai. Bcrypt ki limit bytes mein ho sakti hai, isliye UTF-8 length check karo aur password kabhi log mat karo.",
+  "slug": "bcrypt-password-hashing",
+  "originalBody": "Bcrypt makes checking guesses deliberately expensive. A random salt makes identical passwords produce different stored hashes. A real service uses a library to hash and verify. Inspect salt uniqueness here.",
+  "assessment": {
+   "related": "password-verification",
+   "goal": "Explain the roles of a salt and work factor. Check a bcrypt integration's byte limit without storing a password.",
+   "quiz": [
+    {
+     "prompt": "Two users choose the same password. What helps their stored hashes differ?",
+     "options": [
+      "A common fixed salt",
+      "Independent random salts",
+      "The same username"
+     ],
+     "key": 1,
+     "why": "A fresh salt changes the hashing input for each account."
+    },
+    {
+     "prompt": "What is len(\"€\".encode(\"utf-8\"))?",
+     "options": [
+      "1",
+      "3",
+      "8"
+     ],
+     "key": 1,
+     "why": "One euro symbol occupies three UTF-8 bytes."
+    },
+    {
+     "prompt": "What does a work factor control?",
+     "options": [
+      "Number of usernames",
+      "Computational effort per hash",
+      "Character encoding"
+     ],
+     "key": 1,
+     "why": "Higher cost requires more work per password check."
+    },
+    {
+     "prompt": "How should a login check a bcrypt hash?",
+     "options": [
+      "Decrypt the hash",
+      "Compare the hash with plaintext",
+      "Use the library verification function"
+     ],
+     "key": 2,
+     "why": "The verifier applies the stored parameters to the submitted value."
+    },
+    {
+     "prompt": "What should a 72-byte-limited integration avoid?",
+     "options": [
+      "A clear size error",
+      "Silent truncation",
+      "Testing boundary cases"
+     ],
+     "key": 1,
+     "why": "Discarding a suffix can make distinct passwords equivalent."
+    }
+   ],
+   "sample": [
+    [
+     "short",
+     "€€€€€€€€€€€€€€€€€€€€€€€€€"
+    ],
+    [
+     1
+    ]
+   ],
+   "hints": [
+    "Use enumerate to keep indices.",
+    "Encode each string with UTF-8 before measuring.",
+    "Exclude exactly 72 bytes from the result."
+   ]
+  }
  },
  {
   "id": "1fd3f96b-8bc9-5364-b197-c757786fa98d",
@@ -844,22 +1011,92 @@
   "position": 12,
   "level": "Advanced",
   "title": "AWS and Render deployment",
-  "body": "Deployment is moving your service into a managed building. Render web services and AWS hosting options need a build, runtime configuration and health checks. Model choosing a port.",
+  "body": "Deployment turns a version of your code into a running service. Render can build a web service from a repository and route requests to its listening port. One AWS setup runs containers behind an Application Load Balancer that checks its targets. Building the release successfully tells you that it could be assembled. The application must still start, listen and respond.\n\nWorked example\nThis browser simulation checks a release before sending traffic to it. The platform supplies PORT as text. Convert it to an integer and compare it with the listening port. The first probe fails because the process listens on 8000 instead of 8080. The second reaches the process but gets 503 while the app initializes. Only the last meets this example's exact 200 policy. When diagnosing a deployment, inspect startup logs, bind address, port and health path in that order.\n\nCommon mistakes\nA hard-coded laptop port can leave the router pointing at an empty socket. A redirect can fail a probe expecting 200. Keep credentials out of diagnostic output.",
   "project": "",
-  "practice": "",
-  "starter_code": "import os\nport = int(os.getenv('PORT','8000'))\nprint('Listening on', port)",
+  "practice": "Given [port_text, listening_port, status], return a boolean. Require 1 to 5 ASCII digits representing a port from 1 through 65535, a matching integer listening port and status 200. Leading zeros are allowed.",
+  "starter_code": "config = {\"PORT\": \"8080\"}\nfor listening, status in [(8000, 200), (8080, 503), (8080, 200)]:\n    ready = listening == int(config[\"PORT\"]) and status == 200\n    print(listening, status, ready)",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Repository\"] --> N1[\"Build\"] --> N2[\"Start service\"] --> N3[\"Health check\"]",
-  "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
-  "quiz_question": "Where should runtime configuration come from?",
+  "doc_url": "https://render.com/docs/web-services",
+  "quiz_question": "A build succeeds but a probe cannot connect. What should you compare first?",
   "quiz_options": [
-   "Public source secrets",
-   "HTML",
-   "Environment"
+   "Repository description",
+   "Target port and listening socket",
+   "CSS theme"
   ],
-  "correct_answer": "Environment",
-  "hinglish": "Deploy karte waqt start command, port aur health endpoint check karo.",
-  "slug": "aws-and-render-deployment"
+  "correct_answer": "Target port and listening socket",
+  "hinglish": "Build pass hone ke baad bhi app ka port aur health route check karo. Sahi port par 200 milne ke baad hi is example mein traffic bhejte hain.",
+  "slug": "aws-and-render-deployment",
+  "originalBody": "Deployment is moving your service into a managed building. Render web services and AWS hosting options need a build, runtime configuration and health checks. Model choosing a port.",
+  "assessment": {
+   "related": "hosting-an-api",
+   "goal": "Trace a request from a public URL to a running process. Decide when to send traffic to a new release.",
+   "quiz": [
+    {
+     "prompt": "A build succeeds but a probe cannot connect. What should you compare first?",
+     "options": [
+      "Repository description",
+      "Target port and listening socket",
+      "CSS theme"
+     ],
+     "key": 1,
+     "why": "A process listening elsewhere cannot answer that probe."
+    },
+    {
+     "prompt": "What does int(\"080\") == 80 evaluate to?",
+     "options": [
+      "True",
+      "False",
+      "A syntax error"
+     ],
+     "key": 0,
+     "why": "The string is parsed as a decimal integer."
+    },
+    {
+     "prompt": "What does readiness help decide?",
+     "options": [
+      "Which editor to use",
+      "Who authored a commit",
+      "When to route traffic"
+     ],
+     "key": 2,
+     "why": "A probe checks whether the release can serve the expected request."
+    },
+    {
+     "prompt": "Why does a 302 fail this example's probe?",
+     "options": [
+      "302 always means a crash",
+      "Redirects have no status",
+      "It requires exactly 200"
+     ],
+     "key": 2,
+     "why": "The success rule is deliberately narrow."
+    },
+    {
+     "prompt": "What helps diagnose startup failures without disclosing credentials?",
+     "options": [
+      "Sanitized startup logs",
+      "A dump of secret values",
+      "Only the build duration"
+     ],
+     "key": 0,
+     "why": "Logs can show bind addresses and errors without sensitive values."
+    }
+   ],
+   "sample": [
+    [
+     "8080",
+     8080,
+     200
+    ],
+    true
+   ],
+   "hints": [
+    "Check length and ASCII digits before int conversion.",
+    "Reject zero and ports above 65535.",
+    "Combine the port match and health status."
+   ]
+  }
  },
  {
   "id": "3b43cc9f-46fd-5614-9428-e67d02a494a3",
@@ -868,22 +1105,110 @@
   "position": 7,
   "level": "Advanced",
   "title": "System design walkthrough",
-  "body": "Start with user actions and constraints. Estimate load, choose a schema and API, then walk through reads, writes and failure modes. Justify each added component with a measured need.",
+  "body": "Design a short-link service. A creator supplies a destination and gets a short code. A visitor supplies the code and gets a redirect. Decide first whether links expire and who may change them. The core record contains a unique code, destination and optional expiry. A write validates the destination and reserves a unique code. A read looks up that code and checks expiry before redirecting.\n\nWorked example\nThe model uses a dictionary as a tiny store and integers as timestamps. At time 9 the code is valid and the handler returns 302. At 10 it has expired, so the handler returns 410. An unknown code gets 404. Now suppose a campaign brings 6,000 visits in a minute. That averages 100 reads per second. Measure peaks separately before deciding whether to cache popular lookups. Cached entries must respect expiry and deletion.\n\nCommon mistakes\nAn average can hide a short burst. Generating a code without checking uniqueness risks overwriting an existing destination. A real service should restrict destination schemes and handle abusive links.",
   "project": "",
-  "practice": "Design a study tracker. Estimate peak load, explain consistency needs and outline a recovery plan.",
-  "starter_code": "print(['client','API','database'])",
+  "practice": "Given [expiry_by_code, requests] with requests of [code, now], return a list of statuses. Missing codes get 404, expired codes get 410 at or after expiry and active codes get 302. A stored None means no expiry.",
+  "starter_code": "links = {\"tea\": (\"example.test/tea\", 10)}\ndef lookup(code, now):\n    if code not in links:\n        return 404\n    destination, expiry = links[code]\n    return 410 if now >= expiry else 302\n\nprint(lookup(\"tea\", 9), lookup(\"tea\", 10), lookup(\"coffee\", 9))",
   "easy_explanation": "Think of a city map. estimate traffic, then choose components.",
   "diagram_mermaid": "flowchart TD\nN0[\"City map\"] --> N1[\"Estimate traffic\"] --> N2[\"Choose components\"]",
-  "doc_url": "https://docs.pytest.org/en/stable/getting-started.html",
-  "quiz_question": "What should guide initial capacity planning?",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections",
+  "quiz_question": "Two creators receive the same code. Which storage rule prevents overwrites?",
   "quiz_options": [
-   "Expected workload",
-   "Logo color",
-   "Variable names"
+   "Longer destination text",
+   "More cache memory",
+   "Unique code constraint with retry on conflict"
   ],
-  "correct_answer": "Expected workload",
-  "hinglish": "Pehle user ki zaroorat likho, phir request ka raasta draw karo.",
-  "slug": "system-design-walkthrough"
+  "correct_answer": "Unique code constraint with retry on conflict",
+  "hinglish": "Pehle likho ki link kaise create aur read hoga. Expiry boundary test karo. Average traffic ke saath peak traffic bhi dekho, phir cache ka decision lo.",
+  "slug": "system-design-walkthrough",
+  "originalBody": "Start with user actions and constraints. Estimate load, choose a schema and API, then walk through reads, writes and failure modes. Justify each added component with a measured need.",
+  "assessment": {
+   "related": "reliability-and-scaling",
+   "goal": "Turn a feature request into a simple design. Trace read and write paths and estimate request volume before adding infrastructure.",
+   "quiz": [
+    {
+     "prompt": "Two creators receive the same code. Which storage rule prevents overwrites?",
+     "options": [
+      "Longer destination text",
+      "More cache memory",
+      "Unique code constraint with retry on conflict"
+     ],
+     "key": 2,
+     "why": "Atomic uniqueness protects concurrent creation."
+    },
+    {
+     "prompt": "What does lookup(\"tea\", 10) return?",
+     "options": [
+      "410",
+      "302",
+      "404"
+     ],
+     "key": 0,
+     "why": "Expiry is inclusive at time 10."
+    },
+    {
+     "prompt": "What is the average rate for 6000 visits in 60 seconds?",
+     "options": [
+      "6000 per second",
+      "100 per second",
+      "60 per second"
+     ],
+     "key": 1,
+     "why": "Divide requests by elapsed seconds."
+    },
+    {
+     "prompt": "What should bound a cached redirect's lifetime?",
+     "options": [
+      "The remaining validity of the link",
+      "The number of characters",
+      "The creator's name"
+     ],
+     "key": 0,
+     "why": "A stale redirect must not outlive its expiry."
+    },
+    {
+     "prompt": "Which question clarifies the write path?",
+     "options": [
+      "Who may edit the destination?",
+      "What color is the browser?",
+      "Which keyboard is used?"
+     ],
+     "key": 0,
+     "why": "Permissions affect validation and storage rules."
+    }
+   ],
+   "sample": [
+    [
+     {
+      "a": 5
+     },
+     [
+      [
+       "a",
+       4
+      ],
+      [
+       "a",
+       5
+      ],
+      [
+       "b",
+       1
+      ]
+     ]
+    ],
+    [
+     302,
+     410,
+     404
+    ]
+   ],
+   "hints": [
+    "Check membership before retrieving the value.",
+    "Distinguish an absent key from a stored None.",
+    "Compare time with expiry inclusively."
+   ]
+  }
  },
  {
   "id": "3fb575e0-a9a1-5834-a227-5cdcf8315044",
@@ -1088,22 +1413,93 @@
   "position": 5,
   "level": "Beginner",
   "title": "Status codes and errors",
-  "body": "2xx codes indicate success. A 4xx response points to a request issue. A 5xx response means a server-side failure. A useful error includes a stable code and an actionable message.",
+  "body": "An HTTP status code tells the client the broad outcome of a request. A response body can explain what happened and how to proceed. A 2xx code signals success. A 4xx response points to a problem with the request or its authorization. A 5xx response indicates that the server failed to fulfill an apparently valid request. Clients use this distinction to decide whether a corrected request or a later retry makes sense.\n\nWorked example\nOur simulated order endpoint checks credentials first, then permission, then whether an order exists. A missing identity gives 401. A recognized user without access gets 403 under this policy. A permitted request for an absent order gets 404. A valid order returns 200. Some systems deliberately conceal resource existence with 404. Choose a consistent policy and document it for clients.\n\nCommon mistakes\nReturning 200 for every failure hides useful information from clients and monitors. A 204 response has no body. Keep stack traces in protected logs and return a safe error code or correlation ID.",
   "project": "",
-  "practice": "Choose a response for an empty collection and compare it to a missing record.",
-  "starter_code": "print({404:'Not found'}.get(404))",
+  "practice": "Given [authenticated, permitted, valid_body, duplicate] booleans for a creation request, return the first applicable status in order. Missing authentication gives 401, denied permission 403, invalid body 422, duplicate 409, otherwise 201.",
+  "starter_code": "def order_status(signed_in, permitted, exists):\n    if not signed_in:\n        return 401\n    if not permitted:\n        return 403\n    return 200 if exists else 404\n\nfor flags in [(False, False, False), (True, False, True),\n              (True, True, False), (True, True, True)]:\n    print(order_status(*flags))",
   "easy_explanation": "Think of a delivery receipt. status code, then handle result.",
   "diagram_mermaid": "flowchart TD\nN0[\"Delivery receipt\"] --> N1[\"Status code\"] --> N2[\"Handle result\"]",
-  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
-  "quiz_question": "Which status means a missing resource?",
+  "doc_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+  "quiz_question": "A previously unused identifier is successfully created. Which status communicates creation?",
   "quiz_options": [
-   "200",
    "201",
-   "404"
+   "404",
+   "500"
   ],
-  "correct_answer": "404",
-  "hinglish": "Status code se pata chalta hai request successful thi ya problem aayi.",
-  "slug": "status-codes-and-errors"
+  "correct_answer": "201",
+  "hinglish": "Status code client ko result samjhata hai. Login missing ho toh 401, permission na ho toh is policy mein 403. Internal stack trace response mein mat bhejo.",
+  "slug": "status-codes-and-errors",
+  "originalBody": "2xx codes indicate success. A 4xx response points to a request issue. A 5xx response means a server-side failure. A useful error includes a stable code and an actionable message.",
+  "assessment": {
+   "related": "anatomy-of-an-http-request",
+   "goal": "Choose a status code from a request outcome. Return useful errors without exposing backend details.",
+   "quiz": [
+    {
+     "prompt": "A previously unused identifier is successfully created. Which status communicates creation?",
+     "options": [
+      "201",
+      "404",
+      "500"
+     ],
+     "key": 0,
+     "why": "201 signals that a resource was created."
+    },
+    {
+     "prompt": "What is order_status(True, False, True)?",
+     "options": [
+      "403",
+      "200",
+      "404"
+     ],
+     "key": 0,
+     "why": "Permission fails before the existence check."
+    },
+    {
+     "prompt": "Which response has no content body?",
+     "options": [
+      "204",
+      "201",
+      "400"
+     ],
+     "key": 0,
+     "why": "204 explicitly means No Content."
+    },
+    {
+     "prompt": "Which status describes a conflict with existing state?",
+     "options": [
+      "200",
+      "409",
+      "401"
+     ],
+     "key": 1,
+     "why": "A duplicate unique resource can conflict with existing state."
+    },
+    {
+     "prompt": "What should an unexpected error response expose?",
+     "options": [
+      "A safe message and correlation ID",
+      "A full stack trace",
+      "Database credentials"
+     ],
+     "key": 0,
+     "why": "A correlation ID supports diagnosis without disclosing implementation details."
+    }
+   ],
+   "sample": [
+    [
+     true,
+     true,
+     true,
+     false
+    ],
+    201
+   ],
+   "hints": [
+    "Check identity before permissions.",
+    "Check validation before conflicts.",
+    "Return 201 only after all failure checks."
+   ]
+  }
  },
  {
   "id": "45aaf2cd-2f9c-4424-955a-f815d3de05c4",
@@ -1610,22 +2006,100 @@
   "position": 6,
   "level": "Intermediate",
   "title": "SQLAlchemy and migrations",
-  "body": "An ORM maps Python objects to rows. A session tracks changes within a unit of work. A migration records a reproducible schema change so different environments stay aligned.",
+  "body": "A SQLAlchemy mapping describes how a Python object corresponds to stored columns. A Session tracks objects and coordinates database work in a transaction. A migration changes the database structure. Adding a field to a Python class does not add that column to a table already serving users. Alembic lets you describe and review that database change separately.\n\nWorked example\nImagine a new API version reading a nickname column. This model compares the columns required by the new code with those that exist. The first print identifies nickname. After simulating an additive migration the difference is empty, so both old and new readers can find their fields. For a required field, allow old writers during the rollout, fill existing records, then enforce the constraint.\n\nCommon mistakes\nCalling create_all on an existing schema does not perform general upgrades. Matching column names cannot tell you whether the types match or existing rows satisfy a new constraint.",
   "project": "",
-  "practice": "Map the task table using the SQLAlchemy tutorial. Plan a migration that adds a completed flag to existing rows.",
-  "starter_code": "print(['add column','backfill','validate'])",
+  "practice": "Given [stored_columns, model_columns], return a sorted list of distinct column names the model needs but the database lacks. Preserve case. Ignore extra stored columns.",
+  "starter_code": "stored = {\"id\", \"email\"}\nrequired = {\"id\", \"email\", \"nickname\"}\nprint(sorted(required - stored))\nstored.add(\"nickname\")\nprint(sorted(required - stored))",
   "easy_explanation": "Think of a translator. map objects, then store records.",
   "diagram_mermaid": "flowchart TD\nN0[\"Translator\"] --> N1[\"Map objects\"] --> N2[\"Store records\"]",
   "doc_url": "https://docs.sqlalchemy.org/en/20/tutorial/",
-  "quiz_question": "What tracks database schema changes?",
+  "quiz_question": "The new API requires a missing production column. What goes first?",
   "quiz_options": [
-   "Migrations",
-   "Cookies",
-   "HTTP logs"
+   "A compatible migration",
+   "An interpreter restart alone",
+   "Deleting all rows"
   ],
-  "correct_answer": "Migrations",
-  "hinglish": "ORM se tables ko objects ki tarah use karo. Schema ke changes migration mein rakho.",
-  "slug": "sqlalchemy-and-migrations"
+  "correct_answer": "A compatible migration",
+  "hinglish": "ORM mapping Python ko table se jodti hai. Purani table badalne ke liye migration chahiye. Naya column pehle add karo, phir code mein use karo.",
+  "slug": "sqlalchemy-and-migrations",
+  "originalBody": "An ORM maps Python objects to rows. A session tracks changes within a unit of work. A migration records a reproducible schema change so different environments stay aligned.",
+  "assessment": {
+   "related": "alembic-schema-migrations",
+   "goal": "Distinguish an ORM mapping from a database schema. Plan a compatible change for an existing table.",
+   "quiz": [
+    {
+     "prompt": "The new API requires a missing production column. What goes first?",
+     "options": [
+      "A compatible migration",
+      "An interpreter restart alone",
+      "Deleting all rows"
+     ],
+     "key": 0,
+     "why": "The column must exist before the new query runs."
+    },
+    {
+     "prompt": "What does sorted({\"id\",\"zone\"}-{\"id\"}) return?",
+     "options": [
+      "[\"id\"]",
+      "[]",
+      "[\"zone\"]"
+     ],
+     "key": 2,
+     "why": "Set difference removes the stored name."
+    },
+    {
+     "prompt": "What coordinates ORM work inside a transaction?",
+     "options": [
+      "Route name",
+      "Session",
+      "Column label"
+     ],
+     "key": 1,
+     "why": "The Session tracks objects and database operations."
+    },
+    {
+     "prompt": "Why review an autogenerated migration?",
+     "options": [
+      "It knows every intention",
+      "It can misinterpret a rename",
+      "Reading it deploys it"
+     ],
+     "key": 1,
+     "why": "A rename may appear as removal and addition."
+    },
+    {
+     "prompt": "What can a comparison of names miss?",
+     "options": [
+      "A missing name",
+      "An extra name",
+      "A type mismatch"
+     ],
+     "key": 2,
+     "why": "Names alone do not describe data types."
+    }
+   ],
+   "sample": [
+    [
+     [
+      "id"
+     ],
+     [
+      "id",
+      "zone",
+      "age"
+     ]
+    ],
+    [
+     "age",
+     "zone"
+    ]
+   ],
+   "hints": [
+    "Convert each list to a set.",
+    "Subtract stored from model, in that order.",
+    "Sort the remaining names."
+   ]
+  }
  },
  {
   "id": "5a35eb28-0608-57f6-b9a3-d20528c10d54",
@@ -2209,22 +2683,94 @@
   "position": 8,
   "level": "Intermediate",
   "title": "SQL injection and XSS prevention",
-  "body": "Keep data in its own lane. Pass SQL parameters separately and render plain text with textContent. Use context-specific escaping for HTML output. The example shows HTML text escaping.",
+  "body": "A search term crosses two boundaries. A database driver sends it to a database. Later a template displays a matching record. SQL injection occurs when input changes the structure of a query. Cross-site scripting can occur when untrusted content is interpreted as executable page content. Each boundary needs its own protection.\n\nWorked example\nThe example prepares a query and a separate tuple of values without opening a database. The question mark represents a placeholder for a driver using that convention, such as Python's sqlite3. The apostrophe stays in the data. The second print uses html.escape for HTML text so the angle brackets display as characters. In a browser, assigning plain text through textContent also avoids interpreting it as markup.\n\nCommon mistakes\nA placeholder for a value generally cannot stand in for a column name. Map sort choices to known columns. HTML text escaping alone cannot protect JavaScript or URL contexts.",
   "project": "",
-  "practice": "",
-  "starter_code": "from html import escape\nprint(escape('Tea & <coffee>'))",
+  "practice": "Given a name string, return [query, parameters, display_text]. Use exactly SELECT id FROM readers WHERE name = ? as query, a one-item list with the original name as parameters, and html.escape with quote=False for HTML text.",
+  "starter_code": "from html import escape\nname = \"O'Neil <reader>\"\nquery = \"SELECT id FROM readers WHERE name = ?\"\nparams = (name,)\nprint(query, params)\nprint(escape(name, quote=False))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Input\"] --> N1[\"Bind SQL parameters\"] --> N2[\"Encode output\"]",
   "doc_url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-  "quiz_question": "How should SQL values be supplied?",
+  "quiz_question": "A name contains an apostrophe. How should a lookup supply it?",
   "quiz_options": [
-   "Bound parameters",
-   "String concatenation",
-   "HTML formatting"
+   "Remove punctuation",
+   "Concatenate it into SQL",
+   "Bind the original name"
   ],
-  "correct_answer": "Bound parameters",
-  "hinglish": "SQL parameters alag bhejo aur HTML mein text safely dikhao.",
-  "slug": "sql-injection-and-xss-prevention"
+  "correct_answer": "Bind the original name",
+  "hinglish": "SQL mein user value alag bind karo. Page par plain text dikhana ho toh textContent ya sahi HTML escaping use karo. Dono jagah alag protection chahiye.",
+  "slug": "sql-injection-and-xss-prevention",
+  "originalBody": "Keep data in its own lane. Pass SQL parameters separately and render plain text with textContent. Use context-specific escaping for HTML output. The example shows HTML text escaping.",
+  "assessment": {
+   "related": "request-models-and-validation",
+   "goal": "Identify where text becomes part of a query or page. Bind SQL values and render ordinary HTML text safely.",
+   "quiz": [
+    {
+     "prompt": "A name contains an apostrophe. How should a lookup supply it?",
+     "options": [
+      "Remove punctuation",
+      "Concatenate it into SQL",
+      "Bind the original name"
+     ],
+     "key": 2,
+     "why": "A driver binds the name as data."
+    },
+    {
+     "prompt": "What is escape(\"A&B\", quote=False)?",
+     "options": [
+      "A&B",
+      "A&amp;B",
+      "AB"
+     ],
+     "key": 1,
+     "why": "An ampersand becomes its HTML entity."
+    },
+    {
+     "prompt": "Which browser property suits plain text?",
+     "options": [
+      "textContent",
+      "innerHTML",
+      "outerHTML"
+     ],
+     "key": 0,
+     "why": "textContent avoids parsing markup."
+    },
+    {
+     "prompt": "A user chooses a sort column. What should the server do?",
+     "options": [
+      "Map choices to known columns",
+      "Insert arbitrary text",
+      "HTML-escape SQL"
+     ],
+     "key": 0,
+     "why": "Identifiers need a controlled mapping."
+    },
+    {
+     "prompt": "Why keep the stored name unchanged?",
+     "options": [
+      "Every format is HTML",
+      "Encoding depends on output context",
+      "SQL requires HTML entities"
+     ],
+     "key": 1,
+     "why": "Encode at the destination to avoid distorting the data."
+    }
+   ],
+   "sample": [
+    "A&B",
+    [
+     "SELECT id FROM readers WHERE name = ?",
+     [
+      "A&B"
+     ],
+     "A&amp;B"
+    ]
+   ],
+   "hints": [
+    "Keep the query constant.",
+    "Wrap the original value in a list.",
+    "Escape only the display value with quote=False."
+   ]
+  }
  },
  {
   "id": "7c4d9b1c-9ad4-4534-9fe7-4c6044a084d0",
@@ -3034,22 +3580,98 @@
   "position": 5,
   "level": "Beginner",
   "title": "Functions and scope",
-  "body": "A function gives a name to reusable work. Parameters bind inputs locally. Returning a result lets another part of the program use it, while printing only displays it.",
+  "body": "A function gives one operation a name, receives inputs through parameters and sends a result back with return. Each call gets its own local names. When Python reads a name, it looks in the relevant local and enclosing scopes before the module and built-ins. Assigning to a name inside a function normally makes it local throughout that function.\n\nWorked example\nThe example has a module-level fee of 50. The parameter named fee belongs to the current call. Passing 10 produces 110 and the next call uses 25 to produce 125. The final print still shows 50. Passing the fee explicitly lets a test check a pricing rule without modifying a global variable. The caller can reuse the returned total in another calculation.\n\nCommon mistakes\nPrinting a value does not return it. Mutable defaults such as an empty list can retain changes across requests. Use None and create a fresh list inside when each call needs independent state.",
   "project": "",
-  "practice": "Rewrite minutes to accept hours and extra minutes. Test zero hours and 25 extra minutes.",
-  "starter_code": "def double(n): return n * 2;\nprint(double(4))",
+  "practice": "Given [prices, default_fee, override], return a new list of totals. Apply the override to each price unless it is None. An explicit zero is valid.",
+  "starter_code": "fee = 50\ndef total(price, fee):\n    return price + fee\n\nprint(total(100, 10))\nprint(total(100, 25))\nprint(fee)",
   "easy_explanation": "Think of a recipe. function inputs, then return result.",
   "diagram_mermaid": "flowchart TD\nN0[\"Recipe\"] --> N1[\"Function inputs\"] --> N2[\"Return result\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
-  "quiz_question": "What sends a value back to a caller?",
+  "doc_url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+  "quiz_question": "A later request sees items from an earlier call. What should you inspect?",
   "quiz_options": [
-   "print",
-   "import",
-   "return"
+   "Function name length",
+   "A mutable default list",
+   "Terminal color"
   ],
-  "correct_answer": "return",
-  "hinglish": "Function ke andar bana local naam aam taur par bahar available nahi hota.",
-  "slug": "functions-and-scope"
+  "correct_answer": "A mutable default list",
+  "hinglish": "Function ke parameter har call ke local naam hote hain. Result return karo taaki doosra code use kar sake. Shared list ko default mein rakhne se purana data aa sakta hai.",
+  "slug": "functions-and-scope",
+  "originalBody": "A function gives a name to reusable work. Parameters bind inputs locally. Returning a result lets another part of the program use it, while printing only displays it.",
+  "assessment": {
+   "related": "modules-and-packages",
+   "goal": "Trace how arguments become local names. Return calculated values without changing shared request state.",
+   "quiz": [
+    {
+     "prompt": "A later request sees items from an earlier call. What should you inspect?",
+     "options": [
+      "Function name length",
+      "A mutable default list",
+      "Terminal color"
+     ],
+     "key": 1,
+     "why": "A default object is created once and may retain mutations."
+    },
+    {
+     "prompt": "What does total(100, 10) return?",
+     "options": [
+      "150",
+      "110",
+      "None"
+     ],
+     "key": 1,
+     "why": "The local argument supplies the fee of 10."
+    },
+    {
+     "prompt": "Which statement sends a result to the caller?",
+     "options": [
+      "print",
+      "return",
+      "import"
+     ],
+     "key": 1,
+     "why": "Return supplies the value of the call."
+    },
+    {
+     "prompt": "What happens when a function ends without a return value?",
+     "options": [
+      "It returns its last local name",
+      "It repeats",
+      "It returns None"
+     ],
+     "key": 2,
+     "why": "Python supplies None implicitly."
+    },
+    {
+     "prompt": "How do you detect an omitted override when zero is meaningful?",
+     "options": [
+      "Check if not override",
+      "Check override is None",
+      "Compare with zero only"
+     ],
+     "key": 1,
+     "why": "Zero is false in a condition but still valid."
+    }
+   ],
+   "sample": [
+    [
+     [
+      10,
+      20
+     ],
+     5,
+     0
+    ],
+    [
+     10,
+     20
+    ]
+   ],
+   "hints": [
+    "Choose the fee once per call.",
+    "Check is None instead of using or.",
+    "Return a new list using the chosen fee."
+   ]
+  }
  },
  {
   "id": "a22c86d8-2d7a-553b-bea4-fe98a989205f",
@@ -3058,22 +3680,96 @@
   "position": 2,
   "level": "Advanced",
   "title": "GitHub and pull requests",
-  "body": "A remote hosts a copy of your repository. A pull request lets others compare a branch to a target branch, discuss changes and run checks before a merge.",
+  "body": "A pull request asks collaborators to merge work from a head branch into a base branch. The diff shows the changes under review. Reviewers comment on decisions while automated checks run formatting, tests or other checks. Opening the request leaves the base branch unchanged. A team can configure rules that must pass before merging.\n\nWorked example\nSuppose a team requires approval and two named checks on the latest commit. The simulation stores results by check name. Initially tests are pending, so the first decision is false. Update the result and both requirements pass. Now remove lint and try again. Using get makes an absent check fail instead of silently dropping that requirement. This example models a team policy, not every GitHub repository's configuration.\n\nCommon mistakes\nChecking only reported jobs can overlook a required job that never started. A new commit can make earlier results stale. Review the latest diff and check the target branch before merging.",
   "project": "",
-  "practice": "Follow GitHub Hello World to create a repository. Add a README on a branch, open a pull request and review the diff.",
-  "starter_code": "print({'branch':'feature','target':'main'})",
+  "practice": "Given [required_names, results, approved], return a boolean. Require approval and the exact string pass for every required check. Ignore extras. An empty list requires approval alone.",
+  "starter_code": "def ready(results, approved):\n    required = [\"lint\", \"tests\"]\n    return approved and all(results.get(k) == \"pass\" for k in required)\n\nchecks = {\"lint\": \"pass\", \"tests\": \"pending\"}\nprint(ready(checks, True))\nchecks[\"tests\"] = \"pass\"\nprint(ready(checks, True))",
   "easy_explanation": "Think of a draft proposal. open pull request, then review and merge.",
   "diagram_mermaid": "flowchart TD\nN0[\"Draft proposal\"] --> N1[\"Open pull request\"] --> N2[\"Review and merge\"]",
   "doc_url": "https://docs.github.com/en/get-started/using-github/hello-world",
-  "quiz_question": "What is a pull request for?",
+  "quiz_question": "A developer pushes a commit after CI passed. What should you verify?",
   "quiz_options": [
-   "Reviewing proposed changes",
-   "Installing Python",
-   "Creating a password"
+   "The checks cover the latest commit",
+   "The first commit passed",
+   "The branch name is short"
   ],
-  "correct_answer": "Reviewing proposed changes",
-  "hinglish": "Pull request par changes review karke merge karo.",
-  "slug": "github-and-pull-requests"
+  "correct_answer": "The checks cover the latest commit",
+  "hinglish": "Head branch mein changes hote hain, base mein merge karna hai. Latest commit ke required checks aur approval dono dekh kar decision lo.",
+  "slug": "github-and-pull-requests",
+  "originalBody": "A remote hosts a copy of your repository. A pull request lets others compare a branch to a target branch, discuss changes and run checks before a merge.",
+  "assessment": {
+   "related": "git-commits-and-branches",
+   "goal": "Explain the roles of a base and head branch. Decide whether a proposed change meets a team's review policy.",
+   "quiz": [
+    {
+     "prompt": "A developer pushes a commit after CI passed. What should you verify?",
+     "options": [
+      "The checks cover the latest commit",
+      "The first commit passed",
+      "The branch name is short"
+     ],
+     "key": 0,
+     "why": "A new commit changes the code under review."
+    },
+    {
+     "prompt": "What is ready({\"tests\":\"pass\"}, True)?",
+     "options": [
+      "False",
+      "True",
+      "KeyError"
+     ],
+     "key": 0,
+     "why": "The missing lint result fails the check."
+    },
+    {
+     "prompt": "Which branch receives the proposed changes?",
+     "options": [
+      "Base",
+      "Head",
+      "Every fork"
+     ],
+     "key": 0,
+     "why": "The base is the merge destination."
+    },
+    {
+     "prompt": "What does a diff help you inspect?",
+     "options": [
+      "Server uptime",
+      "Changed lines",
+      "Billing usage"
+     ],
+     "key": 1,
+     "why": "Reviewers compare the proposed edits against the target."
+    },
+    {
+     "prompt": "Does opening a pull request alone merge it?",
+     "options": [
+      "No",
+      "Always",
+      "Only on weekends"
+     ],
+     "key": 0,
+     "why": "Opening starts review and merging is a separate action."
+    }
+   ],
+   "sample": [
+    [
+     [
+      "test"
+     ],
+     {
+      "test": "pass"
+     },
+     true
+    ],
+    true
+   ],
+   "hints": [
+    "Start with the approval flag.",
+    "Iterate over required names instead of available results.",
+    "Use all and dictionary get."
+   ]
+  }
  },
  {
   "id": "a8ba96d1-ddd5-50ae-8ccb-b566b65bfb00",
@@ -3082,22 +3778,107 @@
   "position": 4,
   "level": "Advanced",
   "title": "Containers and images",
-  "body": "A Dockerfile describes a reusable image. A container is an instance of that image. Put durable application records in a database or volume so replacing the container preserves them.",
+  "body": "An image packages application files, dependencies and defaults into reusable layers. Starting a container gives the process a writable layer over that image. Two containers can start from the same image without sharing their writable changes. A volume provides separate storage when data must outlive a particular container. Rebuilding an image creates a new version that existing containers do not automatically adopt.\n\nWorked example\nThis simulation starts two dictionaries from the same image. The first worker changes its local mode and writes a temporary report. The second still sees the original mode. When the first worker is replaced, its local report disappears. The record stored in the separate volume remains. The dictionaries model visibility and lifetime, not Docker's actual storage implementation. Real deployments should also back up persistent data.\n\nCommon mistakes\nStopping and restarting the same container differs from replacing it. An exposed port in image metadata does not publish it on a host. Copying credentials into image layers can expose them even if a later layer removes the file.",
   "project": "",
-  "practice": "Add fastapi[standard] to requirements.txt. Build your image with docker build -t study-api . and map the port when running it.",
-  "starter_code": "print({'image':'python','state':'running'})",
+  "practice": "Given [image_files, local_changes, volume_files, paths], return the contents at each requested path after replacing the container from the original image. Volume entries take precedence even for empty strings. Missing paths return None. Ignore local changes.",
+  "starter_code": "image = {\"mode\": \"normal\"}\nvolume = {}\nfirst, second = image.copy(), image.copy()\nfirst[\"mode\"] = \"debug\"\nfirst[\"report\"] = \"temporary\"\nvolume[\"report\"] = \"saved\"\nprint(second[\"mode\"])\nfirst = image.copy()\nprint(first.get(\"report\"), volume[\"report\"])",
   "easy_explanation": "Think of a recipe card. build image, then run container.",
   "diagram_mermaid": "flowchart TD\nN0[\"Recipe card\"] --> N1[\"Build image\"] --> N2[\"Run container\"]",
   "doc_url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
-  "quiz_question": "What is a running image instance called?",
+  "quiz_question": "An upload vanishes after container replacement. Where should durable files live?",
   "quiz_options": [
-   "Commit",
-   "Volume",
-   "Container"
+   "Only the writable container layer",
+   "A persistent volume or object store",
+   "Process memory"
   ],
-  "correct_answer": "Container",
-  "hinglish": "Image packaged template hai. Container uska running instance hai.",
-  "slug": "containers-and-images"
+  "correct_answer": "A persistent volume or object store",
+  "hinglish": "Image ek reusable template hai. Container ki local file replacement par ja sakti hai. Zaroori data ko alag volume mein rakho aur backup bhi lo.",
+  "slug": "containers-and-images",
+  "originalBody": "A Dockerfile describes a reusable image. A container is an instance of that image. Put durable application records in a database or volume so replacing the container preserves them.",
+  "assessment": {
+   "related": "docker-compose",
+   "goal": "Distinguish a container image from a running container. Predict which files survive when a container is replaced.",
+   "quiz": [
+    {
+     "prompt": "An upload vanishes after container replacement. Where should durable files live?",
+     "options": [
+      "Only the writable container layer",
+      "A persistent volume or object store",
+      "Process memory"
+     ],
+     "key": 1,
+     "why": "Separate storage can survive replacement."
+    },
+    {
+     "prompt": "What does first.get(\"report\") return after the final copy?",
+     "options": [
+      "None",
+      "temporary",
+      "saved"
+     ],
+     "key": 0,
+     "why": "The new dictionary contains only image entries."
+    },
+    {
+     "prompt": "Which artifact is reused to start containers?",
+     "options": [
+      "Process ID",
+      "Console output",
+      "Image"
+     ],
+     "key": 2,
+     "why": "The image packages the starting filesystem and defaults."
+    },
+    {
+     "prompt": "Does a second container automatically see the first one's local edits?",
+     "options": [
+      "Always",
+      "Only if names match",
+      "No"
+     ],
+     "key": 2,
+     "why": "Their writable layers are separate."
+    },
+    {
+     "prompt": "What does publishing a host port provide?",
+     "options": [
+      "A network mapping to the container",
+      "A backup",
+      "A new image layer"
+     ],
+     "key": 0,
+     "why": "A port mapping lets traffic reach a listening process."
+    }
+   ],
+   "sample": [
+    [
+     {
+      "a": "old"
+     },
+     {
+      "a": "local"
+     },
+     {
+      "b": "saved"
+     },
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ],
+    [
+     "old",
+     "saved",
+     null
+    ]
+   ],
+   "hints": [
+    "The old writable layer is discarded.",
+    "Look up each path in volume_files first.",
+    "Use dictionary get with an image lookup as fallback."
+   ]
+  }
  },
  {
   "id": "aca68895-709f-4180-bb3f-2775ca7f52ca",
@@ -3106,22 +3887,97 @@
   "position": 13,
   "level": "Beginner",
   "title": "Clean code and type hints",
-  "body": "A clear name is like a label on a jar. Type hints tell readers what goes in and what comes out. Python needs separate checks to enforce those types.",
+  "body": "Clean code lets a reader predict what a function accepts and returns without tracing a whole application. For a receipt, a value named amount could mean rupees, cents or items. A name like unit_cents records the unit. Type hints describe the expected kind of value. A small calculation function can then be tested without opening a database or constructing a web request.\n\nWorked example\nThe example computes a line total using integer cents. A guard rejects negative quantities before multiplication. The first call prints 375 for three items at 125 cents each. The second prints zero because an empty quantity is valid. Change the quantity to a negative number to see the failure path. The function returns a value so an API can decide how to present it separately.\n\nCommon mistakes\nA type annotation does not enforce runtime input validation. Avoid rounding floating-point currency repeatedly. A helper that calculates, prints, stores and emails a receipt has too many reasons to change.",
   "project": "",
-  "practice": "",
-  "starter_code": "def total(price: int, count: int) -> int:\n    return price * count\n\nprint(total(25, 3))",
+  "practice": "Given a list of [unit_cents, quantity] integer pairs, return the receipt total in cents. Return None if any price or quantity is negative. Empty receipts total zero. Use a typed helper for line totals.",
+  "starter_code": "def line_cents(unit_cents: int, quantity: int) -> int:\n    if quantity < 0:\n        raise ValueError(\"negative quantity\")\n    return unit_cents * quantity\n\nprint(line_cents(125, 3))\nprint(line_cents(125, 0))",
   "easy_explanation": null,
   "diagram_mermaid": "flowchart TD\nN0[\"Price and quantity\"] --> N1[\"Named function\"] --> N2[\"Total\"]",
-  "doc_url": "https://docs.python.org/3/tutorial/introduction.html",
-  "quiz_question": "Which hint describes the return value?",
+  "doc_url": "https://docs.python.org/3/library/typing.html",
+  "quiz_question": "A caller treats cents as rupees. What change makes that mistake easier to spot?",
   "quiz_options": [
-   "count",
-   "price",
-   "-> int"
+   "Name the field total_cents",
+   "Rename it x",
+   "Remove the contract"
   ],
-  "correct_answer": "-> int",
-  "hinglish": "Naam se kaam samajh aaye aur hints se expected types.",
-  "slug": "clean-code-and-type-hints"
+  "correct_answer": "Name the field total_cents",
+  "hinglish": "Naam mein unit likho taaki paisa aur quantity confuse na ho. Calculation ko printing se alag rakho. Type hint samjhata hai, validation rule enforce karta hai.",
+  "slug": "clean-code-and-type-hints",
+  "originalBody": "A clear name is like a label on a jar. Type hints tell readers what goes in and what comes out. Python needs separate checks to enforce those types.",
+  "assessment": {
+   "related": "classes-and-type-hints",
+   "goal": "Give a function a clear contract. Separate validation from calculation and keep units visible in names.",
+   "quiz": [
+    {
+     "prompt": "A caller treats cents as rupees. What change makes that mistake easier to spot?",
+     "options": [
+      "Name the field total_cents",
+      "Rename it x",
+      "Remove the contract"
+     ],
+     "key": 0,
+     "why": "Explicit units make assumptions visible at the call site."
+    },
+    {
+     "prompt": "What does line_cents(125, 3) return?",
+     "options": [
+      "128",
+      "3.75",
+      "375"
+     ],
+     "key": 2,
+     "why": "The product stays in cents."
+    },
+    {
+     "prompt": "What does the return annotation describe?",
+     "options": [
+      "A database index",
+      "The intended result type",
+      "Automatic rounding"
+     ],
+     "key": 1,
+     "why": "Annotations communicate a contract to readers and tools."
+    },
+    {
+     "prompt": "Why return the amount instead of printing inside the helper?",
+     "options": [
+      "Printing is impossible in Python",
+      "Multiple callers can reuse it",
+      "It makes negative quantities valid"
+     ],
+     "key": 1,
+     "why": "A returned value can feed an API, test or report."
+    },
+    {
+     "prompt": "What is the guard clause doing?",
+     "options": [
+      "Formatting a receipt",
+      "Converting currencies",
+      "Rejecting invalid input early"
+     ],
+     "key": 2,
+     "why": "It keeps invalid quantities out of the multiplication."
+    }
+   ],
+   "sample": [
+    [
+     [
+      125,
+      3
+     ],
+     [
+      10,
+      2
+     ]
+    ],
+    395
+   ],
+   "hints": [
+    "Check both fields for negatives before summing.",
+    "Reuse line_cents with valid pairs.",
+    "Return an integer without currency formatting."
+   ]
+  }
  },
  {
   "id": "b78cd018-0dc6-47c7-b4a5-d8ef3050fe01",
@@ -3282,22 +4138,98 @@
   "position": 5,
   "level": "Intermediate",
   "title": "Indexes and query plans",
-  "body": "An index helps locate rows without scanning the entire table. Maintaining it consumes space and slows writes. A database may still prefer a scan for a small table.",
+  "body": "An index is an extra structure that helps locate matching rows. Think of a book's index mapping a topic to page numbers. A database planner estimates the cost of possible ways to answer a query. A sequential scan can be reasonable for a tiny table or a filter matching most rows. A selective lookup on a large table often benefits from an index.\n\nWorked example\nThis dictionary models an equality index for customer IDs. Building it visits all three orders once. For later requests the entry for 7 gives both matching order IDs immediately. Compare the scan result with the indexed result. Add another order after building the dictionary and observe why an index must be maintained. A real database handles maintenance during writes. Use EXPLAIN to inspect a plan and compare estimates with measured behavior on representative data.\n\nCommon mistakes\nMapping each key to a single row loses duplicates. Indexes consume space and add write work. EXPLAIN ANALYZE actually runs the statement, which matters especially for writes.",
   "project": "",
-  "practice": "Compare plans before and after building an index with more sample rows.",
-  "starter_code": "print({'a':10,'b':20}.get('b'))",
+  "practice": "Given [customer_ids, target], return the zero-based row positions matching target in ascending order. Include every duplicate. Use an empty list for a miss.",
+  "starter_code": "orders = [(10, 7), (11, 3), (12, 7)]\nby_customer = {}\nfor order, customer in orders:\n    by_customer.setdefault(customer, []).append(order)\nprint([order for order, customer in orders if customer == 7])\nprint(by_customer.get(7, []))",
   "easy_explanation": "Think of a book index. find matching keys, then read rows.",
   "diagram_mermaid": "flowchart TD\nN0[\"Book index\"] --> N1[\"Find matching keys\"] --> N2[\"Read rows\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
-  "quiz_question": "What can speed up selective lookups?",
+  "doc_url": "https://www.postgresql.org/docs/current/using-explain.html",
+  "quiz_question": "A filter matches nearly every row. Why might a sequential scan win?",
   "quiz_options": [
-   "A longer timeout",
-   "More columns",
-   "An index"
+   "Indexes never work",
+   "The query has no result",
+   "Reading most rows directly can cost less"
   ],
-  "correct_answer": "An index",
-  "hinglish": "Index lookup tez kar sakta hai. EXPLAIN se check karo ki database kya chunta hai.",
-  "slug": "indexes-and-query-plans"
+  "correct_answer": "Reading most rows directly can cost less",
+  "hinglish": "Index se matching rows ka pata milta hai. Har query ko index se fayda nahi hota. Plan dekho aur real data par kaam measure karo.",
+  "slug": "indexes-and-query-plans",
+  "originalBody": "An index helps locate rows without scanning the entire table. Maintaining it consumes space and slows writes. A database may still prefer a scan for a small table.",
+  "assessment": {
+   "related": "sql-queries-and-updates",
+   "goal": "Compare scanning rows with using an index. Read a plan as a description of work and identify a useful query to measure.",
+   "quiz": [
+    {
+     "prompt": "A filter matches nearly every row. Why might a sequential scan win?",
+     "options": [
+      "Indexes never work",
+      "The query has no result",
+      "Reading most rows directly can cost less"
+     ],
+     "key": 2,
+     "why": "Repeated lookups can cost more than one pass."
+    },
+    {
+     "prompt": "What does by_customer.get(7, []) return in the example?",
+     "options": [
+      "[7]",
+      "[12]",
+      "[10,12]"
+     ],
+     "key": 2,
+     "why": "Both orders are appended under customer 7."
+    },
+    {
+     "prompt": "What does a planner estimate?",
+     "options": [
+      "Customer names",
+      "Exact future traffic",
+      "Cost of alternative execution plans"
+     ],
+     "key": 2,
+     "why": "The planner compares estimated work before execution."
+    },
+    {
+     "prompt": "What is a cost of maintaining an index?",
+     "options": [
+      "Extra storage and write work",
+      "Removing query support",
+      "Preventing duplicates in all columns"
+     ],
+     "key": 0,
+     "why": "Index entries must track data changes."
+    },
+    {
+     "prompt": "Which command executes a statement while reporting its plan?",
+     "options": [
+      "A plain EXPLAIN",
+      "A comment",
+      "EXPLAIN ANALYZE"
+     ],
+     "key": 2,
+     "why": "Actual measurements require running the statement."
+    }
+   ],
+   "sample": [
+    [
+     [
+      7,
+      3,
+      7
+     ],
+     7
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "hints": [
+    "Use enumerate to keep positions.",
+    "Group positions by customer with setdefault.",
+    "Look up the target with an empty default."
+   ]
+  }
  },
  {
   "id": "be9aa93f-badd-52e3-88e7-0c54807f37b5",
@@ -3889,22 +4821,91 @@
   "position": 7,
   "level": "Beginner",
   "title": "Modules and packages",
-  "body": "A module is an importable unit of Python. Keeping calculations separate from input and output makes it easier to test them or reuse them in a web app.",
+  "body": "A module is a unit of Python code with its own namespace. A package groups related modules under a common import path. In a backend, a pricing module might hold calculations shared by an API and a scheduled report. Importing the module gives the caller a way to use those functions without copying their definitions.\n\nWorked example\nThe example imports a standard library module under an alias and also imports one function directly. Both calls round the number of delivery batches upward. The alias keeps the function's origin visible. The direct import puts the function name in the caller's namespace. Replace the second imported name with a local function of the same name and only the direct call changes. In your own scripts, guard command-line entry logic with the __main__ check.\n\nCommon mistakes\nNaming a file math.py can shadow a library module. Running a database update at module level can trigger it during import. Move work into explicit functions and avoid modules that depend on each other during initialization.",
   "project": "",
-  "practice": "Save the two files. Run main.py, then import seconds from another script.",
-  "starter_code": "import math; print(math.sqrt(81))",
+  "practice": "Given a valid dotted module name, return a list of package prefixes from shortest to longest, excluding the final module. A top-level module has no package prefixes.",
+  "starter_code": "import math as maths\nfrom math import ceil\n\ndef batches(items, size):\n    return maths.ceil(items / size)\n\nprint(batches(11, 5))\nprint(ceil(11 / 5))",
   "easy_explanation": "Think of a toolbox. import module, then call helper.",
   "diagram_mermaid": "flowchart TD\nN0[\"Toolbox\"] --> N1[\"Import module\"] --> N2[\"Call helper\"]",
   "doc_url": "https://docs.python.org/3/tutorial/modules.html",
-  "quiz_question": "Which statement loads a module?",
+  "quiz_question": "Importing a report module starts sending reports. What should change?",
   "quiz_options": [
-   "load math",
-   "import math",
-   "use math"
+   "Add another import",
+   "Move execution behind an explicit entry point",
+   "Rename the report variable"
   ],
-  "correct_answer": "import math",
-  "hinglish": "Module code ko file mein aur package related modules ko group karta hai.",
-  "slug": "modules-and-packages"
+  "correct_answer": "Move execution behind an explicit entry point",
+  "hinglish": "Module ka apna namespace hota hai. Package related modules ko group karta hai. Import ke time heavy kaam start mat karo, function ko zarurat par call karo.",
+  "slug": "modules-and-packages",
+  "originalBody": "A module is an importable unit of Python. Keeping calculations separate from input and output makes it easier to test them or reuse them in a web app.",
+  "assessment": {
+   "related": "functions-and-scope",
+   "goal": "Explain how imports bind names. Organize reusable functions so importing a module does not accidentally launch a job.",
+   "quiz": [
+    {
+     "prompt": "Importing a report module starts sending reports. What should change?",
+     "options": [
+      "Add another import",
+      "Move execution behind an explicit entry point",
+      "Rename the report variable"
+     ],
+     "key": 1,
+     "why": "Top-level statements run when a module initializes."
+    },
+    {
+     "prompt": "What does batches(11, 5) return?",
+     "options": [
+      "2",
+      "2.2",
+      "3"
+     ],
+     "key": 2,
+     "why": "Ceiling gives enough whole batches for the remainder."
+    },
+    {
+     "prompt": "What is maths in the example?",
+     "options": [
+      "An alias for the math module",
+      "A new package on disk",
+      "An integer"
+     ],
+     "key": 0,
+     "why": "The import binds the module under a local name."
+    },
+    {
+     "prompt": "What can a package group?",
+     "options": [
+      "Only integers",
+      "Only databases",
+      "Related modules"
+     ],
+     "key": 2,
+     "why": "A package provides a shared import namespace."
+    },
+    {
+     "prompt": "Why avoid naming a local file math.py?",
+     "options": [
+      "Names cannot use letters",
+      "Python forbids short names",
+      "It can shadow the intended import"
+     ],
+     "key": 2,
+     "why": "Import resolution may find your file first."
+    }
+   ],
+   "sample": [
+    "shop.api.orders",
+    [
+     "shop",
+     "shop.api"
+    ]
+   ],
+   "hints": [
+    "Split the name on dots.",
+    "Take prefixes of lengths 1 through length minus one.",
+    "Join each prefix with a dot."
+   ]
+  }
  },
  {
   "id": "fc4dd03f-de98-50f4-9a4c-77d5f135ea1e",
@@ -4019,21 +5020,113 @@
   "position": 3,
   "level": "Intermediate",
   "title": "Joins and aggregates",
-  "body": "A join pairs related rows. A left join keeps unmatched rows on the left. COUNT(column) ignores NULL, so a user without tasks can have a count of zero.",
+  "body": "A join pairs records by a condition such as equality of customer IDs. An inner join keeps matching pairs. A left join also keeps each row on the left when there is no match, supplying nulls for the missing right-hand fields. An aggregate then reduces a group of rows to one value such as a count or sum.\n\nWorked example\nIn the example, customers are on the left. Initialize a total of zero for every customer, then add each matching order amount. Ada has two orders worth 35 together. Sam stays in the report at zero. The order for 9 has no matching customer and contributes nothing. This models a left join followed by grouping and replacing an empty sum with zero. Try grouping by name and imagine two customers named Ada.\n\nCommon mistakes\nCounting every joined row can report one order for a customer with no matches. Count a non-null order ID instead. A filter on the right table in WHERE can remove unmatched customers.",
   "project": "",
-  "practice": "Replace LEFT JOIN with JOIN. Which users disappeared and why?",
-  "starter_code": "print(sum([3,4,5]))",
+  "practice": "Given [unique_customer_ids, orders] with orders of [customer_id, amount], return [customer_id, count, total] rows in customer input order. Keep customers without orders. Ignore unknown IDs and count zero-value orders.",
+  "starter_code": "customers = {1: \"Ada\", 2: \"Sam\"}\norders = [(1, 20), (1, 15), (9, 50)]\ntotals = {key: 0 for key in customers}\nfor key, amount in orders:\n    if key in totals:\n        totals[key] += amount\nprint([(customers[k], totals[k]) for k in customers])",
   "easy_explanation": "Think of a matching name tags. join tables, then group totals.",
   "diagram_mermaid": "flowchart TD\nN0[\"Matching name tags\"] --> N1[\"Join tables\"] --> N2[\"Group totals\"]",
-  "doc_url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
-  "quiz_question": "Which SQL function totals values?",
+  "doc_url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+  "quiz_question": "A report must include customers with no orders. Which join fits?",
   "quiz_options": [
-   "SUM",
-   "COUNT",
-   "MIN"
+   "Customers LEFT JOIN orders",
+   "Customers INNER JOIN orders",
+   "Only read orders"
   ],
-  "correct_answer": "SUM",
-  "hinglish": "JOIN related rows milata hai. SUM ya COUNT unka summary deta hai.",
-  "slug": "joins-and-aggregates"
+  "correct_answer": "Customers LEFT JOIN orders",
+  "hinglish": "Left join mein bina order wale customers bhi dikhte hain. ID se group karo, amount jodo aur missing total ko zero dikhao.",
+  "slug": "joins-and-aggregates",
+  "originalBody": "A join pairs related rows. A left join keeps unmatched rows on the left. COUNT(column) ignores NULL, so a user without tasks can have a count of zero.",
+  "assessment": {
+   "related": "tables-and-keys",
+   "goal": "Trace how keys connect two tables. Compute per-customer totals while keeping customers who have no orders.",
+   "quiz": [
+    {
+     "prompt": "A report must include customers with no orders. Which join fits?",
+     "options": [
+      "Customers LEFT JOIN orders",
+      "Customers INNER JOIN orders",
+      "Only read orders"
+     ],
+     "key": 0,
+     "why": "The left side retains unmatched customers."
+    },
+    {
+     "prompt": "What does totals[2] contain after the example?",
+     "options": [
+      "35",
+      "0",
+      "50"
+     ],
+     "key": 1,
+     "why": "Customer 2 was initialized and has no matching order."
+    },
+    {
+     "prompt": "What is a reliable grouping key for two people named Ada?",
+     "options": [
+      "Display name",
+      "First letter",
+      "Customer ID"
+     ],
+     "key": 2,
+     "why": "Distinct IDs prevent accidental merging."
+    },
+    {
+     "prompt": "Which expression counts matched orders after a left join?",
+     "options": [
+      "COUNT of every joined row",
+      "COUNT of the non-null order ID",
+      "SUM of customer IDs"
+     ],
+     "key": 1,
+     "why": "The unmatched row has a null order ID."
+    },
+    {
+     "prompt": "Why might totals double after joining order items?",
+     "options": [
+      "SUM always doubles amounts",
+      "An order can appear once per item",
+      "IDs lose their type"
+     ],
+     "key": 1,
+     "why": "One-to-many joins can repeat the amount being aggregated."
+    }
+   ],
+   "sample": [
+    [
+     [
+      2,
+      1
+     ],
+     [
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      7
+     ]
+    ]
+   ],
+   "hints": [
+    "Initialize count and total per customer.",
+    "For known IDs increment count and add the amount.",
+    "Build result rows in the original customer order."
+   ]
+  }
  }
 ]

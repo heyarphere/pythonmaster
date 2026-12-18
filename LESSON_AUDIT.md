@@ -1,8 +1,14 @@
 # Lesson audit
 
+## Batch 3 · AWS and Render deployment through Status codes and errors
+
+**62 of 74 lessons are expanded.** The 12 remaining outlines begin with URLs, DNS and HTTPS. Rows 49–62 retain their original order, UUIDs and slugs. Each has objectives, a concept, a worked example, mistakes, a Hinglish recap, a related on-site lesson, five explained questions including scenario and code reading, and a unique three-hint exercise. The last column describes the baseline.
+
+**Execution** — All 14 worked examples ran in CPython and Chrome with Pyodide 0.27.7. All 14 code-reading expressions were evaluated in CPython. The reference solutions passed 92 cases in Pyodide (14 public samples and 78 private cases). No Batch 3 executable lesson snippet was skipped. Cloud probes, ORM schema differences, container persistence and similar examples model the behavior in Python. The SQL placeholder example prepares a string and parameters without issuing a query. The bcrypt example checks UTF-8 size only. No cloud resources, real password hashing or live application database queries were needed to run those examples.
+
 ## Batch 2 · Generators and yield through Rate limiting
 
-Rows 35–48 in the original audit order now have objectives, a concept, a worked example, common mistakes, a Hinglish summary and one related PyPath lesson each. Each has five explained questions including a scenario and a code-reading prompt, plus a unique exercise with three hints. The Baseline column is historical. **48 of 74 lessons are expanded. The remaining 26 outlines start with AWS and Render deployment.**
+Rows 35–48 in the original audit order now have objectives, a concept, a worked example, common mistakes, a Hinglish summary and one related PyPath lesson each. Each has five explained questions including a scenario and a code-reading prompt, plus a unique exercise with three hints. The Baseline column is historical. At the end of Batch 2, 48 lessons were expanded and 26 were still outlines.
 
 **Execution** — All 14 worked programs ran in CPython and Chrome with Pyodide 0.27.7. The Async Python example uses top-level await in PyPath. All 14 code-reading expressions ran in CPython. All 14 reference solutions ran against 87 cases in Pyodide (14 samples and 73 private cases). No Batch 2 worked example or quiz expression was skipped. The examples model hosting and framework behavior in Python. No live FastAPI server, Alembic database migration or pytest discovery process was needed for those snippets.
 
@@ -66,20 +72,20 @@ Baseline d59684f. Body words counted by whitespace, excluding code, quiz, practi
 | Async Python | 27 | 167 | Yes | No | Yes | 5 | Unique | Stub |
 | CORS and origins | 27 | 170 | Yes | No | Yes | 5 | Unique | Stub |
 | Rate limiting | 28 | 168 | Yes | No | Yes | 5 | Unique | Stub |
-| AWS and Render deployment | 28 | 28 | Yes | No | No | Yes | No | Stub |
-| SQLAlchemy and migrations | 28 | 28 | Yes | No | No | Yes | Yes | Stub |
-| SQL injection and XSS prevention | 28 | 28 | Yes | No | No | Yes | No | Stub |
-| Functions and scope | 28 | 28 | Yes | No | No | Yes | Yes | Stub |
-| GitHub and pull requests | 28 | 28 | Yes | No | No | Yes | Yes | Stub |
-| Indexes and query plans | 28 | 28 | Yes | No | No | Yes | Yes | Stub |
-| Modules and packages | 28 | 28 | Yes | No | No | Yes | Yes | Stub |
-| Joins and aggregates | 28 | 28 | Yes | No | No | Yes | Yes | Stub |
-| System design walkthrough | 29 | 29 | Yes | No | No | Yes | Yes | Stub |
-| Containers and images | 29 | 29 | Yes | No | No | Yes | Yes | Stub |
-| Clean code and type hints | 29 | 29 | Yes | No | No | Yes | No | Stub |
-| Caching and invalidation | 30 | 30 | Yes | No | No | Yes | Yes | Stub |
-| Bcrypt password hashing | 30 | 30 | Yes | No | No | Yes | No | Stub |
-| Status codes and errors | 30 | 30 | Yes | No | No | Yes | Yes | Stub |
+| AWS and Render deployment | 28 | 170 | Yes | No | Yes | 5 | Unique | Stub |
+| SQLAlchemy and migrations | 28 | 153 | Yes | No | Yes | 5 | Unique | Stub |
+| SQL injection and XSS prevention | 28 | 150 | Yes | No | Yes | 5 | Unique | Stub |
+| Functions and scope | 28 | 157 | Yes | No | Yes | 5 | Unique | Stub |
+| GitHub and pull requests | 28 | 156 | Yes | No | Yes | 5 | Unique | Stub |
+| Indexes and query plans | 28 | 168 | Yes | No | Yes | 5 | Unique | Stub |
+| Modules and packages | 28 | 169 | Yes | No | Yes | 5 | Unique | Stub |
+| Joins and aggregates | 28 | 166 | Yes | No | Yes | 5 | Unique | Stub |
+| System design walkthrough | 29 | 171 | Yes | No | Yes | 5 | Unique | Stub |
+| Containers and images | 29 | 170 | Yes | No | Yes | 5 | Unique | Stub |
+| Clean code and type hints | 29 | 161 | Yes | No | Yes | 5 | Unique | Stub |
+| Caching and invalidation | 30 | 172 | Yes | No | Yes | 5 | Unique | Stub |
+| Bcrypt password hashing | 30 | 180 | Yes | No | Yes | 5 | Unique | Stub |
+| Status codes and errors | 30 | 169 | Yes | No | Yes | 5 | Unique | Stub |
 | URLs, DNS and HTTPS | 30 | 30 | Yes | No | No | Yes | Yes | Stub |
 | Variables and data types | 30 | 30 | Yes | No | No | Yes | Yes | Stub |
 | PostgreSQL and MySQL | 30 | 30 | Yes | No | No | Yes | No | Stub |

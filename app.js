@@ -31,7 +31,7 @@ const sorted = (a,b) => a.position - b.position || a.id.localeCompare(b.id);
 
 
 // The snapshot contains public learning material only. Live edits win by ID.
-const baseline = await fetch('./course.json?v=batch2').then(r=>r.json()).catch(()=>[]);
+const baseline = await fetch('./course.json?v=batch3').then(r=>r.json()).catch(()=>[]);
 const library=await fetch('./library.json?v=course5').then(r=>r.json()).catch(()=>[]);
 function resourceLink(item){
   const link=make('a',item.title+' →','inline');

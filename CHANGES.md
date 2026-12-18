@@ -1,3 +1,12 @@
+# Batch 3 · AWS and Render deployment through Status codes and errors
+
+- **Fixed** — Expanded audit rows 49–62 with 70 explained questions, 14 individual exercises, 42 hints and 78 private checks beyond the samples. Updated unrelated documentation references. Rebuilt lesson snapshots, redirects, roadmap, catalog and sitemap using cached repository stats. Updated the cache version.
+- **Fixed** — Applied supabase/batch3.sql using the private transaction-local seed. The SQL test passed before and after installation across 42 graded lessons. It covers rejection at 3/5, acceptance at 4/5 and 5/5, exercise outputs, private permissions, duplicate passes and legacy certificates.
+- **Already OK** — The existing reader and award logic supported the new data. All 74 lesson routes and 240 documents passed link and browser checks. Student, authentication, deployment, offline and 360px checks passed. All 42 batch programs ran in Chrome with the local pinned Pyodide package. See LESSON_AUDIT.md for execution scope.
+- **Still open** — 12 outlines remain, starting with URLs, DNS and HTTPS. The first 20 expanded lessons still have one-question assessments. Browser runtime inputs can be inspected while grading. Private expected outputs remain in Supabase.
+
+---
+
 # Batch 2 · Generators and yield through Rate limiting
 
 - **Fixed** — Expanded audit rows 35–48. Added 70 explained questions, 14 distinct exercises, 42 hints and 73 private checks beyond the samples. Rebuilt slugs, redirects, roadmap, catalog and sitemap with cached repository stats. Updated the reader and service worker cache versions.
