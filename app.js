@@ -422,6 +422,8 @@ async function applySession(user) {
   }
   ++refreshEpoch; sessionUser = user; completed = new Set(); progressReady = false;
   $('#signed-in').hidden = !user;
+  $('#share-tools').hidden=!user;
+  $('#share-result').replaceChildren();
   if (user) { ++resetRequest; resetForm.hidden = true; }
   $('#auth-form').hidden = !configured || !db || Boolean(user) || !resetForm.hidden;
   $('#admin-link').hidden = true;
@@ -1157,3 +1159,22 @@ if(!reduced.matches && 'IntersectionObserver' in window){
     watch();
   }
 }
+
+async function shareAward(enabled){
+  const owner=sessionUser?.id;
+  if(!owner)return;
+  const box=$('#share-result');
+  box.textContent='Saving…';
+  try{
+    const {data,error}=await db.rpc('pypath_share',{enabled});
+    if(owner!==sessionUser?.id)return;
+    if(error)throw error;
+    if(!data){box.textContent='Claim your certificate first.';return;}
+    if(!enabled){box.textContent='Your public profile is disabled.';return;}
+    const url=new URL('profile.html?id='+data,location.href);
+    const link=make('a',url.href,'inline');link.href=url.href;
+    box.replaceChildren(link);
+  }catch{box.textContent='Unable to change sharing. Please retry.';}
+}
+$('#publish').onclick=()=>shareAward(true);
+$('#unpublish').onclick=()=>shareAward(false);
