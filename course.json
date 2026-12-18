@@ -20,7 +20,8 @@
    "Authorization",
    "Serialization"
   ],
-  "correct_answer": "Authorization"
+  "correct_answer": "Authorization",
+  "hinglish": "Pehchaan verify karna aur edit ki permission dena alag checks hain."
  },
  {
   "id": "030cc1a9-f7e9-40fd-bb20-401b5b036084",
@@ -43,7 +44,8 @@
    "Request header",
    "Socket"
   ],
-  "correct_answer": "Migration"
+  "correct_answer": "Migration",
+  "hinglish": "Migration se database ka structure step by step badalta hai. Purane rows ka bhi dhyan rakho."
  },
  {
   "id": "0366d783-60b4-5895-b649-a54f4ed2e1ec",
@@ -66,7 +68,8 @@
    "Base64 password",
    "Salted password hash"
   ],
-  "correct_answer": "Salted password hash"
+  "correct_answer": "Salted password hash",
+  "hinglish": "Login mein password ko stored hash ke against verify karo."
  },
  {
   "id": "04581f2e-a203-5b79-a396-ce1dda664581",
@@ -89,7 +92,8 @@
    "Cache forever",
    "Disable writes"
   ],
-  "correct_answer": "Invalidate the cached value"
+  "correct_answer": "Invalidate the cached value",
+  "hinglish": "Data badle toh purani cached copy hatao, warna purana result milega."
  },
  {
   "id": "088d5440-95cd-4e23-b1ad-664de2acbb6e",
@@ -112,7 +116,8 @@
    "Database key",
    "Generator"
   ],
-  "correct_answer": "Reverse proxy"
+  "correct_answer": "Reverse proxy",
+  "hinglish": "Nginx request lekar sahi backend service tak pahunchata hai."
  },
  {
   "id": "0c533e14-83c3-5604-aa35-c34f09124afb",
@@ -154,7 +159,8 @@
    "json.dumps",
    "str"
   ],
-  "correct_answer": "json.loads"
+  "correct_answer": "json.loads",
+  "hinglish": "JSON text ko Python object banane ke liye loads use karo."
  },
  {
   "id": "0eee2d81-85a7-5145-923f-b1cac23c3784",
@@ -177,7 +183,8 @@
    "Path",
    "Depends"
   ],
-  "correct_answer": "Depends"
+  "correct_answer": "Depends",
+  "hinglish": "Router related endpoints jodta hai. Dependency common kaam sambhalti hai."
  },
  {
   "id": "0f2da001-92f7-5095-beb9-f84769140330",
@@ -219,7 +226,8 @@
    "O(n log n)",
    "O(1)"
   ],
-  "correct_answer": "O(1)"
+  "correct_answer": "O(1)",
+  "hinglish": "Data badhne par kitne extra steps lagenge? Set mein membership check aam taur par tez hota hai."
  },
  {
   "id": "1cdc1539-2c6d-400d-841a-3ad7ab577053",
@@ -242,7 +250,8 @@
    "Distinguish equal passwords",
    "Shorten passwords"
   ],
-  "correct_answer": "Distinguish equal passwords"
+  "correct_answer": "Distinguish equal passwords",
+  "hinglish": "Bcrypt salt aur work factor ke saath password ka hash banata hai."
  },
  {
   "id": "1fd3f96b-8bc9-5364-b197-c757786fa98d",
@@ -265,7 +274,8 @@
    "GET",
    "PATCH"
   ],
-  "correct_answer": "GET"
+  "correct_answer": "GET",
+  "hinglish": "GET se padho, POST se banao, PATCH se badlo aur DELETE se hatao."
  },
  {
   "id": "283746e9-7e35-416f-9486-7d0a4bd1ab7f",
@@ -288,7 +298,8 @@
    "Transaction",
    "File"
   ],
-  "correct_answer": "Connection"
+  "correct_answer": "Connection",
+  "hinglish": "WebSocket connection khula rehta hai taaki dono sides message bhej sakein."
  },
  {
   "id": "2ae5661e-4edf-426b-8101-1cd3b9f1c6c8",
@@ -311,7 +322,8 @@
    "301",
    "429"
   ],
-  "correct_answer": "429"
+  "correct_answer": "429",
+  "hinglish": "Ek time window mein limit paar hui toh server 429 bhej sakta hai."
  },
  {
   "id": "2c1a883e-e85d-596c-bf9b-94fdfa852646",
@@ -334,7 +346,8 @@
    "@app.get",
    "@app.delete"
   ],
-  "correct_answer": "@app.get"
+  "correct_answer": "@app.get",
+  "hinglish": "FastAPI mein decorator URL aur method ko Python function se jodta hai."
  },
  {
   "id": "30132015-0fd9-499a-8a49-65b64df19fbd",
@@ -357,7 +370,8 @@
    "Index",
    "View"
   ],
-  "correct_answer": "View"
+  "correct_answer": "View",
+  "hinglish": "Django URL pattern match karke view ko request deta hai."
  },
  {
   "id": "35b6bb21-0dce-5c24-966d-6d4e2c604e83",
@@ -399,7 +413,8 @@
    "HTML",
    "Environment"
   ],
-  "correct_answer": "Environment"
+  "correct_answer": "Environment",
+  "hinglish": "Deploy karte waqt start command, port aur health endpoint check karo."
  },
  {
   "id": "3b43cc9f-46fd-5614-9428-e67d02a494a3",
@@ -422,7 +437,8 @@
    "Logo color",
    "Variable names"
   ],
-  "correct_answer": "Expected workload"
+  "correct_answer": "Expected workload",
+  "hinglish": "Pehle user ki zaroorat likho, phir request ka raasta draw karo."
  },
  {
   "id": "3fb575e0-a9a1-5834-a227-5cdcf8315044",
@@ -445,7 +461,8 @@
    "Port",
    "Cookie"
   ],
-  "correct_answer": "HTTP method"
+  "correct_answer": "HTTP method",
+  "hinglish": "Request mein method, path, headers aur kabhi body hoti hai."
  },
  {
   "id": "42c07023-4a9a-502e-a078-418440a181b8",
@@ -468,7 +485,8 @@
    "LIMIT",
    "WHERE"
   ],
-  "correct_answer": "WHERE"
+  "correct_answer": "WHERE",
+  "hinglish": "UPDATE se pehle wahi WHERE lagakar SELECT se rows check karo."
  },
  {
   "id": "43871d08-98cd-50d2-af6a-62fc7b7ce15d",
@@ -491,7 +509,8 @@
    "201",
    "404"
   ],
-  "correct_answer": "404"
+  "correct_answer": "404",
+  "hinglish": "Status code se pata chalta hai request successful thi ya problem aayi."
  },
  {
   "id": "45aaf2cd-2f9c-4424-955a-f815d3de05c4",
@@ -514,7 +533,8 @@
    "Browser",
    "RabbitMQ"
   ],
-  "correct_answer": "RabbitMQ"
+  "correct_answer": "RabbitMQ",
+  "hinglish": "RabbitMQ message sambhalta hai aur Celery worker task chalata hai."
  },
  {
   "id": "47619ac5-267b-58a1-80b6-abd12ef98e3d",
@@ -537,7 +557,8 @@
    "SQL",
    "DNS"
   ],
-  "correct_answer": "DNS"
+  "correct_answer": "DNS",
+  "hinglish": "DNS naam se address dhoondhta hai. HTTPS connection ko encrypt karta hai."
  },
  {
   "id": "498bd23d-f8c9-48e6-b37e-12528d3e36bc",
@@ -560,7 +581,8 @@
    "Table",
    "Queue"
   ],
-  "correct_answer": "Route"
+  "correct_answer": "Route",
+  "hinglish": "Flask ka route batata hai kis URL par kaunsa function chalega."
  },
  {
   "id": "4b82f630-d930-4e9d-86ad-8cd50294069e",
@@ -583,7 +605,8 @@
    "SQL column",
    "Password hash"
   ],
-  "correct_answer": "Load balancer"
+  "correct_answer": "Load balancer",
+  "hinglish": "Load balancer requests ko healthy servers mein baantta hai."
  },
  {
   "id": "4c4310d7-3d9b-54fe-93e1-8b11da78c7da",
@@ -606,7 +629,8 @@
    "score != 70",
    "score >= 70"
   ],
-  "correct_answer": "score >= 70"
+  "correct_answer": "score >= 70",
+  "hinglish": "Comparison ka result True ya False hota hai. Isi se branch chunti hai."
  },
  {
   "id": "4cc19d58-5174-564c-a1e2-497ce6970b44",
@@ -629,7 +653,8 @@
    "CSV",
    "DNS"
   ],
-  "correct_answer": "OpenAPI"
+  "correct_answer": "OpenAPI",
+  "hinglish": "OpenAPI batata hai endpoint kya lega aur kya lautayega."
  },
  {
   "id": "4d5e8de6-d62f-5370-a641-747cea440594",
@@ -652,7 +677,8 @@
    "assert",
    "import"
   ],
-  "correct_answer": "assert"
+  "correct_answer": "assert",
+  "hinglish": "Chhote function ko known input do aur assert se expected output check karo."
  },
  {
   "id": "4e00f326-2e2f-5a47-b061-8174dac07a71",
@@ -694,7 +720,8 @@
    "offset",
    "sort"
   ],
-  "correct_answer": "limit"
+  "correct_answer": "limit",
+  "hinglish": "Filter se matching rows chuno, phir page ki limit lagao."
  },
  {
   "id": "50f30567-7456-40b1-908b-fb806afad08e",
@@ -717,7 +744,8 @@
    "DNS",
    "TLS"
   ],
-  "correct_answer": "GraphQL"
+  "correct_answer": "GraphQL",
+  "hinglish": "REST mein resource ke endpoints hote hain. GraphQL mein client fields maangta hai."
  },
  {
   "id": "52d23ad1-49bd-533c-a6ac-4bf776cb5ca2",
@@ -740,7 +768,8 @@
    "User login",
    "Manual review meetings"
   ],
-  "correct_answer": "Automated tests"
+  "correct_answer": "Automated tests",
+  "hinglish": "Har change par tests chalao taaki galti jaldi pakdo."
  },
  {
   "id": "57a583e7-a8f2-58a8-acd7-6f4bd5b5851c",
@@ -763,7 +792,8 @@
    "Cookies",
    "HTTP logs"
   ],
-  "correct_answer": "Migrations"
+  "correct_answer": "Migrations",
+  "hinglish": "ORM se tables ko objects ki tarah use karo. Schema ke changes migration mein rakho."
  },
  {
   "id": "5a35eb28-0608-57f6-b9a3-d20528c10d54",
@@ -786,7 +816,8 @@
    "Infinite recursion",
    "Exponential backoff"
   ],
-  "correct_answer": "Exponential backoff"
+  "correct_answer": "Exponential backoff",
+  "hinglish": "Traffic badhne par load baanto aur failure ka backup plan rakho."
  },
  {
   "id": "5d776670-55e8-5edc-a9ea-d444504e765d",
@@ -809,7 +840,8 @@
    "Book()",
    "import Book"
   ],
-  "correct_answer": "Book()"
+  "correct_answer": "Book()",
+  "hinglish": "Class ek blueprint hai. Type hints expected data samjhate hain."
  },
  {
   "id": "5eec6607-19b2-5af2-a890-6534a77cc56e",
@@ -832,7 +864,8 @@
    "Grant admin access",
    "Keep it valid forever"
   ],
-  "correct_answer": "Require authentication again"
+  "correct_answer": "Require authentication again",
+  "hinglish": "Session ya token se agli request mein pehle wala login pehchana jaata hai."
  },
  {
   "id": "66ba5eb0-ab8c-4cbc-8f7a-206bf3fc7d83",
@@ -855,7 +888,8 @@
    "Middleware",
    "Cache key"
   ],
-  "correct_answer": "Middleware"
+  "correct_answer": "Middleware",
+  "hinglish": "Middleware request ke pehle ya response ke baad common kaam karta hai."
  },
  {
   "id": "682f9e24-23e1-49aa-8a5a-0be58054a1a1",
@@ -878,7 +912,8 @@
    "aud",
    "exp"
   ],
-  "correct_answer": "exp"
+  "correct_answer": "exp",
+  "hinglish": "JWT mein expiry ka time dekho aur signature bhi verify karo."
  },
  {
   "id": "68cddf9c-3863-58aa-a7da-a62a2e4fa21d",
@@ -920,7 +955,8 @@
    "Database",
    "Browser console"
   ],
-  "correct_answer": "Database"
+  "correct_answer": "Database",
+  "hinglish": "Client maangta hai, server process karta hai, database data rakhta hai."
  },
  {
   "id": "6db04b76-83bc-5916-93cd-6a92486a5172",
@@ -943,7 +979,8 @@
    "response_model",
    "timeout"
   ],
-  "correct_answer": "response_model"
+  "correct_answer": "response_model",
+  "hinglish": "Response model se sirf zaroori fields bahar bhejo."
  },
  {
   "id": "6fcb3683-eeec-5064-8b52-ee5f75866e75",
@@ -966,7 +1003,8 @@
    "Git",
    "Docker"
   ],
-  "correct_answer": "Pydantic"
+  "correct_answer": "Pydantic",
+  "hinglish": "Request model galat format ko business logic se pehle rokta hai."
  },
  {
   "id": "739a389d-8799-459b-89af-14c341dcf084",
@@ -989,7 +1027,8 @@
    "CSS",
    "Port"
   ],
-  "correct_answer": "Scopes"
+  "correct_answer": "Scopes",
+  "hinglish": "Scope batata hai app ko kis kaam ki ijazat mili hai."
  },
  {
   "id": "78a9a75c-058c-4677-9be3-240e7c0c7531",
@@ -1012,7 +1051,8 @@
    "Read the source",
    "Skip all checks"
   ],
-  "correct_answer": "Read the source"
+  "correct_answer": "Read the source",
+  "hinglish": "Redis mein baar baar chahiye wala data temporary rakho."
  },
  {
   "id": "7a892314-7125-5da2-98a9-b298a445de7d",
@@ -1035,7 +1075,8 @@
    "Secret manager",
    "Client JavaScript"
   ],
-  "correct_answer": "Secret manager"
+  "correct_answer": "Secret manager",
+  "hinglish": "Secrets source code mein mat likho. Runtime pe server se lo."
  },
  {
   "id": "7ba3e147-3baf-4484-b664-c02509f90977",
@@ -1058,7 +1099,8 @@
    "String concatenation",
    "HTML formatting"
   ],
-  "correct_answer": "Bound parameters"
+  "correct_answer": "Bound parameters",
+  "hinglish": "SQL parameters alag bhejo aur HTML mein text safely dikhao."
  },
  {
   "id": "7c4d9b1c-9ad4-4534-9fe7-4c6044a084d0",
@@ -1081,7 +1123,8 @@
    "Event loop",
    "Cookie"
   ],
-  "correct_answer": "Event loop"
+  "correct_answer": "Event loop",
+  "hinglish": "Event loop waiting task ko rok kar ready task chalata hai."
  },
  {
   "id": "7c7d9f83-8ed4-514b-95f6-ba989a5032a0",
@@ -1123,7 +1166,8 @@
    "Router",
    "Migration"
   ],
-  "correct_answer": "Fixture"
+  "correct_answer": "Fixture",
+  "hinglish": "Fixture test ka setup deta hai. Override se asli dependency ki jagah test version lagao."
  },
  {
   "id": "8323afe2-35c7-569c-9994-c6b6fff3abc1",
@@ -1146,7 +1190,8 @@
    "The string '21'",
    "The integer 21"
   ],
-  "correct_answer": "The string '21'"
+  "correct_answer": "The string '21'",
+  "hinglish": "Number jodne par sum milta hai. Strings jodne par text judta hai."
  },
  {
   "id": "84cee52a-0588-5b66-8b09-af06e04b90d8",
@@ -1169,7 +1214,8 @@
    "3",
    "4"
   ],
-  "correct_answer": "2"
+  "correct_answer": "2",
+  "hinglish": "Loop har item par wahi kaam dohrata hai."
  },
  {
   "id": "870401df-2bcd-4df8-a09b-9dd63a9eac61",
@@ -1192,7 +1238,8 @@
    "CSS",
    "SQL"
   ],
-  "correct_answer": "SQL"
+  "correct_answer": "SQL",
+  "hinglish": "Dono relational databases tables aur SQL se data sambhalte hain."
  },
  {
   "id": "87e7ff28-deeb-5c3d-b8dd-14884a4c5904",
@@ -1215,7 +1262,8 @@
    "Health endpoint",
    "Code comments"
   ],
-  "correct_answer": "Health endpoint"
+  "correct_answer": "Health endpoint",
+  "hinglish": "Hosting mein API process ko reachable rakho aur health check lagao."
  },
  {
   "id": "8ae59014-40e7-5783-9b74-099684ad6538",
@@ -1238,7 +1286,8 @@
    "Idempotency",
    "More retries alone"
   ],
-  "correct_answer": "Idempotency"
+  "correct_answer": "Idempotency",
+  "hinglish": "Slow task queue mein daalo taaki request ko jaldi jawab mile."
  },
  {
   "id": "8c146f9d-ef83-50cc-8738-6efb5c670447",
@@ -1261,7 +1310,8 @@
    "User count",
    "Latency"
   ],
-  "correct_answer": "Latency"
+  "correct_answer": "Latency",
+  "hinglish": "Logs batate hain kya hua. Metrics se badalta trend dikhta hai."
  },
  {
   "id": "8c90781d-4624-4e83-b705-1f3a1a1fbb50",
@@ -1284,7 +1334,8 @@
    "Deploy",
    "Eliminate failures"
   ],
-  "correct_answer": "Deploy"
+  "correct_answer": "Deploy",
+  "hinglish": "Monolith ek saath deploy hota hai. Services ko alag deploy kar sakte ho."
  },
  {
   "id": "90ba688f-5a79-492a-9318-7148fff39d39",
@@ -1307,7 +1358,8 @@
    "SQL index",
    "Compose file"
   ],
-  "correct_answer": "Compose file"
+  "correct_answer": "Compose file",
+  "hinglish": "Compose ek file mein API aur database jaise services define karta hai."
  },
  {
   "id": "986a81f4-f45b-5e7f-ba76-2889a2e9bab6",
@@ -1330,7 +1382,8 @@
    "KeyError",
    "IndexError"
   ],
-  "correct_answer": "ValueError"
+  "correct_answer": "ValueError",
+  "hinglish": "Traceback ki last line se error samjho, phir apni code line dekho."
  },
  {
   "id": "9e6b6c0e-0273-5b08-bd9a-39c190c9c3f6",
@@ -1353,7 +1406,8 @@
    "import",
    "return"
   ],
-  "correct_answer": "return"
+  "correct_answer": "return",
+  "hinglish": "Function ke andar bana local naam aam taur par bahar available nahi hota."
  },
  {
   "id": "a22c86d8-2d7a-553b-bea4-fe98a989205f",
@@ -1376,7 +1430,8 @@
    "Installing Python",
    "Creating a password"
   ],
-  "correct_answer": "Reviewing proposed changes"
+  "correct_answer": "Reviewing proposed changes",
+  "hinglish": "Pull request par changes review karke merge karo."
  },
  {
   "id": "a8ba96d1-ddd5-50ae-8ccb-b566b65bfb00",
@@ -1399,7 +1454,8 @@
    "Volume",
    "Container"
   ],
-  "correct_answer": "Container"
+  "correct_answer": "Container",
+  "hinglish": "Image packaged template hai. Container uska running instance hai."
  },
  {
   "id": "aca68895-709f-4180-bb3f-2775ca7f52ca",
@@ -1422,7 +1478,8 @@
    "price",
    "-> int"
   ],
-  "correct_answer": "-> int"
+  "correct_answer": "-> int",
+  "hinglish": "Naam se kaam samajh aaye aur hints se expected types."
  },
  {
   "id": "b78cd018-0dc6-47c7-b4a5-d8ef3050fe01",
@@ -1445,7 +1502,8 @@
    "A table",
    "A server"
   ],
-  "correct_answer": "A function"
+  "correct_answer": "A function",
+  "hinglish": "Decorator function ko wrap karke extra behavior jodta hai."
  },
  {
   "id": "b9813984-a258-4be8-b835-2634e8aa555f",
@@ -1468,7 +1526,8 @@
    "yield",
    "break"
   ],
-  "correct_answer": "yield"
+  "correct_answer": "yield",
+  "hinglish": "Yield ek value deta hai aur agli baar wahi se aage badhta hai."
  },
  {
   "id": "ba81efa6-96de-597e-b39a-b4eaaa228675",
@@ -1491,7 +1550,8 @@
    "ROLLBACK",
    "SELECT"
   ],
-  "correct_answer": "ROLLBACK"
+  "correct_answer": "ROLLBACK",
+  "hinglish": "Transaction mein sab changes commit karo ya rollback karo."
  },
  {
   "id": "bb18aa7e-805b-57fe-986e-0109ac55c035",
@@ -1514,7 +1574,8 @@
    "More columns",
    "An index"
   ],
-  "correct_answer": "An index"
+  "correct_answer": "An index",
+  "hinglish": "Index lookup tez kar sakta hai. EXPLAIN se check karo ki database kya chunta hai."
  },
  {
   "id": "be9aa93f-badd-52e3-88e7-0c54807f37b5",
@@ -1556,7 +1617,8 @@
    "await",
    "global"
   ],
-  "correct_answer": "await"
+  "correct_answer": "await",
+  "hinglish": "Await ke dauran doosre ready tasks chal sakte hain."
  },
  {
   "id": "cc886340-a47c-4388-b0d7-1d5c52300ec9",
@@ -1579,7 +1641,8 @@
    "Path",
    "Port"
   ],
-  "correct_answer": "Path"
+  "correct_answer": "Path",
+  "hinglish": "pwd se current folder dekho aur ls se files."
  },
  {
   "id": "cdc71643-4a29-5a63-ac97-95283338bc1d",
@@ -1621,7 +1684,8 @@
    "Browser",
    "DNS resolver"
   ],
-  "correct_answer": "Browser"
+  "correct_answer": "Browser",
+  "hinglish": "Browser alag origin ka response padhne se pehle CORS headers check karta hai."
  },
  {
   "id": "d4982808-77e4-51a6-a28b-8c038763fe0a",
@@ -1644,7 +1708,8 @@
    "Only comments",
    "Connected components"
   ],
-  "correct_answer": "Connected components"
+  "correct_answer": "Connected components",
+  "hinglish": "Integration test mein request se response tak components saath test karo."
  },
  {
   "id": "e327d8dc-a8ae-50bb-9a9a-cdec2b9b25ca",
@@ -1667,7 +1732,8 @@
    "Database rows",
    "Project dependencies"
   ],
-  "correct_answer": "Project dependencies"
+  "correct_answer": "Project dependencies",
+  "hinglish": "Har project ka alag environment rakho taaki packages takraayein nahi."
  },
  {
   "id": "e422e101-38b9-4b08-9e01-3bdc99488d29",
@@ -1690,7 +1756,8 @@
    "Failed required test",
    "New README"
   ],
-  "correct_answer": "Failed required test"
+  "correct_answer": "Failed required test",
+  "hinglish": "Workflow mein test pass hone par hi deploy job chalao."
  },
  {
   "id": "e72084e4-ad8b-55e4-a020-df7caab70fed",
@@ -1713,7 +1780,8 @@
    "git fetch",
    "git commit"
   ],
-  "correct_answer": "git commit"
+  "correct_answer": "git commit",
+  "hinglish": "Commit ek snapshot rakhta hai. Branch par alag changes karo."
  },
  {
   "id": "e9cd38b0-82f8-50ca-aa3f-9ca7eaa5da7d",
@@ -1736,7 +1804,8 @@
    "set",
    "tuple"
   ],
-  "correct_answer": "set"
+  "correct_answer": "set",
+  "hinglish": "Order ke liye list, key ke liye dict aur unique values ke liye set."
  },
  {
   "id": "f0357406-9f02-598e-9c67-ffbcb3e75dfc",
@@ -1759,7 +1828,8 @@
    "7",
    "lang"
   ],
-  "correct_answer": "lang"
+  "correct_answer": "lang",
+  "hinglish": "Path mein resource ka ID aur query mein optional filter de sakte ho."
  },
  {
   "id": "f3c75401-9ae6-5786-9c2c-519cbe61632e",
@@ -1782,7 +1852,8 @@
    "Primary key",
    "Row count"
   ],
-  "correct_answer": "Primary key"
+  "correct_answer": "Primary key",
+  "hinglish": "Primary key row pehchanti hai. Foreign key doosri table se jodti hai."
  },
  {
   "id": "faaa5d13-c2f8-576b-855f-489fe0907ba7",
@@ -1805,7 +1876,8 @@
    "import math",
    "use math"
   ],
-  "correct_answer": "import math"
+  "correct_answer": "import math",
+  "hinglish": "Module code ko file mein aur package related modules ko group karta hai."
  },
  {
   "id": "fc4dd03f-de98-50f4-9a4c-77d5f135ea1e",
@@ -1828,7 +1900,8 @@
    "Rename it",
    "Count files only"
   ],
-  "correct_answer": "Test a restore"
+  "correct_answer": "Test a restore",
+  "hinglish": "Backup restore karke dekho. Rollback se purana working version lao."
  },
  {
   "id": "feaa2f52-925d-5f4a-ab60-0eaf01ea5b55",
@@ -1851,6 +1924,7 @@
    "COUNT",
    "MIN"
   ],
-  "correct_answer": "SUM"
+  "correct_answer": "SUM",
+  "hinglish": "JOIN related rows milata hai. SUM ya COUNT unka summary deta hai."
  }
 ]
