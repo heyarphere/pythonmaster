@@ -1178,3 +1178,7 @@ async function shareAward(enabled){
 }
 $('#publish').onclick=()=>shareAward(true);
 $('#unpublish').onclick=()=>shareAward(false);
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline reading unavailable.'));
+}
