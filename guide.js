@@ -33,3 +33,26 @@ for(const [title,items] of Object.entries(sections)){
   }
   document.querySelector('#reference').append(card);
 }
+
+// Steppable visual models keep explanations readable without diagram downloads.
+const flows={
+  'JWT':['Issue signed claims','Send bearer token','Check signature, issuer, audience and expiry','Apply resource permissions'],
+  'DB index':['Find key 42','Choose branch 40–49','Read leaf 42','Follow pointer to row'],
+  'Async loop':['Start request A','Await database I/O','Run ready task B','Resume A with result'],
+  'Docker layers':['Base Python image','Cache dependencies','Copy changing source','Start isolated container'],
+  'Caching':['Miss on book 7','Fetch database row','Cache for 60 seconds','Next lookup hits cache'],
+  'Load balancer':['Receive request','Exclude unhealthy nodes','Choose next ready server','Forward response']
+};
+const panel=document.querySelector('#visual');
+for(const [name,steps] of Object.entries(flows)){
+  const box=el('article');box.className='glass';
+  const list=el('ol'),next=el('button','Next step →');next.className='secondary';
+  let index=0;
+  for(const step of steps)list.append(el('li',step));
+  function draw(){
+    [...list.children].forEach((li,i)=>li.setAttribute('aria-current',i===index?'step':'false'));
+    next.textContent=index===steps.length-1?'Replay':'Next step →';
+  }
+  next.onclick=()=>{index=(index+1)%steps.length;draw();};
+  draw();box.append(el('h3',name),list,next);panel.append(box);
+}

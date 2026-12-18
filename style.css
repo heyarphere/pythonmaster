@@ -482,3 +482,6 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 
 #reference,.actions+.toolgrid{margin-top:18px}.toolgrid summary,#notebook summary,#challenge summary{cursor:pointer;padding-block:10px;font-weight:600}
 #saved p,#memo{white-space:pre-wrap;overflow-wrap:anywhere}#memo{width:100%}
+
+#visual ol{padding:0;list-style-position:inside}#visual li{padding:9px 12px;border-left:2px solid var(--line);color:var(--muted)}
+#visual li[aria-current=step]{background:var(--soft);color:var(--text);border-color:var(--emerald);border-radius:0 12px 12px 0}
