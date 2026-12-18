@@ -288,7 +288,7 @@ function renderCatalog() {
   const phases = catalog.filter(row => row.kind === 'phase').sort(sorted);
   const lessons = catalog.filter(row => row.kind === 'lesson');
   rewards(lessons); resumeLesson(); shelf();
-  $('#overview-counts').textContent = phases.length + ' phases  /  ' + lessons.length + ' lessons  /  ' + phases.filter(p => p.project).length + ' projects';
+  $('#overview-counts').textContent = phases.length + ' phases  /  ' + lessons.length + ' lessons  /  ' + '12 projects';
   $('#progress-summary').textContent = sessionUser && progressReady ? completed.size + ' / ' + lessons.length + ' completed' : '';
   const fragment = document.createDocumentFragment();
   for (const [index,phase] of phases.entries()) {

@@ -514,3 +514,9 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 .catalog pre{background:var(--bg);padding:15px;border-radius:14px;font: .88rem/1.7 var(--mono)}
 .catalog small,.catalog p{color:var(--muted)}
 .catalog li{padding-block:6px}
+
+.project fieldset{border:0;padding:0;margin:18px 0;min-width:0}
+.project legend{font-weight:700}
+.project label{display:flex;align-items:flex-start;gap:12px;margin:12px 0;cursor:pointer}
+.project input[type=checkbox]{width:18px;height:18px;flex:none;margin:4px 0;accent-color:var(--emerald)}
+.project label:has(:checked){text-decoration:line-through;color:var(--muted)}

@@ -30,7 +30,7 @@ def page(file,name,desc,body,script=''):
 <meta property="og:image" content="{root}assets/server-studio.jpg"><meta name="twitter:card" content="summary_large_image">
 <script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course3">{script}</head>
 <body><a href="#main" class="skip">Skip to content</a><header class="mast"><div class="wrap navrow">
-<a href="../" class="brand">PyPath</a><nav aria-label="Learning"><a href="../#roadmap">Roadmap</a><a href="../repos/">Repos</a><a href="../#resources">Resources</a></nav>
+<a href="../" class="brand">PyPath</a><nav aria-label="Learning"><a href="../#roadmap">Roadmap</a><a href="../repos/">Repos</a><a href="../projects/">Projects</a><a href="../#resources">Resources</a></nav>
 <button class="theme" data-theme-switch aria-label="Switch theme"></button></div></header>
 <main id="main" class="wrap catalog"><p class="label">PyPath / {file.split('/')[0]}</p><h1>{esc(name)}</h1><p class="lead">{desc}</p>{body}</main></body></html>
 """)
@@ -64,6 +64,20 @@ def sitemap():
     for folder in ('repos','projects','resources'):
         paths.extend(str(p.as_posix()).removesuffix('index.html') for p in sorted(Path(folder).glob('*.html')))
     write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+root+p+'</loc></url>\n' for p in paths)+'</urlset>\n')
+def projects():
+    cards=[]
+    for i,line in enumerate(Path('scripts/projects.txt').read_text('utf8').splitlines(),1):
+        name,repo,brief,m1,m2,m3,test1,test2=line.split('|')
+        key=slug(name)
+        steps=''.join(f'<label><input type="checkbox" data-key="{key}-{n}"> {esc(text)}</label>' for n,text in enumerate([m1,m2,m3]))
+        cards.append(f"""<article class="glass project" id="{key}">
+<small class="label">Project {i:02} / 12</small><h2>{esc(name)}</h2><p>{esc(brief)}</p>
+<fieldset><legend>Milestone checklist</legend>{steps}</fieldset>
+<h3>Rubric · 10 points</h3><ul><li>4 — {esc(test1)}</li><li>4 — {esc(test2)}</li><li>2 — Reproducible README with setup and tests</li></ul>
+{link('../repos/'+slug(repo)+'.html','Reference repo · '+repo)}</article>""")
+    page('projects/index.html','12 guided projects','Build in order or choose a standalone brief. Each checklist saves on this device.',
+         '<p id="project-count" role="status"></p><div class="toolgrid">'+''.join(cards)+'</div>','<script defer src="checklist.js"></script>')
 if __name__=='__main__':
+    projects()
     repositories()
     sitemap()
