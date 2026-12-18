@@ -1,6 +1,6 @@
 # PyPath release checks
 
-Baseline 5a6e83b. Eleven numbered commits correspond to the eleven requested items. The previous AUDIT.md describes the earlier release.
+Baseline 5a6e83b. Eleven numbered commits correspond to the eleven requested items. A separate deployment follow-up addressed a mismatched cached HTML shell found on GitHub Pages after the eleven item commits. The previous AUDIT.md describes the earlier release.
 
 | # | Status | Finding and resolution |
 |---|---|---|
@@ -29,6 +29,10 @@ Baseline 5a6e83b. Eleven numbered commits correspond to the eleven requested ite
 - No uncaught exceptions or unexpected console errors appeared on the tested local routes. Tests intentionally block external requests and exclude the resulting network-denial messages. These checks do not prove CDN availability or continuous third-party video playback.
 - node scripts/check-student.mjs and node scripts/check.mjs passed, including a simulated guest merge, account isolation, planner views and concurrent saves. The latter covers the separate worker edition.
 - Still open for live QA — Real inbox delivery, configured expiry, replay on another browser, a new Google account and a real student import across devices. A PKCE email link requires the browser that requested it. Guest import covers planner entries and course completions. Local flashcards and lesson scratch notes remain separate. Project milestones are browser-local. Newly authored lessons need a snapshot rebuild to receive static slugs. Package examples were not installed and executed individually.
+
+## Published cache mismatch
+
+The first public Lesson 1 request paired the new reader with an older index.html that lacked the local planner element. This produced an exception in shelf. The follow-up versions the reader, shell, app and data together, validates the shell before replacing static HTML, and tests stale-shell fallback. The service worker refreshes the versioned assets on installation.
 
 ## Short test checklist
 

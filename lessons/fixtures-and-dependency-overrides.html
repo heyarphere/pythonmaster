@@ -4,8 +4,8 @@
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/fixtures-and-dependency-overrides.html"><meta property="og:title" content="Fixtures and dependency overrides · PyPath">
 <meta name="twitter:title" content="Fixtures and dependency overrides · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="A fixture supplies reusable test setup and cleanup. FastAPI dependency overrides let you supply a controlled dependency for a test and restore normal behavior afterwards."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="A fixture supplies reusable test setup and cleanup. FastAPI dependency overrides let you supply a controlled dependency for a test and restore normal behavior afterwards."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/fixtures-and-dependency-overrides.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=review2">
-<script type="module" src="../reader.js"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
+<script type="module" src="../reader.js?v=course4"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Testing &amp; System Design</a><h1>Fixtures and dependency overrides</h1>
 <p>A fixture supplies reusable test setup and cleanup. FastAPI dependency overrides let you supply a controlled dependency for a test and restore normal behavior afterwards.</p><pre>def fake_user(): return {&#x27;id&#x27;:1}
 print(fake_user())</pre><p>Prepare two sample accounts and verify that one cannot edit the other’s resources.</p>

@@ -29,8 +29,8 @@ const sorted = (a,b) => a.position - b.position || a.id.localeCompare(b.id);
 
 
 // The snapshot contains public learning material only. Live edits win by ID.
-const baseline = await fetch('./course.json').then(r=>r.json()).catch(()=>[]);
-const library=await fetch('./library.json').then(r=>r.json()).catch(()=>[]);
+const baseline = await fetch('./course.json?v=course4').then(r=>r.json()).catch(()=>[]);
+const library=await fetch('./library.json?v=course4').then(r=>r.json()).catch(()=>[]);
 function resourceLink(item){
   const link=make('a',item.title+' →','inline');
   link.href=item.slug?'resources/'+item.slug+'.html':'resources/detail.html?id='+encodeURIComponent(item.id);
@@ -992,7 +992,10 @@ function homeMeta(){
   document.querySelector('link[rel=canonical]').href=new URL('./',document.baseURI).href;
   updateSocial();
 }
-const paths=new Map(baseline.filter(x=>x.slug).map(x=>[x.id,'lessons/'+x.slug+'.html']));
+const paths=new Map(baseline.filter(x=>x.kind==='lesson').map(x=>{
+  const slug=x.slug||x.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return [x.id,'lessons/'+slug+'.html'];
+}));
 const lessonURL=id=>paths.get(id)||'./?lesson='+encodeURIComponent(id);
 const routeId=()=>[...paths].find(([,path])=>location.pathname.endsWith('/'+path))?.[0]||new URLSearchParams(location.search).get('lesson');
 const lastKey=()=> 'pypath.last.'+(sessionUser?.id||'guest');

@@ -389,7 +389,7 @@ function studentRequested(){
 }
 async function prepareStudent(){
   try {
-    const sdk = await import('./student-cloud.js');
+    const sdk = await import('./student-cloud.js?v=course4');
     client = await sdk.getClient();
     const {data:{session}} = await client.auth.getSession();
     if (!session) {

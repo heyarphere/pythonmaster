@@ -4,8 +4,8 @@
 <link rel="canonical" href="https://heyarphere.github.io/pythonmaster/lessons/routers-and-dependencies.html"><meta property="og:title" content="Routers and dependencies · PyPath">
 <meta name="twitter:title" content="Routers and dependencies · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="An APIRouter groups endpoints. Depends asks FastAPI to supply a value, so shared logic such as reading pagination options can be tested separately."><meta name="twitter:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg"><meta property="og:description" content="An APIRouter groups endpoints. Depends asks FastAPI to supply a value, so shared logic such as reading pagination options can be tested separately."><meta property="og:type" content="article">
 <meta property="og:url" content="https://heyarphere.github.io/pythonmaster/lessons/routers-and-dependencies.html"><meta property="og:image" content="https://heyarphere.github.io/pythonmaster/assets/server-studio.jpg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=review2">
-<script type="module" src="../reader.js"></script></head>
+<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course4">
+<script type="module" src="../reader.js?v=course4"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › Python Backend Frameworks</a><h1>Routers and dependencies</h1>
 <p>An APIRouter groups endpoints. Depends asks FastAPI to supply a value, so shared logic such as reading pagination options can be tested separately.</p><pre>def current_user(): return &#x27;Ada&#x27;
 print(current_user())</pre><p>Add a second endpoint using the same dependency. Limit the maximum page size.</p>

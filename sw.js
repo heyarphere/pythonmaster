@@ -1,11 +1,17 @@
 // Cache only the public course. Never cache auth callbacks, profiles or API traffic.
-const version='pypath-course-v3';
+const version='pypath-course-v4';
 const files=['./','index.html','reader.js','app.js','style.css','theme.js','guide.js','labs.js','challenges.js','course.json','library.json','hub.js','supabase-client.js','config.js','manifest.webmanifest','icon.svg'];
 const local=path=>new URL(path,self.registration.scope).href;
 const allowed=new Set(files.map(local));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version);
-  await cache.addAll(files);
+  // Populate the offline shell from a single release, including versioned JSON.
+  await Promise.all(files.map(async path=>{
+    const url=local(path);
+    const response=await fetch(url+'?v=course4',{cache:'reload'});
+    if(!response.ok)throw Error('Course asset unavailable');
+    await cache.put(url,response);
+  }));
   // Build offline entries from the same public shell, with subdirectory-safe assets.
   const html=await (await cache.match(local('index.html'))).text();
   const embedded=html.replace('<head>','<head><base href="'+local('./')+'">');

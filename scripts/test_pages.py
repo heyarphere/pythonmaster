@@ -140,6 +140,11 @@ with sync_playwright() as w:
             p.locator('input[type=checkbox]').first.check()
             p.reload()
             assert p.locator('input[type=checkbox]').first.is_checked()
+    mismatch=browser.new_page(service_workers='block',viewport={'width':360,'height':800})
+    mismatch.route('**/*',lambda r:r.fulfill(content_type='text/html',body='<html><body><dialog id="lesson-dialog"></dialog></body></html>') if 'index.html?v=' in r.request.url else r.continue_() if '127.0.0.1:8791' in r.request.url else r.abort())
+    mismatch.goto('http://127.0.0.1:8791/lessons/variables-and-data-types.html')
+    assert mismatch.inner_text('h1')=='Variables and data types'
+    mismatch.close()
     go('index.html?editor=1')
     p.wait_for_selector('#studio[open]')
     p.click('#studio-close')
