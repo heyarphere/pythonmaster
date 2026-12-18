@@ -14,4 +14,3 @@ if (quiz) {
     if (Object.hasOwn(feedback, answer)) result.textContent = feedback[answer];
   });
 }
-
