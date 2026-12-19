@@ -473,6 +473,27 @@ $('#auth-modes').onclick = event => {
   $('#auth-submit').textContent = signup ? 'Create account' : 'Sign in';
   status('#auth-status');
 };
+// Provider messages can contain internal details. Only display approved copy.
+function accountFailure(error, signup) {
+  const code = error?.code, http = error?.status;
+  if (code === 'over_email_send_rate_limit')
+    return 'Too many emails requested. Wait a few minutes before requesting another email.';
+  if (http === 429 || /rate_limit/.test(code || ''))
+    return 'Too many attempts. Wait a few minutes and retry.';
+  if (code === 'email_not_confirmed')
+    return 'Open the confirmation link in your email before signing in. Check your spam folder too.';
+  if (code === 'invalid_credentials') return 'Email or password is incorrect.';
+  if (code === 'email_address_invalid') return 'Enter a valid email address.';
+  if (code === 'weak_password') return 'Choose a stronger password with at least 8 characters.';
+  if (signup && /sending (?:a )?confirmation email|smtp|email delivery/i.test(error?.message || ''))
+    return 'We could not send the confirmation email. Wait a few minutes and try again.';
+  if (http === 0 || error?.name === 'TypeError' || error?.name === 'AuthRetryableFetchError')
+    return 'Could not reach the account service. Check your connection and try again.';
+  if (signup && http >= 500)
+    return 'We could not confirm signup. Check your inbox before trying again later.';
+  return signup ? 'Could not create your account. Check your details and try again.'
+    : 'Could not sign in. Please try again later.';
+}
 $('#auth-form').onsubmit = async event => {
   event.preventDefault();
   setPasswordVisible(false);
@@ -487,10 +508,9 @@ $('#auth-form').onsubmit = async event => {
     if (result.error) throw result.error;
     form.elements.password.value='';
     status('#auth-status',signup && !result.data.session ? 'Check your email for the confirmation link, then sign in.' : 'Signed in.');
-  } catch (error) {status('#auth-status',error.status===429 ? 'Too many attempts. Wait a few minutes and retry.' :
-    error.code==='invalid_credentials' ? 'Email or password is incorrect.' :
-    error.code==='email_not_confirmed' ? 'Confirm your email before signing in.' :
-    error.message || 'Sign-in failed. Please try again.',true);}
+  } catch (error) {
+    status('#auth-status',accountFailure(error, signup),true);
+  }
   finally { $('#auth-submit').disabled=false; }
 };
 $('#logout').onclick = async () => {

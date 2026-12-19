@@ -1,3 +1,11 @@
+# Stage 1 F - Signup and sign-in error guidance
+
+- **Fixed** - Provide English and Hinglish guidance for confirmation delivery failures, rate limits, connectivity, unconfirmed email and unexpected account errors. Never show raw signup or email sign-in exceptions.
+- **Already OK** - Successful confirmation and login paths retain their existing behavior.
+- **Still open** - Live SMTP behavior is unverified. Confirmation resend is outside F.
+
+At 360px use the offline auth suite to check wording, retry availability and layout for simulated provider failures.
+
 # Stage 1 E - Reset request privacy
 
 - **Fixed** - English and Hinglish reset notices no longer promise delivery or confirm account membership. The 360px test compares two accepted requests using the mock SDK.

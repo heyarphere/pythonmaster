@@ -50,8 +50,8 @@ export function createClient(){
     },
     async updateUser(){return {data:{user}}},
     async signOut(){session=null;emit('SIGNED_OUT');return {}},
-    async signInWithPassword(){session={user};emit('SIGNED_IN');return {data:{session}}},
-    async signUp({options}){window.signupURL=options.emailRedirectTo;return {data:{session:null}}},
+    async signInWithPassword(){if(window.authFailure)return {error:window.authFailure};session={user};emit('SIGNED_IN');return {data:{session}}},
+    async signUp({options}){if(window.authFailure)return {error:window.authFailure};window.signupURL=options.emailRedirectTo;return {data:{session:null}}},
     async resetPasswordForEmail(email,options){window.resetURL=options.redirectTo;return email.startsWith('limit')?{error:{status:429}}:{}}
    }
  };
@@ -98,6 +98,20 @@ with sync_playwright() as playwright:
     page.fill('#account-password','test-only')
     page.click('#password-toggle')
     assert page.get_attribute('#account-password','type')=='text'
+    def check_failure(details, expected):
+        page.evaluate('e=>{window.authFailure=e}', {'message':'internal detail',**details})
+        page.click('#auth-submit')
+        page.wait_for_function("word=>document.querySelector('#auth-status').textContent.includes(word)",arg=expected)
+        assert 'internal detail' not in page.inner_text('#auth-status')
+        assert page.is_enabled('#auth-submit')
+        assert page.evaluate('document.documentElement.scrollWidth<=360')
+        page.evaluate('delete window.authFailure')
+    check_failure({'status':500,'message':'Error sending confirmation email: internal detail'},'could not send')
+    check_failure({'status':500},'could not confirm signup')
+    check_failure({'code':'over_email_send_rate_limit'},'Too many emails')
+    check_failure({'status':429},'Too many attempts')
+    check_failure({'status':0},'Check your connection')
+    check_failure({'status':400},'Could not create')
     page.click('#auth-submit')
     assert 'Check your email' in page.inner_text('#auth-status')
     page.click('[data-mode=login]')
@@ -127,6 +141,9 @@ with sync_playwright() as playwright:
     assert page.evaluate("signupURL===resetURL && resetURL===new URL('index.html',location.href).href")
     page.click('#back-login')
     page.fill('#account-password','test-only')
+    check_failure({'code':'email_not_confirmed'},'spam folder')
+    check_failure({'code':'invalid_credentials'},'incorrect')
+    check_failure({'status':500},'Could not sign in')
     page.click('#auth-submit')
     page.wait_for_selector('#logout')
     assert not page.is_visible('#local-plan')

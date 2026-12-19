@@ -1,4 +1,12 @@
 {
+  "Too many emails requested. Wait a few minutes before requesting another email.": "Too many emails requested. Wait a few minutes before requesting another email.",
+  "Open the confirmation link in your email before signing in. Check your spam folder too.": "Open the confirmation link in your email before signing in. Check your spam folder too.",
+  "Choose a stronger password with at least 8 characters.": "Choose a stronger password with at least 8 characters.",
+  "We could not send the confirmation email. Wait a few minutes and try again.": "We could not send the confirmation email. Wait a few minutes and try again.",
+  "Could not reach the account service. Check your connection and try again.": "Could not reach the account service. Check your connection and try again.",
+  "We could not confirm signup. Check your inbox before trying again later.": "We could not confirm signup. Check your inbox before trying again later.",
+  "Could not create your account. Check your details and try again.": "Could not create your account. Check your details and try again.",
+  "Could not sign in. Please try again later.": "Could not sign in. Please try again later.",
   "Skip to content": "Skip to content",
   "Main navigation": "Main navigation",
   "Roadmap": "Roadmap",

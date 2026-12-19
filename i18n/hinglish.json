@@ -1,4 +1,12 @@
 {
+  "Too many emails requested. Wait a few minutes before requesting another email.": "Bahut saari emails maangi gayi hain. Dobara email maangne se pehle kuch minute rukein.",
+  "Open the confirmation link in your email before signing in. Check your spam folder too.": "Sign in se pehle email mein confirmation link kholein. Spam folder bhi check karein.",
+  "Choose a stronger password with at least 8 characters.": "Kam se kam 8 characters ka mazboot password chunein.",
+  "We could not send the confirmation email. Wait a few minutes and try again.": "Confirmation email nahi bhej paaye. Kuch minute baad phir koshish karein.",
+  "Could not reach the account service. Check your connection and try again.": "Account service se connect nahi ho paaye. Internet check karke phir koshish karein.",
+  "We could not confirm signup. Check your inbox before trying again later.": "Signup confirm nahi ho paaya. Dobara koshish karne se pehle inbox check karein.",
+  "Could not create your account. Check your details and try again.": "Account nahi ban paaya. Details check karke phir koshish karein.",
+  "Could not sign in. Please try again later.": "Sign in nahi ho paaya. Thodi der baad phir koshish karein.",
   "Skip to content": "Content par jaayein",
   "Main navigation": "Mukhya menu",
   "Roadmap": "Padhai ka raasta",
