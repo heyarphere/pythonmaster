@@ -138,4 +138,7 @@ if __name__=='__main__':
     projects()
     repositories()
     references()
+    import practice
+    practice.build()
+    page('resources/practice.html','Practice bank','6,800 generated drills · 68 patterns · Python, backend and SQLite',Path('scripts/practice.inc').read_text('utf8'),'<script type="module" src="practice.js"></script>')
     sitemap()

@@ -549,3 +549,12 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 #repo-tools #only{width:auto}
 [data-repo] button{display:block;margin-top:1rem}
 .catalog .entry li{margin-block:.75rem}
+#drill{padding:clamp(16px,4vw,36px);margin-block:24px}
+#drill label{display:grid;gap:6px;min-width:0;flex:1 1 150px}
+#drill :is(input,select){width:100%;min-width:0;padding:12px;border-radius:14px;background:var(--solid);color:var(--text);border:1px solid var(--line);font:inherit}
+#drill progress{width:100%;accent-color:var(--emerald)}
+#drill pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--solid);padding:18px;border-radius:16px;font:1rem/1.7 var(--mono)}
+#drill summary{cursor:pointer;color:var(--cyan);margin-block:20px}
+#drill .actions{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+#drill #result{overflow-wrap:anywhere}
+#drill textarea{width:100%;min-width:0;padding:12px;color:var(--text);background:var(--solid);font:14px/1.6 var(--mono);border-radius:12px;margin-bottom:12px}

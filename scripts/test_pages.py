@@ -164,7 +164,7 @@ with sync_playwright() as w:
     p.click('#ui-language')
     p.wait_for_function("document.querySelector('#search-all').textContent.includes('Khojein')")
     p.click('.study-menu summary')
-    assert p.locator('nav [data-guide]').count()==6
+    assert p.locator('nav [data-guide]').count()==7
     assert p.evaluate('document.documentElement.scrollWidth<=360')
     p.click('.study-menu summary')
     guides=[('cheat-sheets',6),('glossary',121),('common-errors',30),('faq',25),('interview',16),('certificates',3)]
@@ -196,6 +196,37 @@ with sync_playwright() as w:
     for path in ['','admin.html','profile.html','projects/','repos/','lessons/variables-and-data-types.html']+['PyPath.html?guest=1#'+r for r in ['dashboard','roadmap','planner','projects','notes','practice','quizzes','resources','interview','job']]:
         go(path)
     print('360px Hinglish, account preferences, guide discovery and filters passed')
+    go('resources/practice.html')
+    p.wait_for_selector('#answer')
+    p.fill('#answer','0')
+    p.click('#attempt button')
+    assert 'Try again' in p.inner_text('#result')
+    p.click('#save')
+    p.reload()
+    p.wait_for_selector('#answer')
+    assert p.inner_text('#save')=='Unsave'
+    p.select_option('#queue','Retry mistakes')
+    p.fill('#answer','17')
+    p.click('#attempt button')
+    assert 'Correct' in p.inner_text('#result')
+    p.click('#next')
+    assert not p.is_visible('#answer')
+    for track,count in [('SQL','1200'),('Backend','1600'),('Concepts','370'),('Python','4000')]:
+        p.select_option('#track',track)
+        p.wait_for_selector('#answer')
+        assert count in p.inner_text('#score')
+        p.select_option('#queue','Daily 10')
+        assert '10 in queue' in p.text_content('#position'),p.text_content('#position')
+        if track!='Concepts':
+            p.click('#sandbox summary')
+            assert p.input_value('#source')
+            p.click('#sandbox summary')
+            p.select_option('#difficulty','Hard')
+            assert 'Hard' in p.text_content('#position')
+        else:
+            assert p.is_visible('#reviewLesson')
+        p.click('#reveal')
+        assert p.evaluate('document.documentElement.scrollWidth<=360')
     go('repos/')
     p.wait_for_selector('[data-repo] button[aria-pressed]')
     assert p.locator('[data-repo]:visible').count()==42

@@ -1,3 +1,9 @@
+# Practice bank and regression audit · 2026-12-19
+
+- **Fixed** — Added Study tools → Practice bank and search discovery. 68 patterns generate 4,000 Python output predictions, 1,600 backend scenarios and 1,200 SQLite drills. The generator executes fixed author inputs, checks distinct cases and handles empty sums. Students can filter by topic, difficulty and status, retry mistakes, save questions, use a daily queue and run scratch examples. The Concepts track reuses the 370 lesson questions.
+- **Already OK** — 74 lesson examples passed in Pyodide. The existing SQL and Python workers, certificate rules, auth and account sync were retained. Checked 289 source documents and 216 Cloudflare documents, simulated auth, student state, 360px Chrome and both deployment targets.
+- **Still open** — The bank stores practice locally, separate from grades and cloud progress. No live email, account, admin writes, production SQL tests or external CDN downloads were tested. Cloudflare returned 403 to this workspace. See SITE_AUDIT.md.
+
 # Password recovery · 2026-12-19
 
 - **Fixed** — Distinguish explicit expiry from connectivity, account changes, rate limits and browser-verifier failures. Retry a transient identity lookup once. A tab-local interruption notice stores no credentials and never authorizes a reset. Updated README for pypath-9ue.pages.dev and bumped the offline shell.

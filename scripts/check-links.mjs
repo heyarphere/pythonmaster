@@ -66,3 +66,17 @@ for(const [name,file,lesson] of repoIndex){
   assert(html.includes('https://github.com/'+name+'"')&&html.includes('Day 7')&&html.includes('License ·'),file);
 }
 console.log(learning.length+' learning guides and 42 source guides checked');
+
+// Verify the practice entry point and all lazy-loaded tracks in both builds.
+assert(read('index.html').includes('href="resources/practice.html"'));
+assert(read('sitemap.xml').includes('resources/practice'));
+for(const [track,size] of [['python',40],['backend',16],['sql',12]]){
+ const data=JSON.parse(read('resources/'+track+'-drills.js').trim().slice('export default '.length,-1));
+ assert.equal(data.length,size);
+ for(const [topic,expression,hint,items] of data){
+   assert(topic && expression && hint);
+   assert.equal(items.length,100);
+   assert(items.every(row=>Number.isSafeInteger(row[3])));
+ }
+}
+console.log('6,800 practice answers checked');

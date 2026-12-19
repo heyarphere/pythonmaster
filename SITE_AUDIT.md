@@ -1,3 +1,13 @@
+# Practice comparison · 2026-12-19
+
+| Public reference | PyPath change | Remaining difference |
+|---|---|---|
+| [HackerRank SQL](https://www.hackerrank.com/domains/sql) | Added solved, unsolved, topic and difficulty filters | The practice bank checks numeric results, not arbitrary query equivalence. |
+| [SQLBolt](https://sqlbolt.com/) | Added a runnable SQL scratchpad with a fresh orders table per question | No multi-table schema browser. |
+| [W3Schools Python](https://www.w3schools.com/python/python_exercises.asp) | Grouped predictions by topic and added mixed review of existing multiple-choice assessments | Generated variants are not individually authored challenges. |
+
+Practice is under Study tools. Try an incorrect answer, select Retry mistakes, solve it, then save a new drill and refresh. Verify the daily queue, switch themes, and run a SQL and a Python example. Each runtime needs its CDN on first load. All practice answers are public and have no effect on certificates.
+
 # PyPath reference audit
 
 Before changes at 89d3177. The main nav in index.html links to #guide as Study tools. None of the five destinations has its own nav link. app.js results() indexes individual #reference details, visual explainers and planner links, but omits the four reference headings. No standalone guide pages were tracked.
