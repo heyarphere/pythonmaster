@@ -73,6 +73,24 @@ with sync_playwright() as w:
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
     go()
     assert p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+    # Cover the responsive dashboard in both themes before opening a lesson.
+    for width in (1440, 1024, 360):
+        p.set_viewport_size({'width':width, 'height':800})
+        for subject in ('JavaScript','Python'):
+            p.locator(f'[data-subject="{subject}"]').click()
+            assert p.inner_text('#trackName') == subject
+            for _ in range(2):
+                p.locator('#topbar [data-theme-switch]').click()
+                assert p.evaluate("""() => {
+                    const el = id => document.getElementById(id);
+                    const rect = id => el(id).getBoundingClientRect();
+                    return document.documentElement.scrollWidth <= innerWidth &&
+                      rect('summaryCard').right <= innerWidth &&
+                      rect('trackName').bottom <= rect('trackInfo').top + 1 &&
+                      rect('search-all').width >= 30 &&
+                      el('heroPercent').textContent === el('heroBar').value + '%';
+                }"""), (width,subject)
+    p.evaluate("window.scrollTo(0,0)")
     assert p.locator('[data-studio]').count()==1
     assert p.locator('#resources-list a[href^="resources/"]').count()==22
     assert p.locator('#planner-nav').get_attribute('href').endswith('guest=1#planner')

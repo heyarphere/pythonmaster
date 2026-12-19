@@ -1,3 +1,9 @@
+# Dashboard visual refresh
+
+- **Fixed** - Simplify navigation, use emerald and violet accents, improve subject and challenge states and show the existing completion percentage beside a custom summit illustration. Add responsive checks at 360, 1024 and 1440 pixels in both themes.
+- **Already OK** - Keep course IDs, XP calculations, auth, sync and certificate logic unchanged.
+- **Still open** - Review the preview before merging. Check the subject bar, progress card and challenge list at phone and desktop widths.
+
 # Stage 2 - Cloudflare-only hosting
 
 - **Fixed** - Default to the assigned root origin, regenerate social metadata and sitemap, retire the mirror test target and document the offline transition.
