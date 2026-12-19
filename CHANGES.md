@@ -1,3 +1,9 @@
+# Coding challenge directory
+
+- **Fixed** — Expanded 18 problems to 60 across Python, SQL and Backend. Added problem context, constraints, examples, SQL tables, a searchable list, saved problems, completion filters and responsive editor layout. Existing problem IDs remain unchanged.
+- **Already OK** — Browser workers and independent practice history remain separate from certificate grading. Checked both hosting builds, 74 routes, simulated auth and all 60 problem layouts at 360px and 1280px.
+- **Still open** — Saves and drafts remain local to this browser and domain. Practice checks are public. This release does not add a remote judge or public leaderboard.
+
 # Python, SQL and backend challenges
 
 - **Fixed** — Three subject filters with six challenges each. Added contracts, constraints, worked reasoning, second examples and independent performance summaries. SQL accepts a single read-only SQLite query and checks ordered results against five datasets per task.

@@ -52,6 +52,9 @@ solutions.update({
  'running':"SELECT customer_id,id,(SELECT sum(amount) FROM orders b WHERE b.customer_id=a.customer_id AND b.id<=a.id AND b.status='paid') FROM orders a WHERE status='paid' ORDER BY customer_id,id",
  'leaders':"WITH x AS (SELECT customer_id,sum(amount) AS s,rank() OVER(ORDER BY sum(amount) DESC) AS r FROM orders WHERE status='paid' GROUP BY customer_id) SELECT customer_id,s FROM x WHERE r=1 ORDER BY customer_id"
 })
+import bank
+solutions.update({k:v.replace('def solve(d)','def solve(data)') for k,v in bank.solutions.items()})
+subjects={r[0]:r[1] for r in bank.rows}
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 
@@ -87,9 +90,13 @@ with sync_playwright() as pw:
         assert report.startswith(expected),report[:300]
         assert page.evaluate('document.documentElement.scrollWidth<=360')
     only_sql=os.getenv('ARENA_SQL_ONLY')=='1'
-    if not only_sql: run('submitCode','Try again')
+    focus=os.getenv('ARENA_TRACK')
+    if not only_sql and focus in (None,'Python'): run('submitCode','Try again')
     for name,source in solutions.items():
         subject='SQL' if source.startswith(('SELECT','WITH')) else 'Backend' if name in ('errors','page','retry','lru','limit','deps') else 'Python'
+        subject=subjects.get(name,subject)
+        if name in subjects and subject!='SQL':source='d=data\n'+source
+        if focus and subject!=focus:continue
         if only_sql and subject!='SQL': continue
         page.select_option('#subject',subject)
         page.select_option('#problem',name)
@@ -102,10 +109,11 @@ with sync_playwright() as pw:
         print(name,'passed',flush=True)
     page.reload()
     page.wait_for_selector('#problem option',state='attached')
-    for subject,count in [('SQL',7),('Backend',6),('Python',7)]:
+    for subject,count in [('SQL',21),('Backend',20),('Python',21)]:
+        if focus and subject!=focus:continue
         if only_sql and subject!='SQL': continue
         page.select_option('#subject',subject)
-        assert f'6 / 6 solved · {count} submissions' in page.inner_text('#metrics')
-    if not only_sql: assert 'lower' in page.input_value('#program')
+        assert f'20 / 20 solved · {count} submissions' in page.inner_text('#metrics'),page.inner_text('#metrics')
+    if not only_sql and focus in (None,'Python'): assert 'lower' in page.input_value('#program')
     browser.close()
 server.shutdown()

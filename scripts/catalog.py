@@ -138,8 +138,10 @@ if __name__=='__main__':
     projects()
     repositories()
     references()
+    import bank
+    bank.build()
     import practice
     practice.build()
     page('resources/practice.html','Practice bank','6,800 generated drills · 68 patterns · Python, backend and SQLite',Path('scripts/practice.inc').read_text('utf8'),'<script type="module" src="practice.js"></script>')
-    page('resources/challenges.html','Coding challenges','18 coding problems · Python, SQL and backend development. Choose a subject and difficulty.',Path('scripts/arena.inc').read_text('utf8'),'<script type="module" src="arena.js"></script>')
+    page('resources/challenges.html','Coding challenges','60 coding challenges · 20 Python, 20 SQL and 20 backend problems. Start with an example, then submit against edge cases.',Path('scripts/arena.inc').read_text('utf8'),'<script type="module" src="arena.js"></script>')
     sitemap()

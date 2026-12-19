@@ -7,8 +7,10 @@ onmessage=async ({data:{source,fixtures,reference,schema}})=>{
    const db=new SQL.Database();
    try{
     for(const table of schema.split('\n'))db.run('CREATE TABLE '+table);
-    for(const row of customers)db.run('INSERT INTO customers VALUES (?,?)',row);
-    for(const row of orders)db.run('INSERT INTO orders VALUES (?,?,?,?)',row);
+    schema.split('\n').forEach((table,i)=>{
+      const name=table.split('(')[0];
+      for(const row of (i?orders:customers))db.run('INSERT INTO '+name+' VALUES ('+row.map(()=>'?').join(',')+')',row);
+    });
     db.run('PRAGMA query_only=ON');
     const expected=db.exec(reference)[0]?.values||[];
     if(!/^\s*(SELECT|WITH)\b/i.test(source))throw Error('Start with SELECT or WITH.');

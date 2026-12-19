@@ -197,8 +197,17 @@ with sync_playwright() as w:
         go(path)
     print('360px Hinglish, account preferences, guide discovery and filters passed')
     go('resources/challenges.html')
+    p.fill('#findProblem','fewest vouchers')
+    assert p.locator('.problemRow').count()==1
+    p.click('.problemRow')
+    assert p.inner_text('#task')=='Fewest vouchers'
+    p.click('#pin')
+    p.fill('#findProblem','')
+    p.select_option('#solveState','Saved')
+    assert p.locator('.problemRow').count()==1
+    p.select_option('#solveState','Any status')
     p.select_option('#tier','Hard')
-    assert p.locator('#problem option').count()==1
+    assert p.locator('#problem option').count()==5
     p.fill('#program','def solve(data): return 0')
     p.click('#advance')
     p.select_option('#problem','merge')
