@@ -2,7 +2,8 @@
 
 - **Fixed** - Default to the assigned root origin, regenerate social metadata and sitemap, retire the mirror test target and document the offline transition.
 - **Already OK** - Preserve lesson identities, stats, award logic, relative app scope, browser-origin authentication and all 148 legacy redirects.
-- **Still open** - The standalone mobile suite lost its local server after automatic review blocked unsolicited telemetry. Full mock browser auth was not rerun. Production and preview routing checks, static links, sync and Cloudflare release simulation passed. See README for manual checks after merge.
+- **Fixed** - Run the 360px auth and pages suites in a loopback-only Linux environment on the Cloudflare branch. Center the first lesson before a real click in the JavaScript-disabled test. [Both suites passed](https://github.com/heyarphere/pythonmaster/actions/runs/50531370028), including the 74 routes and offline checks.
+- **Still open** - Verify the production deployment, real email delivery and Google login after merge. The browser tests use simulated authentication. See README for the cutover checklist.
 
 # Stage 1 G - Resend confirmation email
 
