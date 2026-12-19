@@ -1,3 +1,9 @@
+# Pages deployment recovery
+
+- **Fixed** — Requested a fresh Pages build from main after the previous deployment timed out obtaining its GitHub identity token.
+- **Already OK** — The managed Pages build succeeded. No source workflow or repository permission changes required for this retry.
+- **Still open** — If this recurs, inspect the deploy job for an identity request timeout before changing permissions. Check the public dashboard and its modules against the release.
+
 # Learning dashboard and navigation
 
 - **Fixed** — Sticky tools and subject navigation, signed-out shortcut to the Google/email panel, responsive glass summary, subject practice counts, active time, course XP and course streak. Moved the FastAPI demo to the request lab area. HTML, CSS and JavaScript each have three starter questions. No upgrade or paid tier.
