@@ -48,12 +48,15 @@ with sync_playwright() as w:
         '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
         '--proxy-server=http://127.0.0.1:0','--proxy-bypass-list=127.0.0.1',
     ])
-    static=browser.new_page(java_script_enabled=False,viewport={'width':360,'height':800})
+    static=browser.new_page(java_script_enabled=False,reduced_motion="reduce",viewport={'width':360,'height':800})
     static.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     static.goto('http://127.0.0.1:8791/')
     assert static.locator('#phases a').count()==74
     static.locator('.phase summary').first.click()
-    static.locator('.lesson-row').first.click()
+    first_lesson=static.locator('.lesson-row').first
+    # Opening a native details element can leave its first row under sticky navigation.
+    first_lesson.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+    first_lesson.click()
     assert static.url.endswith('/lessons/variables-and-data-types.html')
     assert static.inner_text('h1')=='Variables and data types'
     static.close()
