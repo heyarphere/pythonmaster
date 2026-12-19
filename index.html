@@ -210,20 +210,28 @@ app = <span class="fn">FastAPI</span>()
 </div>
 <button id="forgot-password" type="button" class="auth-link">Forgot password?</button>
 <p class="fine">Your name, email and most recent sign-in appear in the platform owner’s student list.</p>
-<button class="primary" id="auth-submit" type="submit">Sign in</button></form>
+<button class="primary" id="auth-submit" type="submit">Sign in</button>
+<button type="button" class="auth-link" id="resend-confirmation" hidden><span>Resend confirmation email</span><span id="resend-wait"></span></button>
+</form>
 <!-- A separate form keeps sign-up and password validation independent. -->
 <form id="reset-form" class="recovery-panel" hidden>
   <h3 tabindex="-1">Reset Password</h3>
   <p class="fine">Enter your account email to get a one-time reset link.</p>
-  <label>Email<input type="email" id="reset-email" autocomplete="email" required maxlength="254"></label>
+  <p class="fine" id="reset-browser-help">Open the newest link on this device in the same browser and profile. If your email app opens its own browser, switch back to this one.</p>
+  <label>Email<input type="email" id="reset-email" aria-describedby="reset-browser-help" autocomplete="email" required maxlength="254"></label>
   <button id="send-reset" class="primary" type="submit">Send Reset Link</button>
-  <p id="reset-notice" class="recovery-success" role="status" hidden>Check your inbox! We sent a password reset link to your email.</p>
+  <p id="reset-notice" class="recovery-success" role="status" hidden>If an account exists for this email, you may receive a password reset link shortly. Please check your inbox and spam folder.</p>
   <p id="reset-error" class="status" role="alert"></p>
   <button type="button" class="auth-link" id="back-login">← Back to Sign in</button>
 </form>
 <div id="signed-in" hidden><aside id="guest-offer" hidden><p>Bring this device’s guest planner and completed lessons into your account? Existing student entries take priority.</p><a class="secondary" href="PyPath.html?student=1&amp;import=1#planner">Import guest data</a></aside><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a class="inline" href="PyPath.html?student=1">My study planner</a> <a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>
 <p class="status" role="status" id="auth-status"></p></div></div></section>
 </main>
+<dialog id="verification-progress" aria-labelledby="verification-label">
+  <p id="verification-label" role="status"></p>
+  <p class="fine">Keep this page open. If the connection stalls, close this notice and start again from Sign in.</p>
+  <form method="dialog"><button class="auth-link">Close notice</button></form>
+</dialog>
 <dialog id="recovery-dialog" aria-labelledby="recovery-title">
   <h2 id="recovery-title">Reset link unavailable</h2>
   <form id="recovery-form" class="recovery-panel" hidden>
@@ -243,6 +251,7 @@ app = <span class="fn">FastAPI</span>()
     <button class="primary" id="update-password" type="submit">Update Password &amp; Sign In</button>
   </form>
   <p id="recovery-result" class="status" role="status" aria-live="polite"></p>
+  <button type="button" class="primary" id="restart-reset" hidden>Request a new reset link</button>
   <button type="button" class="auth-link" id="cancel-recovery">Cancel and sign out</button>
 </dialog>
 <dialog id="lookup" aria-label="Search PyPath"><button class="secondary" id="lookup-close">Close ×</button><label>Search lessons and resources<input type="search" id="lookup-input"></label><div id="matches"></div></dialog>

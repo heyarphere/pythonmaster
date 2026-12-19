@@ -1,3 +1,63 @@
+# Stage 1 G - Resend confirmation email
+
+- **Fixed** - Offer manual resend after signup awaiting confirmation or an unconfirmed sign-in. Use the shared return URL, privacy-safe feedback, a pending lock and a 60-second tab cooldown.
+- **Already OK** - Password recovery remains separate. No automatic resend or persistent recipient storage.
+- **Still open** - Live inbox delivery and provider throttling require a disposable account on an authorized deployment.
+
+At 360px check the countdown, duplicate click prevention, confirmation guidance and rate-limit response with the offline SDK.
+
+# Stage 1 F - Signup and sign-in error guidance
+
+- **Fixed** - Provide English and Hinglish guidance for confirmation delivery failures, rate limits, connectivity, unconfirmed email and unexpected account errors. Never show raw signup or email sign-in exceptions.
+- **Already OK** - Successful confirmation and login paths retain their existing behavior.
+- **Still open** - Live SMTP behavior is unverified. Confirmation resend is outside F.
+
+At 360px use the offline auth suite to check wording, retry availability and layout for simulated provider failures.
+
+# Stage 1 E - Reset request privacy
+
+- **Fixed** - English and Hinglish reset notices no longer promise delivery or confirm account membership. The 360px test compares two accepted requests using the mock SDK.
+- **Already OK** - Provider errors and the resend cooldown retain their existing behavior.
+- **Still open** - Actual inbox delivery and provider behavior are outside the offline test.
+
+# Stage 1 A-D - Offline authentication regression checks
+
+- **Fixed** - The 360px Chrome suite now uses an offline browser context, local checkout assets and the synthetic SDK. Run python scripts/test_auth.py with Playwright and Chrome. No HTTP server is required for this suite.
+- **Already OK** - Recovery interruption and refresh, single exchange, browser guidance, expiry classification, Google cancellation and manual restart passed locally. No application logic changed in this follow-up.
+- **Still open** - The mock suite cannot diagnose real delivery timing or one-time link consumption. The earlier timeout was not reproduced offline.
+
+# Stage 1 D - Recovery failure messages
+
+- **Fixed** - Distinguish email expiry or reuse from expired verification sessions. Explicit email expiry takes precedence over recent Google activity. Failed recovery offers a manual restart when signed out or account navigation when signed in.
+- **Already OK** - Connection failures retain separate guidance. Opening the request form does not send an email.
+- **Still open** - The original delivery incident remains unconfirmed. No provider settings or lifetimes changed.
+
+At 360px, exercise both expiry responses after Google cancellation, then open the reset request form. Check that a connection failure never claims expiry.
+
+# Stage 1 C - Browser guidance for email recovery
+
+- **Fixed** - Explain browser and profile continuity before sending. Distinguish verifier failures, unavailable verification sessions and malformed callbacks. A generic HTTP 400 no longer implies a browser mismatch.
+- **Already OK** - Keep the single code exchange, identity checks and existing expiry handling.
+- **Still open** - A real email round trip across browser profiles has not been tested. No provider settings changed.
+
+Manual check at 360px on an authorized preview: read the guidance before sending. For PKCE, compare a fresh same-profile attempt with a separate request opened in another profile. Never reuse a link for comparison.
+
+# Stage 1 B - Ambiguous recovery callbacks
+
+- **Fixed** - Wait briefly for a delayed recovery event after a code exchange. When recovery cannot be confirmed, show account guidance without opening password entry. Reject mismatched event identities.
+- **Already OK** - The normal signup and Google paths require no password form. Preserve the single exchange and server identity check.
+- **Still open** - Live email behavior remains unverified. No changes to provider settings, expiry or delivery.
+
+At 360px, check a delayed recovery event, a missing event with and without a recovery hint, a different account event, and ordinary signup and Google returns using the mock SDK.
+
+# Stage 1 A - Interrupted email verification
+
+- **Fixed** - Show verification progress, share one initialization promise and clear consumed recovery hints with the authorization code. Reloading an interrupted exchange offers a fresh request or account navigation without replaying the code. The 360px mock test covers a paused exchange, refresh, restart and successful continuation.
+- **Already OK** - Identity checks still gate password entry. A tab marker cannot authorize a password change.
+- **Still open** - The original email expiry report requires live delivery evidence. No production email, dashboard, migration or expiry changes were made. Items B through H remain outside this change.
+
+Manual check with a disposable test account on an authorized preview: at 360px, interrupt a slow verification by refreshing. Check that the password form stays hidden and the restart action does not automatically send email. Complete a fresh attempt without refreshing.
+
 # Pages deployment recovery
 
 - **Fixed** — Requested a fresh Pages build from main after the previous deployment timed out obtaining its GitHub identity token.

@@ -400,7 +400,11 @@ async function applySession(user) {
   $('#signed-in').hidden = !user;
   $('#share-tools').hidden=!user;
   $('#share-result').replaceChildren();
-  if (user) { ++resetRequest; resetForm.hidden = true; }
+  if (!restartReset.hidden) {
+    restartReset.disabled = false;
+    restartReset.textContent = user ? 'Go to account to sign out' : 'Request another reset link';
+  }
+  if (user) { hideResend(); ++resetRequest; resetForm.hidden = true; }
   $('#auth-form').hidden = !configured || !db || Boolean(user) || !resetForm.hidden;
   $('#admin-link').hidden = true;
   $('#account-link').textContent = user ? 'Account' : 'Sign in';
@@ -458,6 +462,7 @@ passwordToggle.onclick = () => {
 window.addEventListener('pagehide', () => setPasswordVisible(false));
 $('#auth-modes').onclick = event => {
   const button = event.target.closest('button[data-mode]'); if (!button) return;
+  hideResend();
   mode = button.dataset.mode;
   $('#forgot-password').hidden = mode !== 'login';
   setPasswordVisible(false);
@@ -469,6 +474,73 @@ $('#auth-modes').onclick = event => {
   $('#auth-submit').textContent = signup ? 'Create account' : 'Sign in';
   status('#auth-status');
 };
+// Provider messages can contain internal details. Only display approved copy.
+function accountFailure(error, signup) {
+  const code = error?.code, http = error?.status;
+  if (code === 'over_email_send_rate_limit')
+    return 'Too many emails requested. Wait a few minutes before requesting another email.';
+  if (http === 429 || /rate_limit/.test(code || ''))
+    return 'Too many attempts. Wait a few minutes and retry.';
+  if (code === 'email_not_confirmed')
+    return 'Open the confirmation link in your email before signing in. Check your spam folder too.';
+  if (code === 'invalid_credentials') return 'Email or password is incorrect.';
+  if (code === 'email_address_invalid') return 'Enter a valid email address.';
+  if (code === 'weak_password') return 'Choose a stronger password with at least 8 characters.';
+  if (signup && /sending (?:a )?confirmation email|smtp|email delivery/i.test(error?.message || ''))
+    return 'We could not send the confirmation email. Wait a few minutes and try again.';
+  if (http === 0 || error?.name === 'TypeError' || error?.name === 'AuthRetryableFetchError')
+    return 'Could not reach the account service. Check your connection and try again.';
+  if (signup && http >= 500)
+    return 'We could not confirm signup. Check your inbox before trying again later.';
+  return signup ? 'Could not create your account. Check your details and try again.'
+    : 'Could not sign in. Please try again later.';
+}
+// Keep only a timestamp in tab storage. Never persist the recipient.
+const resend = $('#resend-confirmation');
+const accountEmail = $('#auth-form').elements.email;
+const resendStamp = 'pypath.confirmation.sent';
+let resendTimer, sendingConfirmation = false;
+function hideResend() {
+  clearTimeout(resendTimer);
+  resend.hidden = true;
+}
+accountEmail.addEventListener('input',hideResend);
+function refreshResend() {
+  clearTimeout(resendTimer);
+  const remaining = Math.ceil((Number(sessionStorage.getItem(resendStamp)) + 60000 - Date.now()) / 1000);
+  resend.disabled = sendingConfirmation || remaining > 0;
+  resend.setAttribute('aria-busy',String(sendingConfirmation));
+  $('#resend-wait').textContent = remaining > 0 ? ' (' + remaining + 's)' : '';
+  if (!resend.hidden && remaining > 0) resendTimer = setTimeout(refreshResend,1000);
+}
+function offerResend(email, sent) {
+  if (sent) sessionStorage.setItem(resendStamp,String(Date.now()));
+  if (accountEmail.value.trim() !== email || sessionUser) return;
+  resend.hidden = false;
+  refreshResend();
+}
+resend.onclick = async () => {
+  refreshResend();
+  if (resend.hidden || resend.disabled || !db || sessionUser || !accountEmail.reportValidity()) return;
+  const email = accountEmail.value.trim();
+  sendingConfirmation = true;
+  refreshResend();
+  status('#auth-status','Requesting confirmation email…');
+  try {
+    const {error} = await db.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_RETURN}});
+    if (error) throw error;
+    sessionStorage.setItem(resendStamp,String(Date.now()));
+    if (!resend.hidden) status('#auth-status','If confirmation is needed, you may receive an email shortly. Check your inbox and spam folder.');
+  } catch (error) {
+    const limited = error?.status === 429 || /rate_limit/.test(error?.code || '');
+    if (limited) sessionStorage.setItem(resendStamp,String(Date.now()));
+    if (!resend.hidden) status('#auth-status',limited ? accountFailure(error,true)
+      : 'Could not request a confirmation email. Check your connection and try again later.',true);
+  } finally {
+    sendingConfirmation = false;
+    refreshResend();
+  }
+};
 $('#auth-form').onsubmit = async event => {
   event.preventDefault();
   setPasswordVisible(false);
@@ -476,17 +548,19 @@ $('#auth-form').onsubmit = async event => {
   const form = event.currentTarget, email = form.elements.email.value.trim(), password = form.elements.password.value;
   const signup = mode === 'signup', name = form.elements.full_name.value.trim();
   if (signup && !name) { status('#auth-status','Enter your full name.',true); return; }
+  hideResend();
   $('#auth-submit').disabled = true; status('#auth-status','Connecting…');
   try {
     const result = signup ? await db.auth.signUp({email,password,options:{data:{full_name:name},
       emailRedirectTo:AUTH_RETURN}}) : await db.auth.signInWithPassword({email,password});
     if (result.error) throw result.error;
     form.elements.password.value='';
+    if (signup && !result.data.session && mode === 'signup') offerResend(email,true);
     status('#auth-status',signup && !result.data.session ? 'Check your email for the confirmation link, then sign in.' : 'Signed in.');
-  } catch (error) {status('#auth-status',error.status===429 ? 'Too many attempts. Wait a few minutes and retry.' :
-    error.code==='invalid_credentials' ? 'Email or password is incorrect.' :
-    error.code==='email_not_confirmed' ? 'Confirm your email before signing in.' :
-    error.message || 'Sign-in failed. Please try again.',true);}
+  } catch (error) {
+    if (error?.code === 'email_not_confirmed' && mode === 'login') offerResend(email,false);
+    status('#auth-status',accountFailure(error, signup),true);
+  }
   finally { $('#auth-submit').disabled=false; }
 };
 $('#logout').onclick = async () => {
@@ -516,6 +590,7 @@ function busy(button, value, label) {
   button.textContent = value ? label : button.dataset.idle;
 }
 function resetView(open) {
+  hideResend();
   ++resetRequest;
   resetForm.hidden = !open;
   login.hidden = open || Boolean(sessionUser) || !db;
@@ -595,6 +670,7 @@ function concealRecovery() {
 }
 window.addEventListener('pagehide',concealRecovery);
 function showRecovery(user) {
+  restartReset.hidden = true;
   if (!user) sessionStorage.removeItem(resetPending);
   recoveryUser = user?.id || null;
   concealRecovery();
@@ -677,26 +753,66 @@ recoveryForm.onsubmit = async event => {
 // This tab marker is only a notice. Never authorize a password change from it.
 const resetPending = 'pypath.reset.incomplete';
 function recoveryFailure(error) {
-  if (['otp_expired','flow_state_expired'].includes(error?.code))
+  if (error?.code === 'flow_state_expired')
+    return 'Your verification session expired. Start again and open the newest link promptly.';
+  if (error?.code === 'otp_expired')
     return 'This email link expired or was already used. Request a fresh link.';
   if (error?.status === 429 || /rate_limit/.test(error?.code || ''))
     return recoveryMessage(error, false);
-  if (/verifier|flow_state_not_found/.test(error?.code || '') ||
-      /code.verifier/i.test(error?.message || '') || error?.status === 400)
-    return 'Open the newest link in the same browser and on the same device where you requested it. Otherwise request a new link here.';
+  // Older SDK versions may report a missing verifier only in the message.
+  if (['bad_code_verifier','code_verifier_not_found','pkce_code_verifier_not_found'].includes(error?.code) ||
+      /code[ _-]?verifier/i.test(error?.message || ''))
+    return 'We could not match this link to your request. Request a new link and open it on the same device in the same browser and profile.';
+  if (error?.code === 'flow_state_not_found')
+    return 'The verification session is no longer available. Request a new link and open it in the same browser and profile.';
+  if (error?.status === 400 || ['bad_oauth_callback','bad_oauth_state','validation_failed'].includes(error?.code))
+    return 'We could not validate this link. Open the complete link from your newest email or request a fresh link.';
   if ([401,403].includes(error?.status))
     return 'Your session is unavailable. Request a new link from Sign in.';
   return 'Could not verify the email link. Check your connection and request a fresh link.';
 }
-async function watchRecovery() {
+// One startup promise per document. A retry always starts a fresh request.
+const verificationProgress = $('#verification-progress');
+const restartReset = $('#restart-reset');
+let recoveryTask;
+function watchRecovery() {
+  return recoveryTask ??= initializeRecovery();
+}
+restartReset.onclick = () => {
+  cancelRecovery.click();
+  if (db && !sessionUser) resetView(true);
+};
+function recoveryProblem(message, title = 'Reset link unavailable') {
+  showRecovery(null);
+  $('#recovery-title').textContent = title;
+  status('#recovery-result',message,true);
+  // applySession enables the appropriate action once account state is known.
+  restartReset.hidden = false;
+  restartReset.disabled = true;
+}
+async function initializeRecovery() {
   const query = new URLSearchParams(window.location.search);
   const code = query.get('code');
   const fragment = new URLSearchParams(window.location.hash.slice(1));
   const type = fragment.get('type') || query.get('type');
-  // OAuth fragments can omit type. Leave them for the shared SDK client.
+  // An explicit email failure takes priority over an earlier Google attempt.
+  const errorCode = fragment.get('error_code') || query.get('error_code');
+  const expiry = ['otp_expired','flow_state_expired'].includes(errorCode);
+  const explicitError = expiry || (type === 'recovery' &&
+    (errorCode || fragment.has('error') || query.has('error')));
   const recentGoogle = Date.now()-Number(sessionStorage.getItem(pendingGoogle)) < 900000;
-  if(type !== 'recovery' && (fragment.has('provider_token') || (!code && recentGoogle &&
-      (code || fragment.has('access_token') || fragment.has('error') || query.has('error'))))) {
+  if (explicitError) {
+    sessionStorage.removeItem(pendingGoogle);
+    sessionStorage.removeItem(resetPending);
+    history.replaceState(null,'',location.pathname+'#account');
+    const message = recoveryFailure({code:errorCode});
+    if (type === 'recovery') return recoveryProblem(message);
+    status('#auth-status',message,true);
+    $('#account').scrollIntoView();
+    return;
+  }
+  if (!type && (fragment.has('provider_token') || (!code && recentGoogle &&
+      (fragment.has('access_token') || fragment.has('error') || query.has('error'))))) {
     sessionStorage.removeItem(pendingGoogle);
     if(fragment.has('error') || query.has('error')){
       history.replaceState(null,'',location.pathname+'#account');
@@ -705,39 +821,40 @@ async function watchRecovery() {
     return;
   }
   const token = fragment.get('access_token');
-  const errorCode = fragment.get('error_code') || query.get('error_code');
-  const explicitError = errorCode === 'otp_expired' || (type === 'recovery' &&
-    (errorCode || fragment.has('error') || query.has('error')));
-  if (!code && type !== 'recovery' && !explicitError) {
-      if (!type && !fragment.has('access_token') && sessionStorage.getItem(resetPending)) {
-        sessionStorage.removeItem(resetPending);
-        status('#auth-status','Email verification interrupted. For password resets, request a fresh link from Sign in.',true);
-      }
-      return;
+  if (!code && type !== 'recovery') {
+    if (!type && !fragment.has('access_token') && sessionStorage.getItem(resetPending)) {
+      sessionStorage.removeItem(resetPending);
+      const message = 'Email verification was interrupted. For a password reset, request a new link. If signed in, sign out first.';
+      status('#auth-status',message,true);
+      recoveryProblem(message,'Verification interrupted');
     }
-    if (type === 'recovery' || code) sessionStorage.removeItem(resetPending);
-  if (explicitError && type !== 'recovery') {
-    history.replaceState(null,'',location.pathname+'#account');
-    status('#auth-status','This email link expired or was already used. Request a fresh link.',true);
     return;
   }
-  if (!explicitError && (type === 'recovery' || code))
-    sessionStorage.setItem(resetPending, type === 'recovery' ? 'reset' : 'email');
+  sessionStorage.setItem(resetPending, type === 'recovery' ? 'reset' : 'email');
   if (code) {
     query.delete('code');
+    // Strip the consumed hint too, so reload cannot start a second callback.
+    let hash = location.hash;
+    if (type === 'recovery') {
+      query.delete('type');
+      if (fragment.has('type')) {
+        fragment.delete('type');
+        hash = fragment.toString() ? '#' + fragment : '';
+      }
+    }
     const search = query.toString();
-    history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + location.hash);
+    history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + hash);
   }
-  // Sign-up confirmations have their own flow. Never infer recovery from a
-  // previously signed-in user, even when the URL contains #type=recovery.
-  if (!code && type && type !== 'recovery' && !explicitError) return;
   const clean = () => history.replaceState(history.state, '', location.pathname + '#account');
   const fail = message => {
+    verificationProgress.close();
     clean();
-    showRecovery(null);
-    if (message) status('#recovery-result', message, true);
+    recoveryProblem(message);
   };
   try {
+    $('#verification-label').textContent = type === 'recovery'
+      ? 'Verifying your reset link…' : 'Verifying your email link…';
+    verificationProgress.showModal();
     db = await getClient();
     let initialReady, recoveryReady;
     const initialized = new Promise(resolve => { initialReady = resolve; });
@@ -772,7 +889,12 @@ async function watchRecovery() {
       code ? exchanged?.user?.id === session.user.id :
       (token && session.access_token === token) || eventUser?.id === session.user.id
     ));
-    if (!code && !explicitError && !current.error && !matches(current.data?.session)) {
+    // A URL hint indicates intent only. Allow the SDK to deliver a delayed
+    // recovery event for the exchanged account without redeeming the code again.
+    const possibleReset = code && !exchangeError && !recoveryExchange &&
+      (type === 'recovery' || (!type && !recentGoogle && !exchanged?.provider_token));
+    const needsEvent = possibleReset ? !eventUser : !code && !matches(current.data?.session);
+    if (!current.error && needsEvent) {
       // Older SDKs dispatch recovery on the next task after initialization.
       // The timer bounds only the extra event wait, never the network request.
       let timer;
@@ -781,7 +903,6 @@ async function watchRecovery() {
       current = await db.auth.getSession();
     }
     listening = false;
-    if (explicitError) return fail(recoveryFailure({code:errorCode}));
     if (exchangeError || current.error) {
       const message = recoveryFailure(exchangeError || current.error);
       if (type === 'recovery' || recoveryExchange || eventUser) return fail(message);
@@ -790,9 +911,20 @@ async function watchRecovery() {
       status('#auth-status',message,true);
       return;
     }
+    if (code && eventUser && eventUser.id !== exchanged?.user?.id)
+      return fail('The account changed. Request a new password reset link.');
     if (!eventUser && !recoveryExchange && (code || type !== 'recovery')) {
       sessionStorage.removeItem(resetPending);
       clean();
+      if (possibleReset) {
+        const message = type === 'recovery'
+          ? 'We could not confirm this link was for a password reset.'
+          : 'Email link processed. No password was changed.';
+        status('#auth-status', message + ' If you need a reset, sign out if signed in, then choose Forgot password? to request a new link.');
+        const notice = $('#auth-status');
+        notice.tabIndex = -1;
+        notice.focus();
+      }
       return;
     }
     const session = current.data?.session;
@@ -808,9 +940,12 @@ async function watchRecovery() {
     if (verified.data.user?.id !== session.user.id)
       return fail('The account changed. Request a new password reset link.');
     clean();
+    verificationProgress.close();
     showRecovery(verified.data.user);
   } catch {
     fail('Could not complete recovery. Check your connection and request a fresh link.');
+  } finally {
+    verificationProgress.close();
   }
 }
 const recoveryStartup = watchRecovery();
@@ -867,7 +1002,13 @@ async function start() {
     window.addEventListener('focus',refreshCloud);
     window.addEventListener('focus',syncResources);
     window.addEventListener('online',refreshCloud);
-  } catch {status('#auth-status','Unable to connect to Supabase. Reload to retry.',true);}
+  } catch {
+    if (!restartReset.hidden && restartReset.disabled) {
+      restartReset.hidden = true;
+      status('#recovery-result', recoveryResult.textContent + ' Reconnect and reload to request a new link.', true);
+    }
+    status('#auth-status','Unable to connect to Supabase. Reload to retry.',true);
+  }
 }
 // Shared lazy editor engine. Keep the lesson and scratch buffers independent.
 let engine;
