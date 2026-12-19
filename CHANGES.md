@@ -1,3 +1,19 @@
+# Repository learning hub · 2026-12-19
+
+- **Fixed** — Added 42 week-long study guides across 12 categories with reading paths, practice tasks, lessons and projects. The hub supports collection, category counts, level, language, search, and saved-only filtering. Guest saves are local. Account saves use learning_events. Added global search, sitemap, reciprocal links, worker cache updates and regression checks.
+- **Already OK** — Retained the 42 source guides, their URLs and snapshot, existing lesson slugs and legacy redirects. The learning collection has a separate snapshot. GitHub returned realworld-apps/realworld for gothinkster/realworld. Nine unclassified licenses were checked against their license files and pinned by digest.
+- **Still open** — Check bookmark convergence with two live signed-in devices. Activity is a snapshot, not a maintenance guarantee. florinpop17/app-ideas and lerocha/chinook-database are flagged older references (2025). The other 40 had pushes in 2026.
+
+Checks passed — npm run check:links (288 documents), Cloudflare links (215 documents), student sync logic, synthetic auth, browser suite at 360px, and both deployment targets including offline reload. Cloudflare CSP used local dependency copies and mocked REST.
+
+## Candidates excluded from this collection
+
+- GitHub API returned no license — jackfrued/Python-100-Days, Asabeneh/30-Days-Of-Python, zhanymkanov/fastapi-best-practices, codecrafters-io/build-your-own-x, docker/getting-started-app, datacharmer/test_db.
+- License classification unresolved — bregman-arie/devops-exercises, OWASP/Top10, awesome-selfhosted/awesome-selfhosted, python/cpython.
+- HTTP 404 during verification — microsoft/beginners-intro-python, algorhythms/Algorithms.
+- Archived — karan/Projects.
+- Older last push — prakhar1989/Algorithms, kdn251/interviews, ByteByteGoHq/system-design-101, MiguelGrinberg/microblog.
+
 # Dual hosting for GitHub and Cloudflare Pages
 
 - **Fixed** — HOSTING_AUDIT.md inventories base dependencies. hosting.json and scripts/hosting.py configure generators. scripts/pages.py builds an isolated dist with public metadata, robots, sitemap, 404, external planner script, five header rules and 148 static legacy redirects. No rule reduction required. See README for build, previews, callbacks and rollback.

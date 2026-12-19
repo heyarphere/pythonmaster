@@ -13,8 +13,13 @@ def load(repo):
         print(repo,exc,file=sys.stderr)
         return None
 if __name__=='__main__':
+    from learning_stats import refresh
+    if '--learning' in sys.argv:
+        refresh()
+        sys.exit()
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         names=[r[0] for r in rows]
         stats={name:v for name,v in zip(names,pool.map(load,names)) if v}
-    Path('scripts/stats.json').write_text(json.dumps(stats,indent=2)+'\n',encoding='utf8',newline='\n')
+    previous=json.loads(Path('scripts/stats.json').read_text('utf8'))
+    Path('scripts/stats.json').write_text(json.dumps({**previous,**stats},indent=2)+'\n',encoding='utf8',newline='\n')
     print(len(stats),'repositories returned data')

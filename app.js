@@ -1,3 +1,4 @@
+import {repos} from './repo-index.js';
 import {channel} from './sync.js';
 import './labs.js';
 import './guide.js';
@@ -1233,6 +1234,11 @@ function decorateLesson(item){
   const list=catalog.filter(x=>x.kind==='lesson'&&x.parent_id===item.parent_id).sort(sorted);
   const i=list.indexOf(item);
   $('#adjacent').replaceChildren();
+  for(const [name,file,slug] of repos)if(slug&&slug===item.slug){
+    const a=make('a','Related repo · '+name,'secondary');
+    a.href='repos/'+file;
+    $('#adjacent').append(a);
+  }
   if(item.assessment){
     const related=catalog.find(x=>x.slug===item.assessment.related);
     if(related)$('#adjacent').append(lessonLink(related,'Related · '+related.title));
@@ -1260,6 +1266,12 @@ function results(){
       lookup.close();viewer.close();$('#find-topic').value=x.title;$('#levels button').click();location.hash='roadmap';
     };
     box.append(link);
+  }
+  for(const [name,file,slug,topic] of repos){
+    if(!normalize([name,topic,slug,'repo'].join(' ')).includes(term))continue;
+    const a=make('a',name+' · '+(slug?'Learning repo':'Library source'),'secondary');
+    a.href='repos/'+file;
+    box.append(a);
   }
   for(const entry of document.querySelectorAll('nav [data-guide],#reference details,#visual article,[data-plan],#guide a[href="projects/"],#labs article')){
     if(!normalize(entry.textContent+" "+(entry.dataset.guide||"")).includes(term))continue;

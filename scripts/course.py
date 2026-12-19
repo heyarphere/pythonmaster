@@ -2,6 +2,7 @@
 import json,html,re
 from pathlib import Path
 from hosting import root
+from repo_hub import links
 rows=json.loads(Path('course.json').read_text('utf8'))
 urls=['','PyPath.html','lessons/login.html']
 esc=html.escape
@@ -37,7 +38,7 @@ for row in rows:
 <script type="module" src="../reader.js?v=upgrade20"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › {phase}</a><h1>{title}</h1>
 {objectives}<p class="batch-body">{esc(row['body'])}</p><pre>{esc(row['starter_code'])}</pre>{hints}<p>{esc(row['practice'])}</p>
-{quiz}<details><summary>Hinglish</summary>{esc(row['hinglish'])}</details>{related}<aside class="glass optional"><h2>Optional further learning</h2><a href="{esc(row['doc_url'])}" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+{quiz}<details><summary>Hinglish</summary>{esc(row['hinglish'])}</details>{related}{links('lesson',row['slug'])}<aside class="glass optional"><h2>Optional further learning</h2><a href="{esc(row['doc_url'])}" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
 """,encoding='utf8',newline='\n')
 Path('sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+root+p+'</loc></url>\n' for p in urls)+'</urlset>\n',encoding='utf8',newline='\n')
 

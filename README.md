@@ -194,3 +194,11 @@ where user_id=:'owner'::uuid on conflict(user_id,id) do nothing;
 ## Editing the reference library
 
 Edit `scripts/reference.txt` and run `python scripts/catalog.py`. The interview bank also pulls the eight original prompts from PyPath.html. Keep English keys identical across `i18n/en.json` and `i18n/hinglish.json`. The site's shared theme script uses English when a translation is missing and saves a separate choice per account and guest in browser storage.
+
+## Repository study guides
+
+Edit `scripts/learning.json` for the guided collection. Use a lesson slug, a one-based project number and a zero-based category from `scripts/repo_hub.py`. Keep published names stable because guide URLs and save keys derive from them.
+
+Run `python scripts/stats.py --learning` separately from the library refresh. It checks public GitHub metadata, archive status, license and the study file. If GitHub cannot classify the license, read it and pin the reviewed file, label and SHA-256 in the review field. Failures leave the previous snapshot intact. Review changed paths, license text and last-push dates before publishing. Builds read the committed snapshots without GitHub credentials.
+
+Run `python scripts/course.py`, then `python scripts/catalog.py` and `npm run check:links`. Test saving a guide, filtering Saved only, reloading, and looking up a full owner/repo name. Signed-in saves use the existing learning_events channel. Guests save on the current device.

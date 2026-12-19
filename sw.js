@@ -1,7 +1,7 @@
 // Cache only the public course. Never cache auth callbacks, profiles or API traffic.
 const prefix='pypath-course:'+new URL(self.registration.scope).pathname+':';
-const version=prefix+'v13';
-const files=['./','i18n/en.json','i18n/hinglish.json','sync.js','index.html','reader.js','app.js','style.css','theme.js','guide.js','labs.js','challenges.js','course.json','library.json','hub.js','supabase-client.js','config.js','manifest.webmanifest','icon.svg'];
+const version=prefix+'v14';
+const files=['./','i18n/en.json','i18n/hinglish.json','repo-index.js','sync.js','index.html','reader.js','app.js','style.css','theme.js','guide.js','labs.js','challenges.js','course.json','library.json','hub.js','supabase-client.js','config.js','manifest.webmanifest','icon.svg'];
 const local=path=>new URL(path,self.registration.scope).href;
 const allowed=new Set(files.map(local));
 self.addEventListener('install',event=>event.waitUntil((async()=>{

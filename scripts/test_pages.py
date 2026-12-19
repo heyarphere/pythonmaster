@@ -85,8 +85,8 @@ with sync_playwright() as w:
         assert lesson['correct_answer'] in lesson['quiz_options']
         if spec:=lesson.get('assessment'):
             assert p.locator('.batch-question').count()==5
-            assert p.locator('#adjacent a').count()==1
-            assert p.locator('#adjacent a').first.get_attribute('href').endswith(spec['related']+'.html')
+            assert p.locator('#adjacent a[href^="lessons/"]').count()==1
+            assert p.locator('#adjacent a[href^="lessons/"]').first.get_attribute('href').endswith(spec['related']+'.html')
             for i,q in enumerate(spec['quiz']):
                 p.locator('.batch-question').nth(i).locator('input').nth(q['key']).evaluate('el=>el.click()')
             p.eval_on_selector('#options button','el=>el.click()')
@@ -112,7 +112,7 @@ with sync_playwright() as w:
     assert p.text_content('#xp')=='0 XP'
     p.fill('#python','print(987)')
     original_url=p.url
-    p.locator('#adjacent a').last.click()
+    p.locator('#adjacent a[href^="lessons/"]').last.click()
     assert p.url != original_url
     p.go_back()
     p.wait_for_url(original_url)
@@ -196,6 +196,31 @@ with sync_playwright() as w:
     for path in ['','admin.html','profile.html','projects/','repos/','lessons/variables-and-data-types.html']+['PyPath.html?guest=1#'+r for r in ['dashboard','roadmap','planner','projects','notes','practice','quizzes','resources','interview','job']]:
         go(path)
     print('360px Hinglish, account preferences, guide discovery and filters passed')
+    go('repos/')
+    p.wait_for_selector('[data-repo] button[aria-pressed]')
+    assert p.locator('[data-repo]:visible').count()==42
+    p.click('[data-filter="Testing"]')
+    assert p.locator('[data-repo]:visible').count()>=3
+    p.select_option('#lang','Python')
+    p.select_option('#level','Intermediate')
+    assert p.locator('[data-repo]:visible').count()>0
+    assert p.locator('[data-repo]:visible:not([data-group="Testing"][data-lang="Python"][data-level="Intermediate"])').count()==0
+    p.reload()
+    p.fill('#term','trekhleb/learn-python')
+    assert p.locator('[data-repo]:visible').count()==1
+    p.click('[data-repo]:visible button')
+    p.reload()
+    p.check('#only')
+    assert p.locator('[data-repo]:visible').count()==1
+    p.uncheck('#only')
+    p.click('[data-tab=source]')
+    assert p.locator('[data-repo]:visible').count()==42
+    go('repos/learn-trekhleb-learn-python.html')
+    assert p.locator('ol li').count()==7
+    go()
+    p.keyboard.press('Control+k')
+    p.fill('#lookup-input','trekhleb')
+    assert p.locator('#matches a[href*="learn-trekhleb"]').count()==1
     mismatch=browser.new_page(service_workers='block',viewport={'width':360,'height':800})
     mismatch.route('**/*',lambda r:r.fulfill(content_type='text/html',body='<html><body><dialog id="lesson-dialog"></dialog></body></html>') if 'index.html?v=' in r.request.url else r.continue_() if '127.0.0.1:8791' in r.request.url else r.abort())
     mismatch.goto('http://127.0.0.1:8791/lessons/variables-and-data-types.html')

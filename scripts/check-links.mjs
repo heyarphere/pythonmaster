@@ -52,3 +52,17 @@ if(clean){
     assert(rules.includes(prefix+'learn-'+item.id+suffix+' '+prefix+'lessons/'+item.slug+' 301'));
 }
 console.log(docs.length+' static documents checked');
+
+const repoIndex=JSON.parse(read('repo-index.js').slice('export const repos='.length).trim().slice(0,-1));
+const learning=repoIndex.filter(row=>row[2]);
+assert(learning.length>=40 && repoIndex.length-learning.length===42);
+for(const [name,file,lesson] of repoIndex){
+  assert(read('repos/index.html').includes('href="'+file+'"') && existsSync('repos/'+file),name);
+  assert(read('sitemap.xml').includes('/repos/'+(clean?file.slice(0,-5):file)+'</loc>'),file);
+  if(!lesson)continue;
+  assert(read('lessons/'+lesson+'.html').includes('../repos/'+file),file);
+  assert(read('projects/index.html').includes('../repos/'+file),file);
+  const html=read('repos/'+file);
+  assert(html.includes('https://github.com/'+name+'"')&&html.includes('Day 7')&&html.includes('License ·'),file);
+}
+console.log(learning.length+' learning guides and 42 source guides checked');

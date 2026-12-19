@@ -543,3 +543,9 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 .entry pre{white-space:pre-wrap;overflow-wrap:anywhere}
 
 :lang(hi-Latn) :is(button,a,summary,label,h1,h2,h3){overflow-wrap:anywhere;white-space:normal}
+
+#repo-tools [aria-pressed=true],[data-repo] [aria-pressed=true]{background:#075985;color:white;border-color:#38bdf8}
+#repo-tools :is(label,input,select,button),[data-repo]{max-width:100%;min-width:0;overflow-wrap:anywhere;white-space:normal}
+#repo-tools #only{width:auto}
+[data-repo] button{display:block;margin-top:1rem}
+.catalog .entry li{margin-block:.75rem}

@@ -2,6 +2,7 @@
 import json,re,html
 from pathlib import Path
 from stats import rows
+import repo_hub as rh
 from roadmap import phases,ordered
 esc=html.escape
 from hosting import root
@@ -47,7 +48,8 @@ def repositories():
         info=stats.get(name)
         numbers=f"{info['stars']:,} stars · {info['forks']:,} forks · GitHub snapshot {info['date']}" if info else 'GitHub stats unavailable'
         target=slug(name)+'.html'
-        cards.append(f'<article class="glass"><small class="label">{level}</small><h2>{link(target,name)}</h2><p>{esc(summary)}</p><small>{numbers}</small></article>')
+        phase=next(p['title'] for p in course if p['id']==row['parent_id'])
+        cards.append(rh.card(name,target,level,esc(phase),'Python',summary,numbers,'source'))
         demo=f'python -m pip install {pkg}\npython -c "{code}"'
         body=f"""
 <div class="actions">{link('./','← GitHub Repos','secondary')}<strong>{level}</strong></div>
@@ -58,7 +60,10 @@ def repositories():
 <p>{esc(summary)} Find the function that handles the example input. Predict one failure case and write a test for it.</p></article></div>
 <h2>Related lessons</h2>{related(key)}{optional('https://github.com/'+name,'Open on GitHub')}"""
         page('repos/'+target,name,summary,body)
-    page('repos/index.html','GitHub Repos',f'{len(cards)} Python libraries and backend tools. Pick a project to see a runnable example and a source file worth reading.','<div class="toolgrid">'+''.join(cards)+'</div>')
+    rh.hub(page,link,optional,slug,lessons,cards)
+    index=[[r['name'],rh.filename(r),r['lesson'],rh.categories[r['category']]] for r in rh.entries]
+    index.extend([n,slug(n)+'.html','',summary] for n,_,_,_,summary,_ in rows)
+    write('repo-index.js','export const repos='+json.dumps(index,ensure_ascii=False)+';\n')
 def sitemap():
     paths=['','PyPath.html','lessons/login.html']+['lessons/'+k+'.html' for k in lessons]
     for folder in ('repos','projects','resources'):
@@ -76,7 +81,7 @@ def projects():
 <small class="label">Project {i:02} / 12</small><h2>{esc(name)}</h2><p>{esc(brief)}</p>
 <fieldset><legend>Milestone checklist</legend>{steps}</fieldset>
 <h3>Rubric · 10 points</h3><ul><li>4 — {esc(test1)}</li><li>4 — {esc(test2)}</li><li>2 — Reproducible README with setup and tests</li></ul>
-{link('../repos/'+slug(repo)+'.html','Reference repo · '+repo)}</article>""")
+{rh.links('project',i)}{link('../repos/'+slug(repo)+'.html','Reference repo · '+repo)}</article>""")
     planner=Path('PyPath.html').read_text('utf8')
     write('PyPath.html',planner.split('/*catalog*/')[0]+'/*catalog*/'+json.dumps(manifest,ensure_ascii=False)+'/*endcatalog*/'+planner.split('/*endcatalog*/')[1])
     page('projects/index.html','12 guided projects','Build in order or choose a standalone brief. Sign in to sync milestones. Guests save on this device.',

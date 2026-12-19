@@ -1,0 +1,380 @@
+{
+  "trekhleb/learn-python": {
+    "stars": 18754,
+    "forks": 3036,
+    "branch": "master",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-04-06",
+    "date": "2026-12-19"
+  },
+  "exercism/python": {
+    "stars": 2577,
+    "forks": 1565,
+    "branch": "main",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-18",
+    "date": "2026-12-19"
+  },
+  "TheAlgorithms/Python": {
+    "stars": 226849,
+    "forks": 51384,
+    "branch": "master",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-08",
+    "date": "2026-12-19"
+  },
+  "keon/algorithms": {
+    "stars": 25593,
+    "forks": 4718,
+    "branch": "main",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-17",
+    "date": "2026-12-19"
+  },
+  "neetcode-gh/leetcode": {
+    "stars": 6530,
+    "forks": 2494,
+    "branch": "main",
+    "language": "JavaScript",
+    "license": "MIT",
+    "pushed": "2026-12-17",
+    "date": "2026-12-19"
+  },
+  "public-apis/public-apis": {
+    "stars": 505424,
+    "forks": 57467,
+    "branch": "master",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-17",
+    "date": "2026-12-19"
+  },
+  "realworld-apps/realworld": {
+    "stars": 84456,
+    "forks": 7677,
+    "branch": "main",
+    "language": "TypeScript",
+    "license": "MIT (third-party logos excluded)",
+    "pushed": "2026-11-20",
+    "date": "2026-12-19"
+  },
+  "microsoft/Web-Dev-For-Beginners": {
+    "stars": 97341,
+    "forks": 16263,
+    "branch": "main",
+    "language": "JavaScript",
+    "license": "MIT",
+    "pushed": "2026-12-11",
+    "date": "2026-12-19"
+  },
+  "grpc/grpc.io": {
+    "stars": 480,
+    "forks": 551,
+    "branch": "main",
+    "language": "HTML",
+    "license": "CC BY 4.0 content / Apache-2.0 samples",
+    "pushed": "2026-12-17",
+    "date": "2026-12-19"
+  },
+  "fastapi/full-stack-fastapi-template": {
+    "stars": 46502,
+    "forks": 9269,
+    "branch": "master",
+    "language": "TypeScript",
+    "license": "MIT",
+    "pushed": "2026-12-09",
+    "date": "2026-12-19"
+  },
+  "cookiecutter/cookiecutter-django": {
+    "stars": 13643,
+    "forks": 3059,
+    "branch": "main",
+    "language": "Python",
+    "license": "BSD-3-Clause",
+    "pushed": "2026-12-18",
+    "date": "2026-12-19"
+  },
+  "pallets/flask": {
+    "stars": 73644,
+    "forks": 17364,
+    "branch": "main",
+    "language": "Python",
+    "license": "BSD-3-Clause",
+    "pushed": "2026-10-30",
+    "date": "2026-12-19"
+  },
+  "django/djangoproject.com": {
+    "stars": 2022,
+    "forks": 1151,
+    "branch": "main",
+    "language": "Python",
+    "license": "BSD-3-Clause",
+    "pushed": "2026-12-17",
+    "date": "2026-12-19"
+  },
+  "practical-tutorials/project-based-learning": {
+    "stars": 291818,
+    "forks": 36934,
+    "branch": "master",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-14",
+    "date": "2026-12-19"
+  },
+  "florinpop17/app-ideas": {
+    "stars": 98937,
+    "forks": 10665,
+    "branch": "master",
+    "language": "Unclassified",
+    "license": "MIT",
+    "pushed": "2025-10-11",
+    "date": "2026-12-19"
+  },
+  "donnemartin/system-design-primer": {
+    "stars": 380745,
+    "forks": 59543,
+    "branch": "master",
+    "language": "Python",
+    "license": "CC BY 4.0",
+    "pushed": "2026-09-15",
+    "date": "2026-12-19"
+  },
+  "mehdihadeli/awesome-software-architecture": {
+    "stars": 11889,
+    "forks": 1064,
+    "branch": "main",
+    "language": "TypeScript",
+    "license": "CC0-1.0",
+    "pushed": "2026-11-25",
+    "date": "2026-12-19"
+  },
+  "jwasham/coding-interview-university": {
+    "stars": 365849,
+    "forks": 85215,
+    "branch": "main",
+    "language": "Unclassified",
+    "license": "CC-BY-SA-4.0",
+    "pushed": "2026-11-07",
+    "date": "2026-12-19"
+  },
+  "yangshun/tech-interview-handbook": {
+    "stars": 144012,
+    "forks": 16921,
+    "branch": "main",
+    "language": "TypeScript",
+    "license": "MIT",
+    "pushed": "2026-12-18",
+    "date": "2026-12-19"
+  },
+  "docker/awesome-compose": {
+    "stars": 46864,
+    "forks": 8371,
+    "branch": "master",
+    "language": "HTML",
+    "license": "CC0-1.0",
+    "pushed": "2026-12-12",
+    "date": "2026-12-19"
+  },
+  "docker/getting-started": {
+    "stars": 3095,
+    "forks": 6319,
+    "branch": "master",
+    "language": "JavaScript",
+    "license": "Apache-2.0",
+    "pushed": "2026-11-19",
+    "date": "2026-12-19"
+  },
+  "actions/starter-workflows": {
+    "stars": 12368,
+    "forks": 7565,
+    "branch": "main",
+    "language": "TypeScript",
+    "license": "MIT",
+    "pushed": "2026-08-03",
+    "date": "2026-12-19"
+  },
+  "lerocha/chinook-database": {
+    "stars": 2659,
+    "forks": 770,
+    "branch": "master",
+    "language": "TSQL",
+    "license": "MIT",
+    "pushed": "2025-10-05",
+    "date": "2026-12-19"
+  },
+  "postgres/postgres": {
+    "stars": 23224,
+    "forks": 6110,
+    "branch": "master",
+    "language": "C",
+    "license": "PostgreSQL",
+    "pushed": "2026-12-18",
+    "date": "2026-12-19"
+  },
+  "jOOQ/sakila": {
+    "stars": 546,
+    "forks": 199,
+    "branch": "main",
+    "language": "PLpgSQL",
+    "license": "BSD-2-Clause",
+    "pushed": "2026-04-20",
+    "date": "2026-12-19"
+  },
+  "pytest-dev/pytest": {
+    "stars": 14914,
+    "forks": 3898,
+    "branch": "main",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-19",
+    "date": "2026-12-19"
+  },
+  "microsoft/playwright-python": {
+    "stars": 15188,
+    "forks": 1268,
+    "branch": "main",
+    "language": "Python",
+    "license": "Apache-2.0",
+    "pushed": "2026-12-19",
+    "date": "2026-12-19"
+  },
+  "OWASP/CheatSheetSeries": {
+    "stars": 34537,
+    "forks": 4850,
+    "branch": "master",
+    "language": "JavaScript",
+    "license": "CC-BY-SA-4.0",
+    "pushed": "2026-12-18",
+    "date": "2026-12-19"
+  },
+  "OWASP/ASVS": {
+    "stars": 3911,
+    "forks": 877,
+    "branch": "master",
+    "language": "HTML",
+    "license": "CC-BY-SA-4.0",
+    "pushed": "2026-12-08",
+    "date": "2026-12-19"
+  },
+  "vinta/awesome-python": {
+    "stars": 340916,
+    "forks": 29254,
+    "branch": "master",
+    "language": "Python",
+    "license": "CC BY 4.0",
+    "pushed": "2026-12-10",
+    "date": "2026-12-19"
+  },
+  "mjhea0/awesome-fastapi": {
+    "stars": 11823,
+    "forks": 946,
+    "branch": "main",
+    "language": "Unclassified",
+    "license": "CC0-1.0",
+    "pushed": "2026-12-03",
+    "date": "2026-12-19"
+  },
+  "sindresorhus/awesome": {
+    "stars": 554867,
+    "forks": 39164,
+    "branch": "main",
+    "language": "Unclassified",
+    "license": "CC0-1.0",
+    "pushed": "2026-09-02",
+    "date": "2026-12-19"
+  },
+  "fastapi/fastapi": {
+    "stars": 105519,
+    "forks": 10402,
+    "branch": "master",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-17",
+    "date": "2026-12-19"
+  },
+  "encode/django-rest-framework": {
+    "stars": 30270,
+    "forks": 7124,
+    "branch": "main",
+    "language": "Python",
+    "license": "BSD-3-Clause",
+    "pushed": "2026-12-18",
+    "date": "2026-12-19"
+  },
+  "fastapi/sqlmodel": {
+    "stars": 18832,
+    "forks": 905,
+    "branch": "main",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-17",
+    "date": "2026-12-19"
+  },
+  "django/django": {
+    "stars": 90212,
+    "forks": 34493,
+    "branch": "main",
+    "language": "Python",
+    "license": "BSD-3-Clause",
+    "pushed": "2026-12-18",
+    "date": "2026-12-19"
+  },
+  "pydantic/pydantic": {
+    "stars": 29966,
+    "forks": 3370,
+    "branch": "main",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-18",
+    "date": "2026-12-19"
+  },
+  "locustio/locust": {
+    "stars": 28363,
+    "forks": 3303,
+    "branch": "master",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-13",
+    "date": "2026-12-19"
+  },
+  "testcontainers/testcontainers-python": {
+    "stars": 2348,
+    "forks": 407,
+    "branch": "main",
+    "language": "Python",
+    "license": "Apache-2.0",
+    "pushed": "2026-12-19",
+    "date": "2026-12-19"
+  },
+  "encode/httpx": {
+    "stars": 16042,
+    "forks": 1711,
+    "branch": "master",
+    "language": "Python",
+    "license": "BSD-3-Clause",
+    "pushed": "2026-11-26",
+    "date": "2026-12-19"
+  },
+  "python-poetry/poetry": {
+    "stars": 34303,
+    "forks": 2787,
+    "branch": "main",
+    "language": "Python",
+    "license": "MIT",
+    "pushed": "2026-12-14",
+    "date": "2026-12-19"
+  },
+  "HypothesisWorks/hypothesis": {
+    "stars": 9426,
+    "forks": 740,
+    "branch": "master",
+    "language": "Python",
+    "license": "MPL-2.0 except where noted",
+    "pushed": "2026-12-17",
+    "date": "2026-12-19"
+  }
+}
