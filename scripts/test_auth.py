@@ -1,7 +1,14 @@
-"""Run against python -m http.server 8791. Requires Playwright and Chrome.
+"""Offline 360px authentication regression suite. Requires Playwright and Chrome.
 Use a synthetic SDK so no email, account change or live credential is involved.
 """
+from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+MIME = {'.html':'text/html', '.js':'application/javascript', '.css':'text/css',
+        '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png',
+        '.webmanifest':'application/manifest+json'}
 
 mock = """
 export function createClient(){
@@ -51,8 +58,13 @@ export function createClient(){
 }
 """
 with sync_playwright() as playwright:
-    browser=playwright.chromium.launch(channel="chrome")
-    page=browser.new_page(service_workers="block", viewport={"width":360,"height":800})
+    # Route every request in memory. Deny DNS and background network access too.
+    browser=playwright.chromium.launch(channel="chrome",args=[
+        "--disable-background-networking", "--disable-component-update",
+        "--host-resolver-rules=MAP * ~NOTFOUND", "--disable-quic",
+        "--proxy-server=http://127.0.0.1:0",
+    ])
+    page=browser.new_page(offline=True, service_workers="block", viewport={"width":360,"height":800})
     page.set_default_timeout(12000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -60,10 +72,15 @@ with sync_playwright() as playwright:
         if 'supabase-js@' in r.request.url:
             r.fulfill(status=200,content_type='application/javascript',body=mock,headers={'Access-Control-Allow-Origin':'*'})
         elif r.request.url.startswith('http://127.0.0.1:8791/'):
-            r.continue_()
+            relative = urlsplit(r.request.url).path.lstrip('/') or 'index.html'
+            asset = (ROOT / relative).resolve()
+            if asset.is_relative_to(ROOT) and asset.suffix in MIME and asset.is_file():
+                r.fulfill(body=asset.read_bytes(), content_type=MIME[asset.suffix]+'; charset=utf-8')
+            else:
+                r.abort()
         else:
             r.abort()
-    page.route('**/*',route)
+    page.context.route('**/*',route)
     def go(path):
         page.goto('about:blank')
         page.goto('http://127.0.0.1:8791/'+path)

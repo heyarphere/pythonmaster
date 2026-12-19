@@ -1,3 +1,9 @@
+# Stage 1 A-D - Offline authentication regression checks
+
+- **Fixed** - The 360px Chrome suite now uses an offline browser context, local checkout assets and the synthetic SDK. Run python scripts/test_auth.py with Playwright and Chrome. No HTTP server is required for this suite.
+- **Already OK** - Recovery interruption and refresh, single exchange, browser guidance, expiry classification, Google cancellation and manual restart passed locally. No application logic changed in this follow-up.
+- **Still open** - The mock suite cannot diagnose real delivery timing or one-time link consumption. The earlier timeout was not reproduced offline.
+
 # Stage 1 D - Recovery failure messages
 
 - **Fixed** - Distinguish email expiry or reuse from expired verification sessions. Explicit email expiry takes precedence over recent Google activity. Failed recovery offers a manual restart when signed out or account navigation when signed in.
