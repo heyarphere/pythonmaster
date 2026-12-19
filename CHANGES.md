@@ -1,3 +1,9 @@
+# Python, SQL and backend challenges
+
+- **Fixed** — Three subject filters with six challenges each. Added contracts, constraints, worked reasoning, second examples and independent performance summaries. SQL accepts a single read-only SQLite query and checks ordered results against five datasets per task.
+- **Already OK** — Original Python function drafts and scores keep their IDs. The bank and certificate grading remain separate.
+- **Still open** — Browser-local practice only. Public cases do not qualify for certificate credit.
+
 # Coding challenges · 2026-12-19
 
 - **Fixed** — Added 12 Python function problems across three levels, example runs, multi-case submissions, hints, per-case feedback, draft restoration and browser-local performance statistics. Linked the page from Study tools, search, the practice bank and sitemap.

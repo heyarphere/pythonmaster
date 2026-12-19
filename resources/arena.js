@@ -1,3 +1,4 @@
+import {specs,sql,datasets,schema} from './problems.js';
 // Public training cases only. Never use client results for certificate credit.
 const tasks=[
  ['slug','Easy','Route slug','Convert a string to lowercase. Join whitespace-separated words with single hyphens.','split() without an argument handles repeated whitespace.',
@@ -25,20 +26,28 @@ const tasks=[
  ['deps','Hard','Dependency cycles','Given directed edges [service, dependency] as string pairs, return True if deployment is possible without a cycle. An empty graph is valid.','Separate nodes currently being visited from finished nodes.',
  [[[['a','b'],['b','a']],false],[[],true],[[['x','x']],false],[[['a','b'],['a','c'],['c','b']],true],[[['a','b'],['c','d'],['d','e'],['e','c']],false]]]
 ];
+const examples=[[[12,60],[13,60]],[[2]],[[1,'Ada',100],[2,'Raj',60],[3,'Mia',0]],[[3,'Mia']],[[1,10,40],[1,12,100],[2,13,60]],[[1,100]]];
+const secondExamples=[[[2,50],[5,50]],[[2]],[[1,'Jo',50],[2,'Jo',50]],[],[[1,2,50],[1,3,50],[2,5,50]],[[1,50],[2,50]]];
+const formatTables=([customers,orders])=>'customers: '+JSON.stringify(customers)+'\norders: '+JSON.stringify(orders);
+sql.forEach(([id,level,title,brief,hint,out,why,reference],i)=>{
+ specs[id]=['SQL',schema+'\nAmounts are nonnegative cents. Status is paid or cancelled. Every order belongs to one customer. Names may repeat. Tables may be empty.',out,why];
+ tasks.push([id,level,title,brief,hint,datasets.map((d,j)=>[formatTables(d),j===0?examples[i]:j===1?secondExamples[i]:null]),reference]);
+});
 const $=id=>document.getElementById(id), select=$('problem'), editor=$('program');
 const key='pypath.arena.v1.';
 let current,worker,timer,stats={};
 try{stats=JSON.parse(localStorage.getItem(key+'stats')||'{}')}catch{}
 function save(k,v){try{localStorage.setItem(key+k,v)}catch{$('metrics').textContent='Storage unavailable. Changes are temporary.'}}
 function metrics(){
- const all=tasks.map(([id])=>stats[id]||{}),sum=k=>all.reduce((a,b)=>a+(b[k]||0),0);
+ const subjectTasks=tasks.filter(t=>specs[t[0]][0]===$('subject').value);
+ const all=subjectTasks.map(([id])=>stats[id]||{}),sum=k=>all.reduce((a,b)=>a+(b[k]||0),0);
  const solved=all.filter(x=>x.passes).length, attempts=sum('attempts');
- $('coverage').max=tasks.length;$('coverage').value=solved;
- $('metrics').textContent=solved+' / '+tasks.length+' solved · '+attempts+' submissions · '+(attempts?Math.round(100*sum('passes')/attempts)+'% accepted':'No submissions yet');
+ $('coverage').max=subjectTasks.length;$('coverage').value=solved;
+ $('metrics').textContent=solved+' / '+subjectTasks.length+' solved · '+attempts+' submissions · '+(attempts?Math.round(100*sum('passes')/attempts)+'% accepted':'No submissions yet');
  const s=stats[current[0]]||{};
  $('personal').textContent=(s.attempts||0)+' submissions · Best '+(s.best||0)+' / '+current[5].length+' tests';
  $('levels').replaceChildren(...['Easy','Medium','Hard'].map(t=>{
-   const group=tasks.filter(x=>x[1]===t),li=document.createElement('li');
+   const group=subjectTasks.filter(x=>x[1]===t),li=document.createElement('li');
    li.textContent=t+' · '+group.filter(([id])=>stats[id]?.passes).length+' / '+group.length;return li;
  }));
  for(const o of select.options){const t=tasks.find(x=>x[0]===o.value);o.textContent=(stats[t[0]]?.passes?'✓ ':'')+t[2]}
@@ -53,17 +62,23 @@ function openTask(){
  const [id,level,title,brief,hint,[[input,expected]]]=current;
  $('badge').textContent=level;$('task').textContent=title;$('brief').textContent=brief;
  $('hint').textContent=hint;$('hintbox').open=false;
- $('sample').textContent='solve('+literal(input)+')\n→ '+literal(expected);
+ const [subject,inputs,outputs,reason]=specs[id],isSQL=subject==='SQL';
+ $('inputs').textContent=inputs;$('outputs').textContent=outputs;$('reason').textContent=reason;
+ $('contract').textContent=isSQL?'Write one SQLite SELECT or WITH query. Return columns in the specified order. Column aliases are ignored.':'Implement solve(data) in Python. Return the result instead of printing it.';
+ document.querySelector('label[for=program]').textContent=isSQL?'solution.sql':'solution.py';
+ $('sample').textContent=isSQL?input+'\nRows: '+JSON.stringify(expected):'solve('+literal(input)+')\n→ '+literal(expected);
+ const [second,output]=current[5][1];
+ $('second').textContent=isSQL?second+'\nRows: '+JSON.stringify(output):'solve('+literal(second)+')\n→ '+literal(output);
  $('verdict').textContent='Ctrl or Cmd + Enter runs the example.';
- editor.value='def solve(data):\n    pass';
+ editor.value=isSQL?'SELECT ':'def solve(data):\n    pass';
  try{editor.value=localStorage.getItem(key+id)??editor.value}catch{}
  metrics();
 }
 function filter(){
- select.replaceChildren(...tasks.filter(t=>$('tier').selectedIndex===0||t[1]===$('tier').value).map(t=>new Option(t[2],t[0])));
+ select.replaceChildren(...tasks.filter(t=>specs[t[0]][0]===$('subject').value).filter(t=>$('tier').selectedIndex===0||t[1]===$('tier').value).map(t=>new Option(t[2],t[0])));
  openTask();
 }
-$('tier').onchange=filter;select.onchange=openTask;
+$('subject').onchange=$('tier').onchange=filter;select.onchange=openTask;
 $('advance').onclick=()=>{select.selectedIndex=(select.selectedIndex+1)%select.length;openTask()};
 editor.oninput=()=>save(current[0],editor.value);
 editor.onkeydown=e=>{
@@ -77,11 +92,12 @@ function run(submit){
  const show=text=>$('verdict').textContent=text;
  function fail(text){stop();show(text)}
  try{
-  const w=worker=new Worker('../python-worker.js');
+  const isSQL=!!current[6];
+  const w=worker=new Worker(isSQL?'sql-check.js':'../python-worker.js');
   $('try').disabled=$('submitCode').disabled=true;$('stopCode').hidden=false;
-  show('Starting Python…');
+  show(isSQL?'Starting SQLite…':'Starting Python…');
   timer=setTimeout(()=>fail('Time limit reached. Check for infinite loops or a slow connection.'),45000);
-  w.onerror=()=>fail('Python unavailable. Check your connection.');
+  w.onerror=()=>fail('Runtime unavailable. Check your connection.');
   w.onmessage=({data})=>{
    if(w!==worker||!data.done)return;
    if(!data.result)return fail(data.text);
@@ -94,8 +110,9 @@ function run(submit){
      s.attempts++;s.best=Math.max(s.best,passed);if(accepted)s.passes++;
      save('stats',JSON.stringify(stats));metrics();
    }
-   stop();show((submit?(accepted?'Accepted':'Try again'):'Example')+' · '+passed+'/'+cases.length+'\n'+results.map((x,i)=>(x.ok?'✓ ':'✗ ')+literal(cases[i][0])+' → '+x.actual+(x.ok?'':' · expected '+literal(cases[i][1]))).join('\n'));
+   stop();show((submit?(accepted?'Accepted':'Try again'):'Example')+' · '+passed+'/'+cases.length+'\n'+results.map((x,i)=>(x.ok?'✓ ':'✗ ')+(isSQL?cases[i][0]:literal(cases[i][0]))+' → '+x.actual+(x.ok?'':' · expected '+(isSQL?JSON.stringify(x.expected):literal(cases[i][1])))).join('\n'));
   };
+  if(isSQL)return w.postMessage({source:editor.value,fixtures:datasets.slice(0,cases.length),reference:current[6],schema});
   w.postMessage(['import json','results=[]','namespace={}',
    'def matches(a,b):',
    '    if type(a) is not type(b): return False',
@@ -111,6 +128,6 @@ function run(submit){
    '    except Exception as exc:',
    '        results.append(dict(ok=False,actual=str(exc)[:180]))',
    'json.dumps(results)'].join('\n'));
- }catch{fail('Could not start the Python worker.')}
+ }catch{fail('Could not start the worker.')}
 }
 filter();

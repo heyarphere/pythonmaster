@@ -1,4 +1,4 @@
-"""From repo root. Set PYODIDE_DIR to the unpacked pinned Pyodide package."""
+"""From repo root. Set PYODIDE_DIR and SQLJS_DIR to the respective runtime folders."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
@@ -44,6 +44,14 @@ return out""",
     data=reduced
 return True"""
 }
+solutions.update({
+ 'paid':"SELECT id,amount FROM orders WHERE amount>=50 AND status='paid' ORDER BY amount DESC,id",
+ 'count':"SELECT count(*) FROM (SELECT DISTINCT customer_id FROM orders WHERE status='paid')",
+ 'revenue':"SELECT id,name,(SELECT coalesce(sum(amount),0) FROM orders WHERE customer_id=c.id AND status='paid') FROM customers c ORDER BY id",
+ 'inactive':"SELECT id,name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders WHERE status='paid') ORDER BY id",
+ 'running':"SELECT customer_id,id,(SELECT sum(amount) FROM orders b WHERE b.customer_id=a.customer_id AND b.id<=a.id AND b.status='paid') FROM orders a WHERE status='paid' ORDER BY customer_id,id",
+ 'leaders':"WITH x AS (SELECT customer_id,sum(amount) AS s,rank() OVER(ORDER BY sum(amount) DESC) AS r FROM orders WHERE status='paid' GROUP BY customer_id) SELECT customer_id,s FROM x WHERE r=1 ORDER BY customer_id"
+})
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 
@@ -56,7 +64,13 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':360,'height':800})
     def route(r):
         url=r.request.url
-        if url==root+'python-worker.js':
+        if url==root+'resources/sql-check.js':
+            src=Path('resources/sql-check.js').read_text('utf8')
+            r.fulfill(content_type='application/javascript',body=src.replace(src.split("'")[1],root+'sqlite/'))
+        elif url.startswith(root+'sqlite/'):
+            asset=Path(os.environ['SQLJS_DIR'])/url.split('/')[-1]
+            r.fulfill(path=asset,content_type='application/wasm' if asset.suffix=='.wasm' else 'application/javascript')
+        elif url==root+'python-worker.js':
             src=Path('python-worker.js').read_text('utf8')
             r.fulfill(content_type='application/javascript',body=src.replace(src.split("'")[1],root+'runtime/'))
         elif url.startswith(root+'runtime/'):
@@ -72,16 +86,26 @@ with sync_playwright() as pw:
         report=page.text_content('#verdict')
         assert report.startswith(expected),report[:300]
         assert page.evaluate('document.documentElement.scrollWidth<=360')
-    run('submitCode','Try again')
+    only_sql=os.getenv('ARENA_SQL_ONLY')=='1'
+    if not only_sql: run('submitCode','Try again')
     for name,source in solutions.items():
+        subject='SQL' if source.startswith(('SELECT','WITH')) else 'Backend' if name in ('errors','page','retry','lru','limit','deps') else 'Python'
+        if only_sql and subject!='SQL': continue
+        page.select_option('#subject',subject)
         page.select_option('#problem',name)
-        page.fill('#program','def solve(data):\n    '+source.replace('\n','\n    '))
+        if name=='paid':
+            page.fill('#program','SELECT 0')
+            run('submitCode','Try again')
+        page.fill('#program',source if subject=='SQL' else 'def solve(data):\n    '+source.replace('\n','\n    '))
         if name=='slug': run('try','Example · 1/1')
         run('submitCode','Accepted')
         print(name,'passed',flush=True)
     page.reload()
     page.wait_for_selector('#problem option',state='attached')
-    assert '12 / 12 solved · 13 submissions' in page.inner_text('#metrics')
-    assert 'lower' in page.input_value('#program')
+    for subject,count in [('SQL',7),('Backend',6),('Python',7)]:
+        if only_sql and subject!='SQL': continue
+        page.select_option('#subject',subject)
+        assert f'6 / 6 solved · {count} submissions' in page.inner_text('#metrics')
+    if not only_sql: assert 'lower' in page.input_value('#program')
     browser.close()
 server.shutdown()

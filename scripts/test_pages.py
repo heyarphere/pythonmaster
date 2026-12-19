@@ -198,7 +198,7 @@ with sync_playwright() as w:
     print('360px Hinglish, account preferences, guide discovery and filters passed')
     go('resources/challenges.html')
     p.select_option('#tier','Hard')
-    assert p.locator('#problem option').count()==4
+    assert p.locator('#problem option').count()==1
     p.fill('#program','def solve(data): return 0')
     p.click('#advance')
     p.select_option('#problem','merge')
