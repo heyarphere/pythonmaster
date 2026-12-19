@@ -558,3 +558,13 @@ dialog{max-width:96vw;max-height:94dvh;overflow:auto}
 #drill .actions{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
 #drill #result{overflow-wrap:anywhere}
 #drill textarea{width:100%;min-width:0;padding:12px;color:var(--text);background:var(--solid);font:14px/1.6 var(--mono);border-radius:12px;margin-bottom:12px}
+
+#arena{padding:clamp(14px,3vw,34px);margin-top:24px}
+.arena-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:28px;margin-top:22px}
+#arena :is(label,select,textarea){display:block;max-width:100%;min-width:0}
+#arena :is(select,textarea,pre){background:var(--solid);color:var(--text);padding:14px;border-radius:14px;border:1px solid var(--line);margin:8px 0 16px}
+#arena :is(pre,textarea){width:100%;font:14px/1.65 var(--mono);tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere}
+#arena .actions{display:flex;flex-wrap:wrap;gap:10px}
+#arena progress{width:100%;accent-color:var(--emerald)}
+#arena summary{color:var(--cyan);cursor:pointer}
+@media(max-width:760px){.arena-grid{grid-template-columns:minmax(0,1fr)}}

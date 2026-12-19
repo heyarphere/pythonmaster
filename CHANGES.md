@@ -1,3 +1,9 @@
+# Coding challenges · 2026-12-19
+
+- **Fixed** — Added 12 Python function problems across three levels, example runs, multi-case submissions, hints, per-case feedback, draft restoration and browser-local performance statistics. Linked the page from Study tools, search, the practice bank and sitemap.
+- **Already OK** — Existing Pyodide worker, public practice bank and separate certificate assessment flow retained. Both deployment targets, simulated auth, mobile regression and link checks passed.
+- **Still open** — Practice history does not sync between browsers. Cases are public. The site does not use these results as trusted certification evidence.
+
 # Practice bank and regression audit · 2026-12-19
 
 - **Fixed** — Added Study tools → Practice bank and search discovery. 68 patterns generate 4,000 Python output predictions, 1,600 backend scenarios and 1,200 SQLite drills. The generator executes fixed author inputs, checks distinct cases and handles empty sums. Students can filter by topic, difficulty and status, retry mistakes, save questions, use a daily queue and run scratch examples. The Concepts track reuses the 370 lesson questions.

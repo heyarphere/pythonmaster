@@ -202,3 +202,9 @@ Edit `scripts/learning.json` for the guided collection. Use a lesson slug, a one
 Run `python scripts/stats.py --learning` separately from the library refresh. It checks public GitHub metadata, archive status, license and the study file. If GitHub cannot classify the license, read it and pin the reviewed file, label and SHA-256 in the review field. Failures leave the previous snapshot intact. Review changed paths, license text and last-push dates before publishing. Builds read the committed snapshots without GitHub credentials.
 
 Run `python scripts/course.py`, then `python scripts/catalog.py` and `npm run check:links`. Test saving a guide, filtering Saved only, reloading, and looking up a full owner/repo name. Signed-in saves use the existing learning_events channel. Guests save on the current device.
+
+## Coding challenges
+
+Open Study tools → Coding challenges or use the Practice Bank link. Each problem takes one argument through `solve(data)`. Run example checks the first public case. Submit solution runs the full public set in a new Python worker. Only completed test reports count as submissions. Examples, timeouts, stops and Python initialization or syntax failures do not affect acceptance. Drafts and statistics are specific to this browser and origin.
+
+Edit tasks in `resources/arena.js` and the page template in `scripts/arena.inc`, then rebuild with the course and catalog scripts. Keep problem IDs stable. With Playwright, Chrome and PYODIDE_DIR pointing to the unpacked Pyodide 0.27.7 package, run `python scripts/test_arena.py`. It starts a local server and exercises the actual worker at 360px. These practice checks cannot issue awards.

@@ -164,7 +164,7 @@ with sync_playwright() as w:
     p.click('#ui-language')
     p.wait_for_function("document.querySelector('#search-all').textContent.includes('Khojein')")
     p.click('.study-menu summary')
-    assert p.locator('nav [data-guide]').count()==7
+    assert p.locator('nav [data-guide]').count()==8
     assert p.evaluate('document.documentElement.scrollWidth<=360')
     p.click('.study-menu summary')
     guides=[('cheat-sheets',6),('glossary',121),('common-errors',30),('faq',25),('interview',16),('certificates',3)]
@@ -196,6 +196,13 @@ with sync_playwright() as w:
     for path in ['','admin.html','profile.html','projects/','repos/','lessons/variables-and-data-types.html']+['PyPath.html?guest=1#'+r for r in ['dashboard','roadmap','planner','projects','notes','practice','quizzes','resources','interview','job']]:
         go(path)
     print('360px Hinglish, account preferences, guide discovery and filters passed')
+    go('resources/challenges.html')
+    p.select_option('#tier','Hard')
+    assert p.locator('#problem option').count()==4
+    p.fill('#program','def solve(data): return 0')
+    p.click('#advance')
+    p.select_option('#problem','merge')
+    assert p.input_value('#program').endswith('return 0')
     go('resources/practice.html')
     p.wait_for_selector('#answer')
     p.fill('#answer','0')

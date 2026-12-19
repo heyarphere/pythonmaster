@@ -1,3 +1,4 @@
+<p><a class="secondary" href="challenges.html">Write code · 12 coding challenges →</a></p>
 <section id="drill" class="glass entry">
 <div class="actions"><label>Track<select id="track"><option>Python</option><option>Backend</option><option>SQL</option><option>Concepts</option></select></label>
 <label>Topic<select id="topic"></select></label><label>Difficulty<select id="difficulty"><option>Any</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label><label>Queue<select id="queue"><option>All</option><option>Solved</option><option>Unsolved</option><option>Retry mistakes</option><option>Saved</option><option>Daily 10</option></select></label></div>
