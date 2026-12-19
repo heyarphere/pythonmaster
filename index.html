@@ -224,6 +224,11 @@ app = <span class="fn">FastAPI</span>()
 <div id="signed-in" hidden><aside id="guest-offer" hidden><p>Bring this device’s guest planner and completed lessons into your account? Existing student entries take priority.</p><a class="secondary" href="PyPath.html?student=1&amp;import=1#planner">Import guest data</a></aside><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a class="inline" href="PyPath.html?student=1">My study planner</a> <a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>
 <p class="status" role="status" id="auth-status"></p></div></div></section>
 </main>
+<dialog id="verification-progress" aria-labelledby="verification-label">
+  <p id="verification-label" role="status"></p>
+  <p class="fine">Keep this page open. If the connection stalls, close this notice and start again from Sign in.</p>
+  <form method="dialog"><button class="auth-link">Close notice</button></form>
+</dialog>
 <dialog id="recovery-dialog" aria-labelledby="recovery-title">
   <h2 id="recovery-title">Reset link unavailable</h2>
   <form id="recovery-form" class="recovery-panel" hidden>
@@ -243,6 +248,7 @@ app = <span class="fn">FastAPI</span>()
     <button class="primary" id="update-password" type="submit">Update Password &amp; Sign In</button>
   </form>
   <p id="recovery-result" class="status" role="status" aria-live="polite"></p>
+  <button type="button" class="primary" id="restart-reset" hidden>Request a new reset link</button>
   <button type="button" class="auth-link" id="cancel-recovery">Cancel and sign out</button>
 </dialog>
 <dialog id="lookup" aria-label="Search PyPath"><button class="secondary" id="lookup-close">Close ×</button><label>Search lessons and resources<input type="search" id="lookup-input"></label><div id="matches"></div></dialog>

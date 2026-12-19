@@ -400,6 +400,10 @@ async function applySession(user) {
   $('#signed-in').hidden = !user;
   $('#share-tools').hidden=!user;
   $('#share-result').replaceChildren();
+  if (!restartReset.hidden) {
+    restartReset.disabled = false;
+    restartReset.textContent = user ? 'Go to account' : 'Request a new reset link';
+  }
   if (user) { ++resetRequest; resetForm.hidden = true; }
   $('#auth-form').hidden = !configured || !db || Boolean(user) || !resetForm.hidden;
   $('#admin-link').hidden = true;
@@ -595,6 +599,7 @@ function concealRecovery() {
 }
 window.addEventListener('pagehide',concealRecovery);
 function showRecovery(user) {
+  restartReset.hidden = true;
   if (!user) sessionStorage.removeItem(resetPending);
   recoveryUser = user?.id || null;
   concealRecovery();
@@ -688,7 +693,18 @@ function recoveryFailure(error) {
     return 'Your session is unavailable. Request a new link from Sign in.';
   return 'Could not verify the email link. Check your connection and request a fresh link.';
 }
-async function watchRecovery() {
+// One startup promise per document. A retry always starts a fresh request.
+const verificationProgress = $('#verification-progress');
+const restartReset = $('#restart-reset');
+let recoveryTask;
+function watchRecovery() {
+  return recoveryTask ??= initializeRecovery();
+}
+restartReset.onclick = () => {
+  cancelRecovery.click();
+  if (db && !sessionUser) resetView(true);
+};
+async function initializeRecovery() {
   const query = new URLSearchParams(window.location.search);
   const code = query.get('code');
   const fragment = new URLSearchParams(window.location.hash.slice(1));
@@ -711,7 +727,13 @@ async function watchRecovery() {
   if (!code && type !== 'recovery' && !explicitError) {
       if (!type && !fragment.has('access_token') && sessionStorage.getItem(resetPending)) {
         sessionStorage.removeItem(resetPending);
-        status('#auth-status','Email verification interrupted. For password resets, request a fresh link from Sign in.',true);
+        const message = 'Email verification was interrupted. For a password reset, request a new link. If signed in, sign out first.';
+        status('#auth-status',message,true);
+        showRecovery(null);
+        $('#recovery-title').textContent = 'Verification interrupted';
+        status('#recovery-result',message,true);
+        restartReset.hidden = false;
+        restartReset.disabled = true;
       }
       return;
     }
@@ -725,19 +747,34 @@ async function watchRecovery() {
     sessionStorage.setItem(resetPending, type === 'recovery' ? 'reset' : 'email');
   if (code) {
     query.delete('code');
+    // Strip the consumed hint too, so reload cannot start a second callback.
+    let hash = location.hash;
+    if (type === 'recovery') {
+      query.delete('type');
+      if (fragment.has('type')) {
+        fragment.delete('type');
+        hash = fragment.toString() ? '#' + fragment : '';
+      }
+    }
     const search = query.toString();
-    history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + location.hash);
+    history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + hash);
   }
   // Sign-up confirmations have their own flow. Never infer recovery from a
   // previously signed-in user, even when the URL contains #type=recovery.
   if (!code && type && type !== 'recovery' && !explicitError) return;
   const clean = () => history.replaceState(history.state, '', location.pathname + '#account');
   const fail = message => {
+    verificationProgress.close();
     clean();
     showRecovery(null);
     if (message) status('#recovery-result', message, true);
   };
   try {
+    if (!explicitError) {
+      $('#verification-label').textContent = type === 'recovery'
+        ? 'Verifying your reset link…' : 'Verifying your email link…';
+      verificationProgress.showModal();
+    }
     db = await getClient();
     let initialReady, recoveryReady;
     const initialized = new Promise(resolve => { initialReady = resolve; });
@@ -808,9 +845,12 @@ async function watchRecovery() {
     if (verified.data.user?.id !== session.user.id)
       return fail('The account changed. Request a new password reset link.');
     clean();
+    verificationProgress.close();
     showRecovery(verified.data.user);
   } catch {
     fail('Could not complete recovery. Check your connection and request a fresh link.');
+  } finally {
+    verificationProgress.close();
   }
 }
 const recoveryStartup = watchRecovery();

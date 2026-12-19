@@ -19,6 +19,10 @@ export function createClient(){
     async getSession(){return {data:{session}}},
     async exchangeCodeForSession(code){
       window.exchanges=(window.exchanges||0)+1;
+      if(location.search.includes('slow')){
+        sessionStorage.auditCount=String(Number(sessionStorage.auditCount||0)+1);
+        await new Promise(resolve=>window.releaseExchange=resolve);
+      }
       if(code==='missing')return {error:{code:'bad_code_verifier',status:400}};
       if(code==='limited')return {error:{status:429}};
       if(code==='bad')return {error:{code:'flow_state_expired',status:400}};
@@ -43,7 +47,7 @@ export function createClient(){
 with sync_playwright() as playwright:
     browser=playwright.chromium.launch(channel="chrome")
     page=browser.new_page(service_workers="block", viewport={"width":360,"height":800})
-    page.set_default_timeout(5000)
+    page.set_default_timeout(12000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     def route(r):
@@ -57,7 +61,9 @@ with sync_playwright() as playwright:
     def go(path):
         page.goto('about:blank')
         page.goto('http://127.0.0.1:8791/'+path)
-        page.wait_for_timeout(300)
+        page.wait_for_function("document.querySelector('#auth-form:not([hidden]),#signed-in:not([hidden]),#verification-progress[open],#recovery-dialog[open]') !== null")
+        if 'slow' not in path:
+            page.wait_for_selector('#verification-progress',state='hidden')
     go('#account')
     page.click('.study-menu summary')
     assert 'saved on this device only' in page.inner_text('#planner-nav')
@@ -110,11 +116,34 @@ with sync_playwright() as playwright:
         page.wait_for_selector('#recovery-dialog[open]')
         assert word in page.inner_text('#recovery-result')
         assert not page.is_visible('#recovery-form')
+    # Hold the mock exchange across a reload. Never persist callback material.
+    go('?code=reset&type=recovery&mode=slow')
+    page.wait_for_function('!!window.releaseExchange')
+    assert 'Verifying your reset link' in page.inner_text('#verification-label')
+    assert page.is_visible('#verification-progress') and not page.is_visible('#recovery-form')
+    assert page.evaluate('!new URLSearchParams(location.search).has("code")')
+    assert page.evaluate('document.documentElement.scrollWidth <= 360')
+    page.reload()
+    page.wait_for_selector('#restart-reset:enabled')
+    assert 'interrupted' in page.inner_text('#recovery-title')
+    assert not page.is_visible('#recovery-form')
+    assert page.evaluate('sessionStorage.auditCount==="1" && !window.exchanges')
+    assert page.evaluate('document.documentElement.scrollWidth <= 360')
+    page.click('#restart-reset')
+    page.wait_for_selector('#reset-form')
+    assert not page.is_visible('#recovery-dialog')
+    go('?code=reset&mode=slow')
+    page.wait_for_function('!!window.releaseExchange')
+    page.evaluate('releaseExchange()')
+    page.wait_for_selector('#recovery-form')
+    assert not page.is_visible('#verification-progress')
+    assert page.evaluate('window.exchanges===1')
+    page.click('#cancel-recovery')
     go('?code=reset&mode=retry')
     page.wait_for_selector('#recovery-form')
     assert page.evaluate('window.exchanges===1 && window.reads===2')
     page.reload()
-    page.wait_for_timeout(350)
+    page.wait_for_selector('#restart-reset:enabled')
     assert not page.is_visible('#recovery-form')
     assert 'interrupted' in page.inner_text('#auth-status')
     for path in ['?code=reset','#type=recovery&access_token=valid']:

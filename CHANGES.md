@@ -1,3 +1,11 @@
+# Stage 1 A - Interrupted email verification
+
+- **Fixed** - Show verification progress, share one initialization promise and clear consumed recovery hints with the authorization code. Reloading an interrupted exchange offers a fresh request or account navigation without replaying the code. The 360px mock test covers a paused exchange, refresh, restart and successful continuation.
+- **Already OK** - Identity checks still gate password entry. A tab marker cannot authorize a password change.
+- **Still open** - The original email expiry report requires live delivery evidence. No production email, dashboard, migration or expiry changes were made. Items B through H remain outside this change.
+
+Manual check with a disposable test account on an authorized preview: at 360px, interrupt a slow verification by refreshing. Check that the password form stays hidden and the restart action does not automatically send email. Complete a fresh attempt without refreshing.
+
 # Pages deployment recovery
 
 - **Fixed** — Requested a fresh Pages build from main after the previous deployment timed out obtaining its GitHub identity token.
