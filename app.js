@@ -1507,7 +1507,8 @@ async function shareAward(enabled){
     if(error)throw error;
     if(!data){box.textContent='Claim your certificate first.';return;}
     if(!enabled){box.textContent='Your public profile is disabled.';return;}
-    const url=new URL('profile.html?id='+data,document.baseURI);
+    const url=new URL(CLEAN_URLS ? 'profile' : 'profile.html', SITE_ROOT);
+    url.searchParams.set('id',data);
     const link=make('a',url.href,'inline');link.href=url.href;
     box.replaceChildren(link);
   }catch{box.textContent='Unable to change sharing. Please retry.';}

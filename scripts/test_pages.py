@@ -36,12 +36,18 @@ for path,doc in pages.items():
             assert url.fragment in pages[target].ids,(path,url)
 from hosting import root as public_root
 for loc in ElementTree.parse('sitemap.xml').findall('.//{*}loc'):
-    assert loc.text.startswith(public_root) and (root/loc.text.removeprefix(public_root)).exists()
+    assert loc.text.startswith(public_root)
+    path=root/loc.text.removeprefix(public_root)
+    assert (path/'index.html' if path.is_dir() else path.with_suffix('.html')).is_file(),loc.text
 print(len(pages),'documents passed static link and ID checks')
 lessons=[x for x in json.loads(Path('course.json').read_text('utf8')) if x['kind']=='lesson']
 assert len(lessons)==74
 with sync_playwright() as w:
-    browser=w.chromium.launch(channel='chrome')
+    browser=w.chromium.launch(channel='chrome', args=[
+        '--disable-background-networking','--disable-component-update',
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+        '--proxy-server=http://127.0.0.1:0','--proxy-bypass-list=127.0.0.1',
+    ])
     static=browser.new_page(java_script_enabled=False,viewport={'width':360,'height':800})
     static.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     static.goto('http://127.0.0.1:8791/')

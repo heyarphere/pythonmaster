@@ -1,4 +1,4 @@
 {
-  "github": {"origin":"https://heyarphere.github.io","base":"/pythonmaster/"},
-  "cloudflare": {"origin":"https://pypath.pages.dev","base":"/"}
+  "origin": "https://pypath-9ue.pages.dev",
+  "base": "/"
 }

@@ -5,7 +5,7 @@ from stats import rows
 import repo_hub as rh
 from roadmap import phases,ordered
 esc=html.escape
-from hosting import root
+from hosting import root, public_url
 course=json.loads(Path('course.json').read_text('utf8'))
 lessons={lesson['slug']:lesson for lesson in course if 'slug' in lesson}
 def slug(name):
@@ -20,7 +20,7 @@ def optional(url,label):
     return f'<aside class="glass optional"><h3>Optional further learning</h3><a class="inline" target="_blank" rel="noopener noreferrer" href="{esc(url)}">{esc(label)} ↗</a></aside>'
 def page(file,name,desc,body,script=''):
     title=esc(name+' · PyPath')
-    canonical=root+file.removesuffix('index.html')
+    canonical=public_url(file)
     desc=esc(desc)
     write(file,f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,7 +28,7 @@ def page(file,name,desc,body,script=''):
 <meta property="og:title" content="{title}"><meta name="twitter:title" content="{title}">
 <meta property="og:description" content="{desc}"><meta name="twitter:description" content="{desc}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{root}assets/server-studio.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="{canonical}"><meta name="twitter:image" content="{root}assets/server-studio.jpg"><meta property="og:image" content="{root}assets/server-studio.jpg"><meta name="twitter:card" content="summary_large_image">
 <script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course3">{script}</head>
 <body><a href="#main" class="skip">Skip to content</a><header class="mast"><div class="wrap navrow">
 <a href="../" class="brand">PyPath</a><nav aria-label="Learning"><a href="../#roadmap">Roadmap</a><a href="../repos/">Repos</a><a href="../projects/">Projects</a><a href="../#resources">Resources</a></nav>
@@ -68,7 +68,7 @@ def sitemap():
     paths=['','PyPath.html','lessons/login.html']+['lessons/'+k+'.html' for k in lessons]
     for folder in ('repos','projects','resources'):
         paths.extend(str(p.as_posix()).removesuffix('index.html') for p in sorted(Path(folder).glob('*.html')))
-    write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+root+p+'</loc></url>\n' for p in paths)+'</urlset>\n')
+    write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+public_url(p)+'</loc></url>\n' for p in paths)+'</urlset>\n')
 def projects():
     manifest=[]
     cards=[]

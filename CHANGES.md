@@ -1,3 +1,9 @@
+# Stage 2 - Cloudflare-only hosting
+
+- **Fixed** - Default to the assigned root origin, regenerate social metadata and sitemap, retire the mirror test target and document the offline transition.
+- **Already OK** - Preserve lesson identities, stats, award logic, relative app scope, browser-origin authentication and all 148 legacy redirects.
+- **Still open** - The standalone mobile suite lost its local server after automatic review blocked unsolicited telemetry. Full mock browser auth was not rerun. Production and preview routing checks, static links, sync and Cloudflare release simulation passed. See README for manual checks after merge.
+
 # Stage 1 G - Resend confirmation email
 
 - **Fixed** - Offer manual resend after signup awaiting confirmation or an unconfirmed sign-in. Use the shared return URL, privacy-safe feedback, a pending lock and a 60-second tab cooldown.
