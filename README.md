@@ -132,31 +132,31 @@ Run `supabase/assessed-awards.sql` once after `public-profile.sql`. Only server-
 
 ## Deploying to Cloudflare Pages
 
-Production target **https://pypath.pages.dev/**. The links above stay on GitHub during migration. The default checkout remains a working GitHub Pages site. The static Pages build is independent of the older worker edition.
+Production target **https://pypath-9ue.pages.dev/**. The links above stay on GitHub during migration. The default checkout remains a working GitHub Pages site. The static Pages build is independent of the older worker edition.
 
 1. In Cloudflare Workers & Pages choose **Create application → Pages → Connect to Git**. Authorize GitHub access to `heyarphere/pythonmaster`, select it and use branch `main`. Request project name `pypath`. Check the assigned pages.dev hostname before changing auth. No custom domain is needed.
 2. Set framework preset **None**, leave root directory at the repository root, set build command `python scripts/pages.py && node scripts/check-links.mjs dist` and output directory `dist`. Use Python 3.10+ and Node 20+. No package installation, private seed files, Supabase secrets or worker bindings are needed.
-3. Set these environment variables for both production and trusted preview builds. The defaults live in `hosting.json`. A bare `python scripts/pages.py` uses the GitHub target. Run builds from the repo root. The command replaces the generated dist directory.
+3. Set these environment variables for both production and trusted preview builds. Set SITE_ORIGIN explicitly for this assigned domain. Build defaults live in `hosting.json`. A bare `python scripts/pages.py` uses the GitHub target. Run builds from the repo root. The command replaces the generated dist directory.
 
 | Variable | Cloudflare production and preview | GitHub mirror |
 |---|---|---|
 | SITE_TARGET | cloudflare | github (default) |
-| SITE_ORIGIN | https://pypath.pages.dev | https://heyarphere.github.io |
+| SITE_ORIGIN | https://pypath-9ue.pages.dev | https://heyarphere.github.io |
 | SITE_BASE | / | /pythonmaster/ |
 
 4. Save and deploy. Keep the production origin for preview SEO. The login callback follows the actual browser host. Restrict preview access and only authorize specific trusted previews. Do not give untrusted forks production auth access. If the assigned domain differs, update SITE_ORIGIN and both providers before testing.
-5. Check the deployment URL, sitemap, robots, one legacy UUID and an unknown URL. Run `curl -I https://pypath.pages.dev/` and repeat for `sw.js`. Expect no-cache, CSP, nosniff, frame denial, referrer and permissions policies. Only content-addressed files under assets/versioned receive immutable caching. Query versions such as ?v=upgrade20 do not make filenames immutable.
+5. Check the deployment URL, sitemap, robots, one legacy UUID and an unknown URL. Run `curl -I https://pypath-9ue.pages.dev/` and repeat for `sw.js`. Expect no-cache, CSP, nosniff, frame denial, referrer and permissions policies. Only content-addressed files under assets/versioned receive immutable caching. Query versions such as ?v=upgrade20 do not make filenames immutable.
 6. Roll back via the project's **Deployments** list by selecting a previous successful production deployment and choosing rollback. Revert the faulty commit before the next automatic build. During rollback keep both callback origins enabled.
 
 ### Authentication on both hosts
 
-- Supabase Authentication → URL Configuration. Keep **Site URL** at `https://heyarphere.github.io/pythonmaster/` during validation. At cutover set it to `https://pypath.pages.dev/`. Add these exact **Redirect URLs** before testing and keep existing unexpired email link destinations.
-  - `https://pypath.pages.dev/`
+- Supabase Authentication → URL Configuration. Keep **Site URL** at `https://heyarphere.github.io/pythonmaster/` during validation. At cutover set it to `https://pypath-9ue.pages.dev/`. Add these exact **Redirect URLs** before testing and keep existing unexpired email link destinations.
+  - `https://pypath-9ue.pages.dev/`
   - `https://heyarphere.github.io/pythonmaster/index.html`
   - `https://heyarphere.github.io/pythonmaster/`
   - For local development only, `http://127.0.0.1:8791/index.html`. For any trusted Cloudflare preview, add its exact HTTPS origin with a trailing slash. Avoid wildcard hosts.
 - Keep Supabase email confirmation and reset templates using the generated confirmation URL. Keep Email and Google enabled. Configure the Google web client ID and secret only in Supabase's Google provider. Do not put secrets in Pages.
-- Google Cloud → Google Auth Platform → Clients → web client. Authorized JavaScript origins are `https://pypath.pages.dev` and `https://heyarphere.github.io` (no paths), plus `http://127.0.0.1:8791` only if needed. Add the exact origin of each approved preview if required. The authorized redirect URI is **`https://aanxveworwcbwbcmkrnx.supabase.co/auth/v1/callback`**. Supabase exchanges Google's code and returns to the app. If the consent screen is in testing, add the test users. Check any provider or SMTP restrictions separately.
+- Google Cloud → Google Auth Platform → Clients → web client. Authorized JavaScript origins are `https://pypath-9ue.pages.dev` and `https://heyarphere.github.io` (no paths), plus `http://127.0.0.1:8791` only if needed. Add the exact origin of each approved preview if required. The authorized redirect URI is **`https://aanxveworwcbwbcmkrnx.supabase.co/auth/v1/callback`**. Supabase exchanges Google's code and returns to the app. If the consent screen is in testing, add the test users. Check any provider or SMTP restrictions separately.
 - The site CSP derives the Supabase host from config.js. No new database, CORS proxy or service role is required. Guest storage, sessions and offline caches belong to each origin. Sign in again on the new site and confirm sync before retiring the old one.
 
 ### Mirror and release checks

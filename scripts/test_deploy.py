@@ -26,7 +26,7 @@ class Pages(BaseHTTPRequestHandler):
             return self.send_error(404)
         data=f.read_bytes()
         if f.name=='sw.js':
-            data=data.replace(b"prefix+'v14",b"prefix+'"+self.release.encode()+b"-v14")
+            data=data.replace(b"prefix+'v15",b"prefix+'"+self.release.encode()+b"-v15")
         if f.name=='index.html':
             data=data.replace(b'<body>',b'<body data-build="'+self.release.encode()+b'">')
         self.send_response(200)

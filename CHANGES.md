@@ -1,3 +1,9 @@
+# Password recovery · 2026-12-19
+
+- **Fixed** — Distinguish explicit expiry from connectivity, account changes, rate limits and browser-verifier failures. Retry a transient identity lookup once. A tab-local interruption notice stores no credentials and never authorizes a reset. Updated README for pypath-9ue.pages.dev and bumped the offline shell.
+- **Already OK** — Shared host-specific return URL, single manual code exchange, separate signup handling and eight-character validation. Tested synthetic callbacks at 360px and both local hosting targets.
+- **Still open** — Verify a real first click and a repeat click separately. Check the redirect allow-list, expiry settings and SMTP link rewriting if first use fails. No dashboard changes or live email tests.
+
 # Repository learning hub · 2026-12-19
 
 - **Fixed** — Added 42 week-long study guides across 12 categories with reading paths, practice tasks, lessons and projects. The hub supports collection, category counts, level, language, search, and saved-only filtering. Guest saves are local. Account saves use learning_events. Added global search, sitemap, reciprocal links, worker cache updates and regression checks.

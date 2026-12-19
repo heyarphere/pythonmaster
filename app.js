@@ -586,6 +586,7 @@ function concealRecovery() {
 }
 window.addEventListener('pagehide',concealRecovery);
 function showRecovery(user) {
+  if (!user) sessionStorage.removeItem(resetPending);
   recoveryUser = user?.id || null;
   concealRecovery();
   $('#recovery-title').textContent=recoveryUser?'Set New Password':'Reset link unavailable';
@@ -594,7 +595,7 @@ function showRecovery(user) {
   cancelRecovery.disabled = false;
   cancelRecovery.textContent = recoveryUser ? 'Cancel and sign out' : 'Close';
   recoveryResult.classList.remove('recovery-success');
-  status('#recovery-result', recoveryUser ? '' : 'This link is invalid or has expired. Request a new link from Sign in.', !recoveryUser);
+  status('#recovery-result', recoveryUser ? '' : 'Your recovery session is unavailable or the account changed. Request a new link from Sign in.', !recoveryUser);
   if (!recoveryDialog.open) recoveryDialog.showModal();
   if (recoveryUser) nextPassword.focus();
 }
@@ -616,6 +617,7 @@ cancelRecovery.onclick = async () => {
   }
   recoveryUser = null;
   concealRecovery();
+  sessionStorage.removeItem(resetPending);
   recoveryDialog.close();
   $('#account').scrollIntoView();
 };
@@ -640,6 +642,7 @@ recoveryForm.onsubmit = async event => {
     const result = await db.auth.updateUser({password});
     if (result.error) throw result.error;
     if (result.data.user?.id !== userId || recoveryUser !== userId) return showRecovery(null);
+    sessionStorage.removeItem(resetPending);
     recoveryUser = null;
     concealRecovery();
     recoveryForm.hidden = true;
@@ -662,6 +665,20 @@ recoveryForm.onsubmit = async event => {
 // Read the callback synchronously, before any feature creates the shared client.
 // Claim ?code here so detectSessionInUrl cannot redeem the same one-time code.
 // Leave implicit tokens in the fragment for the SDK to validate and remove.
+// This tab marker is only a notice. Never authorize a password change from it.
+const resetPending = 'pypath.reset.incomplete';
+function recoveryFailure(error) {
+  if (['otp_expired','flow_state_expired'].includes(error?.code))
+    return 'This email link expired or was already used. Request a fresh link.';
+  if (error?.status === 429 || /rate_limit/.test(error?.code || ''))
+    return recoveryMessage(error, false);
+  if (/verifier|flow_state_not_found/.test(error?.code || '') ||
+      /code.verifier/i.test(error?.message || '') || error?.status === 400)
+    return 'Open the newest link in the same browser and on the same device where you requested it. Otherwise request a new link here.';
+  if ([401,403].includes(error?.status))
+    return 'Your session is unavailable. Request a new link from Sign in.';
+  return 'Could not verify the email link. Check your connection and request a fresh link.';
+}
 async function watchRecovery() {
   const query = new URLSearchParams(window.location.search);
   const code = query.get('code');
@@ -682,12 +699,21 @@ async function watchRecovery() {
   const errorCode = fragment.get('error_code') || query.get('error_code');
   const explicitError = errorCode === 'otp_expired' || (type === 'recovery' &&
     (errorCode || fragment.has('error') || query.has('error')));
-  if (!code && type !== 'recovery' && !explicitError) return;
+  if (!code && type !== 'recovery' && !explicitError) {
+      if (!type && !fragment.has('access_token') && sessionStorage.getItem(resetPending)) {
+        sessionStorage.removeItem(resetPending);
+        status('#auth-status','Email verification interrupted. For password resets, request a fresh link from Sign in.',true);
+      }
+      return;
+    }
+    if (type === 'recovery' || code) sessionStorage.removeItem(resetPending);
   if (explicitError && type !== 'recovery') {
     history.replaceState(null,'',location.pathname+'#account');
     status('#auth-status','This email link expired or was already used. Request a fresh link.',true);
     return;
   }
+  if (!explicitError && (type === 'recovery' || code))
+    sessionStorage.setItem(resetPending, type === 'recovery' ? 'reset' : 'email');
   if (code) {
     query.delete('code');
     const search = query.toString();
@@ -746,33 +772,36 @@ async function watchRecovery() {
       current = await db.auth.getSession();
     }
     listening = false;
-    if (!exchangeError && !eventUser && !recoveryExchange && (code || type !== 'recovery')) {
-      clean();
-
-      return;
-    }
-    if(exchangeError && type!=='recovery'){
-      clean();
-      status('#auth-status','Invalid or expired email link. Request a new one from this browser.',true);
-      return;
-    }
-    if (explicitError) return fail();
+    if (explicitError) return fail(recoveryFailure({code:errorCode}));
     if (exchangeError || current.error) {
-      const error = exchangeError || current.error;
-      if (error.code === 'otp_expired' || error.code === 'flow_state_expired') return fail();
-      if (code && error.status >= 400 && error.status < 500 && error.status !== 429)
-        return fail('Open the newest link in the same browser and on the same device where you requested it. Otherwise, request a new link here.');
-      return fail('Could not verify this link. Check your connection and reopen the latest email.');
+      const message = recoveryFailure(exchangeError || current.error);
+      if (type === 'recovery' || recoveryExchange || eventUser) return fail(message);
+      sessionStorage.removeItem(resetPending);
+      clean();
+      status('#auth-status',message,true);
+      return;
+    }
+    if (!eventUser && !recoveryExchange && (code || type !== 'recovery')) {
+      sessionStorage.removeItem(resetPending);
+      clean();
+      return;
     }
     const session = current.data?.session;
     if (!matches(session))
       return fail('Could not verify this reset link. Open the complete link from your latest email or request a new one.');
+    // Retry only the read-only identity check, never the email code exchange.
+    let verified = await db.auth.getUser();
+    if (verified.error && (!verified.error.status || verified.error.status >= 500)) {
+      await new Promise(resolve => setTimeout(resolve, 400));
+      verified = await db.auth.getUser();
+    }
+    if (verified.error) return fail(recoveryFailure(verified.error));
+    if (verified.data.user?.id !== session.user.id)
+      return fail('The account changed. Request a new password reset link.');
     clean();
-    const verified=await db.auth.getUser();
-    if(verified.error || verified.data.user?.id!==session.user.id)return fail();
     showRecovery(verified.data.user);
   } catch {
-    fail('Could not complete recovery. Check your connection and reopen the latest email.');
+    fail('Could not complete recovery. Check your connection and request a fresh link.');
   }
 }
 const recoveryStartup = watchRecovery();

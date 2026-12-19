@@ -18,10 +18,19 @@ export function createClient(){
     onAuthStateChange(cb){callbacks.push(cb);setTimeout(()=>cb('INITIAL_SESSION',session),5)},
     async getSession(){return {data:{session}}},
     async exchangeCodeForSession(code){
+      window.exchanges=(window.exchanges||0)+1;
+      if(code==='missing')return {error:{code:'bad_code_verifier',status:400}};
+      if(code==='limited')return {error:{status:429}};
       if(code==='bad')return {error:{code:'flow_state_expired',status:400}};
       session={user};return {data:{session,redirectType:code==='reset'?'recovery':null}};
     },
-    async getUser(){return {data:{user}}},
+    async getUser(){
+      window.reads=(window.reads||0)+1;
+      if(location.search.includes('offline') || (location.search.includes('retry') && window.reads===1))
+        return {error:{status:503}};
+      if(location.search.includes('changed'))return {data:{user:{id:'other'}}};
+      return {data:{user}}
+    },
     async updateUser(){return {data:{user}}},
     async signOut(){session=null;emit('SIGNED_OUT');return {}},
     async signInWithPassword(){session={user};emit('SIGNED_IN');return {data:{session}}},
@@ -90,6 +99,22 @@ with sync_playwright() as playwright:
         go(path)
         assert page.is_visible('#recovery-dialog') and not page.is_visible('#recovery-form')
         assert 'Set New Password' not in page.inner_text('#recovery-title')
+    for code,word in [('bad','expired'),('limited','Too many'),('missing','same browser')]:
+        go('?code='+code)
+        assert word in page.inner_text('#auth-status')
+        assert page.evaluate('window.exchanges===1')
+    for mode,word in [('offline','connection'),('changed','account changed')]:
+        go('?code=reset&mode='+mode)
+        page.wait_for_selector('#recovery-dialog[open]')
+        assert word in page.inner_text('#recovery-result')
+        assert not page.is_visible('#recovery-form')
+    go('?code=reset&mode=retry')
+    page.wait_for_selector('#recovery-form')
+    assert page.evaluate('window.exchanges===1 && window.reads===2')
+    page.reload()
+    page.wait_for_timeout(350)
+    assert not page.is_visible('#recovery-form')
+    assert 'interrupted' in page.inner_text('#auth-status')
     for path in ['?code=reset','#type=recovery&access_token=valid']:
         go(path)
         page.fill('#new-password','test-only')
