@@ -1,0 +1,74 @@
+import {trackSubject,readLocal} from './activity.js';
+const get=id=>document.getElementById(id);
+const tracks={
+ Python:['Build a solid foundation, from your first variable to production APIs.','variables-and-data-types'],
+ SQL:['Query real tables, combine rows and turn raw data into useful reports.','sql-queries-and-updates'],
+ Backend:['Trace an HTTP request from the browser to the server and build reliable APIs.','anatomy-of-an-http-request']
+};
+const starters={
+ HTML:[
+ ['Page structure','A heading identifies the main subject of a page. Paragraphs contain supporting text.','<h1>Orders</h1>\n<p>Ready to ship</p>','Which text is the main heading?',['Orders','Ready to ship'],0],
+ ['Links','An anchor uses the href attribute to specify its destination.','<a href="/orders">View orders</a>','Where does this link go?',['/view','/orders'],1],
+ ['Forms','A named input supplies a key for form submission.','<input name="city" value="Delhi">','Which key is submitted?',['Delhi','city'],1]],
+ CSS:[
+ ['Selectors','A dot targets an element by class. A hash targets a unique ID.','.notice { color: teal; }','What does .notice select?',['An ID','A class'],1],
+ ['Spacing','Padding creates space inside the border. Margin separates the element from its neighbours.','article { padding: 12px; margin: 8px; }','How much inner spacing is applied?',['12px','8px'],0],
+ ['Layout','A flex row uses gap to separate neighbouring items.','.row { display: flex; gap: 10px; }','How many gaps separate three items on one line?',['Three','Two'],1]],
+ JavaScript:[
+ ['Variables','A let binding can be updated after its initial assignment.','let total = 4;\ntotal += 3;','What is total now?',['7','43'],0],
+ ['Array methods','map creates a new array by transforming each item.','const prices = [2, 4];\nconst result = prices.map(x => x * 2);','What is result?',['[2, 4]','[4, 8]'],1],
+ ['JSON responses','Parsing JSON gives you a JavaScript value that you can inspect.','const data = JSON.parse(\'{"count":3}\');\nconsole.log(data.count);','What gets logged?',['3','count'],0]]
+};
+const initialIds={"Python": ["slug", "ids", "totals", "window", "join", "merge", "single", "rotate", "prefix", "missing", "runs", "target", "nested", "streak", "anagrams", "pivot", "subsum", "change", "lis", "water"], "Backend": ["errors", "page", "retry", "lru", "limit", "deps", "headers", "ttl", "safe", "batch", "redact", "query", "percentile", "dedup", "cursor", "sessions", "connections", "dispatch", "deployment", "circuit"], "SQL": ["paid", "count", "revenue", "inactive", "running", "leaders", "openq", "slow", "high", "active", "buckets", "average", "quiet", "repeat", "backlog", "above", "ranks", "previous", "second", "share"]};
+let chosen='Python',step=0;
+function update(){
+ const drills=readLocal('pypath.practice.v1.scores',{}),arena=readLocal('pypath.arena.v1.stats',{});
+ const ids=readLocal('pypath.track.ids.'+chosen,initialIds[chosen]||[]);
+ const count=starters[chosen]?starters[chosen].filter((_,i)=>readLocal('pypath.mini.'+chosen+i,false)).length:
+ Object.keys(drills).filter(k=>k.startsWith(chosen+'-')&&drills[k].done).length+ids.filter(id=>arena[id]?.passes).length;
+ get('doneCount').textContent=count.toLocaleString();
+ const seconds=Math.floor(readLocal('pypath.active.'+chosen,0)/1000);
+ get('studyClock').textContent=seconds<60?seconds+' sec':Math.floor(seconds/60)+' min';
+}
+function example(){
+ const [title,info,code,ask,options,answer]=starters[chosen][step];
+ get('miniTitle').textContent=chosen+' · '+(step+1)+'/3 · '+title;
+ get('miniText').textContent=info;get('miniCode').textContent=code;get('miniAsk').textContent=ask;
+ get('miniResult').textContent='';get('miniOptions').replaceChildren();
+ options.forEach((text,i)=>{
+  const b=document.createElement('button');b.className='secondary';b.textContent=text;
+  b.onclick=()=>{
+   get('miniResult').textContent=i===answer?'Correct! '+info:'Try again. '+info;
+   if(i===answer){try{localStorage.setItem('pypath.mini.'+chosen+step,'true')}catch{}update()}
+  };
+  get('miniOptions').append(b);
+ });
+}
+function choose(name){
+ chosen=name;step=0;trackSubject(name);
+ try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
+ document.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subject===name));
+ get('trackName').textContent=name;
+ const course=tracks[name];
+ get('trackInfo').textContent=course?course[0]:'Explore '+name+' with three short interactive examples. Read the code and check your understanding.';
+ get('learnNow').href=course?'lessons/'+course[1]+'.html':'#starter';
+ get('practiceNow').href=course?'resources/practice.html?track='+name:'#miniAsk';
+ get('starter').hidden=!!course;if(!course)example();
+ update();
+}
+get('miniNext').onclick=()=>{step=(step+1)%3;example()};
+document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{choose(b.dataset.subject);get('dashboard').scrollIntoView({block:'start'})});
+const menus=[...document.querySelectorAll('#topbar details')];
+function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
+document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+const initial=readLocal('pypath.dashboard.track','Python');
+choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
+window.addEventListener('pageshow',update);
+window.addEventListener('storage',update);
+setInterval(update,5000);
+
+export function lessonTime(phase){
+ trackSubject(phase==='Core Python & Clean Code'?'Python':phase==='Databases & ORM'?'SQL':'Backend');
+}
+get('lesson-dialog').addEventListener('close',()=>trackSubject(chosen));

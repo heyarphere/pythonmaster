@@ -1,3 +1,9 @@
+# Learning dashboard and navigation
+
+- **Fixed** — Sticky tools and subject navigation, signed-out shortcut to the Google/email panel, responsive glass summary, subject practice counts, active time, course XP and course streak. Moved the FastAPI demo to the request lab area. HTML, CSS and JavaScript each have three starter questions. No upgrade or paid tier.
+- **Already OK** — Existing Python, SQL, backend, certificate rules and account methods retained. Auth simulation, 74 lesson routes, 360px browser suite, both deployment simulations, offline reload and static link checks passed.
+- **Still open** — Subject time begins with this release. It tracks focused dashboard, lesson and practice activity with a one-minute idle cutoff. Device-local statistics are separate from planner time and synced course credit. Starter subjects are not full certification tracks.
+
 # Coding challenge directory
 
 - **Fixed** — Expanded 18 problems to 60 across Python, SQL and Backend. Added problem context, constraints, examples, SQL tables, a searchable list, saved problems, completion filters and responsive editor layout. Existing problem IDs remain unchanged.

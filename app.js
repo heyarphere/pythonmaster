@@ -1,3 +1,4 @@
+import {lessonTime} from './dashboard.js';
 import {repos} from './repo-index.js';
 import {channel} from './sync.js';
 import './labs.js';
@@ -119,7 +120,10 @@ function rewards(lessons){
   $('#milestones').textContent='Level '+(1+Math.floor(count/10))+' · '+streak+' day streak on this device'+(badges.length?' · '+badges.join(' · '):'');
   $('#meter').value=percent;
   $('#percent').textContent=percent+'% complete';
-  $('#xp').textContent=count*10+' XP';
+  $('#heroXP').textContent=$('#xp').textContent=count*10+' XP';
+  $('#heroBar').value=percent;
+  $('#heroLessons').textContent=count+' of '+lessons.length+' lessons passed';
+  $('#heroDays').textContent=streak+(streak===1?' day':' days');
   $('#earned').textContent=count+' of '+lessons.length+' lessons · 10 XP per assessed lesson. Reading earns no XP. '+(eligible?'Certificate unlocked!':'Sign in and pass each quiz (80%+) or graded exercise.');
   $('#history').replaceChildren();
   for(const award of certificates){
@@ -236,6 +240,8 @@ function markLabel() {
   $('#mark').textContent=reads.has(activeLesson?.id)?'Mark unread':'Mark as read';
 }
 function openLesson(lesson) {
+  const phaseName=catalog.find(p=>p.id===lesson.parent_id)?.title;
+  lessonTime(phaseName);
   if (studio.open){studio.close();closeStudio();}
   if (!viewer.open || activeLesson?.id!==lesson.id || activeLesson?.version!==lesson.version) {
     if(activeLesson && activeLesson.id!==lesson.id)stashDraft();
@@ -397,7 +403,10 @@ async function applySession(user) {
   if (user) { ++resetRequest; resetForm.hidden = true; }
   $('#auth-form').hidden = !configured || !db || Boolean(user) || !resetForm.hidden;
   $('#admin-link').hidden = true;
-  $('#account-link').textContent = user ? 'My account' : 'Student login';
+  $('#account-link').textContent = user ? 'Account' : 'Sign in';
+  $('#account-link').href=$('#heroSign').href=user?'#account':'#signinPanel';
+  $('#heroSign').textContent=user?'Open workspace':'Sign in to sync lessons';
+  $('#signOptions').textContent=user?'Manage lessons, notes and certificates':'Continue with Google or email';
   $('#student-name').textContent = user?.user_metadata?.full_name || user?.user_metadata?.name || 'Student workspace';
   $('#student-email').textContent = user?.email || '';
   markLabel(); renderCatalog();

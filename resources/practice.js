@@ -1,3 +1,4 @@
+import {trackSubject} from '../activity.js';
 const $=id=>document.getElementById(id);
 const track=$('track'),topic=$('topic'),queue=$('queue'),answer=$('answer');
 async function concepts(){
@@ -89,7 +90,7 @@ function draw(r){
  persist();
 }
 async function load(){
- const id=++version,name=track.value;
+ const id=++version,name=track.value;trackSubject(name);
  stop();$('difficulty').disabled=name==='Concepts';
  rows=[];active=null;$('work').hidden=true;$('position').textContent='Loading drills…';
  const {default:data}=await modules[name]();
@@ -110,6 +111,8 @@ async function load(){
 let last='';
 try{last=localStorage.getItem(prefix+'last')||''}catch{}
 if(Object.hasOwn(modules,last.split('-')[0]))track.value=last.split('-')[0];
+const requested=new URLSearchParams(location.search).get('track');
+if(Object.hasOwn(modules,requested)){track.value=requested;last=''}
 function start(){load().catch(()=>{$('position').textContent='Drills unavailable. Reconnect and reload.'})}
 track.onchange=()=>{queue.selectedIndex=0;$('difficulty').selectedIndex=0;start()};
 $('difficulty').onchange=topic.onchange=queue.onchange=()=>draw(list()[0]);

@@ -20,26 +20,29 @@
 <link rel="stylesheet" href="style.css?v=upgrade20"><script type="module" src="app.js?v=upgrade20"></script>
 <noscript><style>#find-topic,#levels,#search-all,[data-studio]{display:none}</style></noscript></head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="wrap navrow"><a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">›_</b>PyPath</a>
-<nav aria-label="Main navigation"><a href="#roadmap">Roadmap</a><a href="#resources">Resources</a><details class="study-menu"><summary>Study tools</summary><div class="glass"><a href="resources/challenges.html" data-guide="Coding challenges Python SQL backend automated tests">Coding challenges</a><a href="resources/practice.html" data-guide="Practice bank Python SQL Backend questions drills">Practice bank</a><a href="#guide">Field guide</a><a href="resources/cheat-sheets.html" data-guide="Cheat sheets Python HTTP SQL Git Docker FastAPI">Cheat sheets</a><a href="resources/glossary.html" data-guide="Glossary definitions terms">Glossary</a><a href="resources/common-errors.html" data-guide="Common errors Python backend debugging">Common errors</a><a href="resources/faq.html" data-guide="FAQ frequently asked questions">FAQ</a><a href="resources/interview.html" data-guide="Interview prep bank interview questions">Interview prep bank</a><a href="resources/certificates.html" data-guide="How certificates work verification">How certificates work</a></div></details><a href="repos/">Repos</a><a href="projects/">Projects</a><a href="#lab">Request lab</a><a id="planner-nav" href="PyPath.html?guest=1#planner">Study planner <small>saved on this device only</small></a><button class="studio-launch" type="button" data-studio aria-haspopup="dialog">&#128187; Code Editor</button></nav>
-<div class="toolbar"><button class="theme" data-theme-switch aria-label="Change theme">☀</button><a class="small-action" id="account-link" href="#account">Student login</a></div></div></header>
+<header class="mast" id="topbar"><div class="navrow">
+<a class="brand" href="./" aria-label="PyPath home"><b aria-hidden="true">&gt;_</b>PyPath</a>
+<nav aria-label="Main navigation"><details class="study-menu"><summary>Menu</summary><div class="glass"><a href="resources/challenges.html" data-guide="Coding challenges Python SQL backend automated tests">Coding challenges</a><a href="resources/practice.html" data-guide="Practice bank Python SQL Backend questions drills">Practice bank</a><a href="#guide">Field guide</a><a href="resources/cheat-sheets.html" data-guide="Cheat sheets Python HTTP SQL Git Docker FastAPI">Cheat sheets</a><a href="resources/glossary.html" data-guide="Glossary definitions terms">Glossary</a><a href="resources/common-errors.html" data-guide="Common errors Python backend debugging">Common errors</a><a href="resources/faq.html" data-guide="FAQ frequently asked questions">FAQ</a><a href="resources/interview.html" data-guide="Interview prep bank interview questions">Interview prep bank</a><a href="resources/certificates.html" data-guide="How certificates work verification">How certificates work</a><a href="repos/">Repos</a><a href="projects/">Projects</a><a href="#lab">Request lab</a><a id="planner-nav" href="PyPath.html?guest=1#planner">Study planner <small>saved on this device only</small></a><a href="#resources">Resources</a></div></details>
+<a href="#roadmap">Tutorials</a>
+<details class="quick"><summary>Exercises</summary><div class="glass"><a href="resources/practice.html">Practice bank</a><a href="resources/challenges.html">Coding challenges</a><a href="#labs">SQL &amp; API labs</a><a href="projects/">Guided projects</a></div></details>
+<details class="quick"><summary>Certificates</summary><div class="glass"><a href="#claim">My certificate</a><a href="#verification">Verify certificate</a><a href="resources/certificates.html">How certificates work</a></div></details>
+<button class="studio-launch" type="button" data-studio aria-haspopup="dialog">Code Editor</button></nav>
+<div class="toolbar"><button type="button" id="search-all" aria-label="Search PyPath">Search · Ctrl K</button><button id="ui-language">Hinglish</button><button class="theme" data-theme-switch aria-label="Change theme">☀</button><a class="small-action" id="account-link" href="#signinPanel">Sign in</a></div></div>
+<div class="subjects" role="group" aria-label="Choose a subject"><button data-subject="Python" aria-pressed="true">Python</button><button data-subject="SQL" aria-pressed="false">SQL</button><button data-subject="Backend" aria-pressed="false">Backend</button><button data-subject="HTML" aria-pressed="false">HTML</button><button data-subject="CSS" aria-pressed="false">CSS</button><button data-subject="JavaScript" aria-pressed="false">JavaScript</button><a href="resources/challenges.html">Challenges</a><a href="projects/">Projects</a><a href="repos/">Repos</a><a href="resources/interview.html">Interview prep</a></div></header>
 <main id="main">
-<section class="hero wrap"><div><p class="label"><i></i> Python backend development</p><h1>Build the backend.<br><em>Understand every layer.</em></h1>
-<p class="lead">Go from your first Python function to a deployed API. Study the concept, test it in code, then use it in a project of your own.</p>
-<div class="actions"><a id="resume" hidden class="primary">Continue where you left off</a><button class="secondary" id="ui-language">Hinglish</button><button id="search-all" class="secondary">Search · Ctrl K</button><a class="primary" href="#roadmap">Explore the roadmap ↓</a><a class="secondary" href="lessons/variables-and-data-types.html">Try a lesson →</a></div>
-<p class="counts" id="overview-counts">8 phases / 74 lessons / 12 projects</p></div>
-<section class="terminal glass" aria-label="Interactive FastAPI code example"><div class="terminal-title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>main.py</span><span>FastAPI</span></div>
-<pre class="editor"><code><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
-
-app = <span class="fn">FastAPI</span>()
-
-<span class="dec">@app.get</span>(<span class="str">"/health"</span>)
-<span class="kw">async def</span> <span class="fn">health</span>():
-    <span class="kw">return</span> {<span class="str">"status"</span>: <span class="str">"ready"</span>}</code></pre>
-<div class="terminal-output"><div class="console-top"><span>Simulated API check</span><button class="run" type="button" id="run">▶ Run request</button></div>
-<pre id="terminal-result" aria-live="polite">GET /health</pre></div></section></section>
-
-<section class="band" id="roadmap"><div class="wrap"><p class="label">Curriculum</p><div class="heading"><div><h2>Your learning roadmap</h2><p>Open a phase to read its lessons, try an exercise, and track what you’ve learned.</p></div><span class="mono" id="progress-summary" aria-live="polite"></span></div>
+<section class="wrap hero" id="dashboard">
+<article><p class="label"><i></i> Learning dashboard</p>
+<h1 id="trackName">Python</h1><p class="lead" id="trackInfo">Build a solid foundation in Python, from your first variable to production APIs.</p>
+<div class="numbers"><div><strong id="doneCount">0</strong>Questions solved</div><div><strong id="studyClock">0 min</strong>Active study time</div></div>
+<div class="actions"><a class="primary" id="learnNow" href="lessons/variables-and-data-types.html">Start learning →</a><a class="secondary" id="practiceNow" href="resources/practice.html">Practice</a><a id="resume" hidden class="secondary">Continue where you left off</a></div>
+<small>Practice and challenge results · Active time on this device</small></article>
+<aside class="glass" id="summaryCard"><div class="crystal" aria-hidden="true"></div><p class="label">Course progress</p>
+<strong id="heroXP">0 XP</strong><p id="heroLessons">0 of 74 lessons passed</p><progress id="heroBar" max="100" value="0" aria-label="Course progress"></progress>
+<div class="streakRow"><strong id="heroDays">0 days</strong><span>Course streak</span></div>
+<a id="heroSign" class="primary" href="#signinPanel">Sign in to sync lessons</a>
+<small id="signOptions">Continue with Google or email</small></aside></section>
+<section class="wrap glass" id="starter" hidden><p class="label">Interactive starter</p><h2 id="miniTitle"></h2><p id="miniText"></p><pre id="miniCode"></pre><p id="miniAsk"></p><div class="actions" id="miniOptions"></div><p id="miniResult" role="status"></p><button class="secondary" id="miniNext">Next example →</button></section>
+<section class="band" id="roadmap"><div class="wrap"><p class="counts" id="overview-counts">8 phases / 74 lessons / 12 projects</p><p class="label">Curriculum</p><div class="heading"><div><h2>Your learning roadmap</h2><p>Open a phase to read its lessons, try an exercise, and track what you’ve learned.</p></div><span class="mono" id="progress-summary" aria-live="polite"></span></div>
 <input type="search" id="find-topic" placeholder="Search phases and lessons" aria-label="Search phases and lessons">
 <div class="filters" id="levels" aria-label="Filter by level" role="group"><button data-level="All" aria-pressed="true">All phases</button><button data-level="Beginner" aria-pressed="false">Beginner</button><button data-level="Intermediate" aria-pressed="false">Intermediate</button><button data-level="Advanced" aria-pressed="false">Advanced</button></div>
 <p class="status" id="course-status" role="status"></p><div id="phases" class="phase-grid"><!-- phases -->
@@ -135,6 +138,16 @@ app = <span class="fn">FastAPI</span>()
 </div></div></details>
 <!-- /phases --></div></div></section>
 
+<div class="wrap" id="apiDemo"><section class="terminal glass" aria-label="Interactive FastAPI code example"><div class="terminal-title"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>main.py</span><span>FastAPI</span></div>
+<pre class="editor"><code><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+
+app = <span class="fn">FastAPI</span>()
+
+<span class="dec">@app.get</span>(<span class="str">"/health"</span>)
+<span class="kw">async def</span> <span class="fn">health</span>():
+    <span class="kw">return</span> {<span class="str">"status"</span>: <span class="str">"ready"</span>}</code></pre>
+<div class="terminal-output"><div class="console-top"><span>Simulated API check</span><button class="run" type="button" id="run">▶ Run request</button></div>
+<pre id="terminal-result" aria-live="polite">GET /health</pre></div></section></div>
 <section class="wrap lab" id="lab"><div><p class="label">Request lab</p><h2>Trace an HTTP request</h2><small>Simulated API walkthrough</small><p>Follow a browser request for lesson 1. Advance a step to see what each part of the system does.</p>
 <a class="inline" href="lessons/login.html">Read the login walkthrough →</a></div>
 <div class="glass flow-card"><div class="flow" aria-hidden="true" data-step="0"><b>Client</b><i></i><b>Server</b><i></i><b>Response</b></div><div class="trace" aria-live="polite"><span id="trace-stage" class="label"></span><pre id="trace-code"></pre><p id="trace-info"></p></div><button class="secondary" type="button" id="trace-next">Next step →</button></div></section>
@@ -172,7 +185,7 @@ app = <span class="fn">FastAPI</span>()
 <div id="history" class="actions"></div><button type="button" id="claim" class="secondary">🎓 Preview Certificate</button>
 <details id="verification"><summary>Verify a certificate</summary><a class="inline" href="resources/certificates.html">How certificates work</a><form id="verify"><label>Verification ID<input required name="serial" pattern="[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}"></label><label>Full name on certificate<input required name="holder"></label><button class="secondary">Verify</button><p id="verified" role="status"></p></form></details><p id="claim-status" role="status"></p></section>
 <a id="local-plan" class="inline" href="PyPath.html?guest=1#planner">Open local planner · saved on this device only</a></div>
-<div class="glass form-card">
+<div id="signinPanel" class="glass form-card">
 
 <form id="auth-form" hidden><div class="filters" id="auth-modes"><button type="button" data-mode="login" aria-pressed="true">Sign in</button><button type="button" data-mode="signup" aria-pressed="false">Create account</button></div>
 <button type="button" class="secondary" id="google-login">

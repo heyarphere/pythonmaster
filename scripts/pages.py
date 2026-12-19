@@ -82,7 +82,7 @@ def build(dest):
             digest.update(file.relative_to(dest).as_posix().encode())
             digest.update(file.read_bytes())
     sw=dest/'sw.js'
-    put(sw,sw.read_text('utf8').replace("prefix+'v17'","prefix+'v17-"+digest.hexdigest()[:16]+"'"))
+    put(sw,sw.read_text('utf8').replace("prefix+'v18'","prefix+'v18-"+digest.hexdigest()[:16]+"'"))
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp:

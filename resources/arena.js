@@ -1,3 +1,4 @@
+import {trackSubject} from '../activity.js';
 import {specs,sql,datasets,schema} from './problems.js';
 // Public training cases only. Never use client results for certificate credit.
 const tasks=[
@@ -150,6 +151,8 @@ function openTask(){
  metrics();
 }
 function filter(){
+ trackSubject($('subject').value);
+ try{localStorage.setItem('pypath.track.ids.'+$('subject').value,JSON.stringify(tasks.filter(t=>specs[t[0]][0]===$('subject').value).map(t=>t[0])))}catch{}
  $('findProblem').value='';$('solveState').selectedIndex=0;
  select.replaceChildren(...tasks.filter(t=>specs[t[0]][0]===$('subject').value).filter(t=>$('tier').selectedIndex===0||t[1]===$('tier').value).map(t=>new Option(t[2],t[0])));
  openTask();
