@@ -402,7 +402,7 @@ async function applySession(user) {
   $('#share-result').replaceChildren();
   if (!restartReset.hidden) {
     restartReset.disabled = false;
-    restartReset.textContent = user ? 'Go to account' : 'Request a new reset link';
+    restartReset.textContent = user ? 'Go to account to sign out' : 'Request another reset link';
   }
   if (user) { ++resetRequest; resetForm.hidden = true; }
   $('#auth-form').hidden = !configured || !db || Boolean(user) || !resetForm.hidden;
@@ -682,7 +682,9 @@ recoveryForm.onsubmit = async event => {
 // This tab marker is only a notice. Never authorize a password change from it.
 const resetPending = 'pypath.reset.incomplete';
 function recoveryFailure(error) {
-  if (['otp_expired','flow_state_expired'].includes(error?.code))
+  if (error?.code === 'flow_state_expired')
+    return 'Your verification session expired. Start again and open the newest link promptly.';
+  if (error?.code === 'otp_expired')
     return 'This email link expired or was already used. Request a fresh link.';
   if (error?.status === 429 || /rate_limit/.test(error?.code || ''))
     return recoveryMessage(error, false);
@@ -709,15 +711,37 @@ restartReset.onclick = () => {
   cancelRecovery.click();
   if (db && !sessionUser) resetView(true);
 };
+function recoveryProblem(message, title = 'Reset link unavailable') {
+  showRecovery(null);
+  $('#recovery-title').textContent = title;
+  status('#recovery-result',message,true);
+  // applySession enables the appropriate action once account state is known.
+  restartReset.hidden = false;
+  restartReset.disabled = true;
+}
 async function initializeRecovery() {
   const query = new URLSearchParams(window.location.search);
   const code = query.get('code');
   const fragment = new URLSearchParams(window.location.hash.slice(1));
   const type = fragment.get('type') || query.get('type');
-  // OAuth fragments can omit type. Leave them for the shared SDK client.
+  // An explicit email failure takes priority over an earlier Google attempt.
+  const errorCode = fragment.get('error_code') || query.get('error_code');
+  const expiry = ['otp_expired','flow_state_expired'].includes(errorCode);
+  const explicitError = expiry || (type === 'recovery' &&
+    (errorCode || fragment.has('error') || query.has('error')));
   const recentGoogle = Date.now()-Number(sessionStorage.getItem(pendingGoogle)) < 900000;
-  if(type !== 'recovery' && (fragment.has('provider_token') || (!code && recentGoogle &&
-      (code || fragment.has('access_token') || fragment.has('error') || query.has('error'))))) {
+  if (explicitError) {
+    sessionStorage.removeItem(pendingGoogle);
+    sessionStorage.removeItem(resetPending);
+    history.replaceState(null,'',location.pathname+'#account');
+    const message = recoveryFailure({code:errorCode});
+    if (type === 'recovery') return recoveryProblem(message);
+    status('#auth-status',message,true);
+    $('#account').scrollIntoView();
+    return;
+  }
+  if (!type && (fragment.has('provider_token') || (!code && recentGoogle &&
+      (fragment.has('access_token') || fragment.has('error') || query.has('error'))))) {
     sessionStorage.removeItem(pendingGoogle);
     if(fragment.has('error') || query.has('error')){
       history.replaceState(null,'',location.pathname+'#account');
@@ -726,30 +750,16 @@ async function initializeRecovery() {
     return;
   }
   const token = fragment.get('access_token');
-  const errorCode = fragment.get('error_code') || query.get('error_code');
-  const explicitError = errorCode === 'otp_expired' || (type === 'recovery' &&
-    (errorCode || fragment.has('error') || query.has('error')));
-  if (!code && type !== 'recovery' && !explicitError) {
-      if (!type && !fragment.has('access_token') && sessionStorage.getItem(resetPending)) {
-        sessionStorage.removeItem(resetPending);
-        const message = 'Email verification was interrupted. For a password reset, request a new link. If signed in, sign out first.';
-        status('#auth-status',message,true);
-        showRecovery(null);
-        $('#recovery-title').textContent = 'Verification interrupted';
-        status('#recovery-result',message,true);
-        restartReset.hidden = false;
-        restartReset.disabled = true;
-      }
-      return;
+  if (!code && type !== 'recovery') {
+    if (!type && !fragment.has('access_token') && sessionStorage.getItem(resetPending)) {
+      sessionStorage.removeItem(resetPending);
+      const message = 'Email verification was interrupted. For a password reset, request a new link. If signed in, sign out first.';
+      status('#auth-status',message,true);
+      recoveryProblem(message,'Verification interrupted');
     }
-    if (type === 'recovery' || code) sessionStorage.removeItem(resetPending);
-  if (explicitError && type !== 'recovery') {
-    history.replaceState(null,'',location.pathname+'#account');
-    status('#auth-status','This email link expired or was already used. Request a fresh link.',true);
     return;
   }
-  if (!explicitError && (type === 'recovery' || code))
-    sessionStorage.setItem(resetPending, type === 'recovery' ? 'reset' : 'email');
+  sessionStorage.setItem(resetPending, type === 'recovery' ? 'reset' : 'email');
   if (code) {
     query.delete('code');
     // Strip the consumed hint too, so reload cannot start a second callback.
@@ -764,22 +774,16 @@ async function initializeRecovery() {
     const search = query.toString();
     history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + hash);
   }
-  // Sign-up confirmations have their own flow. Never infer recovery from a
-  // previously signed-in user, even when the URL contains #type=recovery.
-  if (!code && type && type !== 'recovery' && !explicitError) return;
   const clean = () => history.replaceState(history.state, '', location.pathname + '#account');
   const fail = message => {
     verificationProgress.close();
     clean();
-    showRecovery(null);
-    if (message) status('#recovery-result', message, true);
+    recoveryProblem(message);
   };
   try {
-    if (!explicitError) {
-      $('#verification-label').textContent = type === 'recovery'
-        ? 'Verifying your reset link…' : 'Verifying your email link…';
-      verificationProgress.showModal();
-    }
+    $('#verification-label').textContent = type === 'recovery'
+      ? 'Verifying your reset link…' : 'Verifying your email link…';
+    verificationProgress.showModal();
     db = await getClient();
     let initialReady, recoveryReady;
     const initialized = new Promise(resolve => { initialReady = resolve; });
@@ -819,7 +823,7 @@ async function initializeRecovery() {
     const possibleReset = code && !exchangeError && !recoveryExchange &&
       (type === 'recovery' || (!type && !recentGoogle && !exchanged?.provider_token));
     const needsEvent = possibleReset ? !eventUser : !code && !matches(current.data?.session);
-    if (!explicitError && !current.error && needsEvent) {
+    if (!current.error && needsEvent) {
       // Older SDKs dispatch recovery on the next task after initialization.
       // The timer bounds only the extra event wait, never the network request.
       let timer;
@@ -828,7 +832,6 @@ async function initializeRecovery() {
       current = await db.auth.getSession();
     }
     listening = false;
-    if (explicitError) return fail(recoveryFailure({code:errorCode}));
     if (exchangeError || current.error) {
       const message = recoveryFailure(exchangeError || current.error);
       if (type === 'recovery' || recoveryExchange || eventUser) return fail(message);
@@ -928,7 +931,13 @@ async function start() {
     window.addEventListener('focus',refreshCloud);
     window.addEventListener('focus',syncResources);
     window.addEventListener('online',refreshCloud);
-  } catch {status('#auth-status','Unable to connect to Supabase. Reload to retry.',true);}
+  } catch {
+    if (!restartReset.hidden && restartReset.disabled) {
+      restartReset.hidden = true;
+      status('#recovery-result', recoveryResult.textContent + ' Reconnect and reload to request a new link.', true);
+    }
+    status('#auth-status','Unable to connect to Supabase. Reload to retry.',true);
+  }
 }
 // Shared lazy editor engine. Keep the lesson and scratch buffers independent.
 let engine;

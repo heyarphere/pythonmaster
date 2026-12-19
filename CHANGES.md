@@ -1,3 +1,11 @@
+# Stage 1 D - Recovery failure messages
+
+- **Fixed** - Distinguish email expiry or reuse from expired verification sessions. Explicit email expiry takes precedence over recent Google activity. Failed recovery offers a manual restart when signed out or account navigation when signed in.
+- **Already OK** - Connection failures retain separate guidance. Opening the request form does not send an email.
+- **Still open** - The original delivery incident remains unconfirmed. No provider settings or lifetimes changed.
+
+At 360px, exercise both expiry responses after Google cancellation, then open the reset request form. Check that a connection failure never claims expiry.
+
 # Stage 1 C - Browser guidance for email recovery
 
 - **Fixed** - Explain browser and profile continuity before sending. Distinguish verifier failures, unavailable verification sessions and malformed callbacks. A generic HTTP 400 no longer implies a browser mismatch.

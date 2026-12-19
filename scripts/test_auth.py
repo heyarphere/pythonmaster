@@ -121,6 +121,25 @@ with sync_playwright() as playwright:
         go('?code='+code)
         assert word in page.inner_text('#auth-status')
         assert page.evaluate('window.exchanges===1')
+    # Explicit expiry must win over stale Google state, without replay or resend.
+    google_marker="sessionStorage.setItem('pypath.google.started',String(Date.now()))"
+    for field,word in [('otp_expired','already used'), ('flow_state_expired','verification session expired')]:
+        page.evaluate(google_marker)
+        go('#error=access_denied&error_code='+field)
+        assert word in page.inner_text('#auth-status')
+        assert not page.is_visible('#recovery-form')
+        assert page.evaluate('!window.exchanges && document.documentElement.scrollWidth<=360')
+    page.evaluate(google_marker)
+    go('#error=access_denied')
+    assert 'Google sign-in' in page.inner_text('#auth-status')
+    go('?type=recovery&error_code=flow_state_expired')
+    page.wait_for_selector('#restart-reset:enabled')
+    assert 'verification session expired' in page.inner_text('#recovery-result')
+    assert 'Request another reset link' in page.inner_text('#restart-reset')
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('#restart-reset')
+    page.wait_for_selector('#reset-form')
+    assert page.evaluate('!window.resetURL && !window.exchanges')
     for scenario,word in [('legacy','same browser'),('lost','session is no longer'),
                           ('malformed','complete link')]:
         go('?code='+scenario+'&type=recovery')
@@ -137,6 +156,7 @@ with sync_playwright() as playwright:
         go('?code=reset&mode='+mode)
         page.wait_for_selector('#recovery-dialog[open]')
         assert word in page.inner_text('#recovery-result')
+        assert 'expired' not in page.inner_text('#recovery-result')
         assert not page.is_visible('#recovery-form')
     # A user-controlled hint alone cannot unlock password entry.
     for suffix in ['', '&type=recovery']:
