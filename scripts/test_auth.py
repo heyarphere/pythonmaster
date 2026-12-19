@@ -26,7 +26,10 @@ export function createClient(){
       if(code==='missing')return {error:{code:'bad_code_verifier',status:400}};
       if(code==='limited')return {error:{status:429}};
       if(code==='bad')return {error:{code:'flow_state_expired',status:400}};
-      session={user};return {data:{session,redirectType:code==='reset'?'recovery':null}};
+      session={user};
+      if(code==='late')setTimeout(()=>emit('PASSWORD_RECOVERY'),80);
+      if(code==='other')callbacks.forEach(cb=>cb('PASSWORD_RECOVERY',{user:{id:'other'}}));
+      return {data:{session,redirectType:code==='reset'?'recovery':null}};
     },
     async getUser(){
       window.reads=(window.reads||0)+1;
@@ -116,6 +119,29 @@ with sync_playwright() as playwright:
         page.wait_for_selector('#recovery-dialog[open]')
         assert word in page.inner_text('#recovery-result')
         assert not page.is_visible('#recovery-form')
+    # A user-controlled hint alone cannot unlock password entry.
+    for suffix in ['', '&type=recovery']:
+        go('?code=ambiguous'+suffix)
+        page.wait_for_function("document.querySelector('#auth-status').textContent.includes('Forgot password?')")
+        assert not page.is_visible('#recovery-form')
+        assert page.evaluate('window.exchanges===1 && document.documentElement.scrollWidth<=360')
+        assert page.evaluate("!sessionStorage.getItem('pypath.reset.incomplete')")
+    for suffix in ['&type=signup', '&type=invite']:
+        go('?code=signup'+suffix)
+        assert 'Forgot password?' not in page.inner_text('#auth-status')
+        assert not page.is_visible('#recovery-form')
+    page.evaluate("sessionStorage.setItem('pypath.google.started',String(Date.now()))")
+    go('?code=google')
+    assert 'Forgot password?' not in page.inner_text('#auth-status')
+    assert not page.is_visible('#recovery-form')
+    page.evaluate("sessionStorage.removeItem('pypath.google.started')")
+    go('?code=other&type=recovery')
+    assert 'account changed' in page.inner_text('#recovery-result')
+    assert not page.is_visible('#recovery-form')
+    go('?code=late&type=recovery')
+    page.wait_for_selector('#recovery-form')
+    assert page.evaluate('window.exchanges===1')
+    page.click('#cancel-recovery')
     # Hold the mock exchange across a reload. Never persist callback material.
     go('?code=reset&type=recovery&mode=slow')
     page.wait_for_function('!!window.releaseExchange')

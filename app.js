@@ -809,7 +809,12 @@ async function initializeRecovery() {
       code ? exchanged?.user?.id === session.user.id :
       (token && session.access_token === token) || eventUser?.id === session.user.id
     ));
-    if (!code && !explicitError && !current.error && !matches(current.data?.session)) {
+    // A URL hint indicates intent only. Allow the SDK to deliver a delayed
+    // recovery event for the exchanged account without redeeming the code again.
+    const possibleReset = code && !exchangeError && !recoveryExchange &&
+      (type === 'recovery' || (!type && !recentGoogle && !exchanged?.provider_token));
+    const needsEvent = possibleReset ? !eventUser : !code && !matches(current.data?.session);
+    if (!explicitError && !current.error && needsEvent) {
       // Older SDKs dispatch recovery on the next task after initialization.
       // The timer bounds only the extra event wait, never the network request.
       let timer;
@@ -827,9 +832,20 @@ async function initializeRecovery() {
       status('#auth-status',message,true);
       return;
     }
+    if (code && eventUser && eventUser.id !== exchanged?.user?.id)
+      return fail('The account changed. Request a new password reset link.');
     if (!eventUser && !recoveryExchange && (code || type !== 'recovery')) {
       sessionStorage.removeItem(resetPending);
       clean();
+      if (possibleReset) {
+        const message = type === 'recovery'
+          ? 'We could not confirm this link was for a password reset.'
+          : 'Email link processed. No password was changed.';
+        status('#auth-status', message + ' If you need a reset, sign out if signed in, then choose Forgot password? to request a new link.');
+        const notice = $('#auth-status');
+        notice.tabIndex = -1;
+        notice.focus();
+      }
       return;
     }
     const session = current.data?.session;

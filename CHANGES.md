@@ -1,3 +1,11 @@
+# Stage 1 B - Ambiguous recovery callbacks
+
+- **Fixed** - Wait briefly for a delayed recovery event after a code exchange. When recovery cannot be confirmed, show account guidance without opening password entry. Reject mismatched event identities.
+- **Already OK** - The normal signup and Google paths require no password form. Preserve the single exchange and server identity check.
+- **Still open** - Live email behavior remains unverified. No changes to provider settings, expiry or delivery.
+
+At 360px, check a delayed recovery event, a missing event with and without a recovery hint, a different account event, and ordinary signup and Google returns using the mock SDK.
+
 # Stage 1 A - Interrupted email verification
 
 - **Fixed** - Show verification progress, share one initialization promise and clear consumed recovery hints with the authorization code. Reloading an interrupted exchange offers a fresh request or account navigation without replaying the code. The 360px mock test covers a paused exchange, refresh, restart and successful continuation.
