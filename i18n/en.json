@@ -1,4 +1,8 @@
 {
+  "Resend confirmation email": "Resend confirmation email",
+  "Requesting confirmation email…": "Requesting confirmation email…",
+  "If confirmation is needed, you may receive an email shortly. Check your inbox and spam folder.": "If confirmation is needed, you may receive an email shortly. Check your inbox and spam folder.",
+  "Could not request a confirmation email. Check your connection and try again later.": "Could not request a confirmation email. Check your connection and try again later.",
   "Too many emails requested. Wait a few minutes before requesting another email.": "Too many emails requested. Wait a few minutes before requesting another email.",
   "Open the confirmation link in your email before signing in. Check your spam folder too.": "Open the confirmation link in your email before signing in. Check your spam folder too.",
   "Choose a stronger password with at least 8 characters.": "Choose a stronger password with at least 8 characters.",

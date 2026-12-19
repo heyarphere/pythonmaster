@@ -210,7 +210,9 @@ app = <span class="fn">FastAPI</span>()
 </div>
 <button id="forgot-password" type="button" class="auth-link">Forgot password?</button>
 <p class="fine">Your name, email and most recent sign-in appear in the platform owner’s student list.</p>
-<button class="primary" id="auth-submit" type="submit">Sign in</button></form>
+<button class="primary" id="auth-submit" type="submit">Sign in</button>
+<button type="button" class="auth-link" id="resend-confirmation" hidden><span>Resend confirmation email</span><span id="resend-wait"></span></button>
+</form>
 <!-- A separate form keeps sign-up and password validation independent. -->
 <form id="reset-form" class="recovery-panel" hidden>
   <h3 tabindex="-1">Reset Password</h3>

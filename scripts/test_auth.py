@@ -51,6 +51,11 @@ export function createClient(){
     async updateUser(){return {data:{user}}},
     async signOut(){session=null;emit('SIGNED_OUT');return {}},
     async signInWithPassword(){if(window.authFailure)return {error:window.authFailure};session={user};emit('SIGNED_IN');return {data:{session}}},
+    async resend({type,email,options}){
+      window.resends=(window.resends||0)+1;
+      window.correctResend=type==='signup' && email===document.querySelector('#auth-form [name=email]').value && options.emailRedirectTo===window.signupURL;
+      return new Promise(resolve=>window.finishResend=error=>resolve({error}));
+    },
     async signUp({options}){if(window.authFailure)return {error:window.authFailure};window.signupURL=options.emailRedirectTo;return {data:{session:null}}},
     async resetPasswordForEmail(email,options){window.resetURL=options.redirectTo;return email.startsWith('limit')?{error:{status:429}}:{}}
    }
@@ -114,6 +119,9 @@ with sync_playwright() as playwright:
     check_failure({'status':400},'Could not create')
     page.click('#auth-submit')
     assert 'Check your email' in page.inner_text('#auth-status')
+    resend=page.locator('#resend-confirmation')
+    assert resend.is_visible() and resend.is_disabled()
+    assert page.evaluate('!window.resends && document.documentElement.scrollWidth<=360')
     page.click('[data-mode=login]')
     page.click('#forgot-password')
     assert page.is_visible('#reset-browser-help')
@@ -142,7 +150,25 @@ with sync_playwright() as playwright:
     page.click('#back-login')
     page.fill('#account-password','test-only')
     check_failure({'code':'email_not_confirmed'},'spam folder')
+    assert resend.is_visible() and resend.is_disabled()
+    # Advance the test clock across the cooldown without sending real email.
+    page.evaluate('''() => {const now=Date.now; Date.now=()=>now()+61000}''')
+    page.wait_for_selector('#resend-confirmation:enabled')
+    resend.click()
+    assert resend.is_disabled() and resend.get_attribute('aria-busy')=='true'
+    page.evaluate("document.querySelector('#resend-confirmation').click()")
+    assert page.evaluate('window.resends===1 && window.correctResend')
+    page.evaluate('finishResend(null)')
+    page.wait_for_function("document.querySelector('#auth-status').textContent.includes('If confirmation is needed')")
+    assert resend.is_disabled() and page.evaluate('document.documentElement.scrollWidth<=360')
+    page.evaluate("sessionStorage.removeItem('pypath.confirmation.sent')")
+    page.wait_for_selector('#resend-confirmation:enabled')
+    resend.click()
+    page.evaluate('finishResend({status:429})')
+    page.wait_for_function("document.querySelector('#auth-status').textContent.includes('Too many')")
+    assert resend.is_disabled() and page.evaluate('window.resends===2')
     check_failure({'code':'invalid_credentials'},'incorrect')
+    assert not resend.is_visible()
     check_failure({'status':500},'Could not sign in')
     page.click('#auth-submit')
     page.wait_for_selector('#logout')

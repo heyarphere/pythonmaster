@@ -1,3 +1,11 @@
+# Stage 1 G - Resend confirmation email
+
+- **Fixed** - Offer manual resend after signup awaiting confirmation or an unconfirmed sign-in. Use the shared return URL, privacy-safe feedback, a pending lock and a 60-second tab cooldown.
+- **Already OK** - Password recovery remains separate. No automatic resend or persistent recipient storage.
+- **Still open** - Live inbox delivery and provider throttling require a disposable account on an authorized deployment.
+
+At 360px check the countdown, duplicate click prevention, confirmation guidance and rate-limit response with the offline SDK.
+
 # Stage 1 F - Signup and sign-in error guidance
 
 - **Fixed** - Provide English and Hinglish guidance for confirmation delivery failures, rate limits, connectivity, unconfirmed email and unexpected account errors. Never show raw signup or email sign-in exceptions.

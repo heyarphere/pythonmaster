@@ -404,7 +404,7 @@ async function applySession(user) {
     restartReset.disabled = false;
     restartReset.textContent = user ? 'Go to account to sign out' : 'Request another reset link';
   }
-  if (user) { ++resetRequest; resetForm.hidden = true; }
+  if (user) { hideResend(); ++resetRequest; resetForm.hidden = true; }
   $('#auth-form').hidden = !configured || !db || Boolean(user) || !resetForm.hidden;
   $('#admin-link').hidden = true;
   $('#account-link').textContent = user ? 'Account' : 'Sign in';
@@ -462,6 +462,7 @@ passwordToggle.onclick = () => {
 window.addEventListener('pagehide', () => setPasswordVisible(false));
 $('#auth-modes').onclick = event => {
   const button = event.target.closest('button[data-mode]'); if (!button) return;
+  hideResend();
   mode = button.dataset.mode;
   $('#forgot-password').hidden = mode !== 'login';
   setPasswordVisible(false);
@@ -494,6 +495,52 @@ function accountFailure(error, signup) {
   return signup ? 'Could not create your account. Check your details and try again.'
     : 'Could not sign in. Please try again later.';
 }
+// Keep only a timestamp in tab storage. Never persist the recipient.
+const resend = $('#resend-confirmation');
+const accountEmail = $('#auth-form').elements.email;
+const resendStamp = 'pypath.confirmation.sent';
+let resendTimer, sendingConfirmation = false;
+function hideResend() {
+  clearTimeout(resendTimer);
+  resend.hidden = true;
+}
+accountEmail.addEventListener('input',hideResend);
+function refreshResend() {
+  clearTimeout(resendTimer);
+  const remaining = Math.ceil((Number(sessionStorage.getItem(resendStamp)) + 60000 - Date.now()) / 1000);
+  resend.disabled = sendingConfirmation || remaining > 0;
+  resend.setAttribute('aria-busy',String(sendingConfirmation));
+  $('#resend-wait').textContent = remaining > 0 ? ' (' + remaining + 's)' : '';
+  if (!resend.hidden && remaining > 0) resendTimer = setTimeout(refreshResend,1000);
+}
+function offerResend(email, sent) {
+  if (sent) sessionStorage.setItem(resendStamp,String(Date.now()));
+  if (accountEmail.value.trim() !== email || sessionUser) return;
+  resend.hidden = false;
+  refreshResend();
+}
+resend.onclick = async () => {
+  refreshResend();
+  if (resend.hidden || resend.disabled || !db || sessionUser || !accountEmail.reportValidity()) return;
+  const email = accountEmail.value.trim();
+  sendingConfirmation = true;
+  refreshResend();
+  status('#auth-status','Requesting confirmation email…');
+  try {
+    const {error} = await db.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_RETURN}});
+    if (error) throw error;
+    sessionStorage.setItem(resendStamp,String(Date.now()));
+    if (!resend.hidden) status('#auth-status','If confirmation is needed, you may receive an email shortly. Check your inbox and spam folder.');
+  } catch (error) {
+    const limited = error?.status === 429 || /rate_limit/.test(error?.code || '');
+    if (limited) sessionStorage.setItem(resendStamp,String(Date.now()));
+    if (!resend.hidden) status('#auth-status',limited ? accountFailure(error,true)
+      : 'Could not request a confirmation email. Check your connection and try again later.',true);
+  } finally {
+    sendingConfirmation = false;
+    refreshResend();
+  }
+};
 $('#auth-form').onsubmit = async event => {
   event.preventDefault();
   setPasswordVisible(false);
@@ -501,14 +548,17 @@ $('#auth-form').onsubmit = async event => {
   const form = event.currentTarget, email = form.elements.email.value.trim(), password = form.elements.password.value;
   const signup = mode === 'signup', name = form.elements.full_name.value.trim();
   if (signup && !name) { status('#auth-status','Enter your full name.',true); return; }
+  hideResend();
   $('#auth-submit').disabled = true; status('#auth-status','Connecting…');
   try {
     const result = signup ? await db.auth.signUp({email,password,options:{data:{full_name:name},
       emailRedirectTo:AUTH_RETURN}}) : await db.auth.signInWithPassword({email,password});
     if (result.error) throw result.error;
     form.elements.password.value='';
+    if (signup && !result.data.session && mode === 'signup') offerResend(email,true);
     status('#auth-status',signup && !result.data.session ? 'Check your email for the confirmation link, then sign in.' : 'Signed in.');
   } catch (error) {
+    if (error?.code === 'email_not_confirmed' && mode === 'login') offerResend(email,false);
     status('#auth-status',accountFailure(error, signup),true);
   }
   finally { $('#auth-submit').disabled=false; }
@@ -540,6 +590,7 @@ function busy(button, value, label) {
   button.textContent = value ? label : button.dataset.idle;
 }
 function resetView(open) {
+  hideResend();
   ++resetRequest;
   resetForm.hidden = !open;
   login.hidden = open || Boolean(sessionUser) || !db;
