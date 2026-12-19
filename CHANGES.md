@@ -1,3 +1,9 @@
+# Stage 1 E - Reset request privacy
+
+- **Fixed** - English and Hinglish reset notices no longer promise delivery or confirm account membership. The 360px test compares two accepted requests using the mock SDK.
+- **Already OK** - Provider errors and the resend cooldown retain their existing behavior.
+- **Still open** - Actual inbox delivery and provider behavior are outside the offline test.
+
 # Stage 1 A-D - Offline authentication regression checks
 
 - **Fixed** - The 360px Chrome suite now uses an offline browser context, local checkout assets and the synthetic SDK. Run python scripts/test_auth.py with Playwright and Chrome. No HTTP server is required for this suite.

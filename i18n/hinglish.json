@@ -93,7 +93,7 @@
   "Reset Password": "Password reset karein",
   "Enter your account email to get a one-time reset link.": "Ek baar use hone wale link ke liye apna email daalein.",
   "Send Reset Link": "Reset link bhejein",
-  "Check your inbox! We sent a password reset link to your email.": "Inbox dekhein! Reset link email par bheja hai.",
+  "If an account exists for this email, you may receive a password reset link shortly. Please check your inbox and spam folder.": "Agar is email se account bana hai, toh reset link thodi der mein aa sakta hai. Inbox aur spam folder check karein.",
   "← Back to Sign in": "← Login par lautein",
   "Import guest data": "Guest data laayein",
   "Continue learning": "Padhai jaari rakhein",

@@ -93,7 +93,7 @@
   "Reset Password": "Reset Password",
   "Enter your account email to get a one-time reset link.": "Enter your account email to get a one-time reset link.",
   "Send Reset Link": "Send Reset Link",
-  "Check your inbox! We sent a password reset link to your email.": "Check your inbox! We sent a password reset link to your email.",
+  "If an account exists for this email, you may receive a password reset link shortly. Please check your inbox and spam folder.": "If an account exists for this email, you may receive a password reset link shortly. Please check your inbox and spam folder.",
   "← Back to Sign in": "← Back to Sign in",
   "Import guest data": "Import guest data",
   "Continue learning": "Continue learning",

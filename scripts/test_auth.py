@@ -113,6 +113,17 @@ with sync_playwright() as playwright:
     page.fill('#reset-email','learner@example.org')
     page.click('#send-reset')
     page.wait_for_selector('#reset-notice')
+    # Supabase accepts both addresses without disclosing membership.
+    notice = page.inner_text('#reset-notice')
+    assert notice == 'If an account exists for this email, you may receive a password reset link shortly. Please check your inbox and spam folder.'
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    # Simulate a completed cooldown only in this offline test.
+    page.evaluate("sessionStorage.removeItem('pypath.reset.sent')")
+    page.fill('#reset-email','unknown@example.org')
+    page.click('#send-reset')
+    page.wait_for_selector('#reset-notice')
+    assert page.inner_text('#reset-notice') == notice
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
     assert page.evaluate("signupURL===resetURL && resetURL===new URL('index.html',location.href).href")
     page.click('#back-login')
     page.fill('#account-password','test-only')
