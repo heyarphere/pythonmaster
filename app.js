@@ -686,9 +686,14 @@ function recoveryFailure(error) {
     return 'This email link expired or was already used. Request a fresh link.';
   if (error?.status === 429 || /rate_limit/.test(error?.code || ''))
     return recoveryMessage(error, false);
-  if (/verifier|flow_state_not_found/.test(error?.code || '') ||
-      /code.verifier/i.test(error?.message || '') || error?.status === 400)
-    return 'Open the newest link in the same browser and on the same device where you requested it. Otherwise request a new link here.';
+  // Older SDK versions may report a missing verifier only in the message.
+  if (['bad_code_verifier','code_verifier_not_found','pkce_code_verifier_not_found'].includes(error?.code) ||
+      /code[ _-]?verifier/i.test(error?.message || ''))
+    return 'We could not match this link to your request. Request a new link and open it on the same device in the same browser and profile.';
+  if (error?.code === 'flow_state_not_found')
+    return 'The verification session is no longer available. Request a new link and open it in the same browser and profile.';
+  if (error?.status === 400 || ['bad_oauth_callback','bad_oauth_state','validation_failed'].includes(error?.code))
+    return 'We could not validate this link. Open the complete link from your newest email or request a fresh link.';
   if ([401,403].includes(error?.status))
     return 'Your session is unavailable. Request a new link from Sign in.';
   return 'Could not verify the email link. Check your connection and request a fresh link.';

@@ -1,3 +1,11 @@
+# Stage 1 C - Browser guidance for email recovery
+
+- **Fixed** - Explain browser and profile continuity before sending. Distinguish verifier failures, unavailable verification sessions and malformed callbacks. A generic HTTP 400 no longer implies a browser mismatch.
+- **Already OK** - Keep the single code exchange, identity checks and existing expiry handling.
+- **Still open** - A real email round trip across browser profiles has not been tested. No provider settings changed.
+
+Manual check at 360px on an authorized preview: read the guidance before sending. For PKCE, compare a fresh same-profile attempt with a separate request opened in another profile. Never reuse a link for comparison.
+
 # Stage 1 B - Ambiguous recovery callbacks
 
 - **Fixed** - Wait briefly for a delayed recovery event after a code exchange. When recovery cannot be confirmed, show account guidance without opening password entry. Reject mismatched event identities.

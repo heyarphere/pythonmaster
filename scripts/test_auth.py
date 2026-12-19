@@ -24,6 +24,9 @@ export function createClient(){
         await new Promise(resolve=>window.releaseExchange=resolve);
       }
       if(code==='missing')return {error:{code:'bad_code_verifier',status:400}};
+      if(code==='legacy')return {error:{message:'Missing code verifier',status:400}};
+      if(code==='lost')return {error:{code:'flow_state_not_found',status:400}};
+      if(code==='malformed')return {error:{status:400}};
       if(code==='limited')return {error:{status:429}};
       if(code==='bad')return {error:{code:'flow_state_expired',status:400}};
       session={user};
@@ -82,6 +85,10 @@ with sync_playwright() as playwright:
     assert 'Check your email' in page.inner_text('#auth-status')
     page.click('[data-mode=login]')
     page.click('#forgot-password')
+    assert page.is_visible('#reset-browser-help')
+    assert 'same browser and profile' in page.inner_text('#reset-browser-help')
+    assert page.get_attribute('#reset-email','aria-describedby')=='reset-browser-help'
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
     assert page.input_value('#reset-email')=='learner@example.org'
     page.fill('#reset-email','limit@example.org')
     page.click('#send-reset')
@@ -114,6 +121,18 @@ with sync_playwright() as playwright:
         go('?code='+code)
         assert word in page.inner_text('#auth-status')
         assert page.evaluate('window.exchanges===1')
+    for scenario,word in [('legacy','same browser'),('lost','session is no longer'),
+                          ('malformed','complete link')]:
+        go('?code='+scenario+'&type=recovery')
+        message=page.inner_text('#recovery-result')
+        assert word in message and not page.is_visible('#recovery-form')
+        if scenario=='malformed':
+            assert 'same browser' not in message
+        assert page.evaluate('window.exchanges===1 && document.documentElement.scrollWidth<=360')
+    go('#type=recovery&error_code=validation_failed')
+    assert 'complete link' in page.inner_text('#recovery-result')
+    assert not page.is_visible('#recovery-form')
+    assert page.evaluate('!window.exchanges && document.documentElement.scrollWidth<=360')
     for mode,word in [('offline','connection'),('changed','account changed')]:
         go('?code=reset&mode='+mode)
         page.wait_for_selector('#recovery-dialog[open]')
