@@ -36,9 +36,9 @@ jobs:
                       failed = True
                       lines = re.findall(rb"\.py\x22, line (\d+), in <module>", result.stderr)
                       print(suite, "failed at lines", [int(i) for i in lines])
-                  for label in [b"TimeoutError", b"AssertionError", b"intercepts pointer events", b"not visible", b"ERR_CONNECTION_REFUSED", b"ERR_NAME_NOT_RESOLVED"]:
-                      if label in result.stderr:
-                          print("Diagnostic", label.decode())
+                      for label in [b"TimeoutError", b"AssertionError", b"intercepts pointer events", b"not visible", b"ERR_CONNECTION_REFUSED", b"ERR_NAME_NOT_RESOLVED"]:
+                          if label in result.stderr:
+                              print("Diagnostic", label.decode())
                   else:
                       print(suite, "passed")
               server.shutdown()
