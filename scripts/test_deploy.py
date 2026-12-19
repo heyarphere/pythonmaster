@@ -1,10 +1,10 @@
-"""Serve two releases of each real artifact. No hosted database or credentials needed."""
+"""Serve two releases of the Cloudflare artifact. No hosted database or credentials needed."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import threading, mimetypes, os, subprocess, sys
 from playwright.sync_api import sync_playwright
-from hosting import targets
+from hosting import origin,base as mount
 
 class Pages(BaseHTTPRequestHandler):
     release='first'
@@ -14,13 +14,13 @@ class Pages(BaseHTTPRequestHandler):
         root=self.server.folder
         prefix=self.server.prefix
         rel=path.removeprefix(prefix)
-        if self.server.cloud and rel.endswith('.html'):
+        if rel.endswith('.html'):
             self.send_response(308)
-            self.send_header('Location',prefix+rel.removesuffix('.html').removesuffix('index'))
+            self.send_header('Location',prefix+rel.removesuffix('.html').removesuffix('index')+self.path[len(path):])
             self.end_headers()
             return
         f=(root/(rel or 'index.html')).resolve()
-        if self.server.cloud and not f.suffix:
+        if not f.suffix:
             f=f.with_suffix('.html')
         if not path.startswith(prefix) or not f.is_relative_to(root) or not f.is_file():
             return self.send_error(404)
@@ -30,13 +30,12 @@ class Pages(BaseHTTPRequestHandler):
         if f.name=='index.html':
             data=data.replace(b'<body>',b'<body data-build="'+self.release.encode()+b'">')
         self.send_response(200)
-        if self.server.cloud:
-            for rule in (root/'_headers').read_text().strip().split('\n\n'):
-                pattern,*headers=rule.splitlines()
-                if path==pattern or pattern.endswith('*') and path.startswith(pattern[:-1]):
-                    for h in headers:
-                        name,value=h.strip().split(': ',1)
-                        self.send_header(name,value)
+        for rule in (root/'_headers').read_text().strip().split('\n\n'):
+            pattern,*headers=rule.splitlines()
+            if path==pattern or pattern.endswith('*') and path.startswith(pattern[:-1]):
+                for h in headers:
+                    name,value=h.strip().split(': ',1)
+                    self.send_header(name,value)
         self.send_header('Content-Type','application/javascript' if f.suffix=='.js' else mimetypes.guess_type(f)[0] or 'text/plain')
         self.end_headers()
         self.wfile.write(data)
@@ -82,45 +81,50 @@ def runtime(browser,base):
     print('CSP editor, worker Python and SDK with mock REST passed')
 
 with sync_playwright() as w:
-    for name,settings in targets.items():
-        if os.getenv('TEST_TARGET',name)!=name: continue
-        browser=w.chromium.launch(channel='chrome')
-        with TemporaryDirectory() as tmp, ThreadingHTTPServer(('127.0.0.1',0),Pages) as server:
-            server.folder=Path(tmp).resolve()
-            server.prefix=settings['base']
-            server.cloud=name=='cloudflare'
-            Pages.release='first'
-            subprocess.run([sys.executable,'-c','import sys;sys.path.insert(0,"scripts");from pages import build;build(sys.argv[1])',tmp],
-                           env={**os.environ,'SITE_TARGET':name,'SITE_BASE':server.prefix,'SITE_ORIGIN':settings['origin']},check=True)
-            threading.Thread(target=server.serve_forever,daemon=True).start()
-            base=f'http://127.0.0.1:{server.server_port}'+server.prefix
-            p=browser.new_page()
-            p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
-            p.goto(base,wait_until='domcontentloaded')
-            p.evaluate('''async()=>{await navigator.serviceWorker.ready;
-                if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}))}''')
-            print(name,'worker active')
-            assert p.evaluate('navigator.serviceWorker.ready.then(r=>r.scope)')==base
-            assert p.get_attribute('body','data-build')=='first'
-            assert p.get_attribute('link[rel=canonical]','href')==settings['origin']+server.prefix
-            assert p.evaluate("import('./config.js').then(c=>c.AUTH_RETURN)")==base+('' if server.cloud else 'index.html')
-            assert p.evaluate("import('./config.js').then(c=>c.SITE_ROOT)")==base
-            p.click('#ui-language')
-            p.evaluate("Promise.all([caches.open('pypath-course-v12'),caches.open('pypath-course:/other/:v1')])")
-            Pages.release='second'
-            p.evaluate('async()=>{const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",()=>resolve(true),{once:true}));await (await navigator.serviceWorker.ready).update();return changed}')
-            p.wait_for_function('async()=>{const keys=await caches.keys();return keys.some(k=>k.includes("second"))&&!keys.some(k=>k.includes("first")||k.endsWith("v12"))&&keys.includes("pypath-course:/other/:v1")}')
-            print(name,'updated')
-            p.context.set_offline(True)
-            p.reload()
-            assert p.get_attribute('body','data-build')=='second'
-            p.wait_for_function('document.querySelector("#ui-language")?.textContent==="English"')
-            for suffix in ('.html',''):
-                p.goto(base+'lessons/variables-and-data-types'+suffix)
-                p.wait_for_selector('#lesson-dialog[open]')
-            p.context.set_offline(False)
-            p.close()
-            print(name,'scope, updated offline shell, cache cleanup and deep links passed')
-            if server.cloud: runtime(browser,base)
-            server.shutdown()
-        browser.close()
+    if os.getenv('TEST_TARGET','cloudflare') != 'cloudflare':
+        raise ValueError('Only TEST_TARGET=cloudflare is supported')
+    browser=w.chromium.launch(channel='chrome', args=[
+        '--disable-background-networking','--disable-component-update',
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+        '--proxy-server=http://127.0.0.1:0','--proxy-bypass-list=127.0.0.1',
+    ])
+    with TemporaryDirectory() as tmp, ThreadingHTTPServer(('127.0.0.1',0),Pages) as server:
+        server.folder=Path(tmp).resolve()
+        server.prefix=mount
+        Pages.release='first'
+        subprocess.run([sys.executable,'-c','import sys;sys.path.insert(0,"scripts");from pages import build;build(sys.argv[1])',tmp],
+                       env={**os.environ,'SITE_BASE':server.prefix,'SITE_ORIGIN':origin},check=True)
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        base=f'http://127.0.0.1:{server.server_port}'+server.prefix
+        p=browser.new_page()
+        p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+        p.goto(base+'index.html?probe=1#account',wait_until='domcontentloaded')
+        assert p.url == base+'?probe=1#account'
+        p.goto(base,wait_until='domcontentloaded')
+        p.evaluate('''async()=>{await navigator.serviceWorker.ready;
+            if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}))}''')
+        print('cloudflare','worker active')
+        assert p.evaluate('navigator.serviceWorker.ready.then(r=>r.scope)')==base
+        assert p.get_attribute('body','data-build')=='first'
+        assert p.get_attribute('link[rel=canonical]','href')==origin+server.prefix
+        assert p.evaluate("import('./config.js').then(c=>c.AUTH_RETURN)")==base
+        assert p.evaluate("import('./config.js').then(c=>c.SITE_ROOT)")==base
+        p.click('#ui-language')
+        p.evaluate("Promise.all([caches.open('pypath-course-v12'),caches.open('pypath-course:/other/:v1')])")
+        Pages.release='second'
+        p.evaluate('async()=>{const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",()=>resolve(true),{once:true}));await (await navigator.serviceWorker.ready).update();return changed}')
+        p.wait_for_function('async()=>{const keys=await caches.keys();return keys.some(k=>k.includes("second"))&&!keys.some(k=>k.includes("first")||k.endsWith("v12"))&&keys.includes("pypath-course:/other/:v1")}')
+        print('cloudflare','updated')
+        p.context.set_offline(True)
+        p.reload()
+        assert p.get_attribute('body','data-build')=='second'
+        p.wait_for_function('document.querySelector("#ui-language")?.textContent==="English"')
+        for suffix in ('.html',''):
+            p.goto(base+'lessons/variables-and-data-types'+suffix)
+            p.wait_for_selector('#lesson-dialog[open]')
+        p.context.set_offline(False)
+        p.close()
+        print('cloudflare','scope, updated offline shell, cache cleanup and deep links passed')
+        runtime(browser,base)
+        server.shutdown()
+    browser.close()

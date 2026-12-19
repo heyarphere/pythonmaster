@@ -1,3 +1,10 @@
+# Stage 2 - Cloudflare-only hosting
+
+- **Fixed** - Default to the assigned root origin, regenerate social metadata and sitemap, retire the mirror test target and document the offline transition.
+- **Already OK** - Preserve lesson identities, stats, award logic, relative app scope, browser-origin authentication and all 148 legacy redirects.
+- **Fixed** - Run the 360px auth and pages suites in a loopback-only Linux environment on the Cloudflare branch. Center the first lesson before a real click in the JavaScript-disabled test. [Both suites passed](https://github.com/heyarphere/pythonmaster/actions/runs/50531370028), including the 74 routes and offline checks.
+- **Still open** - Verify the production deployment, real email delivery and Google login after merge. The browser tests use simulated authentication. See README for the cutover checklist.
+
 # Stage 1 G - Resend confirmation email
 
 - **Fixed** - Offer manual resend after signup awaiting confirmation or an unconfirmed sign-in. Use the shared return URL, privacy-safe feedback, a pending lock and a 60-second tab cooldown.

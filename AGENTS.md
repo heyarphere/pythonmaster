@@ -1,8 +1,10 @@
 # PyPath contributor guide
 
-PyPath teaches Python backend development at https://heyarphere.github.io/pythonmaster/. GitHub Pages serves static HTML, CSS and JavaScript. Supabase handles authentication, synced study data, grading and certificates. Read CHANGES.md and LESSON_AUDIT.md before editing.
+PyPath teaches Python backend development at https://pypath-9ue.pages.dev/. Cloudflare Pages serves static HTML, CSS and JavaScript. Supabase handles authentication, synced study data, grading and certificates. Read CHANGES.md and LESSON_AUDIT.md before editing.
 
 ## Map and build
+
+GitHub holds source only. Use a feature branch and PR. Merging main triggers production. Cloudflare runs `python scripts/pages.py && node scripts/check-links.mjs dist`. Keep the root mount and the origin in hosting.json. The build stages course and catalog, fingerprints the worker and emits 148 UUID aliases. Never commit dist. Update shell metadata in scripts/course.py and generated guides in scripts/catalog.py.
 
 - `index.html`, `app.js` and `style.css` are the course shell. `reader.js` enhances static lessons. `python-worker.js` runs Pyodide. `sw.js` caches the public course. `assets/` holds site media.
 - `PyPath.html` is the planner. `admin.html` and `profile.html` are the admin and public profile pages. `supabase/` holds SQL. `worker/` and `drizzle/` belong to the separate worker edition.
@@ -33,7 +35,7 @@ python scripts/test_deploy.py
 python scripts/test_batch_examples.py
 ```
 
-Auth uses a mock SDK. The deploy test serves two local releases itself. If the CDN is unavailable, set `PYODIDE_DIR` to the unpacked `pyodide@0.27.7` package directory for the batch example test.
+Auth uses an offline mock SDK. The only deployment test target is cloudflare. The deploy test serves two local releases itself. If the CDN is unavailable, set `PYODIDE_DIR` to the unpacked `pyodide@0.27.7` package directory for the batch example test.
 
 Run `psql -f scripts/test_awards.sql` against a **disposable, seeded post-upgrade20 Supabase database** with fixture privileges. For a migration rehearsal run `scripts/test_upgrade20.sql` on a disposable pre-upgrade Batch 4 database with the private seed in the session. Both tests roll back their transactions.
 

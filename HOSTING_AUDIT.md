@@ -1,8 +1,19 @@
-# Hosting audit at 63b7d76
+# Cloudflare Pages cutover
 
-- scripts/course.py hardcodes the GitHub root for 74 lesson canonicals, Open Graph and Twitter images, 74 learn-UUID.html refresh pages and the initial sitemap. The UUID pages link to slugs. No other historical slug mapping was found. scripts/catalog.py repeats the root for 43 repo pages, 49 resource pages, projects/index.html and the final sitemap. scripts/roadmap.py emits relative links. scripts/stats.py fetches GitHub data independently.
-- index.html, PyPath.html, admin.html, profile.html and lessons/login.html contain absolute GitHub metadata. robots.txt names the GitHub sitemap. README.md and AGENTS.md describe that host. AUDIT.md and CHANGES.md contain historical references. The separate worker edition is outside the static site.
-- app.js prints a fixed certificate URL, computes dynamic canonical URLs from document.baseURI and expects lesson filenames ending in .html. Three auth callbacks already use document.baseURI but force index.html. Cloudflare strips the suffix and redirects index.html to the directory. profile links, planner links, editor workers and resource URLs are relative. reader.js fetches index.html relative to its module and sets a base before replacing the body. theme.js resolves Ctrl+K by directory and locales by script URL.
-- sw.js uses relative registration and scope but a global v12 cache and broad cleanup. It recognizes only .html lessons. Its precache fetch of index.html can redirect on Pages. manifest.webmanifest uses ./ for start and scope and a relative icon. No CSS file contains the old host or prefix. Images are relative or embedded. Google Fonts loads via style.css and workspace-theme.css.
-- app.js, hub.js, supabase-client.js and the Python and SQL workers load jsDelivr modules, scripts, CSS and WASM. PyPath.html has an inline planner script. config.js provides the Supabase project URL. Other educational external links are navigations, not CSP fetch dependencies.
-- scripts/test_deploy.py assumes one GitHub prefix and one global cache. scripts/test_pages.py splits sitemap URLs at that prefix. scripts/check-links.mjs checks relative filenames from cwd, without validating the configured public URLs. scripts/test_auth.py serves localhost with a synthetic SDK. The static GitHub checkout and Cloudflare artifact require separate link and deployment checks.
+The reviewed baseline was e47d8f7. GitHub hosts source only. No Pages workflow exists in the checkout. The repository Pages setting was previously disabled and remains a manual check. No account settings are managed by this change.
+
+## Fixed
+
+- hosting.json and scripts/hosting.py now default to the assigned Cloudflare origin at the root. Retired target and subpath selections fail explicitly.
+- scripts/course.py writes shell metadata, lesson pages, legacy stubs, robots and the first sitemap. scripts/catalog.py writes guides and the final sitemap. scripts/pages.py builds dist, replaces legacy files with both URL forms, stamps social images and fingerprints sw.js.
+- scripts/check-links.mjs checks root metadata, source file links and deployed clean paths. scripts/test_pages.py resolves clean sitemap locations back to files. scripts/test_deploy.py simulates two Cloudflare releases. The previous GitHub test target is retired.
+
+## Already OK
+
+- manifest.webmanifest uses relative start and scope. app.js registers sw.js relative to the module root. The worker separates caches by scope, bypasses callback queries and cannot clear storage on another origin.
+- config.js derives the browser root from its own URL. Cloudflare emits CLEAN_URLS=true. All four authentication actions use this root. The raw local static checkout retains index.html for file-based testing. Certificate and profile links follow the current host.
+- Historical audit and change records may mention the retired address. Third-party GitHub source links remain intentional.
+
+## Still open
+
+Follow the README cutover checklist. Preserve local-only work before removing the old worker. Verify deployed headers and actual email and Google returns before removing obsolete redirect entries. A local build does not verify dashboard settings.
