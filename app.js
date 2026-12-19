@@ -122,6 +122,7 @@ function rewards(lessons){
   $('#percent').textContent=percent+'% complete';
   $('#heroXP').textContent=$('#xp').textContent=count*10+' XP';
   $('#heroBar').value=percent;
+  if ($('#heroPercent')) $('#heroPercent').textContent=percent+'%';
   $('#heroLessons').textContent=count+' of '+lessons.length+' lessons passed';
   $('#heroDays').textContent=streak+(streak===1?' day':' days');
   $('#earned').textContent=count+' of '+lessons.length+' lessons · 10 XP per assessed lesson. Reading earns no XP. '+(eligible?'Certificate unlocked!':'Sign in and pass each quiz (80%+) or graded exercise.');
