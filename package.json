@@ -5,7 +5,7 @@
   "scripts": {
     "build": "python scripts/pages.py",
     "preview": "python scripts/pages.py --preview",
-    "check:links": "npm run preview && node scripts/check-links.mjs .preview",
+    "check:links": "python scripts/pages.py --preview && node scripts/check-links.mjs .preview",
     "check:student": "node scripts/check-student.mjs"
   }
 }
