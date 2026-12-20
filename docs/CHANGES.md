@@ -1,3 +1,9 @@
+# SQL workspace
+
+- **Fixed** - Added eight SQL stages, 32 runnable SQLite lessons, 32 report challenges across six public fixtures, 12 contextual drill prompts, project briefs, interviews and SQL-specific navigation. Restore in the lesson editor now returns to the selected example.
+- **Already OK** - Existing database lessons, practice records, three SQL provider entries and certificate rules stay in place.
+- **Still open** - SQLite examples run locally. PostgreSQL server administration and database-backed assessment credit are outside this track.
+
 # Python study workspace
 
 - **Fixed** - Python selection opens eight searchable stages. Practice and challenges use the current page. Added 32 original Basic I and II tasks, 131 public cases, a local hint fallback and optional on-device AI for challenges.

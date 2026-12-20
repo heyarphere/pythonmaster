@@ -61,6 +61,19 @@ const stories={
  running:'A ledger needs to display a historical balance alongside each successful payment. Treat the order ID as a clock. A row must include its own payment and earlier payments from the same customer, but never a later payment.',
  leaders:'A loyalty program rewards every customer sharing the largest paid total. Rank customers by aggregate spend rather than the price of their largest single order. An account with zero paid purchases must never win by default.'
 };
+import reports from './sql-reports.js';
+function tablesFor(id){
+ if(id.startsWith('report-'))return reports;
+ return original.has(id)?{schema,fixtures:datasets}:{schema:supportSchema,fixtures:supportData};
+}
+for(const row of reports.tasks){
+ const {id,group,level,title,brief,out,hint,query,expected}=row;
+ const cases=reports.fixtures.map(([members,receipts],i)=>[
+   'members: '+JSON.stringify(members)+'\nreceipts: '+JSON.stringify(receipts), expected[i]
+ ]);
+ specs[id]=['SQL',reports.schema+'\nDates are YYYY-MM-DD. Amounts are nonnegative cents. State is paid or void. Every receipt belongs to one member. Names can repeat and region may be NULL.',out,hint];
+ tasks.push([id,level,group+' · '+title,brief,hint,cases,query]);
+}
 import basics from './python-basics.js';
 for(const row of basics){
  const {id,group,level,title,brief,input,output,hint,cases}=row;
@@ -73,7 +86,7 @@ let current,worker,timer,stats={};
 try{stats=JSON.parse(localStorage.getItem(key+'stats')||'{}')}catch{}
 function save(k,v){try{localStorage.setItem(key+k,v)}catch{$('metrics').textContent='Storage unavailable. Changes are temporary.'}}
 function directory(){
- $('basicGroup').hidden=$('subject').value!=='Python';
+ $('basicGroup').hidden=$('subject').value==='Backend';
  const query=$('findProblem').value.toLowerCase().trim(),state=$('solveState').value;
  const list=$('problemList');list.replaceChildren();
  for(const option of select.options){
@@ -99,7 +112,7 @@ $('groupFilter').onchange=()=>{
  const group=$('groupFilter').value;
  filter();
  $('groupFilter').value=group;
- if(group)select.value=tasks.find(t=>t[2].startsWith(group+' ·'))[0];
+ if(group)select.value=tasks.find(t=>specs[t[0]][0]===$('subject').value&&t[2].startsWith(group+' ·'))[0];
  openTask();
 };
 $('findProblem').oninput=$('solveState').onchange=directory;
@@ -130,8 +143,7 @@ const literal=v=>JSON.stringify(v).replace(/\b(true|false|null)\b/g,x=>({true:'T
 function renderTables(id){
  const host=$('tables');host.replaceChildren();
  if(specs[id][0]!=='SQL')return;
- const tables=original.has(id)?schema:supportSchema;
- const records=(original.has(id)?datasets:supportData)[0];
+ const {schema:tables,fixtures:[records]}=tablesFor(id);
  tables.split('\n').forEach((description,i)=>{
    const [name,columns]=description.split('('),table=document.createElement('table');
    table.createCaption().textContent=name;
@@ -212,7 +224,10 @@ function run(submit){
    }
    stop();show((submit?(accepted?'Accepted':'Try again'):'Example')+' · '+passed+'/'+cases.length+'\n'+results.map((x,i)=>(x.ok?'✓ ':'✗ ')+(isSQL?cases[i][0]:literal(cases[i][0]))+' → '+x.actual+(x.ok?'':' · expected '+(isSQL?JSON.stringify(x.expected):literal(cases[i][1])))).join('\n'));
   };
-  if(isSQL)return w.postMessage({source:editor.value,fixtures:(original.has(current[0])?datasets:supportData).slice(0,cases.length),reference:current[6],schema:original.has(current[0])?schema:supportSchema});
+  if(isSQL){
+   const {fixtures,schema}=tablesFor(current[0]);
+   return w.postMessage({source:editor.value,fixtures:fixtures.slice(0,cases.length),reference:current[6],schema});
+  }
   w.postMessage(['import json','results=[]','namespace={}',
    'def matches(a,b):',
    '    if type(a) is not type(b): return False',

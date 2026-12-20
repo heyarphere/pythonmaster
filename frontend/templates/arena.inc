@@ -2,7 +2,7 @@
 <div class="actions"><label>Subject<select id="subject"><option>Python</option><option>SQL</option><option>Backend</option></select></label><label>Difficulty<select id="tier"><option>All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
 <label>Problem<select id="problem"></select></label></div>
 <p id="metrics" role="status"></p><progress id="coverage" max="20" aria-label="Problems solved"></progress>
-<label id="basicGroup">Python collection<select id="groupFilter"><option value="">All topics</option><option>Basic I</option><option>Basic II</option></select></label><div class="finder"><input id="findProblem" type="search" aria-label="Search problems" placeholder="Search by title, keyword or number"><select aria-label="Solution status" id="solveState"><option>Any status</option><option>Unsolved</option><option>Attempted</option><option>Solved</option><option>Saved</option></select></div>
+<label id="basicGroup">Collection<select id="groupFilter"><option value="">All topics</option><option>Basic I</option><option>Basic II</option></select></label><div class="finder"><input id="findProblem" type="search" aria-label="Search problems" placeholder="Search by title, keyword or number"><select aria-label="Solution status" id="solveState"><option>Any status</option><option>Unsolved</option><option>Attempted</option><option>Solved</option><option>Saved</option></select></div>
 <div class="listHead"><strong id="found" role="status"></strong><span>Difficulty · Progress</span></div>
 <div id="problemList" aria-label="Problem directory"></div>
 <div class="workspaceHead" id="desk"><a href="#arena" class="inline">↑ Problem list</a><button id="pin" class="secondary">Save problem</button></div>
@@ -14,5 +14,5 @@
 <div class="actions"><button id="try" class="secondary">Run example</button><button id="submitCode" class="primary">Submit solution</button><button id="stopCode" hidden class="secondary">Stop</button></div>
 <pre id="verdict" role="status">Ctrl or Cmd + Enter runs the example.</pre>
 <button id="advance" class="secondary">Next problem →</button></section></div>
-<p>Basic I and II explore topics from w3resource Python Basic I and II. PyPath uses new scenarios, examples and test cases.</p><p>Public practice tests run in your browser with a 45-second limit. The first run downloads Python or SQLite. Drafts and statistics stay on this device and do not award certificate credit.</p>
+<p>Python Basic I and II explore topics from w3resource Python Basic I and II. PyPath uses new scenarios, examples and test cases.</p><p>Public practice tests run in your browser with a 45-second limit. The first run downloads Python or SQLite. Drafts and statistics stay on this device and do not award certificate credit.</p>
 <a class="inline" href="practice.html">Back to Practice Bank</a></section>

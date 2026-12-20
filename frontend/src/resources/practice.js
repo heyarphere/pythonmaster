@@ -31,6 +31,20 @@ const scenarios=[
  'How many latencies in v exceed a milliseconds if one unit equals 10 ms?'
 ];
 // These contexts follow the existing 40 stable Python pattern IDs.
+const sqlContexts=[
+ 'Finance flags orders strictly above the audit cutoff. Count the rows that qualify, excluding an order exactly on the boundary.',
+ 'A small-order rebate includes both ends of the amount range. Add the qualifying amounts. The report must show zero if no order qualifies.',
+ 'A shop wants to simplify its price list. How many different amounts have customers actually paid, ignoring repeated prices?',
+ 'Two teams split orders by ID parity. Calculate the total amount assigned to the team handling odd IDs.',
+ 'An analyst tracks the price spread between the largest and smallest purchases. What is the size of the gap?',
+ 'Find the second order by descending amount. Equal prices occupy separate positions, so the answer may match the highest price.',
+ 'The warehouse needs the ID of the cheapest order. If costs tie, the earliest ID gets the discount.',
+ 'A packing station spends two minutes on orders meeting a minimum amount and one minute on every other order. How many minutes are needed?',
+ 'A legacy import uses one amount as a missing-value marker. Count the rows that remain after that marker becomes NULL.',
+ 'A manager wants the number of orders above the overall mean. Amounts exactly equal to the average do not qualify.',
+ 'Each cheaper order can be paired with a more expensive order. Count qualifying pairs of distinct rows without pairing equal amounts.',
+ 'Read orders in ascending ID order. What is the cumulative amount at the third order, before any subsequent orders are included?'
+];
 const contexts=[
  'The help desk already has a tickets. Three shifts each add b new tickets. How many need processing?',
  'A coach has a players and needs exactly b people per team. How many full teams can start?',
@@ -114,7 +128,20 @@ $('run').onclick=()=>{
    worker.postMessage($('source').value);
  }catch{finish('Runtime unavailable.')}
 };
-$('restore').onclick=()=>{stop();$('source').value=active.code;$('output').textContent=''};
+let lessonCode;
+export function setExample(example){
+ const box=$('py-practice');
+ box.classList.toggle('lesson-example',!!example);
+ if(example){
+   lessonCode=example;
+   $('work').hidden=$('sandbox').hidden=false;
+   $('restore').click();
+ }else if(lessonCode){
+   lessonCode=null;
+   draw(active);
+ }
+}
+$('restore').onclick=()=>{stop();$('source').value=lessonCode??active?.code??'';$('output').textContent=''};
 function draw(r){
  stop();
  active=r;score();$('work').hidden=!r;
@@ -147,7 +174,7 @@ async function load(){
    const prompt=sql?'orders (id, amount)\n'+v.map((x,k)=>'  '+(k+1)+'   '+x).join('\n')+'\n\n'+expr.replace(/\bB\b/g,b)+';':vars+(backend?'':'\nprint('+expr+')');
    const level=['Joins','Windows','Subqueries','Functions','Mappings','Workers','Retries'].includes(title)?'Hard':['Arithmetic','Strings','Filtering','Pagination','HTTP'].includes(title)?'Easy':'Medium';
    const code=sql?'CREATE TABLE orders(id INTEGER PRIMARY KEY, amount INTEGER);\nINSERT INTO orders VALUES '+v.map((x,k)=>'('+(k+1)+','+x+')').join(',')+';\n'+expr.replace(/\bB\b/g,b)+';':vars+'\nprint('+expr+')';
-   rows.push({level,code,title,value,hint,prompt,id:rows.length,key:name+'-'+j+'-'+i,ask:sql?'Which number does SQLite return?':backend?scenarios[j]:contexts[j]+' Predict the printed number before running the code.',solution:backend?expr+' → '+value:String(value)});
+   rows.push({level,code,title,value,hint,prompt,id:rows.length,key:name+'-'+j+'-'+i,ask:sql?sqlContexts[j]+' Trace the query and enter its numeric result.':backend?scenarios[j]:contexts[j]+' Predict the printed number before running the code.',solution:backend?expr+' → '+value:String(value)});
  });
  draw(list().find(r=>r.key===last)||list()[0]);last='';
 }

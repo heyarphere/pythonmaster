@@ -85,3 +85,9 @@ Edit content/python-path.txt for the eight stages. Header rows contain the level
 The coding collections in content/python-practice.json use subject areas from w3resource Python Basic I and II. Problem statements, worked examples and public cases are written for PyPath. The build removes the public exercise reference implementations from the browser bundle. Test them with test_arena.py. The existing Python practice bank uses 40 patterns with 100 numerical variations each. Its contexts in resources/practice.js follow the order in scripts/practice.py.
 
 Review marks, challenge drafts and progress remain device-local. These exercises cannot issue awards. The optional tutor uses a ready browser LanguageModel only when asked. It has no server fallback and never sends drafts to a provider. Without support it returns a written hint.
+
+## SQL workspace
+
+Edit content/sql-path.txt using the same stage format as the Python workspace. The lesson editor starts each run in a fresh SQLite database with books(id, title) containing Python and FastAPI. The ten existing database lessons remain available under the SQL hub. Review marks use a separate local namespace.
+
+Edit content/sql-practice.json for the public members and receipts schema, fixtures and read-only report tasks. scripts/sql_path.py computes example results offline with SQLite. Keep IDs unique and order rows deterministically. The browser tests run the SQL editor and submissions in sql.js against the provided fixtures. Public practice answers do not grant certificate credit.

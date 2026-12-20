@@ -101,6 +101,23 @@ with sync_playwright() as pw:
         assert p.inner_text('#studio-task').startswith(group+' ·')
     assert p.evaluate('document.querySelector("#py-arena").scrollWidth<=360')
     p.keyboard.press('Escape')
+    p.click('[data-subject="SQL"]')
+    assert p.locator('#sql-study .py-stage:visible').count()==8
+    assert p.locator('#python-study').is_hidden()
+    p.fill('#sql-search','Keyset pagination')
+    p.click('#sql-study [data-example]:visible')
+    p.wait_for_function("document.querySelector('#source').value.includes('WHERE id>2')")
+    assert p.input_value('#track')=='SQL'
+    p.keyboard.press('Escape')
+    p.click('#sql-study a:text-is("Coding challenges")')
+    p.wait_for_function("document.querySelector('#subject').value==='SQL'")
+    for group in ['Basic I','Basic II']:
+        p.select_option('#groupFilter',group)
+        assert p.locator('.problemRow').count()==16
+        assert p.input_value('#problem').startswith('report-')
+        assert p.locator('#tables table').count()==2
+    assert p.evaluate('document.querySelector("#py-arena").scrollWidth<=360')
+    p.keyboard.press('Escape')
     p.click('#resources a[href="technologies/"]')
     assert p.locator('.tech-grid a').count() == 6
     assert p.evaluate('document.documentElement.scrollWidth <= 360')

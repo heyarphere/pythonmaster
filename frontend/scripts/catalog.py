@@ -145,7 +145,7 @@ if __name__=='__main__':
     import practice
     practice.build()
     page('resources/practice.html','Practice bank','6,800 generated drills · 68 patterns · Python, backend and SQLite',(Path(__file__).resolve().parents[1]/'templates/practice.inc').read_text('utf8'),'<script type="module" src="practice.js"></script>')
-    page('resources/challenges.html','Coding challenges','92 coding challenges · 52 Python, 20 SQL and 20 backend problems. Start with an example, then submit against edge cases.',(Path(__file__).resolve().parents[1]/'templates/arena.inc').read_text('utf8'),'<script type="module" src="arena.js"></script>')
+    page('resources/challenges.html','Coding challenges','124 coding challenges · 52 Python, 52 SQL and 20 backend problems. Start with an example, then submit against edge cases.',(Path(__file__).resolve().parents[1]/'templates/arena.inc').read_text('utf8'),'<script type="module" src="arena.js"></script>')
     import technologies
     technologies.build(page, write)
     sitemap()

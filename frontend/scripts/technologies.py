@@ -69,13 +69,17 @@ def practice(track):
                  (f'resources/challenges.html?track={name}', 'Coding challenges'),
                  ('projects/#' + data['project'], 'Guided project'),
                  ('repos/' + data['repo'] + '.html', 'Related repo guide'),
-                 ('resources/interview.html', 'Shared interview bank')]
-    return ''.join(f'<a class="secondary" href="../../{e(url)}">{e(label)}</a>' for url, label in links)
+                 (('#sql-interview' if name=='SQL' else 'resources/interview.html'), 'Interview preparation')]
+    def target(url):
+        return url if url.startswith('#') else '../../'+url
+    return ''.join(f'<a class="secondary" href="{e(target(url))}">{e(label)}</a>' for url, label in links)
 
 
 def build(page, write):
     import python_path
     python_path.build(write)
+    import sql_path
+    sql_path.build(write)
     providers = read('providers')
     styles = '<link rel="stylesheet" href="../../technologies.css">'
     directory, search, certs = [], [], []
@@ -84,7 +88,11 @@ def build(page, write):
         name = track['name']
         if name.lower() != slug:
             raise ValueError(slug)
-        sections = {'roadmap': python_path.render('../../') if slug == 'python' else roadmap(track)}
+        path = roadmap(track)
+        if slug in ('python','sql'):
+            extra_lessons = '<h3>Related database lessons</h3>'+path if slug == 'sql' else ''
+            path = python_path.render('../../',name)+extra_lessons
+        sections = {'roadmap': path}
         for kind in ('youtube', 'certificates', 'documentation'):
             entries = [providers[key] for key in track[kind]]
             for row in entries:
@@ -107,7 +115,7 @@ def build(page, write):
                 '</nav><section id="practice"><h2>Practice on PyPath</h2><div class="actions">' +
                 practice(track) + '</div></section>' + ''.join(panels) + '<a href="#main">Back to top ↑</a></div>')
         extra = ''
-        if slug == 'python':
+        if slug in ('python','sql'):
             extra = '<link rel="stylesheet" href="../../python-path.css"><script type="module" src="../../python-path.js"></script>'
             body += python_path.dialogs('../../')
         page(f'technologies/{slug}/index.html', name + ' hub', track['intro'], body, styles+extra)
@@ -120,5 +128,6 @@ def build(page, write):
          '<div class="tech"><a href="../">← All technologies</a>' + ''.join(certs) + '</div>', styles)
     search.append('<a class="secondary" href="technologies/certificates/">External certificates</a>')
     home = Path('index.html').read_text('utf8')
+    home = home.replace('<!-- SQL study -->', python_path.render('', 'SQL'))
     home = home.replace('<!-- Python study -->', python_path.render('')).replace('</body>', python_path.dialogs('')+'</body>')
     write('index.html', home.replace('</body>', '<div hidden id="technology-search">' + ''.join(search) + '</div></body>'))

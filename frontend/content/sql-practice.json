@@ -1,0 +1,527 @@
+{
+  "schema": "members(id INTEGER PRIMARY KEY, name TEXT, region TEXT)\nreceipts(id INTEGER PRIMARY KEY, member_id INTEGER, cents INTEGER, state TEXT, day TEXT)",
+  "fixtures": [
+    [
+      [
+        [
+          1,
+          "Mira",
+          "East"
+        ],
+        [
+          2,
+          "Jo",
+          "West"
+        ],
+        [
+          3,
+          "Jo",
+          null
+        ],
+        [
+          4,
+          "Anu",
+          "East"
+        ],
+        [
+          5,
+          "Anil",
+          "North"
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          20,
+          "paid",
+          "2026-01-30"
+        ],
+        [
+          2,
+          2,
+          60,
+          "void",
+          "2026-01-30"
+        ],
+        [
+          3,
+          1,
+          40,
+          "paid",
+          "2026-01-30"
+        ],
+        [
+          4,
+          2,
+          60,
+          "paid",
+          "2026-02-02"
+        ],
+        [
+          5,
+          3,
+          0,
+          "paid",
+          "2026-02-02"
+        ],
+        [
+          6,
+          1,
+          40,
+          "paid",
+          "2026-02-01"
+        ],
+        [
+          7,
+          4,
+          5,
+          "void",
+          "2026-02-02"
+        ],
+        [
+          8,
+          1,
+          15,
+          "paid",
+          "2026-02-03"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          2,
+          "May",
+          "N"
+        ],
+        [
+          9,
+          "May",
+          "N"
+        ]
+      ],
+      [
+        [
+          30,
+          2,
+          60,
+          "paid",
+          "2024-02-28"
+        ],
+        [
+          2,
+          9,
+          60,
+          "paid",
+          "2024-03-01"
+        ],
+        [
+          5,
+          2,
+          0,
+          "paid",
+          "2024-03-01"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          1,
+          "Lin",
+          null
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          12,
+          "void",
+          "2026-01-01"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          1,
+          "Ada",
+          "A"
+        ]
+      ],
+      []
+    ],
+    [
+      [],
+      []
+    ],
+    [
+      [
+        [
+          3,
+          "Sita",
+          "E"
+        ],
+        [
+          4,
+          "Raj",
+          "E"
+        ]
+      ],
+      [
+        [
+          4,
+          3,
+          0,
+          "paid",
+          "2026-02-01"
+        ],
+        [
+          1,
+          3,
+          1,
+          "void",
+          "2026-02-01"
+        ],
+        [
+          2,
+          3,
+          5,
+          "paid",
+          "2026-02-01"
+        ],
+        [
+          6,
+          3,
+          90,
+          "paid",
+          "2026-02-03"
+        ]
+      ]
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "report-labels",
+      "title": "Desk directory",
+      "brief": "The front desk needs a printable list of members. Staff often share the same display name, so keep each membership separate. Show names in uppercase for badge printing. Sort by the original name, then the member ID to keep identical names stable.",
+      "out": "Member ID and uppercase name.",
+      "hint": "Use UPPER for display while ordering by the original column.",
+      "query": "SELECT id,upper(name) FROM members ORDER BY name,id",
+      "level": "Easy",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-region",
+      "title": "Service regions",
+      "brief": "A coordinator is counting how many regions need a weekly newsletter. Return one row for each different region represented in the member directory. Missing regions indicate incomplete profiles and must be excluded. The mailing system expects names in alphabetical order.",
+      "out": "Region only.",
+      "hint": "Filter missing values before applying DISTINCT.",
+      "query": "SELECT DISTINCT region FROM members WHERE region IS NOT NULL ORDER BY region",
+      "level": "Easy",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-anonymous",
+      "title": "Missing profiles",
+      "brief": "The onboarding team wants to follow up with people who did not supply a region. Return these members even when they have no receipts. Use the literal text Unassigned in the report instead of displaying a blank cell. Order by ID.",
+      "out": "Member ID, name and the replacement label.",
+      "hint": "Use IS NULL instead of comparing a column with NULL.",
+      "query": "SELECT id,name,'Unassigned' FROM members WHERE region IS NULL ORDER BY id",
+      "level": "Easy",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-band",
+      "title": "Manual review queue",
+      "brief": "Receipts from 20 through 60 cents require a manual review under a pilot billing rule. Both endpoints count. Show only settled receipts. Place the largest charge first and break ties using the smallest receipt ID so the queue is reproducible.",
+      "out": "Receipt ID and cents.",
+      "hint": "Use BETWEEN with an additional state condition.",
+      "query": "SELECT id,cents FROM receipts WHERE state='paid' AND cents BETWEEN 20 AND 60 ORDER BY cents DESC,id",
+      "level": "Easy",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-refund",
+      "title": "Cancelled value",
+      "brief": "Finance wants the amount excluded from sales because a receipt was cancelled. Add the stored cents for cancelled rows only. The daily export always needs one numeric row, even if the database has no receipts or every payment succeeded.",
+      "out": "One total in cents, defaulting to zero.",
+      "hint": "SUM on no rows needs a fallback.",
+      "query": "SELECT coalesce(sum(cents),0) FROM receipts WHERE state='void'",
+      "level": "Easy",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-tickets",
+      "title": "Receipt classifications",
+      "brief": "The operations dashboard marks zero-cent receipts as sample, positive amounts below 50 as small and all remaining amounts as standard. Classify all receipts, including cancelled ones. Preserve ascending receipt ID order so staff can compare the output against the source.",
+      "out": "Receipt ID and lowercase classification.",
+      "hint": "Check zero before the broader less-than condition.",
+      "query": "SELECT id,CASE WHEN cents=0 THEN 'sample' WHEN cents<50 THEN 'small' ELSE 'standard' END FROM receipts ORDER BY id",
+      "level": "Easy",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-month",
+      "title": "Monthly settlements",
+      "brief": "The accounting export groups paid receipts by calendar month. Dates use the ISO year-month-day format. Keep different years separate, include a month containing only a paid zero and omit months with only cancelled rows. List the earliest month first.",
+      "out": "YYYY-MM, paid receipt count and total cents.",
+      "hint": "The first seven characters form a chronological month key.",
+      "query": "SELECT substr(day,1,7),count(*),sum(cents) FROM receipts WHERE state='paid' GROUP BY substr(day,1,7) ORDER BY 1",
+      "level": "Easy",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-shortlist",
+      "title": "Smallest positive payments",
+      "brief": "A tester needs at most three examples of the smallest successful nonzero payments. A free sample cannot serve as a positive payment. Keep equal amounts as separate rows and use the smaller ID first on ties. Fewer than three matches are fine.",
+      "out": "Receipt ID, member ID and cents.",
+      "hint": "Sort after filtering, then apply a row limit.",
+      "query": "SELECT id,member_id,cents FROM receipts WHERE state='paid' AND cents>0 ORDER BY cents,id LIMIT 3",
+      "level": "Easy",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-catalog",
+      "title": "Member activity",
+      "brief": "A support operator needs the count of recorded receipts per member, including failed attempts. Keep inactive members with zero activity. Never merge two accounts that have the same name. Order by highest activity first and break ties by member ID.",
+      "out": "Member ID, name and receipt count.",
+      "hint": "Count a non-null key from the right side of a left join.",
+      "query": "SELECT m.id,m.name,count(r.id) FROM members m LEFT JOIN receipts r ON r.member_id=m.id GROUP BY m.id,m.name ORDER BY 3 DESC,m.id",
+      "level": "Medium",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-repeat",
+      "title": "Repeat visitors",
+      "brief": "A rewards program counts distinct visit dates rather than the number of payments. Find members who paid on at least two different days. Multiple receipts on a single day count as one visit, including valid zero-cent payments. Order by member ID.",
+      "out": "Member ID and number of paid visit dates.",
+      "hint": "Group paid rows by member and use COUNT DISTINCT in HAVING.",
+      "query": "SELECT member_id,count(DISTINCT day) FROM receipts WHERE state='paid' GROUP BY member_id HAVING count(DISTINCT day)>=2 ORDER BY member_id",
+      "level": "Medium",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-spread",
+      "title": "Price spread",
+      "brief": "A pricing analyst wants the range of settled charges for every member with at least one paid receipt. A single payment produces a range of zero. Keep zero-cent samples. Sort widest ranges first and then by member ID.",
+      "out": "Member ID and the difference in cents between maximum and minimum.",
+      "hint": "Subtract two aggregates computed on the same group.",
+      "query": "SELECT member_id,max(cents)-min(cents) FROM receipts WHERE state='paid' GROUP BY member_id ORDER BY 2 DESC,1",
+      "level": "Medium",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-daily",
+      "title": "Busy service days",
+      "brief": "The front desk needs dates on which two or more different members appeared in the receipt log. Count a cancelled visit too. Multiple visits by one person should increase the receipt count but never the distinct headcount. Show dates in chronological order.",
+      "out": "Day, distinct member count and receipt count.",
+      "hint": "Use different aggregate expressions for people and receipts.",
+      "query": "SELECT day,count(DISTINCT member_id),count(*) FROM receipts GROUP BY day HAVING count(DISTINCT member_id)>=2 ORDER BY day",
+      "level": "Medium",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-initial",
+      "title": "Directory initials",
+      "brief": "Create alphabetical dividers for a printed member directory. Group names by their uppercase first letter. Count each account once, including accounts with identical names. Skip no accounts because every name is nonempty. Sort the dividers alphabetically.",
+      "out": "Uppercase initial and member count.",
+      "hint": "Apply substr before upper and group by the expression.",
+      "query": "SELECT upper(substr(name,1,1)),count(*) FROM members GROUP BY 1 ORDER BY 1",
+      "level": "Medium",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-idle",
+      "title": "Never visited",
+      "brief": "A welcome campaign should contact members with no receipt history of any kind. A void receipt is evidence of a visit even though it contributed nothing to revenue. Return the eligible members in increasing ID order.",
+      "out": "Member ID and name.",
+      "hint": "Use a correlated NOT EXISTS against all receipts.",
+      "query": "SELECT id,name FROM members m WHERE NOT EXISTS(SELECT 1 FROM receipts r WHERE r.member_id=m.id) ORDER BY id",
+      "level": "Medium",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-voidonly",
+      "title": "Conversion opportunities",
+      "brief": "Support wants members who attempted checkout but never paid. Require at least one void receipt and exclude anyone who has a paid receipt, even when the paid amount was zero. A member without attempts must not appear. Sort by ID.",
+      "out": "Member ID and void receipt count.",
+      "hint": "Group all receipts and count paid rows conditionally.",
+      "query": "SELECT member_id,count(*) FROM receipts GROUP BY member_id HAVING sum(state='paid')=0 ORDER BY member_id",
+      "level": "Medium",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-dupes",
+      "title": "Shared names",
+      "brief": "The data review team needs every pair of accounts with identical display names. Return each unordered pair once. Never compare a member to itself and do not use the region to decide equality. Put the smaller ID first, then sort by the two IDs.",
+      "out": "First ID, second ID and shared name.",
+      "hint": "Join the directory to itself with a strict inequality on IDs.",
+      "query": "SELECT a.id,b.id,a.name FROM members a JOIN members b ON a.id<b.id AND a.name=b.name ORDER BY a.id,b.id",
+      "level": "Medium",
+      "group": "Basic I"
+    },
+    {
+      "id": "report-average",
+      "title": "Above personal average",
+      "brief": "A sales coach wants settled receipts that exceed the same member’s average settled amount. Use all paid rows for the average, including zero. Ignore voids in both parts of the comparison. A single payment cannot exceed its own average. Sort by receipt ID.",
+      "out": "Receipt ID, member ID and cents.",
+      "hint": "Compare each paid amount with a correlated average.",
+      "query": "SELECT id,member_id,cents FROM receipts r WHERE state='paid' AND cents>(SELECT avg(cents) FROM receipts WHERE state='paid' AND member_id=r.member_id) ORDER BY id",
+      "level": "Medium",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-peak",
+      "title": "Highest daily sales",
+      "brief": "Identify every day tied for the highest total paid amount. A paid zero is a real sale, but a day with only void receipts does not qualify. Return no rows when there are no sales. Sort ties by date.",
+      "out": "Day and total cents.",
+      "hint": "Build daily totals before finding the largest total.",
+      "query": "WITH d AS (SELECT day,sum(cents) x FROM receipts WHERE state='paid' GROUP BY day) SELECT day,x FROM d WHERE x=(SELECT max(x) FROM d) ORDER BY day",
+      "level": "Medium",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-last",
+      "title": "Latest receipt status",
+      "brief": "Support needs a single latest receipt for each member with activity. A larger receipt ID wins when two receipts share the same day. Include every status in the ranking, including cancellations. Sort the final report by member ID.",
+      "out": "Member ID, receipt ID and state.",
+      "hint": "Number rows separately per member using two descending keys.",
+      "query": "WITH t AS (SELECT *,row_number() OVER(PARTITION BY member_id ORDER BY day DESC,id DESC) n FROM receipts) SELECT member_id,id,state FROM t WHERE n=1 ORDER BY member_id",
+      "level": "Medium",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-rank",
+      "title": "Price bands by member",
+      "brief": "Rank each paid receipt within its own account from highest amount to lowest. Equal amounts must receive the same rank and the next distinct amount takes the very next integer. Display rows by member ID, rank and then receipt ID.",
+      "out": "Member ID, receipt ID and rank.",
+      "hint": "Do not include the receipt ID in the window ordering for ties.",
+      "query": "SELECT member_id,id,dense_rank() OVER(PARTITION BY member_id ORDER BY cents DESC) FROM receipts WHERE state='paid' ORDER BY 1,3,2",
+      "level": "Medium",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-lag",
+      "title": "Payment change",
+      "brief": "Report the amount change since each member’s previous successful payment. Use day then ID as the event order and ignore cancellations completely. The first payment for a member must show NULL rather than a change from zero. Sort by member ID, day and receipt ID.",
+      "out": "Member ID, receipt ID and signed change in cents.",
+      "hint": "Apply LAG to the paid rows in each member partition.",
+      "query": "SELECT member_id,id,cents-lag(cents) OVER(PARTITION BY member_id ORDER BY day,id) FROM receipts WHERE state='paid' ORDER BY member_id,day,id",
+      "level": "Medium",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-regiontotal",
+      "title": "Regional balance",
+      "brief": "The regional dashboard should include every known region with at least one member, even if its total paid amount is zero. Exclude unknown regions. Do not count a member twice when they have several receipts. Sort by region.",
+      "out": "Region, distinct member count and paid cents.",
+      "hint": "Put the state condition in the left join rather than WHERE.",
+      "query": "SELECT region,count(DISTINCT m.id),coalesce(sum(cents),0) FROM members m LEFT JOIN receipts r ON r.member_id=m.id AND r.state='paid' WHERE region IS NOT NULL GROUP BY region ORDER BY region",
+      "level": "Medium",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-recovery",
+      "title": "Recovery after cancellation",
+      "brief": "Find each void receipt followed by a successful payment from the same person on a strictly later calendar day. Another payment on the same day does not qualify. Return the earliest later successful date for each cancellation. Sort by cancelled receipt ID.",
+      "out": "Void receipt ID and recovery day.",
+      "hint": "Join the log to itself and take the minimum qualifying date.",
+      "query": "SELECT v.id,min(p.day) FROM receipts v JOIN receipts p ON p.member_id=v.member_id AND p.day>v.day AND p.state='paid' WHERE v.state='void' GROUP BY v.id ORDER BY v.id",
+      "level": "Medium",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-one",
+      "title": "One-time amounts",
+      "brief": "A reconciliation tool wants paid amounts that appear exactly once across the entire system. A matching void does not disqualify a payment. Return the receipt that contributed each unique amount. Sort by amount and then ID.",
+      "out": "Receipt ID and cents.",
+      "hint": "Count occurrences within each amount partition after filtering.",
+      "query": "WITH t AS (SELECT id,cents,count(*) OVER(PARTITION BY cents) n FROM receipts WHERE state='paid') SELECT id,cents FROM t WHERE n=1 ORDER BY cents,id",
+      "level": "Medium",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-running",
+      "title": "Branch running totals",
+      "brief": "For each known region show cumulative revenue after each paid receipt, even if the same person pays twice in one day. Unknown regions stay out. Use day then receipt ID within each region, and display the report in that order after sorting regions alphabetically.",
+      "out": "Region, receipt ID and cumulative cents.",
+      "hint": "Join before applying a partitioned SUM with an explicit row frame.",
+      "query": "SELECT region,r.id,sum(cents) OVER(PARTITION BY region ORDER BY day,r.id ROWS UNBOUNDED PRECEDING) FROM receipts r JOIN members m ON m.id=r.member_id WHERE region IS NOT NULL AND state='paid' ORDER BY region,day,r.id",
+      "level": "Hard",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-second",
+      "title": "Second price tier",
+      "brief": "Find all receipts at the second highest distinct paid amount for each member. The highest amount may occur repeatedly and should consume only one tier. Members with fewer than two distinct paid amounts contribute no rows. Order by member ID and receipt ID.",
+      "out": "Member ID, receipt ID and cents.",
+      "hint": "Rank distinct amounts inside a CTE before filtering the second tier.",
+      "query": "WITH t AS (SELECT *,dense_rank() OVER(PARTITION BY member_id ORDER BY cents DESC) k FROM receipts WHERE state='paid') SELECT member_id,id,cents FROM t WHERE k=2 ORDER BY member_id,id",
+      "level": "Hard",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-moving",
+      "title": "Rolling three-payment total",
+      "brief": "For a fraud review, show the total of the current and two preceding paid receipts of each member. Include the first two payments with shorter windows. Do not count voids as positions. Sort by member ID, day and receipt ID.",
+      "out": "Member ID, receipt ID and window total.",
+      "hint": "Specify two preceding rows, not two days.",
+      "query": "SELECT member_id,id,sum(cents) OVER(PARTITION BY member_id ORDER BY day,id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) FROM receipts WHERE state='paid' ORDER BY member_id,day,id",
+      "level": "Hard",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-days",
+      "title": "Days between visits",
+      "brief": "Calculate the number of calendar days between consecutive distinct paid visit dates per account. Collapse repeat payments on a date first. Exclude the first visit because it has no previous date. Return integer day gaps in member and date order.",
+      "out": "Member ID, day and elapsed days.",
+      "hint": "Deduplicate first, then subtract Julian dates using LAG.",
+      "query": "WITH d AS (SELECT DISTINCT member_id,day FROM receipts WHERE state='paid'), gaps AS (SELECT *,julianday(day)-lag(julianday(day)) OVER(PARTITION BY member_id ORDER BY day) gap FROM d) SELECT member_id,day,cast(gap AS INTEGER) FROM gaps WHERE gap IS NOT NULL ORDER BY member_id,day",
+      "level": "Hard",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-leader",
+      "title": "Regional leaders",
+      "brief": "Find the highest spending members in each known region. Include ties and keep a member with zero paid activity in contention when their whole region earned zero. Exclude missing regions. Sort by region then member ID.",
+      "out": "Region, member ID and paid total.",
+      "hint": "Calculate one row per member before ranking within a region.",
+      "query": "WITH t AS (SELECT region,m.id,coalesce(sum(cents),0) total FROM members m LEFT JOIN receipts r ON r.member_id=m.id AND r.state='paid' WHERE region IS NOT NULL GROUP BY region,m.id), ranks AS (SELECT *,rank() OVER(PARTITION BY region ORDER BY total DESC) n FROM t) SELECT region,id,total FROM ranks WHERE n=1 ORDER BY region,id",
+      "level": "Hard",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-median",
+      "title": "Middle paid value",
+      "brief": "Calculate the median paid receipt amount for the whole business. Preserve duplicates and include zero. For an even number of payments average the middle two. With no paid receipts return a single NULL. The value may contain half a cent.",
+      "out": "One median amount.",
+      "hint": "Number the ordered rows and select both central positions with integer division.",
+      "query": "WITH t AS (SELECT cents,row_number() OVER(ORDER BY cents,id) n,count(*) OVER() k FROM receipts WHERE state='paid') SELECT avg(cents) FROM t WHERE n IN ((k+1)/2,(k+2)/2)",
+      "level": "Hard",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-gaps",
+      "title": "Missing calendar days",
+      "brief": "A chart must show every date between the earliest and latest paid dates inclusive. Return only dates without a paid receipt inside that interval. A void alone cannot fill a gap. When no sales exist return no dates. Sort from earliest to latest.",
+      "out": "One ISO date per missing day.",
+      "hint": "Generate a recursive date series and exclude dates with paid matches.",
+      "query": "WITH RECURSIVE p AS (SELECT DISTINCT day FROM receipts WHERE state='paid'), d(x) AS (SELECT min(day) FROM p UNION ALL SELECT date(x,'+1 day') FROM d WHERE x<(SELECT max(day) FROM p)) SELECT x FROM d WHERE x IS NOT NULL AND x NOT IN (SELECT day FROM p) ORDER BY x",
+      "level": "Hard",
+      "group": "Basic II"
+    },
+    {
+      "id": "report-first",
+      "title": "First threshold crossing",
+      "brief": "Identify the first successful receipt at which a member’s cumulative spend reaches at least 60 cents. A receipt that lands exactly at the target qualifies. Order events by day and ID, exclude nonqualifying members and return one row per qualifying member in ID order.",
+      "out": "Member ID, crossing receipt ID and cumulative cents.",
+      "hint": "Compare the running total with the total just before this receipt.",
+      "query": "WITH t AS (SELECT *,sum(cents) OVER(PARTITION BY member_id ORDER BY day,id ROWS UNBOUNDED PRECEDING) total FROM receipts WHERE state='paid') SELECT member_id,id,total FROM t WHERE total>=60 AND total-cents<60 ORDER BY member_id",
+      "level": "Hard",
+      "group": "Basic II"
+    }
+  ]
+}

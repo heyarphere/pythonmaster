@@ -1,12 +1,15 @@
 import {readLocal,trackSubject} from './activity.js';
 const get=id=>document.getElementById(id);
-const path=document.querySelector('.py-path');
+const paths=[...document.querySelectorAll('.py-path')];
 const home=get('python-study');
 const root=new URL('./',import.meta.url);
+for(const path of paths){
+const subject=path.dataset.study.toLowerCase();
+const ns=subject==='sql'?'sql':'py';
 const stages=[...path.querySelectorAll('.py-stage')];
 let band='All phases';
 function filter(){
- const q=get('py-search').value.trim().toLowerCase();
+ const q=get(ns+'-search').value.trim().toLowerCase();
  for(const stage of stages){
    const whole=stage.querySelector('summary').textContent.toLowerCase().includes(q);
    let found=false;
@@ -19,9 +22,9 @@ function filter(){
    stage.hidden=!found||(band!=='All phases'&&band!==stage.dataset.band);
    stage.open=!!q&&!stage.hidden;
  }
- get('py-empty').hidden=stages.some(stage=>!stage.hidden);
+ get(ns+'-empty').hidden=stages.some(stage=>!stage.hidden);
 }
-get('py-search').oninput=filter;
+get(ns+'-search').oninput=filter;
 for(const b of path.querySelectorAll('[data-band-filter]'))b.onclick=()=>{
  band=b.dataset.bandFilter;
  for(const item of path.querySelectorAll('[data-band-filter]'))item.setAttribute('aria-pressed',String(item===b));
@@ -34,25 +37,29 @@ function meter(){
  path.querySelector('.py-meter span').textContent=value+' / '+marks.length+' reviewed';
 }
 for(const mark of marks){
- const key='pypath.python.review.v1.'+mark.dataset.read;
+ const key='pypath.'+subject+'.review.v1.'+mark.dataset.read;
  mark.checked=readLocal(key,false)===true;
  mark.onchange=()=>{try{localStorage.setItem(key,JSON.stringify(mark.checked))}catch{}meter()};
 }
 meter();
+}
 function show(id){
- if(home){
-   if(get('trackName').textContent!=='Python')document.querySelector('[data-subject="Python"]').click();
-   home.hidden=false;
- }
  const el=get(id);
+ if(!el)return;
+ const subject=id.startsWith('sql-')?'SQL':'Python';
+ if(home){
+   if(active()!==subject)document.querySelector('[data-subject="'+subject+'"]').click();
+   get(subject.toLowerCase()+'-study').hidden=false;
+ }
  if(el.tagName==='DETAILS')el.open=true;
  el.scrollIntoView({block:'start'});
 }
-const sections={'projects/':'py-projects','repos/':'py-repos','resources/interview.html':'py-interview'};
-function active(){return get('trackName')?.textContent||'Python'}
+const sections={'projects/':'projects','repos/':'repos','resources/interview.html':'interview'};
+function active(){return get('trackName')?.textContent||paths[0].dataset.study}
+function isStudy(id){return /^(python-study|sql-study|(py|sql)-(projects|repos|interview))$/.test(id)}
 function deepLink(){
  const id=location.hash.slice(1);
- if((home&&id==='python-study')||Object.values(sections).includes(id))show(id);
+ if(isStudy(id))show(id);
 }
 window.addEventListener('hashchange',deepLink);
 if(location.hash)requestAnimationFrame(deepLink);
@@ -75,11 +82,15 @@ async function launch(name,track,example){
    }
    trackSubject(track);
    status.textContent=title;
-   if(example){
-     await (await import('./resources/practice.js')).ready;
+   if(name==='practice'){
+     const practice=await import('./resources/practice.js');
+     await practice.ready;
      if(!box.open)return;
+     practice.setExample(example);
+   }
+   if(example){
+     status.textContent=track+' lesson editor';
      get('sandbox').open=true;
-     get('source').value=example;
      get('source').focus();
      get('sandbox').scrollIntoView({block:'center'});
    }
@@ -92,7 +103,7 @@ for(const box of document.querySelectorAll('.py-window')){
 document.addEventListener('click',event=>{
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  const button=event.target.closest('[data-example]');
- if(button)return launch('practice','Python',button.parentElement.querySelector('pre').textContent);
+ if(button)return launch('practice',button.closest('.py-path').dataset.study,button.parentElement.querySelector('pre').textContent);
  const a=event.target.closest('a[href]');
  if(!a||a.target==='_blank'||a.origin!==location.origin)return;
  const url=new URL(a.href),route=url.pathname.slice(root.pathname.length);
@@ -101,9 +112,9 @@ document.addEventListener('click',event=>{
    if(!['Python','SQL','Backend'].includes(track))return;
    event.preventDefault();
    launch(route.includes('challenges')?'arena':'practice',track);
- }else if(home&&active()==='Python'&&sections[route]&&a.closest('#topbar')){
-   event.preventDefault();show(sections[route]);
- }else if(a.getAttribute('href')==='#python-study'||Object.values(sections).includes(url.hash.slice(1))){
+ }else if(home&&['Python','SQL'].includes(active())&&sections[route]&&a.closest('#topbar')){
+   event.preventDefault();show((active()==='SQL'?'sql-':'py-')+sections[route]);
+ }else if(isStudy(url.hash.slice(1))){
    show(url.hash.slice(1));
  }else if(a.closest('.py-window')&&url.pathname===location.pathname){
    a.closest('dialog').close();

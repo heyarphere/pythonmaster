@@ -1,4 +1,4 @@
-"""Static Python study plan and shared on-page practice dialogs."""
+"""Static Python and SQL study plans and shared on-page practice dialogs."""
 import json
 from html import escape as esc
 from pathlib import Path
@@ -15,10 +15,14 @@ def build(write):
     write('resources/python-basics.js', 'export default '+json.dumps(rows)+';\n')
 
 
-def render(prefix):
+def render(prefix, subject='Python'):
+    slug = subject.lower()
+    ns = 'sql' if slug == 'sql' else 'py'
+    project_slug = 'order-database' if slug == 'sql' else 'expense-tracker-cli'
+    project_label = 'order database' if slug == 'sql' else 'expense tracker'
     course = {r['slug']:r for r in json.loads(Path('course.json').read_text('utf8')) if 'slug' in r}
     cards, projects, interviews = [], [], []
-    groups = (ROOT/'content/python-path.txt').read_text('utf8').strip().lstrip('#').split('\n#')
+    groups = (ROOT/f'content/{slug}-path.txt').read_text('utf8').strip().lstrip('#').split('\n#')
     for i, group in enumerate(groups, 1):
         head, *rows = group.splitlines()
         level, title, project, question, answer = map(esc, head.split('|'))
@@ -44,24 +48,28 @@ def render(prefix):
                        for i,x in enumerate(['All phases','Beginner','Intermediate','Advanced']))
     guides = [('learn-trekhleb-learn-python','Learn Python'), ('learn-exercism-python','Exercism'),
               ('learn-thealgorithms-python','The Algorithms'), ('learn-vinta-awesome-python','Awesome Python')]
+    if slug == 'sql':
+        guides = [('learn-lerocha-chinook-database','Chinook sample database'),
+                  ('learn-postgres-postgres','PostgreSQL'), ('omnilib-aiosqlite','aiosqlite'),
+                  ('sqlalchemy-sqlalchemy','SQLAlchemy')]
     links = ''.join(f'<a class="secondary" href="{prefix}repos/{slug}.html">{name}</a>' for slug,name in guides)
-    return f"""<div class="py-path">
-<p class="label">Python · 8 phases / 32 lessons / 8 projects</p>
-<h2>Your Python learning roadmap</h2>
+    return f"""<div class="py-path" data-study="{subject}">
+<p class="label">{subject} · 8 phases / 32 lessons / 8 projects</p>
+<h2>Your {subject} learning roadmap</h2>
 <p>Start with Basic I or pick a level. Review marks stay on this device and do not count toward a certificate.</p>
-<div class="actions"><a class="secondary" href="{prefix}resources/practice.html?track=Python">Practice bank</a>
-<a class="primary" href="{prefix}resources/challenges.html?track=Python">Coding challenges</a>
-<a class="secondary" href="{prefix}technologies/python/#youtube">YouTube tutorials</a>
-<a class="secondary" href="{prefix}technologies/python/#certificates">Certificates</a></div>
-<div class="py-meter"><progress max="32" value="0" aria-label="Python review progress"></progress><span aria-live="polite"></span></div>
-<input type="search" id="py-search" aria-label="Search Python phases and lessons" placeholder="Search Python phases and lessons">
-<div class="filters" role="group" aria-label="Python difficulty">{controls}</div>
-<p id="py-empty" hidden>No matches. Clear the search or try another level.</p>
+<div class="actions"><a class="secondary" href="{prefix}resources/practice.html?track={subject}">Practice bank</a>
+<a class="primary" href="{prefix}resources/challenges.html?track={subject}">Coding challenges</a>
+<a class="secondary" href="{prefix}technologies/{slug}/#youtube">YouTube tutorials</a>
+<a class="secondary" href="{prefix}technologies/{slug}/#certificates">Certificates</a></div>
+<div class="py-meter"><progress max="32" value="0" aria-label="{subject} review progress"></progress><span aria-live="polite"></span></div>
+<input type="search" id="{ns}-search" aria-label="Search {subject} phases and lessons" placeholder="Search {subject} phases and lessons">
+<div class="filters" role="group" aria-label="{subject} difficulty">{controls}</div>
+<p id="{ns}-empty" hidden>No matches. Clear the search or try another level.</p>
 <div class="phase-grid">{''.join(cards)}</div>
-<div class="actions"><a class="secondary" href="#py-projects">Projects</a><a class="secondary" href="#py-repos">Python repos</a><a class="secondary" href="#py-interview">Interview prep</a></div>
-<details class="glass py-extra" id="py-projects"><summary>8 Python project briefs</summary><ol>{''.join(projects)}</ol><a href="{prefix}projects/#expense-tracker-cli">Guided expense tracker →</a></details>
-<details class="glass py-extra" id="py-repos"><summary>Python repository guides</summary><div class="actions">{links}</div></details>
-<details class="glass py-extra" id="py-interview"><summary>Python interview preparation</summary><p>Answer aloud, then expand the question to compare.</p>{''.join(interviews)}</details>
+<div class="actions"><a class="secondary" href="#{ns}-projects">Projects</a><a class="secondary" href="#{ns}-repos">{subject} repos</a><a class="secondary" href="#{ns}-interview">Interview prep</a></div>
+<details class="glass py-extra" id="{ns}-projects"><summary>8 {subject} project briefs</summary><ol>{''.join(projects)}</ol><a href="{prefix}projects/#{project_slug}">Guided {project_label} →</a></details>
+<details class="glass py-extra" id="{ns}-repos"><summary>{subject} repository guides</summary><div class="actions">{links}</div></details>
+<details class="glass py-extra" id="{ns}-interview"><summary>{subject} interview preparation</summary><p>Answer aloud, then expand the question to compare.</p>{''.join(interviews)}</details>
 </div>"""
 
 
