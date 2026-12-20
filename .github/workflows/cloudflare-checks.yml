@@ -1,7 +1,7 @@
 name: Cloudflare branch browser checks
 on:
   push:
-    branches: [chore/cloudflare-only, design/clean-dashboard]
+    branches: [chore/cloudflare-only, design/clean-dashboard, design/student-planner]
 permissions:
   contents: read
 jobs:
