@@ -1,0 +1,73 @@
+# PyPath frontend
+
+Run commands from the repository root. Python 3.11+ and Node.js 22+ are recommended. The static build uses the standard libraries and the checked-in repository snapshots.
+
+## Where to edit
+
+| Path under frontend/ | Purpose |
+| --- | --- |
+| src/index.html, src/app.js, src/style.css | Course homepage, navigation and interactions |
+| src/PyPath.html, src/dashboard.*, src/workspace-theme.css | Planner and dashboard |
+| src/admin.html, src/profile.html and corresponding JavaScript | Admin and profile interfaces |
+| src/lessons/login.html, src/site.* | Standalone sample lesson |
+| src/reader.js, src/labs.js, src/*-worker.js | Lesson reader and browser runtimes |
+| src/assets, src/i18n | Images and translations |
+| content/course.json, content/curriculum.json | Course records and separate planner curriculum |
+| content/library.json, content/planner-library.json | Resource catalogs |
+| content/projects/projects.txt | Project rows, milestones and reference repositories |
+| content/repositories | Source-reading and learning repo lists, reviewed snapshots |
+| content/references/reference.txt | Reference pages |
+| templates, scripts, tests | Page fragments, response headers, generators and regression checks |
+
+Edit templates and data. The build fills the marked phases, resources and planner catalog regions. Keep both delimiters of each region. Project names feed generated identifiers, so preserve existing names and ordering. Edit challenge definitions in src/resources/problems.js and the challenge UI in src/resources/arena.js and templates/arena.inc. Edit drill generators in scripts/bank.py and scripts/practice.py.
+
+## Add a lesson
+
+1. In content/course.json, copy the structure of a lesson in the intended phase. Assign a fresh UUID and unused slug, use its phase ID as parent_id and set position. Keep existing IDs and slugs stable.
+2. Supply an objective, explanation, runnable starter, example, mistakes, diagram, Hinglish summary and related on-site links. Reserve external links for optional reading.
+3. Include five questions with explanations, a distinct exercise, one public sample and three hints. Preserve assessment version and option ordering for existing records. Never put private test cases here.
+4. Coordinate grading support before publishing. Update docs/LESSON_AUDIT.md and review count assertions in tests/check-links.mjs, test_pages.py and test_batch_examples.py. Check the new slug, navigation, search, sitemap and both UUID aliases.
+5. Rebuild and run the checks below. Never hand-edit generated pages.
+
+## Build and preview
+
+```sh
+npm run preview
+python -m http.server 8791 --bind 127.0.0.1 --directory .preview
+```
+
+The preview uses file URLs and static legacy stubs. Keep the server running for the page and example suites. Rebuild after editing. Do not serve the repository root.
+
+The build copies browser inputs into temporary staging, runs course.py (including roadmap.py), then catalog.py (including guides, projects, practice and the final sitemap). Only the production build applies clean URLs, extracts planner.js, generates redirect and header files, versions the image and fingerprints sw.js. Both output directories are disposable.
+
+Refresh metadata deliberately with `python frontend/scripts/stats.py` and `python frontend/scripts/stats.py --learning`. These contact GitHub. Review snapshot changes before committing. Regular builds do not fetch stats.
+
+## Browser configuration
+
+src/config.js may contain the Supabase project URL and publishable key only as connection credentials. Keep the public URL helpers. The module location determines the current origin and root. Production uses clean URLs and local builds retain index.html. Confirmation, confirmation resend, password recovery and Google sign-in return to the current site root. Use only approved origins for live sign-in. Keep recovery in the requesting browser profile. Never share a full callback URL.
+
+## Checks
+
+Install Playwright and Chrome for browser tests. Run the following from the root with the preview available.
+
+```sh
+npm run check:links
+node scripts/check-student.mjs
+python frontend/tests/test_auth.py
+python frontend/tests/test_pages.py
+python frontend/tests/test_deploy.py
+python frontend/tests/test_batch_examples.py
+python frontend/tests/test_arena.py
+```
+
+The link check refreshes .preview. Authentication uses a mock SDK. The deploy test serves two local releases and supports TEST_TARGET=cloudflare only. For its CSP runtime checks set CODEMIRROR_DIR, PYODIDE_DIR and SUPABASE_JS_DIR to unpacked package roots. For offline examples set PYODIDE_DIR to pyodide@0.27.7. The arena also needs SQLJS_DIR containing sql-wasm.js and sql-wasm.wasm. Use absolute paths.
+
+## Cloudflare Pages
+
+Use preset None, repository root, output directory `dist` and this exact command.
+
+```sh
+python scripts/pages.py && node scripts/check-links.mjs dist
+```
+
+Keep hosting.json at the root. SITE_ORIGIN can override the HTTPS production origin, SITE_BASE must resolve to / and SITE_TARGET defaults to cloudflare. Review the branch preview before merging. Check mobile layout, clean lesson links, response headers and offline reload. To roll back, restore a known-good Cloudflare deployment and revert the corresponding source change via PR.

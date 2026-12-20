@@ -3,10 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check:links": "node scripts/check-links.mjs",
-    "build": "python scripts/stats.py && python scripts/course.py && python scripts/catalog.py",
-    "build:worker": "node scripts/build.mjs",
-    "validate": "node scripts/validate-artifact.mjs",
-    "dev": "node scripts/preview.mjs"
+    "build": "python scripts/pages.py",
+    "preview": "python scripts/pages.py --preview",
+    "check:links": "python scripts/pages.py --preview && node scripts/check-links.mjs .preview",
+    "check:student": "node scripts/check-student.mjs"
   }
 }

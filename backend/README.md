@@ -1,0 +1,50 @@
+# PyPath backend
+
+Supabase Auth owns identities. PostgreSQL stores the curriculum, personal study data and award records. The SQL here describes intended behaviour. Check the actual database separately before planning an upgrade.
+
+## Schema and row access
+
+| Relation | Purpose and access |
+| --- | --- |
+| public.profiles | Identity and login metadata maintained by auth triggers. A learner can read their row and an administrator can read the roster. |
+| public.lessons, public.resources | Anonymous and authenticated users can read published content. Administrative policies gate changes. |
+| public.user_progress | An authenticated owner can read, mark and unmark their own reading progress. |
+| public.study_fields | Private planner records. Owner reads and versioned writes through pypath_save_plan. |
+| public.learning_events | Owner-only reads and appends for study changes. |
+| public.learning_events_archive | Owner reads archived history. Compaction moves older events. |
+| public.pypath_awards | Server-managed passes and certificates. Use narrowly scoped functions for results and verification. |
+| pypath_private | Internal administrator checks and private grading relations. Keep access restricted. |
+
+Review grants together with row-level security (RLS). A privileged function can have more access than its caller. Test anonymous, owner, second-account and administrator cases separately.
+
+## Installation and upgrades
+
+All filenames below are relative to supabase/migrations/. These are ordered SQL scripts, not timestamped automatic migrations. Inspect the target schema and migration history before selecting scripts. Never replay the entire directory alphabetically.
+
+1. For a fresh disposable project, start with schema.sql, quizzes.sql and hub.sql. The base schema includes planner storage. Use upgrade-planner.sql only for an older installation missing those definitions.
+2. Apply awards.sql, google-profile.sql, public-profile.sql and resource-links.sql in order.
+3. Apply learning-events.sql before compact.sql. Compaction defaults to a dry run. Inspect the result of `select public.compact_learning_events(true)` as the fixture owner. Test the write mode only in a disposable database and confirm the newest value per item remains.
+4. Apply assessed-awards.sql after public-profile.sql. Apply batch1.sql and populate its private fixtures according to its header.
+5. Apply batch2.sql, batch3.sql, batch4.sql and upgrade20.sql in that order. Each needs the matching private input in the same database session as its migration. Follow the per-file transaction instructions. Verify row coverage and version alignment before grading.
+
+Never commit or log private fixtures, service credentials, passwords, signing material or database connection strings. Use restricted provisioning outside Git. Public practice examples cannot substitute for private grading data.
+
+## RPCs and certificate trust
+
+- pypath_is_admin and pypath_health support access and readiness checks. pypath_save_plan persists planner changes.
+- pypath_inputs and pypath_grade use the versioned assessment definition. Keep lesson UUIDs, question order, zero-based option indices and exercise versions aligned. A passing quiz requires at least 80 percent (four of five) or the exercise must pass. Reading alone gives no assessed credit.
+- pypath_results exposes recorded results. pypath_claim issues eligible awards. pypath_verify and pypath_basis support verification and distinguish assessed credit from legacy self-reported records. Preserve previously issued IDs and credit.
+- pypath_share controls sharing and pypath_profile provides the public profile projection. Avoid widening access to the underlying tables.
+
+## SQL regression tests
+
+Run psql from this directory with a preconfigured connection to an isolated, disposable Supabase database. Verify the target and fixture privileges first. Use a separate database state for each row. The scripts wrap their changes in rollback transactions.
+
+| Command | Required state |
+| --- | --- |
+| `psql -v ON_ERROR_STOP=1 -f tests/test_legacy_migration.sql` | Before assessed-awards.sql |
+| `psql -v ON_ERROR_STOP=1 -f tests/test_upgrade20.sql` | Seeded through Batch 4, before upgrade20.sql, with the private upgrade input available in that session |
+| `psql -v ON_ERROR_STOP=1 -f tests/test_awards.sql` | Fully seeded through upgrade20.sql |
+| `psql -v ON_ERROR_STOP=1 -f tests/test_compact.sql` | Event and compaction functions installed |
+
+The migration rehearsals include the SQL under test with relative psql includes. When provisioning session-local inputs, use the same psql session to include the test. Do not run these scripts against production.

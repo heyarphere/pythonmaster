@@ -1,7 +1,7 @@
 name: Cloudflare branch browser checks
 on:
   push:
-    branches: [chore/cloudflare-only, design/clean-dashboard, design/student-planner]
+    branches: [chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/py"
           "$RUNNER_TEMP/py/bin/pip" install --quiet playwright==1.55.0
           google-chrome --version
+      - name: Build the production and file-based test sites
+        run: |
+          python scripts/pages.py && node scripts/check-links.mjs dist
+          npm run check:links
+          node scripts/check-student.mjs
       - name: Run both suites in a loopback-only network namespace
         run: |
           sudo unshare --net bash -eu -c '
@@ -25,13 +30,15 @@ jobs:
           ' browser "$(id -un)" "$RUNNER_TEMP/py/bin/python" <<'PY'
           import http.server, re, subprocess, sys, threading
           class Silent(http.server.SimpleHTTPRequestHandler):
+              def __init__(self, *args, **kwargs):
+                  super().__init__(*args, directory=".preview", **kwargs)
               def log_message(self, *args):
                   pass
           failed = False
           with http.server.ThreadingHTTPServer(("127.0.0.1", 8791), Silent) as server:
               threading.Thread(target=server.serve_forever, daemon=True).start()
               for suite in ("test_auth", "test_pages"):
-                  result = subprocess.run([sys.executable, f"scripts/{suite}.py"], capture_output=True, timeout=300)
+                  result = subprocess.run([sys.executable, f"frontend/tests/{suite}.py"], capture_output=True, timeout=300)
                   if result.returncode:
                       failed = True
                       lines = re.findall(rb"\.py\x22, line (\d+), in <module>", result.stderr)
