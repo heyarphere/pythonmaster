@@ -13,22 +13,22 @@ async function concepts(){
 }
 const modules={Concepts:concepts,Python:()=>import('./python-drills.js'),Backend:()=>import('./backend-drills.js'),SQL:()=>import('./sql-drills.js')};
 const scenarios=[
- 'How many pages hold a records at b per page?',
- 'What is the offset of page b (one-based) with a rows per page?',
- 'After skipping 20 of a rows, how many fit on a page of size b?',
- 'With a requests spread evenly across three windows, how many exceed a limit of b per window?',
- 'A bucket starts at 5, gains b twice and holds a. How many credits remain?',
- 'How many milliseconds do b waits take, starting at a milliseconds and doubling?',
- 'How many attempts for a requests using all b retries each?',
- 'How many requests in v hit a fixed cache containing IDs 1, 2 and 3?',
- 'How many hits if every miss in v adds its ID to an empty unlimited cache?',
- 'How many seconds for a jobs of 3 seconds each on b parallel workers?',
- 'How many of a jobs remain after four workers process up to b each?',
- 'How many requests succeed if each x in v maps to status 100 × (x % 5 + 1)?',
- 'How many UTF-8 bytes are in the query string id=<a>&page=<b> after substituting both integers?',
- 'How many distinct string values result from normalizing the header values in v?',
- 'What is the median latency in v?',
- 'How many latencies in v exceed a milliseconds if one unit equals 10 ms?'
+  "A catalogue has a records and each response holds at most b. Count the responses needed to return every record, including a partially filled last page.",
+  "A client requests page b with a rows per page. Pages start at one. How many rows should the database skip before reading this page?",
+  "A cursor has already passed 20 of a records. The next response can contain b records at most. How many rows can the server still return?",
+  "A gateway receives a requests distributed as evenly as possible over three windows. Each window accepts at most b. How many requests must be rejected?",
+  "A rate limiter starts with five credits. Two idle intervals add b credits each, up to capacity a. How many credits are available when traffic resumes?",
+  "A worker schedules b waits before retrying. The first wait is a milliseconds and every later wait doubles. Find total waiting time, excluding execution time.",
+  "Each of a API requests fails on every attempt. With b retries after the initial call, how many attempts reach the upstream service?",
+  "A read-only cache contains keys 1, 2 and 3. The sequence v lists requests. Misses do not populate this cache. How many requests are hits?",
+  "An empty cache stores each newly requested key without eviction. For request sequence v, count the reads served without fetching from storage.",
+  "A queue starts with a jobs, each lasting exactly three seconds. With b identical workers starting together, when does the last job finish in seconds?",
+  "Four workers can each process b messages during a shift. They share a queue of a messages with no new arrivals. How many remain after the shift?",
+  "A simulator maps each value x in v to the HTTP status 100 times (1 plus the remainder of x divided by five). How many simulated responses belong to the successful 2xx class?",
+  "A request carries the ASCII query string id=<a>&page=<b>. Replace both placeholders with their decimal values. How many bytes are sent without the leading question mark?",
+  "A proxy converts the values in v into lowercase strings, then deduplicates them. How many different header values remain?",
+  "Five calls returned the latencies in v. Report the middle latency after sorting, keeping repeated measurements in their original multiplicity.",
+  "Each value in v represents tens of milliseconds. A deadline is missed only when the duration strictly exceeds a milliseconds. Count the late calls."
 ];
 // These contexts follow the existing 40 stable Python pattern IDs.
 const sqlContexts=[

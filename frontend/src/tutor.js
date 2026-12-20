@@ -1,0 +1,99 @@
+// Opt-in browser model. Never read editors, account fields, notes or auth state.
+const get=id=>document.getElementById(id);
+const tutor=document.createElement('dialog');
+tutor.id='study-tutor';
+tutor.setAttribute('aria-labelledby','tutor-title');
+tutor.innerHTML=`<form method="dialog"><button class="secondary">Close ×</button></form>
+<h2 id="tutor-title">✦ Ask AI</h2><p id="tutor-topic"></p>
+<p>Ask in English. Only your question and the learning material are used on this device. Leave out personal information. AI can make mistakes.</p>
+<form id="ask-form"><label>Your question<textarea id="tutor-question" rows="3" maxlength="700" required placeholder="What should I try first?"></textarea></label>
+<div class="actions"><button class="primary">Ask AI</button><button type="button" class="secondary" id="study-hint">Study hint</button></div></form>
+<p id="tutor-status" role="status"></p><p id="tutor-answer" aria-live="polite"></p><div id="tutor-links"></div>`;
+document.body.append(tutor);
+const floating=document.createElement('button');
+floating.type='button';
+floating.className='ask-ai tutor-float';
+floating.dataset.tutor='';
+floating.textContent='✦ Ask AI';
+document.body.append(floating);
+
+function context(button){
+ const dialog=button.closest('dialog');
+ if(dialog?.id==='lesson-dialog')return [get('lesson-title').textContent,get('lesson-body').textContent];
+ if(button.closest('#arena')||dialog?.id==='py-arena'){
+   return [(get('studio-task')||get('task')).textContent,get('brief').textContent,(get('studio-hint')||get('hint')).textContent];
+ }
+ if(button.closest('#drill')||dialog?.id==='py-practice'){
+   if(dialog?.classList.contains('lesson-example'))return [dialog.querySelector('strong').textContent,dialog.dataset.explanation];
+   return [get('position').textContent,get('ask').textContent+' '+get('snippet').textContent,get('tip').textContent];
+ }
+ if(dialog?.id==='studio')return ['Python editor','Explain a Python concept step by step.'];
+ return [get('trackName')?.textContent||document.querySelector('h1')?.textContent||'PyPath','Explain the topic using a small example.'];
+}
+
+const status=get('tutor-status'),answer=get('tutor-answer'),input=get('tutor-question'),ask=get('ask-form').querySelector('button');
+let topic,material,hint,session,serial=0;
+function stop(){
+ serial++;
+ session?.destroy();
+ session=null;
+ ask.disabled=false;
+}
+tutor.onclose=()=>{stop();input.value='';answer.textContent='';get('tutor-links').replaceChildren()};
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-tutor]');
+ if(!button)return;
+ [topic,material,hint]=context(button);
+ get('tutor-topic').textContent=topic;
+ status.textContent='AI requires a ready on-device model. Study hints work without AI.';
+ tutor.showModal();input.focus();
+});
+
+async function help(reason){
+ stop();
+ const id=serial;
+ status.textContent=reason;
+ answer.textContent=hint||material?.slice(0,700)||'';
+ const links=get('tutor-links');
+ links.replaceChildren();
+ try{
+   const response=await fetch(new URL('course.json',import.meta.url));
+   const rows=await response.json();
+   if(id!==serial)return;
+   const terms=[...new Set((input.value+' '+topic).toLowerCase().match(/[a-z0-9]+/g)||[])].filter(x=>x.length>2&&!['the','how','what','why','does','this','with','and','for','are','can','you','explain'].includes(x));
+   const rank=r=>terms.reduce((n,x)=>n+(r.title.toLowerCase().includes(x)?5:(r.body||'').toLowerCase().includes(x)?1:0),0);
+   const matches=rows.filter(r=>r.kind==='lesson'&&rank(r)).sort((a,b)=>rank(b)-rank(a)).slice(0,3);
+   if(!hint&&matches.length)answer.textContent=(matches[0].easy_explanation||matches[0].body).slice(0,750);
+   for(const row of matches){
+     const a=document.createElement('a');
+     a.href=new URL('lessons/'+row.slug+'.html',import.meta.url);
+     a.textContent=row.title+' →';a.className='inline';links.append(a);
+   }
+   if(!matches.length&&!hint)answer.textContent='Try a specific topic such as FastAPI, joins, Redis or Docker. '+material;
+ }catch{if(id===serial&&!answer.textContent)answer.textContent='Reconnect to load study materials.'}
+}
+get('study-hint').onclick=()=>help('Study hint from PyPath · No AI used');
+get('ask-form').onsubmit=async event=>{
+ event.preventDefault();
+ const question=input.value.trim();
+ if(!question){input.focus();return}
+ stop();
+ const id=serial;
+ ask.disabled=true;answer.textContent='';get('tutor-links').replaceChildren();
+ status.textContent='Checking on-device AI…';
+ try{
+   const model=globalThis.LanguageModel;
+   if(!model||await model.availability()!=='available'){
+     if(id===serial)await help('On-device AI is unavailable. Here is a PyPath study hint instead.');
+     return;
+   }
+   if(id!==serial)return;
+   const local=await model.create();
+   if(id!==serial){local.destroy();return}
+   session=local;
+   status.textContent='Thinking on this device…';
+   const response=await local.prompt('Tutor a beginner in plain English. Give a concise explanation and one next step, without solving the assessment. Topic: '+topic+'\nMaterial: '+(material||'').slice(0,1600)+'\nQuestion: '+question);
+   if(id===serial){answer.textContent=response;status.textContent='On-device AI · Check important details.'}
+ }catch{if(id===serial)await help('AI could not answer. Showing a PyPath study hint.')}
+ finally{if(id===serial)stop()}
+};

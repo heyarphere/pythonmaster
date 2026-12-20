@@ -291,5 +291,29 @@
     "kind": "youtube",
     "url": "https://www.youtube.com/@hnasr",
     "checked": "2026-12-20"
+  },
+  "django": {
+    "name": "Django · Getting started",
+    "url": "https://www.djangoproject.com/start/",
+    "kind": "documentation",
+    "checked": "2026-12-20"
+  },
+  "flask": {
+    "name": "Flask · Quickstart",
+    "url": "https://flask.palletsprojects.com/en/stable/quickstart/",
+    "kind": "documentation",
+    "checked": "2026-12-20"
+  },
+  "redis": {
+    "name": "Redis · Quick starts",
+    "url": "https://redis.io/docs/latest/develop/get-started/",
+    "kind": "documentation",
+    "checked": "2026-12-20"
+  },
+  "docker": {
+    "name": "Docker · Get started",
+    "url": "https://docs.docker.com/get-started/",
+    "kind": "documentation",
+    "checked": "2026-12-20"
   }
 }

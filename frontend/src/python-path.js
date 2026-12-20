@@ -47,7 +47,7 @@ function show(id){
  const el=get(id);
  if(!el)return;
  const subject=id.startsWith('sql-')?'SQL':'Python';
- if(home){
+ if(home&&!id.startsWith('backend-')){
    if(active()!==subject)document.querySelector('[data-subject="'+subject+'"]').click();
    get(subject.toLowerCase()+'-study').hidden=false;
  }
@@ -55,8 +55,8 @@ function show(id){
  el.scrollIntoView({block:'start'});
 }
 const sections={'projects/':'projects','repos/':'repos','resources/interview.html':'interview'};
-function active(){return get('trackName')?.textContent||paths[0].dataset.study}
-function isStudy(id){return /^(python-study|sql-study|(py|sql)-(projects|repos|interview))$/.test(id)}
+function active(){return get('trackName')?.textContent||paths[0]?.dataset.study||'Backend'}
+function isStudy(id){return /^(python-study|sql-study|(py|sql|backend)-(projects|repos|interview))$/.test(id)}
 function deepLink(){
  const id=location.hash.slice(1);
  if(isStudy(id))show(id);
@@ -64,7 +64,7 @@ function deepLink(){
 window.addEventListener('hashchange',deepLink);
 if(location.hash)requestAnimationFrame(deepLink);
 
-async function launch(name,track,example){
+async function launch(name,track,example,explanation){
  const box=get('py-'+name);
  for(const el of document.querySelectorAll('.py-window[open],#lookup[open]'))el.close();
  box.dataset.track=track;
@@ -89,6 +89,7 @@ async function launch(name,track,example){
      practice.setExample(example);
    }
    if(example){
+     box.dataset.explanation=explanation||track+' coding exercise';
      status.textContent=track+' lesson editor';
      get('sandbox').open=true;
      get('source').focus();
@@ -103,7 +104,7 @@ for(const box of document.querySelectorAll('.py-window')){
 document.addEventListener('click',event=>{
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  const button=event.target.closest('[data-example]');
- if(button)return launch('practice',button.closest('.py-path').dataset.study,button.parentElement.querySelector('pre').textContent);
+ if(button)return launch('practice',button.closest('.py-path').dataset.study,button.parentElement.querySelector('pre').textContent,button.parentElement.querySelector('p').textContent);
  const a=event.target.closest('a[href]');
  if(!a||a.target==='_blank'||a.origin!==location.origin)return;
  const url=new URL(a.href),route=url.pathname.slice(root.pathname.length);
@@ -112,6 +113,8 @@ document.addEventListener('click',event=>{
    if(!['Python','SQL','Backend'].includes(track))return;
    event.preventDefault();
    launch(route.includes('challenges')?'arena':'practice',track);
+ }else if(home&&active()==='Backend'&&sections[route]&&a.closest('#topbar')){
+   event.preventDefault();show('backend-'+sections[route]);
  }else if(home&&['Python','SQL'].includes(active())&&sections[route]&&a.closest('#topbar')){
    event.preventDefault();show((active()==='SQL'?'sql-':'py-')+sections[route]);
  }else if(isStudy(url.hash.slice(1))){

@@ -75,9 +75,10 @@ for(const row of reports.tasks){
  tasks.push([id,level,group+' · '+title,brief,hint,cases,query]);
 }
 import basics from './python-basics.js';
-for(const row of basics){
+import services from './backend-basics.js';
+for(const row of [...basics,...services]){
  const {id,group,level,title,brief,input,output,hint,cases}=row;
- specs[id]=['Python',input,output,row.why];
+ specs[id]=[services.includes(row)?'Backend':'Python',input,output,row.why];
  tasks.push([id,level,group+' · '+title,brief,hint,cases]);
 }
 const $=id=>document.getElementById('studio-'+id)||document.getElementById(id), select=$('problem'), editor=$('program');
@@ -86,7 +87,7 @@ let current,worker,timer,stats={};
 try{stats=JSON.parse(localStorage.getItem(key+'stats')||'{}')}catch{}
 function save(k,v){try{localStorage.setItem(key+k,v)}catch{$('metrics').textContent='Storage unavailable. Changes are temporary.'}}
 function directory(){
- $('basicGroup').hidden=$('subject').value==='Backend';
+ $('basicGroup').hidden=false;
  const query=$('findProblem').value.toLowerCase().trim(),state=$('solveState').value;
  const list=$('problemList');list.replaceChildren();
  for(const option of select.options){
@@ -246,35 +247,6 @@ function run(submit){
  }catch{fail('Could not start the worker.')}
 }
 document.getElementById('py-arena')?.addEventListener('close',stop);
-// The optional tutor only uses an already-installed, on-device model.
-let session, generation=0;
-function resetTutor(){
- generation++;
- session?.destroy();session=null;
- $('askTutor').open=false;$('doubt').value='';$('advice').textContent='';$('askLocal').disabled=false;
-}
-document.addEventListener('problem-change',resetTutor);
-document.getElementById('py-arena')?.addEventListener('close',resetTutor);
-$('askLocal').onclick=async()=>{
- const question=$('doubt').value.trim(),reply=$('advice');
- if(!question){reply.textContent='Type a question first.';return}
- const run=++generation;
- $('askLocal').disabled=true;
- reply.textContent='Checking this browser…';
- try{
-   if(!globalThis.LanguageModel||await LanguageModel.availability()!=='available')throw Error();
-   if(run!==generation)return;
-   const local=await LanguageModel.create();
-   if(run!==generation){local.destroy();return}
-   session=local;
-   const answer=await local.prompt('Give one short learning hint, without a full solution, for this exercise: '+current[3]+' Student question: '+question);
-   if(run===generation)reply.textContent=answer;
- }catch{
-   if(run===generation)reply.textContent='Local AI is unavailable. Study hint: '+current[4];
- }finally{
-   if(run===generation){session?.destroy();session=null;$('askLocal').disabled=false}
- }
-};
 const requestedTrack=document.getElementById('py-arena')?.dataset.track||new URLSearchParams(location.search).get('track');
 if([...$('subject').options].some(option=>option.value===requestedTrack))$('subject').value=requestedTrack;
 filter();

@@ -118,12 +118,46 @@ with sync_playwright() as pw:
         assert p.locator('#tables table').count()==2
     assert p.evaluate('document.querySelector("#py-arena").scrollWidth<=360')
     p.keyboard.press('Escape')
+    p.click('[data-subject="Backend"]')
+    assert p.locator('#phases .phase').count()==8
+    assert p.locator('#phases .lesson-row').count()==74
+    assert p.locator('#backend-interview details').count()==12
+    assert p.locator('#backend-projects a').count()==12
+    assert p.locator('.tutor-float').is_visible()
+    p.click('.tutor-float')
+    p.fill('#tutor-question','How does Redis caching work?')
+    p.click('#study-hint')
+    p.wait_for_selector('#tutor-links a')
+    assert p.locator('#study-tutor').is_visible()
+    assert p.evaluate('document.querySelector("#study-tutor").scrollWidth<=360')
+    p.keyboard.press('Escape')
+    p.click('#roadmap .backend-actions a:text-is("Coding challenges")')
+    p.wait_for_function("document.querySelector('#subject').value==='Backend'")
+    for group in ['Basic I','Basic II']:
+        p.select_option('#groupFilter',group)
+        assert p.locator('.problemRow').count()==16
+        assert p.input_value('#problem').startswith('service-')
+    p.click('#py-arena .py-toolbar [data-tutor]')
+    p.click('#study-hint')
+    assert p.inner_text('#tutor-answer')
+    p.keyboard.press('Escape')
+    p.keyboard.press('Escape')
     p.click('#resources a[href="technologies/"]')
     assert p.locator('.tech-grid a').count() == 6
     assert p.evaluate('document.documentElement.scrollWidth <= 360')
     p.click('.tech a[href="certificates/"]')
     assert p.locator('.tech-link').count() == 19
     assert p.evaluate('document.documentElement.scrollWidth <= 360')
+    # Exercise the browser API contract without downloading or using a real model.
+    p.evaluate("""Object.defineProperty(window,'LanguageModel',{configurable:true,value:{
+      availability:async()=>'available',
+      create:async()=>({prompt:async q=>q.includes('What is a queue?')?'Local test reply':'Unexpected prompt',destroy(){}})
+    }})""")
+    p.click('.tutor-float')
+    p.fill('#tutor-question','What is a queue?')
+    p.click('#ask-form button.primary')
+    p.wait_for_function("document.querySelector('#tutor-answer').textContent==='Local test reply'")
+    p.keyboard.press('Escape')
     assert not errors, len(errors)
     browser.close()
 print('All six technology hubs, search, cards, practice and directory passed at 360px')

@@ -803,3 +803,23 @@ body:has(#topbar) :is(section,details,button,p)[id]{scroll-margin-top:140px}
  #heroBar::-webkit-progress-value{transition:width .5s ease}
  #summaryCard .summit{animation:glassOpen .65s ease-out}
 }
+
+/* Visible tutoring entry points share the site's light and dark tokens. */
+.ask-ai {display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:linear-gradient(120deg,#6aebc8,#7fceff);color:#062438;font-weight:750;border:1px solid #ffffff85;box-shadow:0 5px 20px #149cbb32,inset 0 1px #fff8;padding:.65rem 1rem;border-radius:99px;cursor:pointer;min-height:42px}
+.tutor-float {position:fixed;z-index:17;right:16px;bottom:calc(18px + env(safe-area-inset-bottom))}
+body:has(#to-top:not([hidden])) .tutor-float {right:100px}
+body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #drill [data-tutor] {display:none}
+#study-tutor {width:min(530px,94vw);overflow-wrap:anywhere}
+#study-tutor form[method=dialog] {float:right}
+#tutor-topic {color:var(--mark);font-weight:650}
+#tutor-question {display:block;width:100%;margin-top:.5rem;padding:1rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:14px;resize:vertical;font:inherit}
+#tutor-answer {white-space:pre-wrap}
+#tutor-links {display:grid;gap:.6rem}
+#roadmap {scroll-margin-top:10rem}
+.backend-extras {margin-top:1.5rem}
+.backend-extras details {padding:1rem;scroll-margin-top:10rem;margin:.65rem 0;overflow-wrap:anywhere}
+.backend-extras summary {cursor:pointer;font-weight:650}
+.backend-extras .actions,.backend-actions {flex-wrap:wrap}
+@media(max-width:600px){.py-toolbar .ask-ai,#studio .ask-ai{padding:.45rem .65rem;font-size:.8rem}.py-toolbar{flex-wrap:wrap;gap:.4rem}.backend-actions a{font-size:.85rem}}
+
+#studio .studio-tools button.ask-ai {background:var(--mark);color:var(--bg)}

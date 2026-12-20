@@ -59,14 +59,16 @@ function choose(name){
    if(name===subject)get('learnNow').href='#'+id;
    else get(id).hidden=true;
  }
+ if(name==='Backend')get('learnNow').href='#roadmap';
  get('practiceNow').href=course?'resources/practice.html?track='+name:'#miniAsk';
  get('starter').hidden=!!course;if(!course)example();
  update();
 }
 get('miniNext').onclick=()=>{step=(step+1)%3;example()};
 document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{choose(b.dataset.subject);
- const area=get(['SQL','Python'].includes(chosen)?chosen.toLowerCase()+'-study':'dashboard');
+ const area=get(['SQL','Python'].includes(chosen)?chosen.toLowerCase()+'-study':chosen==='Backend'?'roadmap':'dashboard');
  area.hidden=false;area.scrollIntoView({block:'start'})});
+document.querySelector('[data-backend]').onclick=()=>choose('Backend');
 const menus=[...document.querySelectorAll('#topbar details')];
 function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
 document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});

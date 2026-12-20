@@ -1,3 +1,4 @@
+import './tutor.js';
 import {lessonTime} from './dashboard.js';
 import {repos} from './repo-index.js';
 import {channel} from './sync.js';

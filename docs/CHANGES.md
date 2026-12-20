@@ -1,3 +1,9 @@
+# Backend and Ask AI
+
+- **Fixed** - Backend opens the existing eight-phase course. The hub also lists all 74 lessons, 12 projects and guides, 12 interview prompts, 52 coding tasks, 16 drill scenarios and five documentation sources. Ask AI is visible across the home, learning and practice pages.
+- **Already OK** - Existing course and award IDs, links, progress and the other subjects are preserved.
+- **Still open** - Generated responses require a ready browser language model. A clearly labeled study hint and relevant lesson links are available without it. No remote AI service or key is used.
+
 # SQL workspace
 
 - **Fixed** - Added eight SQL stages, 32 runnable SQLite lessons, 32 report challenges across six public fixtures, 12 contextual drill prompts, project briefs, interviews and SQL-specific navigation. Restore in the lesson editor now returns to the selected example.

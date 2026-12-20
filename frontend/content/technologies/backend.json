@@ -2,8 +2,10 @@
   "name": "Backend",
   "intro": "Follow requests from the browser to a deployed, tested service.",
   "phases": [
+    1,
     2,
     3,
+    4,
     5,
     6,
     7,
@@ -23,10 +25,64 @@
     "web-programming-with-python-and-javascript"
   ],
   "documentation": [
-    "fastapi"
+    "fastapi",
+    "django",
+    "flask",
+    "redis",
+    "docker"
   ],
   "practice": {
     "project": "library-api",
     "repo": "fastapi-fastapi"
-  }
+  },
+  "interview": [
+    [
+      "Why use a generator to process a large CSV?",
+      "It yields one row at a time. Memory stays bounded if the consumer also processes and discards rows instead of collecting them all."
+    ],
+    [
+      "How would you prevent two purchases after a client retries a timed-out POST?",
+      "Use an idempotency key scoped to the caller. Store the request fingerprint and result atomically with the change, then return the previous result on a matching retry."
+    ],
+    [
+      "When would you choose Django, Flask or FastAPI?",
+      "Django fits a product needing an integrated admin and ORM. Flask fits a small service with deliberately chosen extensions. FastAPI fits typed APIs with automatic request validation and schema generation."
+    ],
+    [
+      "Where does request validation belong?",
+      "Reject malformed data at the API boundary, enforce business invariants in the service, and use database constraints to protect against concurrent writes."
+    ],
+    [
+      "How do you recognize an N+1 query problem?",
+      "The SQL trace shows one list query followed by one lookup per item. Compare query counts across page sizes and use eager loading or one batched lookup."
+    ],
+    [
+      "Can Redis safely replace a stock check at checkout?",
+      "Cached counts can lag. Use the authoritative database to reserve stock conditionally in a transaction, then refresh or invalidate the cache."
+    ],
+    [
+      "When should an API return 401 or 403?",
+      "A request without acceptable authentication needs a 401 challenge. A known caller lacking the required permission generally receives 403. Check access on the server for each protected operation."
+    ],
+    [
+      "What happens when a blocking client runs inside an async route?",
+      "While the event loop thread waits, unrelated requests can stall. Use an async client or move suitable blocking work to a bounded executor."
+    ],
+    [
+      "How should a queue consumer handle a duplicate delivery?",
+      "Record an event ID alongside the effect in a transaction. On replay, detect the stored ID and acknowledge without applying the effect twice."
+    ],
+    [
+      "How can a deployment avoid dropping in-flight requests?",
+      "Bring up healthy replicas first. Stop sending traffic to an old replica, allow active requests to drain up to a deadline, then terminate it."
+    ],
+    [
+      "Which tests should cover an API change?",
+      "Use unit tests for the decision rules, integration tests for routing and persistence, and a contract test for response fields and status codes on both success and failure."
+    ],
+    [
+      "Why can a healthy average hide a poor user experience?",
+      "A small share of slow requests can dominate some users’ sessions. Inspect tail percentiles, errors and traces by route, then compare with a representative load test."
+    ]
+  ]
 }

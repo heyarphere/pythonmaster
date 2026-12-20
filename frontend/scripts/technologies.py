@@ -55,9 +55,27 @@ def roadmap(track):
         )
     if track['topics']:
         blocks.append('<a class="secondary" href="#practice">Try the starter exercises ↑</a>')
-    if blocks and track['phases']:
+    if blocks and track['phases'] and track['name']!='Backend':
         blocks.append('<a href="../../#roadmap">Complete eight-phase course →</a>')
     return ''.join(blocks)
+
+
+def backend_extras(track, prefix):
+    import re
+    projects, repos = [], []
+    for row in (CONTENT/'projects/projects.txt').read_text('utf8').splitlines():
+        title, repo, *_ = row.split('|')
+        key = re.sub('[^a-z0-9]+','-', title.lower()).strip('-')
+        guide = re.sub('[^a-z0-9]+','-', repo.lower()).strip('-')
+        projects.append(f'<a class="secondary" href="{prefix}projects/#{key}">{e(title)}</a>')
+        repos.append(f'<a class="secondary" href="{prefix}repos/{guide}.html">{e(repo)}</a>')
+    interviews = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>'
+                         for q,a in track['interview'])
+    return f"""<div class="backend-extras">
+<details class="glass" id="backend-projects"><summary>{len(projects)} guided projects</summary><div class="actions">{''.join(projects)}</div></details>
+<details class="glass" id="backend-repos"><summary>Backend repository guides</summary><div class="actions">{''.join(repos)}</div></details>
+<details class="glass" id="backend-interview"><summary>Backend interview prep · {len(track['interview'])} questions</summary><p>Answer aloud before opening the suggested response.</p>{interviews}</details>
+</div>"""
 
 
 def practice(track):
@@ -69,7 +87,7 @@ def practice(track):
                  (f'resources/challenges.html?track={name}', 'Coding challenges'),
                  ('projects/#' + data['project'], 'Guided project'),
                  ('repos/' + data['repo'] + '.html', 'Related repo guide'),
-                 (('#sql-interview' if name=='SQL' else 'resources/interview.html'), 'Interview preparation')]
+                 ({'SQL':'#sql-interview','Backend':'#backend-interview'}.get(name,'resources/interview.html'), 'Interview preparation')]
     def target(url):
         return url if url.startswith('#') else '../../'+url
     return ''.join(f'<a class="secondary" href="{e(target(url))}">{e(label)}</a>' for url, label in links)
@@ -92,6 +110,9 @@ def build(page, write):
         if slug in ('python','sql'):
             extra_lessons = '<h3>Related database lessons</h3>'+path if slug == 'sql' else ''
             path = python_path.render('../../',name)+extra_lessons
+        if slug=='backend':
+            path = '<a class="secondary" href="../../?track=Backend#roadmap">Open the full roadmap with progress →</a>'+path
+            path += backend_extras(track,'../../')
         sections = {'roadmap': path}
         for kind in ('youtube', 'certificates', 'documentation'):
             entries = [providers[key] for key in track[kind]]
@@ -115,7 +136,7 @@ def build(page, write):
                 '</nav><section id="practice"><h2>Practice on PyPath</h2><div class="actions">' +
                 practice(track) + '</div></section>' + ''.join(panels) + '<a href="#main">Back to top ↑</a></div>')
         extra = ''
-        if slug in ('python','sql'):
+        if slug in ('python','sql','backend'):
             extra = '<link rel="stylesheet" href="../../python-path.css"><script type="module" src="../../python-path.js"></script>'
             body += python_path.dialogs('../../')
         page(f'technologies/{slug}/index.html', name + ' hub', track['intro'], body, styles+extra)
@@ -128,6 +149,7 @@ def build(page, write):
          '<div class="tech"><a href="../">← All technologies</a>' + ''.join(certs) + '</div>', styles)
     search.append('<a class="secondary" href="technologies/certificates/">External certificates</a>')
     home = Path('index.html').read_text('utf8')
+    home = home.replace('<!-- backend resources -->',backend_extras(read('technologies/backend'),''))
     home = home.replace('<!-- SQL study -->', python_path.render('', 'SQL'))
     home = home.replace('<!-- Python study -->', python_path.render('')).replace('</body>', python_path.dialogs('')+'</body>')
     write('index.html', home.replace('</body>', '<div hidden id="technology-search">' + ''.join(search) + '</div></body>'))

@@ -30,7 +30,7 @@ def page(file,name,desc,body,script=''):
 <meta property="og:description" content="{desc}"><meta name="twitter:description" content="{desc}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}">
 <meta name="twitter:url" content="{canonical}"><meta name="twitter:image" content="{root}assets/server-studio.jpg"><meta property="og:image" content="{root}assets/server-studio.jpg"><meta name="twitter:card" content="summary_large_image">
-<script src="{prefix}theme.js"></script><link rel="stylesheet" href="{prefix}style.css?v=course3">{script}</head>
+<script src="{prefix}theme.js"></script><script type="module" src="{prefix}tutor.js"></script><link rel="stylesheet" href="{prefix}style.css?v=course3">{script}</head>
 <body><a href="#main" class="skip">Skip to content</a><header class="mast"><div class="wrap navrow">
 <a href="{prefix}" class="brand">PyPath</a><nav aria-label="Learning"><a href="{prefix}technologies/">Technologies</a><a href="{prefix}#roadmap">Roadmap</a><a href="{prefix}repos/">Repos</a><a href="{prefix}projects/">Projects</a><a href="{prefix}#resources">Resources</a></nav>
 <button class="theme" data-theme-switch aria-label="Switch theme"></button></div></header>
@@ -145,7 +145,7 @@ if __name__=='__main__':
     import practice
     practice.build()
     page('resources/practice.html','Practice bank','6,800 generated drills · 68 patterns · Python, backend and SQLite',(Path(__file__).resolve().parents[1]/'templates/practice.inc').read_text('utf8'),'<script type="module" src="practice.js"></script>')
-    page('resources/challenges.html','Coding challenges','124 coding challenges · 52 Python, 52 SQL and 20 backend problems. Start with an example, then submit against edge cases.',(Path(__file__).resolve().parents[1]/'templates/arena.inc').read_text('utf8'),'<script type="module" src="arena.js"></script>')
+    page('resources/challenges.html','Coding challenges','156 coding challenges · 52 Python, 52 SQL and 52 backend problems. Start with an example, then submit against edge cases.',(Path(__file__).resolve().parents[1]/'templates/arena.inc').read_text('utf8'),'<script type="module" src="arena.js"></script>')
     import technologies
     technologies.build(page, write)
     sitemap()

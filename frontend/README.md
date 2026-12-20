@@ -91,3 +91,9 @@ Review marks, challenge drafts and progress remain device-local. These exercises
 Edit content/sql-path.txt using the same stage format as the Python workspace. The lesson editor starts each run in a fresh SQLite database with books(id, title) containing Python and FastAPI. The ten existing database lessons remain available under the SQL hub. Review marks use a separate local namespace.
 
 Edit content/sql-practice.json for the public members and receipts schema, fixtures and read-only report tasks. scripts/sql_path.py computes example results offline with SQLite. Keep IDs unique and order rows deterministically. The browser tests run the SQL editor and submissions in sql.js against the provided fixtures. Public practice answers do not grant certificate credit.
+
+## Backend and tutor
+
+Backend uses the eight existing course phases and projects. Edit content/technologies/backend.json for interview prompts and references, and content/backend-practice.json for the two new collections of browser exercises. They run with Python in a worker. Reference solutions stay in the checkout.
+
+src/tutor.js opens a shared, keyboard-accessible dialog. Only a ready on-device model is used for generated replies. The study-hint action searches public course content locally. No account, draft, note or stored conversation is sent to an AI provider. For manual testing, compare Ask AI on a supported browser with a ready English model and a browser without one. Verify the fallback is clearly labeled and Escape returns to the exercise.

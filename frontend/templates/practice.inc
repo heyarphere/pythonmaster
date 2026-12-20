@@ -1,5 +1,5 @@
-<p><a class="secondary" href="challenges.html">Write code · 124 coding challenges →</a></p>
-<section id="drill" class="glass entry">
+<p><a class="secondary" href="challenges.html">Write code · 156 coding challenges →</a></p>
+<section id="drill" class="glass entry"><button type="button" class="ask-ai" data-tutor>✦ Ask AI</button>
 <div class="actions"><label>Track<select id="track"><option>Python</option><option>Backend</option><option>SQL</option><option>Concepts</option></select></label>
 <label>Topic<select id="topic"></select></label><label>Difficulty<select id="difficulty"><option>Any</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label><label>Queue<select id="queue"><option>All</option><option>Solved</option><option>Unsolved</option><option>Retry mistakes</option><option>Saved</option><option>Daily 10</option></select></label></div>
 <p id="score"></p><progress aria-label="Track progress" id="bar" max="100"></progress>
