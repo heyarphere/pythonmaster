@@ -102,7 +102,16 @@ cloud.onclick=async()=>{
    }else if(result.status===429){
      status.textContent='Too many questions. Try again in a minute or use a study hint.';
    }else{
-     status.textContent='Cloud AI is unavailable. Try Device AI or Study hint.';
+     const messages=new Map([
+       ['configuration','Cloud AI is disabled or missing its binding.'],
+       ['account','The account check could not finish. Retry in a moment.'],
+       ['model','Cloudflare could not generate a reply. Please retry shortly.'],
+       ['gemini','Gemini could not process this request.'],
+       ['empty','The model returned no text. Try a shorter question.'],
+       ['request','The tutor rejected this request. Reload PyPath and try again.']
+     ]);
+     status.textContent=(messages.get(result.reason)||'Cloud AI is unavailable.')+
+       ' ('+result.status+') You can still use Study hint.';
    }
  }catch{
    if(id===serial)status.textContent='Cloud AI could not connect. Try again or use a study hint.';

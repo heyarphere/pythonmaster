@@ -1,3 +1,9 @@
+# Cloud tutor replies
+
+- **Fixed** - Use Workers AI Llama 3.3 with its native output limit, select a nonempty reply and distinguish account, provider and configuration errors without leaking upstream details.
+- **Already OK** - Authentication, Gemini restrictions, local hints and quotas unchanged.
+- **Still open** - Verify signed-in HTML question on production after deployment. The previous generic error did not identify a root cause.
+
 # Optional Gemini routing
 
 - **Fixed** - Added server-only Gemini for explicitly eligible accounts, transient fallback, refusal handling, provider labels and offline tests.
