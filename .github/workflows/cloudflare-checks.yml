@@ -1,7 +1,7 @@
 name: Cloudflare branch browser checks
 on:
   push:
-    branches: [fix/tutor-redirect, fix/tutor-account, fix/tutor-replies, feature/gemini-tutor, feature/cloud-tutor, feature/backend-workspace, feature/technology-hubs, chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
+    branches: [fix/english-cloud-tutor, fix/tutor-redirect, fix/tutor-account, fix/tutor-replies, feature/gemini-tutor, feature/cloud-tutor, feature/backend-workspace, feature/technology-hubs, chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
 permissions:
   contents: read
 jobs:

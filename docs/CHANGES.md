@@ -1,3 +1,9 @@
+# English-only cloud tutor
+
+- **Fixed** - Both cloud prompts require English regardless of input or UI language. Filter common mixed-language output, retry once on Workers AI and suppress repeated detected drift.
+- **Already OK** - Device AI, site translation, accounts and provider eligibility remain unchanged.
+- **Still open** - The filter is heuristic. Test English and Hinglish questions after deployment.
+
 # Workers redirect compatibility
 
 - **Fixed** - Reject redirects manually on both server subrequests. Earlier Workers compatibility dates can reject the error mode before sending a request.
