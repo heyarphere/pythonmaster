@@ -1,0 +1,326 @@
+"""Requires Chrome, Playwright and a local server on 8791. Block remote requests."""
+import json
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+from xml.etree import ElementTree
+import os, sys
+from playwright.sync_api import sync_playwright
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / 'frontend' / 'scripts'))
+os.chdir(REPO / '.preview')  # Generated file routes, never the source checkout.
+
+class Document(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids=set()
+        self.links=[]
+        self.feed(path.read_text(encoding='utf8'))
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        if 'id' in attrs:
+            assert attrs['id'] not in self.ids,attrs['id']
+            self.ids.add(attrs['id'])
+        if tag=='a' and 'href' in attrs:
+            url=urlsplit(attrs['href'])
+            if url.scheme:
+                assert attrs.get('target')=='_blank' and 'noopener' in attrs.get('rel',''),url
+            else:
+                self.links.append(url)
+
+root=Path.cwd()
+pages={path.resolve():Document(path) for path in Path('.').rglob('*.html') if 'dist' not in path.parts}
+for path,doc in pages.items():
+    for url in doc.links:
+        target=(path.parent/url.path).resolve() if url.path else path
+        if target.is_dir():
+            target=target/'index.html'
+        assert target in pages,(path,url)
+        if url.fragment and target.name!='PyPath.html':
+            assert url.fragment in pages[target].ids,(path,url)
+from hosting import root as public_root
+for loc in ElementTree.parse('sitemap.xml').findall('.//{*}loc'):
+    assert loc.text.startswith(public_root)
+    path=root/loc.text.removeprefix(public_root)
+    assert (path/'index.html' if path.is_dir() else path.with_suffix('.html')).is_file(),loc.text
+print(len(pages),'documents passed static link and ID checks')
+lessons=[x for x in json.loads(Path('course.json').read_text('utf8')) if x['kind']=='lesson']
+assert len(lessons)==74
+with sync_playwright() as w:
+    browser=w.chromium.launch(channel='chrome', args=[
+        '--disable-background-networking','--disable-component-update',
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+        '--proxy-server=http://127.0.0.1:0','--proxy-bypass-list=127.0.0.1',
+    ])
+    static=browser.new_page(java_script_enabled=False,reduced_motion="reduce",viewport={'width':360,'height':800})
+    static.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    static.goto('http://127.0.0.1:8791/')
+    assert static.locator('#phases a').count()==74
+    static.locator('.phase summary').first.click()
+    first_lesson=static.locator('.lesson-row').first
+    # Opening a native details element can leave its first row under sticky navigation.
+    first_lesson.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+    first_lesson.click()
+    assert static.url.endswith('/lessons/variables-and-data-types.html')
+    assert static.inner_text('h1')=='Variables and data types'
+    static.close()
+    p=browser.new_page(viewport={'width':360,'height':800},reduced_motion='reduce')
+    p.set_default_timeout(6000)
+    errors=[]
+    # Third-party requests are intentionally blocked in this offline regression run.
+    p.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' and 'net::ERR_FAILED' not in msg.text and 'net::ERR_NETWORK_ACCESS_DENIED' not in msg.text else None)
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    def go(path=''):
+        p.goto('http://127.0.0.1:8791/'+path)
+        p.wait_for_timeout(250)
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
+    go()
+    assert p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+    # Cover the responsive dashboard in both themes before opening a lesson.
+    for width in (1440, 1024, 360):
+        p.set_viewport_size({'width':width, 'height':800})
+        for subject in ('JavaScript','Python'):
+            p.locator(f'[data-subject="{subject}"]').click()
+            assert p.inner_text('#trackName') == subject
+            for _ in range(2):
+                p.locator('#topbar [data-theme-switch]').click()
+                assert p.evaluate("""() => {
+                    const el = id => document.getElementById(id);
+                    const rect = id => el(id).getBoundingClientRect();
+                    return document.documentElement.scrollWidth <= innerWidth &&
+                      rect('summaryCard').right <= innerWidth &&
+                      rect('trackName').bottom <= rect('trackInfo').top + 1 &&
+                      rect('search-all').width >= 30 &&
+                      el('heroPercent').textContent === el('heroBar').value + '%';
+                }"""), (width,subject)
+    p.evaluate("window.scrollTo(0,0)")
+    assert p.locator('[data-studio]').count()==1
+    assert p.locator('#resources-list a[href^="resources/"]').count()==22
+    assert p.locator('#planner-nav').get_attribute('href').endswith('guest=1#planner')
+    p.click('[data-studio]')
+    p.fill('#python','print(101)')
+    p.click('#studio-close')
+    p.click('[data-studio]')
+    assert p.input_value('#python')=='print(101)'
+    p.click('#studio-close')
+    for lesson in lessons:
+        link='lessons/'+lesson['slug']+'.html'
+        assert (root/link) in pages
+        assert p.locator('.lesson-row[href="'+link+'"]').count()==1
+        p.locator('.lesson-row[href$="'+link+'"]').evaluate('el=>el.click()')
+        assert p.inner_text('#lesson-title')==lesson['title']
+        assert p.url.endswith('/'+link)
+        assert not p.locator('#lesson-dialog a[href^="http"]:not(#reading a)').count()
+        assert p.input_value('#python')==lesson['starter_code']
+        assert lesson['correct_answer'] in lesson['quiz_options']
+        if spec:=lesson.get('assessment'):
+            assert p.locator('.batch-question').count()==5
+            assert p.locator('#adjacent a[href^="lessons/"]').count()==1
+            assert p.locator('#adjacent a[href^="lessons/"]').first.get_attribute('href').endswith(spec['related']+'.html')
+            for i,q in enumerate(spec['quiz']):
+                p.locator('.batch-question').nth(i).locator('input').nth(q['key']).evaluate('el=>el.click()')
+            p.eval_on_selector('#options button','el=>el.click()')
+            assert '100%' in p.inner_text('#feedback')
+            for hint in spec['hints']:
+                p.eval_on_selector('#hint','el=>el.click()')
+                assert hint in p.text_content('#clue')
+        assert p.evaluate('document.querySelector("#lesson-dialog").scrollWidth <= 360')
+        p.evaluate('document.querySelector("#lesson-close").click()')
+        p.wait_for_function("!location.pathname.includes('/lessons/')")
+    print('All 74 routes and starters passed')
+    p.locator('.phase summary').first.click()
+    p.locator('.lesson-row').first.click()
+    p.click('#language')
+    p.wait_for_function("document.querySelector('#card-add').textContent==='Flashcard banayein'")
+    p.click('#language')
+    p.click('#notebook summary')
+    p.fill('#memo','<b>literal text</b>')
+    p.click('#bookmark')
+    p.click('#card-add')
+    p.click('#mark')
+    assert p.inner_text('#mark')=='Mark unread'
+    assert p.text_content('#xp')=='0 XP'
+    p.fill('#python','print(987)')
+    original_url=p.url
+    p.locator('#adjacent a[href^="lessons/"]').last.click()
+    assert p.url != original_url
+    p.go_back()
+    p.wait_for_url(original_url)
+    p.wait_for_function("document.querySelector('#python').value==='print(987)'")
+    assert p.input_value('#python')=='print(987)'
+    p.keyboard.press('Control+k')
+    p.fill('#lookup-input','Redis')
+    assert 'Redis caching' in p.inner_text('#matches')
+    p.keyboard.press('Escape')
+    p.click('#lesson-close')
+    p.wait_for_timeout(100)
+    p.reload()
+    p.wait_for_function("document.querySelector('#xp').textContent==='0 XP'")
+    assert '<b>literal text</b>' in p.inner_text('#saved')
+    assert p.locator('#due details').count()==1
+    p.click('#send')
+    assert '200' in p.inner_text('#response')
+    p.click('#claim')
+    assert not p.is_visible('#print-award')
+    p.click('#dismiss-award')
+    p.locator('[data-theme-switch]').first.click()
+    p.reload()
+    assert p.get_attribute('html','data-theme')=='light'
+    p.click('#resume')
+    p.wait_for_timeout(350)
+    p.context.set_offline(True)
+    p.reload()
+    p.wait_for_selector('#lesson-dialog[open]')
+    assert p.inner_text('#lesson-title')=='Variables and data types', (p.url,p.inner_text('#lesson-title'))
+    assert p.locator('.lesson-row').count()==74
+    p.context.set_offline(False)
+    go('PyPath.html?guest=1')
+    for route in ['roadmap','planner','projects','notes','practice','quizzes','resources','interview','job']:
+        p.evaluate('(x)=>location.hash=x',route)
+        p.wait_for_timeout(120)
+        assert p.evaluate('document.documentElement.scrollWidth<=360'),route
+        assert p.title()==p.get_attribute('meta[property="og:title"]','content')==p.get_attribute('meta[name="twitter:title"]','content')
+        if route=='resources':
+            assert p.locator('#main a.resource[href^="resources/"]').count()==20
+    for path in ['repos/','repos/fastapi-fastapi.html','projects/','resources/corey-schafer.html','lessons/variables-and-data-types.html']:
+        go(path)
+        assert p.title()==p.get_attribute('meta[property="og:title"]','content')==p.get_attribute('meta[name="twitter:title"]','content'),path
+        if path=='projects/':
+            assert p.locator('input[type=checkbox]').count()==36
+            p.locator('input[type=checkbox]').first.check()
+            p.reload()
+            assert p.locator('input[type=checkbox]').first.is_checked()
+    go()
+    assert p.locator('#topbar').bounding_box()['height']<160
+    for name in ('HTML','CSS','JavaScript','SQL','Backend','Python'):
+        p.click(f'[data-subject="{name}"]')
+        assert p.inner_text('#trackName')==name
+        assert p.evaluate('document.documentElement.scrollWidth<=360')
+        if name=='HTML':
+            p.locator('#miniOptions button').first.click()
+            assert p.inner_text('#doneCount')=='1'
+        if name=='SQL':
+            assert p.get_attribute('#practiceNow','href').endswith('track=SQL')
+    p.click('#ui-language')
+    p.wait_for_function("document.querySelector('#search-all').textContent.includes('Khojein')")
+    p.click('.study-menu summary')
+    assert p.locator('nav [data-guide]').count()==8
+    assert p.evaluate('document.documentElement.scrollWidth<=360')
+    p.click('.study-menu summary')
+    guides=[('cheat-sheets',6),('glossary',121),('common-errors',30),('faq',25),('interview',16),('certificates',3)]
+    p.click('#search-all')
+    for slug,total in guides:
+        href='resources/'+slug+'.html'
+        title=p.get_attribute('nav a[href="'+href+'"]','data-guide')
+        p.fill('#lookup-input',title)
+        assert p.locator('#matches a[href="'+href+'"]').count()>=1
+        p.fill('#lookup-input','')
+    p.click('#lookup-close')
+    assert p.inner_text('#percent').endswith('% poora')
+    p.evaluate("pyLanguage.account('test-a')")
+    assert p.inner_text('#ui-language')=='Hinglish'
+    p.click('#ui-language')
+    p.evaluate("pyLanguage.account('test-b')")
+    assert p.inner_text('#ui-language')=='Hinglish'
+    p.evaluate("pyLanguage.account('test-a')")
+    assert p.inner_text('#ui-language')=='English'
+    for slug,total in guides:
+        go('resources/'+slug+'.html')
+        assert p.locator('.entry').count()==total
+        assert p.inner_text('#ui-language')=='English'
+        if slug!='certificates':
+            p.fill('#filter','zzzzzz')
+            assert not p.locator('.entry:visible').count()
+        p.locator('[data-theme-switch]').first.click()
+        assert p.evaluate('document.documentElement.scrollWidth<=360')
+    for path in ['','admin.html','profile.html','projects/','repos/','lessons/variables-and-data-types.html']+['PyPath.html?guest=1#'+r for r in ['dashboard','roadmap','planner','projects','notes','practice','quizzes','resources','interview','job']]:
+        go(path)
+    print('360px Hinglish, account preferences, guide discovery and filters passed')
+    go('resources/challenges.html')
+    p.fill('#findProblem','fewest vouchers')
+    assert p.locator('.problemRow').count()==1
+    p.click('.problemRow')
+    assert p.inner_text('#task')=='Fewest vouchers'
+    p.click('#pin')
+    p.fill('#findProblem','')
+    p.select_option('#solveState','Saved')
+    assert p.locator('.problemRow').count()==1
+    p.select_option('#solveState','Any status')
+    p.select_option('#tier','Hard')
+    assert p.locator('#problem option').count()==5
+    p.fill('#program','def solve(data): return 0')
+    p.click('#advance')
+    p.select_option('#problem','merge')
+    assert p.input_value('#program').endswith('return 0')
+    go('resources/practice.html')
+    p.wait_for_selector('#answer')
+    p.fill('#answer','0')
+    p.click('#attempt button')
+    assert 'Try again' in p.inner_text('#result')
+    p.click('#save')
+    p.reload()
+    p.wait_for_selector('#answer')
+    assert p.inner_text('#save')=='Unsave'
+    p.select_option('#queue','Retry mistakes')
+    p.fill('#answer','17')
+    p.click('#attempt button')
+    assert 'Correct' in p.inner_text('#result')
+    p.click('#next')
+    assert not p.is_visible('#answer')
+    for track,count in [('SQL','1200'),('Backend','1600'),('Concepts','370'),('Python','4000')]:
+        p.select_option('#track',track)
+        p.wait_for_selector('#answer')
+        assert count in p.inner_text('#score')
+        p.select_option('#queue','Daily 10')
+        assert '10 in queue' in p.text_content('#position'),p.text_content('#position')
+        if track!='Concepts':
+            p.click('#sandbox summary')
+            assert p.input_value('#source')
+            p.click('#sandbox summary')
+            p.select_option('#difficulty','Hard')
+            assert 'Hard' in p.text_content('#position')
+        else:
+            assert p.is_visible('#reviewLesson')
+        p.click('#reveal')
+        assert p.evaluate('document.documentElement.scrollWidth<=360')
+    go('repos/')
+    p.wait_for_selector('[data-repo] button[aria-pressed]')
+    assert p.locator('[data-repo]:visible').count()==42
+    p.click('[data-filter="Testing"]')
+    assert p.locator('[data-repo]:visible').count()>=3
+    p.select_option('#lang','Python')
+    p.select_option('#level','Intermediate')
+    assert p.locator('[data-repo]:visible').count()>0
+    assert p.locator('[data-repo]:visible:not([data-group="Testing"][data-lang="Python"][data-level="Intermediate"])').count()==0
+    p.reload()
+    p.fill('#term','trekhleb/learn-python')
+    assert p.locator('[data-repo]:visible').count()==1
+    p.click('[data-repo]:visible button')
+    p.reload()
+    p.check('#only')
+    assert p.locator('[data-repo]:visible').count()==1
+    p.uncheck('#only')
+    p.click('[data-tab=source]')
+    assert p.locator('[data-repo]:visible').count()==42
+    go('repos/learn-trekhleb-learn-python.html')
+    assert p.locator('ol li').count()==7
+    go()
+    p.keyboard.press('Control+k')
+    p.fill('#lookup-input','trekhleb')
+    assert p.locator('#matches a[href*="learn-trekhleb"]').count()==1
+    mismatch=browser.new_page(service_workers='block',viewport={'width':360,'height':800})
+    mismatch.route('**/*',lambda r:r.fulfill(content_type='text/html',body='<html><body><dialog id="lesson-dialog"></dialog></body></html>') if 'index.html?v=' in r.request.url else r.continue_() if '127.0.0.1:8791' in r.request.url else r.abort())
+    mismatch.goto('http://127.0.0.1:8791/lessons/variables-and-data-types.html')
+    assert mismatch.inner_text('h1')=='Variables and data types'
+    mismatch.close()
+    go('index.html?editor=1')
+    p.wait_for_selector('#studio[open]')
+    p.click('#studio-close')
+    go('admin.html')
+    go('profile.html')
+    go('lessons/login.html')
+    assert not errors,errors[:6]
+    print('Mobile layout, guest tools, search, draft, preview, mock API and offline checks passed')
+    browser.close()
