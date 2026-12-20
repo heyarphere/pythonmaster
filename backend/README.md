@@ -57,4 +57,12 @@ The function checks the session against Supabase Auth and accepts only confirmed
 
 Each running isolate permits up to five attempts per verified user and thirty per IP per minute. These are burst limits, not a global budget. Review Workers AI usage and plan before enabling. On a paid plan add account-level controls before wider rollout. Set TUTOR_DISABLED to 1 and redeploy to disable cloud requests, or remove the binding. Device AI and study hints remain independent.
 
+### Optional Google Gemini routing
+
+Keep the AI binding. By default every confirmed account uses Workers AI. Only use Gemini in a restricted deployment eligible under [Google terms](https://ai.google.dev/gemini-api/terms), including audience, location and billing requirements. Do not enable it on a site likely to be accessed by minors. The allowlist does not verify age or location. Check Google's data use terms before sending questions and exclude personal information.
+
+In that Pages environment add GEMINI_API_KEY as an encrypted secret restricted to the Generative Language API and GEMINI_ADULT_USER_IDS as a comma-separated list of approved adult Supabase user UUIDs. Redeploy. Never put either in browser config or source. Set provider quotas before activation. Remove the list and redeploy to return to Cloudflare alone.
+
+Gemini 3.1 Flash-Lite gets the same bounded learning input. Timeouts, connection failures, 408, 429 and server outages fall back once to Workers AI. Safety refusals, invalid credentials and rejected inputs do not retry. Test both provider labels with a confirmed account.
+
 Run node backend/tests/cloud-tutor.mjs for offline checks. In an approved preview test a confirmed account, a guest, an unavailable binding and a short programming question. A simulated response does not verify a live model.

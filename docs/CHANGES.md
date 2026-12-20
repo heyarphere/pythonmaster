@@ -1,3 +1,9 @@
+# Optional Gemini routing
+
+- **Fixed** - Added server-only Gemini for explicitly eligible accounts, transient fallback, refusal handling, provider labels and offline tests.
+- **Already OK** - The production Workers AI binding is active. Existing sign-in checks, burst controls and local options remain.
+- **Still open** - Review Google eligibility, configure a restricted environment and test live responses. No production Gemini credentials configured here.
+
 # Optional Cloud AI
 
 - **Fixed** - Separate cloud and device modes, same-origin Pages Function with confirmed account checks, bounded request sizes, burst limits, plain-text output and mock tests.
