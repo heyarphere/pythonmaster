@@ -1,3 +1,12 @@
+# Student planner redesign
+
+- **Fixed** - Include the planner branch in the existing loopback-only GitHub Actions auth and browser tests.
+- **Already OK** - Verified the Cloudflare preview login row at 360px and dashboard sizing in both themes at 360, 1024 and 1440px.
+
+- **Fixed** - Give guest actions a separate mobile row, simplify sidebar and card styling, and animate existing progress and weekly activity with reduced-motion support.
+- **Already OK** - Preserve the planner's existing progress calculation, local storage and account sync.
+- **Still open** - Review the isolated browser job for each new planner commit before merging.
+
 # Source-only repository layout
 
 - **Fixed** - Separate frontend source, generators, tests, backend SQL and documentation. Render generated HTML, UUID aliases and practice data during builds. Keep stable root commands and exclude private and local artifacts.
