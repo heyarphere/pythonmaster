@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 rows = [r for r in json.loads(Path("course.json").read_text("utf8")) if r.get("assessment")]
-audit = [line.split('|')[1].strip() for line in Path('LESSON_AUDIT.md').read_text('utf8').splitlines() if line.endswith('| Stub |')]
+audit = [line.split('|')[1].strip() for line in Path('docs/LESSON_AUDIT.md').read_text('utf8').splitlines() if line.endswith('| Stub |')]
 assert len(rows) == 74 and {r['title'] for r in rows} == set(audit)
 for r in rows:
     spec=r['assessment']
