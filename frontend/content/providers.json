@@ -273,5 +273,23 @@
     "kind": "documentation",
     "url": "https://tc39.es/ecma262/",
     "checked": "2026-12-20"
+  },
+  "cs50": {
+    "name": "CS50",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/channel/UCcabW7890RKJzL968QWEykA",
+    "checked": "2026-12-20"
+  },
+  "web-dev-simplified": {
+    "name": "Web Dev Simplified",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/channel/UCFbNIlppjAuEX4znoulh0Cw",
+    "checked": "2026-12-20"
+  },
+  "hussein-nasser": {
+    "name": "Hussein Nasser",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/@hnasr",
+    "checked": "2026-12-20"
   }
 }

@@ -2,9 +2,95 @@
   "name": "HTML",
   "intro": "Start with semantic elements and give a page a meaningful structure.",
   "phases": [],
-  "topics": [],
+  "topics": [
+    {
+      "stage": "Build a readable page",
+      "steps": [
+        {
+          "title": "Document structure",
+          "goal": "Create index.html with a doctype, language, UTF-8 charset, viewport, title and body. Open it locally and compare the tab title with the visible heading."
+        },
+        {
+          "title": "Headings and paragraphs",
+          "goal": "Outline a community workshop with one main heading and sections for schedule, speakers and registration. Read only the headings to check the order."
+        },
+        {
+          "title": "Lists and emphasis",
+          "goal": "Use a numbered list for registration steps and bullets for equipment. Mark the closing date with strong emphasis rather than a larger heading."
+        },
+        {
+          "title": "Links and navigation",
+          "goal": "Give each section a unique ID. Link to it from a navigation list and check that each destination works after a reload."
+        }
+      ]
+    },
+    {
+      "stage": "Give content meaning",
+      "steps": [
+        {
+          "title": "Page landmarks",
+          "goal": "Separate the site header, navigation, main content and footer. Move related reading into an aside so it stays distinct from the workshop details."
+        },
+        {
+          "title": "Articles and dates",
+          "goal": "Turn each speaker profile into a self-contained article. Pair the displayed event date with a machine-readable datetime on a time element."
+        },
+        {
+          "title": "Images and alternatives",
+          "goal": "Give the venue map an equivalent text description and include directions in nearby text. Leave the alt attribute empty for decorative dividers."
+        },
+        {
+          "title": "Responsive media",
+          "goal": "Provide two widths of the same photo with srcset and sizes. Set width and height and inspect which image loads at two viewport sizes."
+        }
+      ]
+    },
+    {
+      "stage": "Collect information",
+      "steps": [
+        {
+          "title": "Accessible tables",
+          "goal": "Build a timetable with a caption and scoped row and column headings. Check that each start time can be associated with a session."
+        },
+        {
+          "title": "Forms and names",
+          "goal": "Connect each label to its input. Submit a local demo form with fictional data and inspect how each name appears in a GET query."
+        },
+        {
+          "title": "Grouped controls",
+          "goal": "Group session choices inside a fieldset with a legend. Share a radio name for one choice and use checkboxes for independent preferences."
+        },
+        {
+          "title": "Native validation",
+          "goal": "Try an empty required field, an invalid email and a valid entry. Explain why the server must validate submissions again."
+        }
+      ]
+    },
+    {
+      "stage": "Publish a workshop guide",
+      "steps": [
+        {
+          "title": "Keyboard interaction",
+          "goal": "Use anchors for navigation and buttons for actions. Add a skip link to main and walk the entire page with Tab, Enter and Space."
+        },
+        {
+          "title": "Audio and video",
+          "goal": "Add controls, a caption track and a transcript for a short local introduction. Check that the transcript covers meaningful sounds."
+        },
+        {
+          "title": "Page quality",
+          "goal": "Inspect duplicate IDs, broken paths and missing labels. Disable styles and images and confirm the event information still makes sense."
+        },
+        {
+          "title": "Workshop microsite",
+          "goal": "Join the schedule, speaker profiles and registration form into two linked pages. Test a direct section link and an invalid registration without a mouse."
+        }
+      ]
+    }
+  ],
   "youtube": [
-    "freecodecamp-org"
+    "freecodecamp-org",
+    "web-dev-simplified"
   ],
   "certificates": [
     "html-certificate"

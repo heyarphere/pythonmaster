@@ -21,3 +21,10 @@
  .tech .tech-options .tech-card { font-size:.9rem; padding:.8rem }
  .tech .actions { display:grid; grid-template-columns:1fr }
 }
+
+.tech #roadmap .tech-list:has(.path-stage) { grid-template-columns:1fr; max-width:48rem }
+.tech .path-stage { display:block }
+.path-stage summary { padding:.3rem 0 }
+.path-stage ol { padding-inline-start:1.25rem }
+.path-stage li + li { border-top:1px solid var(--line) }
+.path-stage li p { margin:.4rem 0 .8rem; color:var(--muted); line-height:1.65 }

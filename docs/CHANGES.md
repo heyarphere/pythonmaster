@@ -1,8 +1,8 @@
 # Technology hubs
 
-- **Fixed** - Added six searchable hubs, a picker and an external certificate directory. Shared course links, subject-aware practice, optional provider links, mobile tests and manual URL review are generated or maintained separately from assessment data.
+- **Fixed** - Added 16 original roadmap steps each for HTML, CSS and JavaScript, retained all starters and verified three more YouTube channels. Added six searchable hubs, a picker and an external certificate directory. Shared course links, subject-aware practice, optional provider links, mobile tests and manual URL review are generated or maintained separately from assessment data.
 - **Already OK** - Course identities, 148 legacy redirects, progress, awards and the Cloudflare build command remain in place. The six existing provider qualifications are included.
-- **Still open** - HTML, CSS and JavaScript retain the interactive starters pending original roadmap topics. Unverified provider links remain excluded. Recheck provider details periodically and review the branch preview before merging.
+- **Still open** - The freeCodeCamp certificate pages could not be confirmed and remain excluded. Recheck provider details periodically and review the branch preview before merging.
 
 # Student planner redesign
 

@@ -51,13 +51,21 @@ with sync_playwright() as pw:
         p.click(f'#matches a[href="technologies/{slug}/"]')
         p.wait_for_url(BASE + 'technologies/' + slug + '/')
         options = p.locator('.tech-options a')
-        assert options.count() == (4 if name in TRACKS[:3] else 3)
+        assert options.count() == 4
         for card in options.all():
             target = card.get_attribute('href')
             card.focus()
             p.keyboard.press('Enter')
             p.wait_for_url('**/' + target)
             assert p.locator(target + ' a').first.is_visible()
+        if name in TRACKS[3:]:
+            stages = p.locator('.path-stage')
+            assert stages.count() == 4
+            for stage in stages.all():
+                if stage.get_attribute('open') is None:
+                    stage.locator('summary').press('Enter')
+                assert stage.locator('li:visible').count() == 4
+            assert len(set(p.locator('.path-stage li strong').all_text_contents())) == 16
         for _ in range(2):
             assert p.evaluate('document.documentElement.scrollWidth <= 360'), name
             p.click('[data-theme-switch]')

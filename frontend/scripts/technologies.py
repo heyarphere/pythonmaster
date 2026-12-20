@@ -42,8 +42,19 @@ def roadmap(track):
         lessons = ordered(x for x in rows if x.get('parent_id') == phase['id'])
         links = ''.join(f'<li><a href="../../{path(x)}">{e(x["title"])}</a></li>' for x in lessons)
         blocks.append(f'<details class="glass" open><summary>{e(phase["title"])}</summary><ol>{links}</ol></details>')
-    for topic in track['topics']:
-        blocks.append(f'<article class="glass"><h3>{e(topic["title"])}</h3><p>{e(topic["goal"])}</p></article>')
+    for number, stage in enumerate(track['topics'], 1):
+        steps = ''.join(
+            f'<li><strong>{e(step["title"])}</strong><p>{e(step["goal"])}</p></li>'
+            for step in stage['steps']
+        )
+        expanded = ' open' if number == 1 else ''
+        blocks.append(
+            f'<details class="glass path-stage"{expanded}>'
+            f'<summary>Stage {number} · {e(stage["stage"])}</summary>'
+            f'<ol>{steps}</ol></details>'
+        )
+    if track['topics']:
+        blocks.append('<a class="secondary" href="#practice">Try the starter exercises ↑</a>')
     if blocks and track['phases']:
         blocks.append('<a href="../../#roadmap">Complete eight-phase course →</a>')
     return ''.join(blocks)
