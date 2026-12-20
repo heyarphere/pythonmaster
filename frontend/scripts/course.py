@@ -1,4 +1,4 @@
-"""Run from repo root after changing course.json. Pages include a JS-free reading view."""
+"""Run in staging via scripts/pages.py. Pages include a JS-free reading view."""
 import json,html,re
 from pathlib import Path
 from hosting import root, public_url
