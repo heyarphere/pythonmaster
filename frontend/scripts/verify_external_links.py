@@ -14,7 +14,7 @@ HOSTS = frozenset("""
 pythoninstitute.org aws.amazon.com training.linuxfoundation.org cs50.harvard.edu
 jsinstitute.org www.hackerrank.com campus.w3schools.com www.youtube.com
 docs.python.org www.postgresql.org fastapi.tiangolo.com html.spec.whatwg.org
-www.w3.org tc39.es
+www.w3.org tc39.es www.djangoproject.com flask.palletsprojects.com redis.io docs.docker.com
 """.split())
 
 

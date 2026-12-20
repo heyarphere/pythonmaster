@@ -65,6 +65,9 @@ class Handler(SimpleHTTPRequestHandler):
 import json
 for row in json.loads((REPO/'frontend/content/python-practice.json').read_text('utf8')):
     solutions[row['id']]=row['solution']
+for row in json.loads((REPO/'frontend/content/backend-practice.json').read_text('utf8')):
+    solutions[row['id']]=row['solution']
+    subjects[row['id']]='Backend'
 reports=json.loads((REPO/'frontend/content/sql-practice.json').read_text('utf8'))
 for row in reports['tasks']:
     solutions[row['id']]=row['query']
@@ -129,11 +132,11 @@ with sync_playwright() as pw:
         print(name,'passed',flush=True)
     page.reload()
     page.wait_for_selector('#problem option',state='attached')
-    for subject,count in [('SQL',53),('Backend',20),('Python',53)]:
+    for subject,count in [('SQL',53),('Backend',52),('Python',53)]:
         if focus and subject!=focus:continue
         if only_sql and subject!='SQL': continue
         page.select_option('#subject',subject)
-        total=20 if subject=='Backend' else 52
+        total=52
         assert f'{total} / {total} solved · {count} submissions' in page.inner_text('#metrics'),page.inner_text('#metrics')
     if not only_sql and focus in (None,'Python'): assert 'lower' in page.input_value('#program')
     browser.close()

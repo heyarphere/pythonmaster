@@ -12,6 +12,12 @@ def build(write):
     for row in rows:
         assert len(row['cases'])>=4 and row['why'] and row['hint']
         del row['solution']  # Reference implementations stay in the test checkout.
+    backend=json.loads((ROOT/'content/backend-practice.json').read_text('utf8'))
+    assert len({row['id'] for row in backend}) == len(backend) == 32
+    for row in backend:
+        assert len(row['cases']) >= 4 and row['hint'] and row['why']
+        del row['solution']
+    write('resources/backend-basics.js', 'export default '+json.dumps(backend)+';\n')
     write('resources/python-basics.js', 'export default '+json.dumps(rows)+';\n')
 
 
@@ -83,5 +89,5 @@ def dialogs(prefix):
             body = body.replace(f'href="{path}"',f'href="{prefix}resources/{path}"')
         body = body.replace('href="../',f'href="{prefix}') if not prefix else body.replace('href="../?', 'href="../../?').replace('href="../#','href="../../#')
         html += f"""<dialog id="py-{name}" class="py-window" aria-label="{title}">
-<div class="py-toolbar"><strong>{title}</strong><button class="secondary" data-dismiss>Close ×</button></div>{body}</dialog>"""
+<div class="py-toolbar"><strong>{title}</strong><button type="button" data-tutor class="ask-ai">✦ Ask AI</button><button class="secondary" data-dismiss>Close ×</button></div>{body}</dialog>"""
     return html

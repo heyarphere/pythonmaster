@@ -1,13 +1,13 @@
 name: Cloudflare branch browser checks
 on:
   push:
-    branches: [feature/technology-hubs, chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
+    branches: [feature/backend-workspace, feature/technology-hubs, chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
 permissions:
   contents: read
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +44,7 @@ jobs:
           with http.server.ThreadingHTTPServer(("127.0.0.1", 8791), Silent) as server:
               threading.Thread(target=server.serve_forever, daemon=True).start()
               for suite in ("test_technologies", "test_pages", "test_auth", "test_deploy", "test_arena"):
-                  result = subprocess.run([sys.executable, f"frontend/tests/{suite}.py"], capture_output=True, timeout=420)
+                  result = subprocess.run([sys.executable, f"frontend/tests/{suite}.py"], capture_output=True, timeout=720)
                   if result.returncode:
                       failed = True
                       lines = re.findall(rb"\.py\x22, line (\d+), in <module>", result.stderr)

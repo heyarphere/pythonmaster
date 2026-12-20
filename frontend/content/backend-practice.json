@@ -1,0 +1,2081 @@
+[
+  {
+    "id": "service-method",
+    "title": "Route method gate",
+    "brief": "A small framework receives a request method and the list of methods registered on a route. Accept an exact registered match after normalizing case. A GET route also serves HEAD automatically. For any other request return the status for a known route with an unsupported method.",
+    "input": "[method, list of method strings].",
+    "output": "Return 200 or 405.",
+    "hint": "Normalize both the request and registered methods. Check the HEAD exception separately.",
+    "group": "Basic I",
+    "level": "Easy",
+    "cases": [
+      [
+        [
+          "head",
+          [
+            "GET"
+          ]
+        ],
+        200
+      ],
+      [
+        [
+          "post",
+          [
+            "get"
+          ]
+        ],
+        405
+      ],
+      [
+        [
+          "PUT",
+          [
+            "put"
+          ]
+        ],
+        200
+      ],
+      [
+        [
+          "GET",
+          []
+        ],
+        405
+      ]
+    ],
+    "solution": "m,methods=data; m=m.upper(); allowed={x.upper() for x in methods}; return 200 if m in allowed or (m==\"HEAD\" and \"GET\" in allowed) else 405",
+    "why": "GET also allows HEAD under this routing rule, so the lowercase request succeeds."
+  },
+  {
+    "id": "service-category",
+    "title": "Status dashboard",
+    "brief": "The operations screen has five status buckets, from informational responses to server errors. A log batch may also contain zero or an invalid status from a failed parser. Ignore values outside 100 through 599 and preserve empty buckets so the chart never shifts labels.",
+    "input": "A list of integer codes.",
+    "output": "Return five counts in increasing class order.",
+    "hint": "Use integer division by 100 to identify the class.",
+    "group": "Basic I",
+    "level": "Easy",
+    "cases": [
+      [
+        [
+          100,
+          201,
+          302,
+          404,
+          503,
+          503,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      ],
+      [
+        [],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          99,
+          600
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          199,
+          200,
+          499
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
+      ]
+    ],
+    "solution": "return [sum(n//100==k for n in data) for k in range(1,6)]",
+    "why": "The first four classes occur once, 503 occurs twice and zero is invalid."
+  },
+  {
+    "id": "service-body",
+    "title": "Upload budget",
+    "brief": "An API gateway receives a request body in text chunks. Its size limit is expressed in UTF-8 bytes. Determine whether the complete sequence fits, including the exact boundary. An empty request consumes zero bytes and multibyte characters must be counted accurately.",
+    "input": "[limit in bytes, list of strings].",
+    "output": "Return a Boolean.",
+    "hint": "Encode each chunk before counting its bytes.",
+    "group": "Basic I",
+    "level": "Easy",
+    "cases": [
+      [
+        [
+          3,
+          [
+            "a",
+            "é"
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          1,
+          [
+            "é"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          0,
+          []
+        ],
+        true
+      ],
+      [
+        [
+          4,
+          [
+            "test",
+            "!"
+          ]
+        ],
+        false
+      ]
+    ],
+    "solution": "return sum(len(x.encode(\"utf8\")) for x in data[1])<=data[0]",
+    "why": "The first character costs one byte and the accented letter costs two. The three-byte total fits exactly."
+  },
+  {
+    "id": "service-media",
+    "title": "JSON request detection",
+    "brief": "A webhook accepts only the media type application/json. Incoming content type values can contain surrounding whitespace, mixed capitalization and parameters after a semicolon. Ignore parameters but refuse unrelated subtypes and missing values. The body itself is validated later.",
+    "input": "One header string, possibly empty.",
+    "output": "Return a Boolean.",
+    "hint": "Take the first semicolon-delimited field before normalizing.",
+    "group": "Basic I",
+    "level": "Easy",
+    "cases": [
+      [
+        " Application/JSON ; charset=utf-8",
+        true
+      ],
+      [
+        "text/json",
+        false
+      ],
+      [
+        "",
+        false
+      ],
+      [
+        "application/jsonp",
+        false
+      ]
+    ],
+    "solution": "return data.partition(\";\")[0].strip().lower()==\"application/json\"",
+    "why": "The parameter is ignored. The remaining type matches after whitespace and case normalization."
+  },
+  {
+    "id": "service-fields",
+    "title": "Missing form fields",
+    "brief": "A signup validator is configured with an ordered list of required fields. A field is missing when it has no entry or its value contains only whitespace. The string zero is valid. Return the missing names in configuration order and ignore extra fields.",
+    "input": "[unique required names, dictionary of strings].",
+    "output": "Return a list of field names.",
+    "hint": "Look up each required name with an empty default.",
+    "group": "Basic I",
+    "level": "Easy",
+    "cases": [
+      [
+        [
+          [
+            "name",
+            "age",
+            "city"
+          ],
+          {
+            "age": "0",
+            "name": " "
+          }
+        ],
+        [
+          "name",
+          "city"
+        ]
+      ],
+      [
+        [
+          [],
+          {}
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          {
+            "a": "ok"
+          }
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "b",
+            "a"
+          ],
+          {}
+        ],
+        [
+          "b",
+          "a"
+        ]
+      ]
+    ],
+    "solution": "keys,form=data; return [k for k in keys if not form.get(k,\"\").strip()]",
+    "why": "The name is blank and the city is absent. The age string is a valid zero."
+  },
+  {
+    "id": "service-projection",
+    "title": "Response serializer",
+    "brief": "A backend stores internal fields alongside public profile fields. Build the public response using an allowlist of names. Keep values unchanged, including zero and empty strings. Ignore requested fields absent from the record. Never include a stored field just because it exists.",
+    "input": "[record, list of allowed names].",
+    "output": "Return an object containing only allowed existing entries.",
+    "hint": "Iterate the allowlist and check membership in the record.",
+    "group": "Basic I",
+    "level": "Easy",
+    "cases": [
+      [
+        [
+          {
+            "id": 4,
+            "memo": "staff"
+          },
+          [
+            "id"
+          ]
+        ],
+        {
+          "id": 4
+        }
+      ],
+      [
+        [
+          {},
+          [
+            "name"
+          ]
+        ],
+        {}
+      ],
+      [
+        [
+          {
+            "x": 0,
+            "y": ""
+          },
+          [
+            "x",
+            "y"
+          ]
+        ],
+        {
+          "x": 0,
+          "y": ""
+        }
+      ],
+      [
+        [
+          {
+            "x": 1
+          },
+          []
+        ],
+        {}
+      ]
+    ],
+    "solution": "r,keys=data; return {k:r[k] for k in keys if k in r}",
+    "why": "Only the identifier was requested. The internal memo stays out of the result."
+  },
+  {
+    "id": "service-offset",
+    "title": "Offset and limit",
+    "brief": "An endpoint receives an already ordered list of product IDs. Skip the requested number of items and return no more than the requested page size. Also report whether another item exists beyond this page. A zero limit returns no IDs but may still leave data available.",
+    "input": "[ordered IDs, nonnegative offset, nonnegative limit].",
+    "output": "Return [page IDs, has_more].",
+    "hint": "Compare the exclusive slice end with the length.",
+    "group": "Basic I",
+    "level": "Easy",
+    "cases": [
+      [
+        [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1,
+          2
+        ],
+        [
+          [
+            2,
+            3
+          ],
+          true
+        ]
+      ],
+      [
+        [
+          [
+            8
+          ],
+          2,
+          3
+        ],
+        [
+          [],
+          false
+        ]
+      ],
+      [
+        [
+          [],
+          0,
+          1
+        ],
+        [
+          [],
+          false
+        ]
+      ],
+      [
+        [
+          [
+            7,
+            8
+          ],
+          0,
+          0
+        ],
+        [
+          [],
+          true
+        ]
+      ]
+    ],
+    "solution": "v,s,n=data; return [v[s:s+n],s+n<len(v)]",
+    "why": "Skipping the first ID leaves 2 and 3 on this page, with 4 still waiting."
+  },
+  {
+    "id": "service-range",
+    "title": "API version negotiation",
+    "brief": "A mobile app advertises supported integer API versions in arbitrary order. The server supports a different set. Select the largest version both sides support. Ignore duplicate advertisements. When there is no common version return zero to trigger the upgrade screen.",
+    "input": "Two lists of positive integers.",
+    "output": "Return one integer.",
+    "hint": "Intersect the two sets and handle an empty result.",
+    "group": "Basic I",
+    "level": "Easy",
+    "cases": [
+      [
+        [
+          [
+            1,
+            4,
+            2
+          ],
+          [
+            2,
+            1,
+            3
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            3
+          ],
+          [
+            1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            5,
+            5
+          ],
+          [
+            5
+          ]
+        ],
+        5
+      ]
+    ],
+    "solution": "a,b=data; return max(set(a)&set(b),default=0)",
+    "why": "The shared versions are 1 and 2. Choose the larger one."
+  },
+  {
+    "id": "service-response",
+    "title": "Conditional GET",
+    "brief": "A read endpoint has an opaque current representation tag. For this simplified protocol, a client can send a list of exact tags or the wildcard *. The resource always exists. If any tag matches, return a no-change response with no body. Otherwise return the supplied content.",
+    "input": "[current tag, list of tags, content string].",
+    "output": "Return [status, body], using 304 and an empty string or 200 and the content.",
+    "hint": "A wildcard matches any existing representation.",
+    "group": "Basic I",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          "A",
+          [
+            "A"
+          ],
+          "v1"
+        ],
+        [
+          304,
+          ""
+        ]
+      ],
+      [
+        [
+          "B",
+          [
+            "b"
+          ],
+          "v2"
+        ],
+        [
+          200,
+          "v2"
+        ]
+      ],
+      [
+        [
+          "A",
+          [
+            "*"
+          ],
+          "hi"
+        ],
+        [
+          304,
+          ""
+        ]
+      ],
+      [
+        [
+          "A",
+          [],
+          ""
+        ],
+        [
+          200,
+          ""
+        ]
+      ]
+    ],
+    "solution": "tag,tags,body=data; return [304,\"\"] if tag in tags or \"*\" in tags else [200,body]",
+    "why": "The current tag appears in the client list. The 304 response carries no representation body."
+  },
+  {
+    "id": "service-patch",
+    "title": "Partial profile update",
+    "brief": "A profile endpoint applies a shallow patch. For this contract a null value removes an existing field. Other values replace or add fields, including false and zero. Removing a nonexistent field succeeds silently. Return a new record without modifying the original.",
+    "input": "Two flat dictionaries, original and patch.",
+    "output": "Return the resulting dictionary.",
+    "hint": "Copy the record before applying changes.",
+    "group": "Basic I",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "b": null,
+            "c": 0
+          }
+        ],
+        {
+          "a": 1,
+          "c": 0
+        }
+      ],
+      [
+        [
+          {},
+          {
+            "x": null
+          }
+        ],
+        {}
+      ],
+      [
+        [
+          {
+            "a": 1
+          },
+          {}
+        ],
+        {
+          "a": 1
+        }
+      ],
+      [
+        [
+          {},
+          {
+            "flag": false
+          }
+        ],
+        {
+          "flag": false
+        }
+      ]
+    ],
+    "solution": "a,b=data; r=a.copy()\nfor k,v in b.items():\n    if v is None: r.pop(k,None)\n    else: r[k]=v\nreturn r",
+    "why": "The patch deletes b and adds c with its zero intact. The original a survives."
+  },
+  {
+    "id": "service-scopes",
+    "title": "Endpoint permission check",
+    "brief": "An API requires every listed permission for a particular action. A missing identity gets a 401 response even for an empty permission list. An identified user missing a required permission gets 403. A fully authorized action returns 204. Repeated permission names have no additional effect.",
+    "input": "[identified Boolean, granted strings, required strings].",
+    "output": "Return the status as an integer.",
+    "hint": "Check identity before testing a subset relationship.",
+    "group": "Basic I",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          false,
+          [],
+          []
+        ],
+        401
+      ],
+      [
+        [
+          true,
+          [
+            "read"
+          ],
+          [
+            "write"
+          ]
+        ],
+        403
+      ],
+      [
+        [
+          true,
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a"
+          ]
+        ],
+        204
+      ],
+      [
+        [
+          true,
+          [],
+          []
+        ],
+        204
+      ]
+    ],
+    "solution": "ok,got,need=data; return 401 if not ok else 204 if set(need)<=set(got) else 403",
+    "why": "Identity is missing. An empty permission requirement cannot bypass authentication."
+  },
+  {
+    "id": "service-tenant",
+    "title": "Workspace isolation",
+    "brief": "A report combines records belonging to several workspaces. Each record contains a workspace ID, a document ID and an active flag. Return only active documents belonging to the selected workspace. Preserve input order and keep a repeated document if it appears twice in that workspace.",
+    "input": "[workspace ID, list of triples].",
+    "output": "Return a list of document IDs.",
+    "hint": "Check both workspace and active flag before projecting IDs.",
+    "group": "Basic I",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          1,
+          [
+            [
+              1,
+              3,
+              true
+            ],
+            [
+              2,
+              4,
+              true
+            ],
+            [
+              1,
+              8,
+              false
+            ]
+          ]
+        ],
+        [
+          3
+        ]
+      ],
+      [
+        [
+          2,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          [
+            [
+              1,
+              5,
+              true
+            ],
+            [
+              1,
+              5,
+              true
+            ]
+          ]
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            [
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          0
+        ]
+      ]
+    ],
+    "solution": "owner,rows=data; return [doc for tenant,doc,active in rows if tenant==owner and active]",
+    "why": "Only document 3 belongs to the requested workspace and is active."
+  },
+  {
+    "id": "service-stock",
+    "title": "Atomic stock reservation",
+    "brief": "A checkout service receives a sequence of positive reservation sizes for one product. Approve a request only if its entire quantity is available. Failed requests leave stock unchanged, and later smaller requests can still succeed. Preserve the original request order.",
+    "input": "[starting units, list of requested quantities].",
+    "output": "Return [remaining units, list of acceptance Booleans].",
+    "hint": "Subtract only after an approval.",
+    "group": "Basic I",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          5,
+          [
+            2,
+            4,
+            3
+          ]
+        ],
+        [
+          0,
+          [
+            true,
+            false,
+            true
+          ]
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            1
+          ]
+        ],
+        [
+          0,
+          [
+            false
+          ]
+        ]
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        [
+          3,
+          []
+        ]
+      ],
+      [
+        [
+          4,
+          [
+            4,
+            1
+          ]
+        ],
+        [
+          0,
+          [
+            true,
+            false
+          ]
+        ]
+      ]
+    ],
+    "solution": "n,requests=data; flags=[]\nfor x in requests:\n    flags.append(x<=n)\n    if x<=n:n-=x\nreturn [n,flags]",
+    "why": "The first reservation leaves three units. Four cannot fit, so the final three can still be reserved."
+  },
+  {
+    "id": "service-revision",
+    "title": "Optimistic updates",
+    "brief": "A resource has a revision number. Each incoming edit carries the version its author read. Accept only an exact match to the current version, increasing the version by one on success. Stale and future revisions both fail. Report the indices of failed submissions.",
+    "input": "[initial version, ordered expected versions].",
+    "output": "Return [final version, rejected zero-based positions].",
+    "hint": "Compare against the latest accepted revision, not the initial value.",
+    "group": "Basic I",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          2,
+          [
+            2,
+            2,
+            3
+          ]
+        ],
+        [
+          4,
+          [
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          1,
+          []
+        ],
+        [
+          1,
+          []
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          0,
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          4,
+          []
+        ]
+      ]
+    ],
+    "solution": "v,rows=data; errors=[]\nfor i,x in enumerate(rows):\n    if x==v:v+=1\n    else:errors.append(i)\nreturn [v,errors]",
+    "why": "The first edit advances to 3. Index one still expects 2 and fails. The last edit advances to 4."
+  },
+  {
+    "id": "service-lookup",
+    "title": "Batch database reads",
+    "brief": "A resolver needs one customer lookup per distinct ID. Some IDs are already cached. Group the remaining IDs into the smallest number of ordered batches of a fixed maximum size. Preserve first appearance and never query the same missing ID twice.",
+    "input": "[IDs, cached IDs, positive batch size].",
+    "output": "Return a list of nonempty batches.",
+    "hint": "Deduplicate in input order before slicing into chunks.",
+    "group": "Basic I",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          [
+            1,
+            2,
+            1,
+            3,
+            4
+          ],
+          [
+            2
+          ],
+          2
+        ],
+        [
+          [
+            1,
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          2
+        ],
+        []
+      ],
+      [
+        [
+          [],
+          [],
+          1
+        ],
+        []
+      ],
+      [
+        [
+          [
+            3,
+            4
+          ],
+          [],
+          4
+        ],
+        [
+          [
+            3,
+            4
+          ]
+        ]
+      ]
+    ],
+    "solution": "v,c,n=data; cached=set(c); missing=[x for x in dict.fromkeys(v) if x not in cached]; return [missing[i:i+n] for i in range(0,len(missing),n)]",
+    "why": "Skip cached ID 2 and the duplicate 1. The remaining IDs fill one pair and one partial batch."
+  },
+  {
+    "id": "service-outbox",
+    "title": "Pending messages",
+    "brief": "A transactional outbox contains event IDs in creation order. A second list contains delivery acknowledgements, possibly duplicated and out of order. Produce the unique pending IDs in creation order. Unknown acknowledgements do not create events.",
+    "input": "[created IDs, acknowledged IDs].",
+    "output": "Return the pending ID list.",
+    "hint": "Use a set for acknowledgements and preserve insertion order for events.",
+    "group": "Basic I",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          [
+            4,
+            2,
+            4,
+            1
+          ],
+          [
+            2,
+            9
+          ]
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            2
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            8,
+            7
+          ],
+          []
+        ],
+        [
+          8,
+          7
+        ]
+      ]
+    ],
+    "solution": "v,a=data; done=set(a); return [x for x in dict.fromkeys(v) if x not in done]",
+    "why": "Acknowledgement 2 removes one event. The repeated 4 is emitted once and 9 was never created."
+  },
+  {
+    "id": "service-fifo",
+    "title": "FIFO eviction",
+    "brief": "A small cache discards the earliest inserted key whenever a new key would exceed its capacity. Reading an existing key does not change its position. The cache starts empty. At capacity zero every request misses and nothing is retained.",
+    "input": "[nonnegative capacity, ordered integer keys].",
+    "output": "Return [miss count, final keys oldest first].",
+    "hint": "An ordered dictionary can remember insertion order.",
+    "group": "Basic II",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          2,
+          [
+            1,
+            2,
+            1,
+            3
+          ]
+        ],
+        [
+          3,
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          2,
+          []
+        ]
+      ],
+      [
+        [
+          2,
+          []
+        ],
+        [
+          0,
+          []
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            3,
+            3
+          ]
+        ],
+        [
+          1,
+          [
+            3
+          ]
+        ]
+      ]
+    ],
+    "solution": "from collections import OrderedDict\nn,keys=data; q=OrderedDict(); m=0\nfor k in keys:\n    if k in q: continue\n    m+=1; q[k]=1\n    if len(q)>n:q.popitem(last=False)\nreturn [m,list(q)]",
+    "why": "The hit on 1 leaves the queue unchanged. Inserting 3 evicts 1 after three total misses."
+  },
+  {
+    "id": "service-invalidate",
+    "title": "Invalidate by tag",
+    "brief": "A catalogue caches pages under distinct page names. Each page depends on a list of product tags. A change event names the tags that changed. Report the cached pages that must be invalidated, sorted by page name. A page without dependencies is never invalidated.",
+    "input": "[page-to-tags dictionary, changed tags].",
+    "output": "Return a sorted list of names.",
+    "hint": "Test whether the two sets share at least one element.",
+    "group": "Basic II",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          {
+            "home": [
+              "a"
+            ],
+            "sale": [
+              "a",
+              "b"
+            ]
+          },
+          [
+            "b"
+          ]
+        ],
+        [
+          "sale"
+        ]
+      ],
+      [
+        [
+          {},
+          []
+        ],
+        []
+      ],
+      [
+        [
+          {
+            "a": []
+          },
+          [
+            "a"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          {
+            "x": [
+              "a"
+            ],
+            "b": [
+              "a"
+            ]
+          },
+          [
+            "a"
+          ]
+        ],
+        [
+          "b",
+          "x"
+        ]
+      ]
+    ],
+    "solution": "pages,changed=data; c=set(changed); return sorted(k for k,v in pages.items() if c.intersection(v))",
+    "why": "Only the sale page declares b as a dependency."
+  },
+  {
+    "id": "service-queue",
+    "title": "Bounded message queue",
+    "brief": "A worker receives positive job IDs. A zero event asks it to remove the oldest queued job if one exists. Reject incoming jobs when the queue is full, without displacing older work. Count rejected jobs and return the waiting queue at the end.",
+    "input": "[capacity, events].",
+    "output": "Return [rejected count, pending IDs oldest first].",
+    "hint": "Use a deque and process each event once.",
+    "group": "Basic II",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          2,
+          [
+            5,
+            6,
+            7,
+            0,
+            8
+          ]
+        ],
+        [
+          1,
+          [
+            6,
+            8
+          ]
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          0,
+          []
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          1,
+          []
+        ]
+      ],
+      [
+        [
+          3,
+          []
+        ],
+        [
+          0,
+          []
+        ]
+      ]
+    ],
+    "solution": "from collections import deque\nn,events=data; q=deque(); lost=0\nfor x in events:\n    if not x:\n        if q:q.popleft()\n    elif len(q)<n:q.append(x)\n    else:lost+=1\nreturn [lost,list(q)]",
+    "why": "Jobs 5 and 6 fill the buffer. Job 7 is rejected, then 5 leaves and 8 fits."
+  },
+  {
+    "id": "service-dead",
+    "title": "Dead letter handling",
+    "brief": "A worker records each failed job attempt as an ID. Once a job reaches the failure threshold, move it to a dead letter queue exactly once. Later entries for the same job must not duplicate it. Return the IDs in the order they first reached the threshold.",
+    "input": "[positive threshold, list of job IDs].",
+    "output": "Return a list of IDs.",
+    "hint": "Emit on equality rather than on every count above the limit.",
+    "group": "Basic II",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          2,
+          [
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          [
+            4,
+            4,
+            5
+          ]
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      [
+        [
+          3,
+          [
+            2,
+            2
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          2,
+          []
+        ],
+        []
+      ]
+    ],
+    "solution": "n,v=data; counts={}; result=[]\nfor x in v:\n    counts[x]=counts.get(x,0)+1\n    if counts[x]==n:result.append(x)\nreturn result",
+    "why": "Job 2 reaches two failures first. Job 1 reaches two later and its third failure adds nothing."
+  },
+  {
+    "id": "service-heartbeat",
+    "title": "Worker readiness",
+    "brief": "A monitoring service receives heartbeats as worker name and timestamp pairs. Events may arrive out of order. A worker is online when its latest timestamp is no older than the allowed age, including the exact boundary. Ignore timestamps later than the report time.",
+    "input": "[now, max age, heartbeat pairs].",
+    "output": "Return online names sorted alphabetically.",
+    "hint": "A worker qualifies when any valid heartbeat falls inside the current window.",
+    "group": "Basic II",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          10,
+          2,
+          [
+            [
+              "A",
+              8
+            ],
+            [
+              "B",
+              7
+            ],
+            [
+              "A",
+              2
+            ]
+          ]
+        ],
+        [
+          "A"
+        ]
+      ],
+      [
+        [
+          1,
+          0,
+          [
+            [
+              "B",
+              2
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          2,
+          3,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          4,
+          2,
+          [
+            [
+              "z",
+              4
+            ],
+            [
+              "a",
+              3
+            ]
+          ]
+        ],
+        [
+          "a",
+          "z"
+        ]
+      ]
+    ],
+    "solution": "now,age,beats=data; return sorted({name for name,t in beats if now-age<=t<=now})",
+    "why": "Worker A reported exactly at the boundary. B is one second too old."
+  },
+  {
+    "id": "service-health",
+    "title": "Readiness probe",
+    "brief": "A container may receive traffic only if every required service is ready. Each health record maps a name to a Boolean. A missing record means the dependency is unavailable. Optional services should not influence readiness. Return distinct failing names in alphabetical order.",
+    "input": "[required service names, health dictionary].",
+    "output": "Return [HTTP status, failing names], using 200 or 503.",
+    "hint": "Compute the missing or unhealthy names before choosing the status.",
+    "group": "Basic II",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          [
+            "db",
+            "cache"
+          ],
+          {
+            "db": true
+          }
+        ],
+        [
+          503,
+          [
+            "cache"
+          ]
+        ]
+      ],
+      [
+        [
+          [],
+          {}
+        ],
+        [
+          200,
+          []
+        ]
+      ],
+      [
+        [
+          [
+            "a",
+            "a"
+          ],
+          {
+            "a": false
+          }
+        ],
+        [
+          503,
+          [
+            "a"
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "api"
+          ],
+          {
+            "api": true,
+            "x": false
+          }
+        ],
+        [
+          200,
+          []
+        ]
+      ]
+    ],
+    "solution": "req,h=data; failed=sorted({k for k in req if not h.get(k)}); return [503 if failed else 200,failed]",
+    "why": "The database is healthy but the cache has no record. The service is unavailable."
+  },
+  {
+    "id": "service-replicas",
+    "title": "Autoscaling target",
+    "brief": "A queue-driven service assigns a fixed maximum number of jobs to each replica. Compute the fewest replicas needed to cover the backlog, then enforce the configured minimum and maximum. Report any remaining jobs that cannot fit even at the chosen size.",
+    "input": "[jobs, positive capacity, minimum, maximum] with minimum no larger than maximum.",
+    "output": "Return [replicas, unassigned jobs].",
+    "hint": "Round up before clamping the count to the deployment bounds.",
+    "group": "Basic II",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          31,
+          10,
+          1,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          10,
+          2,
+          5
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          2,
+          0,
+          6
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          9,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          9
+        ]
+      ]
+    ],
+    "solution": "jobs,k,lo,hi=data; n=max(lo,min(hi,(jobs+k-1)//k)); return [n,max(0,jobs-n*k)]",
+    "why": "Three allowed replicas can cover thirty jobs. One job remains."
+  },
+  {
+    "id": "service-canary",
+    "title": "Canary routing",
+    "brief": "A release routes a percentage of accounts to a new version. Each account already has a stable bucket between zero and ninety-nine. A bucket strictly below the rollout percentage receives the canary. Return the traffic split in original order and do not generate random numbers.",
+    "input": "[percentage from 0 to 100, bucket numbers].",
+    "output": "Return one string per account, canary or stable.",
+    "hint": "Use the bucket boundary as an exclusive upper limit.",
+    "group": "Basic II",
+    "level": "Medium",
+    "cases": [
+      [
+        [
+          10,
+          [
+            0,
+            9,
+            10,
+            99
+          ]
+        ],
+        [
+          "canary",
+          "canary",
+          "stable",
+          "stable"
+        ]
+      ],
+      [
+        [
+          0,
+          [
+            0
+          ]
+        ],
+        [
+          "stable"
+        ]
+      ],
+      [
+        [
+          100,
+          [
+            99
+          ]
+        ],
+        [
+          "canary"
+        ]
+      ],
+      [
+        [
+          30,
+          []
+        ],
+        []
+      ]
+    ],
+    "solution": "p,v=data; return [\"canary\" if x<p else \"stable\" for x in v]",
+    "why": "Buckets 0 and 9 are inside the first ten percent. Bucket 10 is outside."
+  },
+  {
+    "id": "service-budget",
+    "title": "Availability budget",
+    "brief": "A service level objective is supplied in basis points, with 10000 meaning perfect availability. For a completed batch, compute how many further failures could have occurred without missing the objective at the same request count. If already over budget report zero. Avoid floating-point rounding.",
+    "input": "[total requests, failed requests, objective in basis points].",
+    "output": "Return an integer failure allowance remaining.",
+    "hint": "Floor the maximum allowed failures before subtracting observed failures.",
+    "group": "Basic II",
+    "level": "Hard",
+    "cases": [
+      [
+        [
+          1000,
+          1,
+          9950
+        ],
+        4
+      ],
+      [
+        [
+          99,
+          0,
+          9900
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          9999
+        ],
+        0
+      ],
+      [
+        [
+          10,
+          3,
+          9000
+        ],
+        0
+      ]
+    ],
+    "solution": "n,bad,bp=data; return max(0,n*(10000-bp)//10000-bad)",
+    "why": "Half a percent of 1000 allows five failures. One has already occurred."
+  },
+  {
+    "id": "service-slow",
+    "title": "Slow route report",
+    "brief": "A performance team flags routes whose mean latency strictly exceeds a threshold. Use every sample per route. Do not round averages before comparing. Return qualifying routes alphabetically, once each, even when each has many slow requests.",
+    "input": "[threshold, list of route and duration pairs].",
+    "output": "Return route strings.",
+    "hint": "Compare total duration with threshold times sample count.",
+    "group": "Basic II",
+    "level": "Hard",
+    "cases": [
+      [
+        [
+          10,
+          [
+            [
+              "b",
+              15
+            ],
+            [
+              "b",
+              5
+            ],
+            [
+              "a",
+              11
+            ]
+          ]
+        ],
+        [
+          "a"
+        ]
+      ],
+      [
+        [
+          0,
+          []
+        ],
+        []
+      ],
+      [
+        [
+          5,
+          [
+            [
+              "x",
+              5
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          2,
+          [
+            [
+              "z",
+              3
+            ],
+            [
+              "a",
+              4
+            ]
+          ]
+        ],
+        [
+          "a",
+          "z"
+        ]
+      ]
+    ],
+    "solution": "t,rows=data; sums={}\nfor k,v in rows:sums[k]=sums.get(k,0)+v-t\nreturn sorted(k for k,v in sums.items() if v>0)",
+    "why": "Route b averages exactly ten. Only a exceeds the threshold."
+  },
+  {
+    "id": "service-alerts",
+    "title": "Consecutive failure alerts",
+    "brief": "A monitoring stream mixes healthy and failed checks for multiple services. Open an alert on the third consecutive failure for a service. Do not repeat the alert until that service has recovered and failed three times again. Other services do not interrupt its streak.",
+    "input": "Ordered pairs of service name and healthy Boolean.",
+    "output": "Return alerting service names in event order, including later reopened alerts.",
+    "hint": "Maintain a separate counter per service. A success resets only its own counter.",
+    "group": "Basic II",
+    "level": "Hard",
+    "cases": [
+      [
+        [
+          [
+            "a",
+            false
+          ],
+          [
+            "b",
+            true
+          ],
+          [
+            "a",
+            false
+          ],
+          [
+            "a",
+            false
+          ],
+          [
+            "a",
+            false
+          ]
+        ],
+        [
+          "a"
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          [
+            "x",
+            false
+          ],
+          [
+            "x",
+            true
+          ],
+          [
+            "x",
+            false
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "b",
+            false
+          ],
+          [
+            "b",
+            false
+          ],
+          [
+            "b",
+            false
+          ],
+          [
+            "b",
+            true
+          ],
+          [
+            "b",
+            false
+          ],
+          [
+            "b",
+            false
+          ],
+          [
+            "b",
+            false
+          ]
+        ],
+        [
+          "b",
+          "b"
+        ]
+      ]
+    ],
+    "solution": "c={}; out=[]\nfor k,ok in data:\n    c[k]=0 if ok else c.get(k,0)+1\n    if c[k]==3:out.append(k)\nreturn out",
+    "why": "The healthy check for b never resets a. The fourth failure for a does not open a second alert."
+  },
+  {
+    "id": "service-weighted",
+    "title": "Weighted balancing",
+    "brief": "A dispatcher builds a repeating schedule by listing each server name as many times as its integer weight, in configuration order. Assign the first n requests. Servers with zero weight stay idle. If the schedule is empty, return no assignments.",
+    "input": "[server and weight pairs, request count]. Total weights and requests are each at most 10000.",
+    "output": "Return an ordered list of server names.",
+    "hint": "Cycle through one schedule using modulo only when it is nonempty.",
+    "group": "Basic II",
+    "level": "Hard",
+    "cases": [
+      [
+        [
+          [
+            [
+              "x",
+              2
+            ],
+            [
+              "y",
+              1
+            ]
+          ],
+          5
+        ],
+        [
+          "x",
+          "x",
+          "y",
+          "x",
+          "x"
+        ]
+      ],
+      [
+        [
+          [
+            [
+              "x",
+              0
+            ]
+          ],
+          2
+        ],
+        []
+      ],
+      [
+        [
+          [],
+          4
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              "a",
+              1
+            ]
+          ],
+          0
+        ],
+        []
+      ]
+    ],
+    "solution": "servers,n=data; ring=[s for s,w in servers for _ in range(w)]; return [ring[i%len(ring)] for i in range(n)] if ring else []",
+    "why": "The repeating ring is x, x, y. Five requests take one full turn and two more slots."
+  },
+  {
+    "id": "service-throttle",
+    "title": "Token bucket simulator",
+    "brief": "A client starts with a full bucket. Every elapsed second adds a fixed number of credits up to capacity. A request consumes one credit only when accepted. Process requests at the same time in arrival order and keep fractional time out of the model.",
+    "input": "[capacity, refill per second, sorted integer arrival seconds starting at or after zero].",
+    "output": "Return one Boolean per request.",
+    "hint": "Refill using the difference from the preceding arrival, then consume one credit when possible.",
+    "group": "Basic II",
+    "level": "Hard",
+    "cases": [
+      [
+        [
+          2,
+          1,
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            4
+          ]
+        ],
+        [
+          true,
+          true,
+          false,
+          true,
+          false,
+          true
+        ]
+      ],
+      [
+        [
+          0,
+          3,
+          [
+            1
+          ]
+        ],
+        [
+          false
+        ]
+      ],
+      [
+        [
+          2,
+          0,
+          [
+            0,
+            3,
+            7
+          ]
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          []
+        ],
+        []
+      ]
+    ],
+    "solution": "cap,rate,arr=data; left=cap; last=0; out=[]\nfor t in arr:\n    left=min(cap,left+(t-last)*rate); last=t; out.append(left>0); left=max(0,left-1)\nreturn out",
+    "why": "The first two requests drain the bucket. Second one adds one credit and second four restores capacity."
+  },
+  {
+    "id": "service-trace",
+    "title": "Exclusive trace time",
+    "brief": "A root operation runs over a half-open time interval. Child spans may overlap or extend outside it. Return the time spent in the root without any active child. Clip children to the root first and avoid subtracting the same time twice.",
+    "input": "[start, end, child intervals] with ordered endpoints.",
+    "output": "Return an integer duration.",
+    "hint": "Sort by start and keep the rightmost point already covered.",
+    "group": "Basic II",
+    "level": "Hard",
+    "cases": [
+      [
+        [
+          0,
+          10,
+          [
+            [
+              1,
+              6
+            ],
+            [
+              4,
+              8
+            ]
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          3,
+          6,
+          [
+            [
+              0,
+              10
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          2,
+          []
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          5,
+          [
+            [
+              -3,
+              1
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        ],
+        4
+      ]
+    ],
+    "solution": "a,b,spans=data; pos=a; free=b-a\nfor x,y in sorted(spans):\n    x=max(pos,x); y=min(b,y); free-=max(0,y-x); pos=max(pos,y)\nreturn free",
+    "why": "The child spans overlap and together cover time 1 through 8 exclusively at the end. Seven covered units leave three."
+  },
+  {
+    "id": "service-quorum",
+    "title": "Replica agreement",
+    "brief": "A read coordinator receives values from a fixed number of replicas. A missing response is null and still counts toward the total replica population. Return a value only when strictly more than half of all replicas agree. Empty input has no winner. Zero is a valid value.",
+    "input": "List of integers or nulls.",
+    "output": "Return the agreed integer or None.",
+    "hint": "Count nonmissing replies while keeping the original denominator.",
+    "group": "Basic II",
+    "level": "Hard",
+    "cases": [
+      [
+        [
+          1,
+          1,
+          null
+        ],
+        1
+      ],
+      [
+        [
+          2,
+          2,
+          3,
+          null
+        ],
+        null
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        [
+          0,
+          null,
+          0
+        ],
+        0
+      ]
+    ],
+    "solution": "from collections import Counter\nreturn next((k for k,n in Counter(data).items() if k is not None and 2*n>len(data)),None)",
+    "why": "Two of the three replicas agree on 1, which exceeds half the population."
+  },
+  {
+    "id": "service-critical",
+    "title": "Parallel pipeline deadline",
+    "brief": "A build pipeline has numbered jobs with durations and lists of prerequisite job indices. Each prerequisite index is smaller than the current job index. Unlimited workers start a job as soon as all of its prerequisites finish. Find the earliest time all jobs can finish, including independent branches.",
+    "input": "A list of [duration, earlier indices] entries with nonnegative durations.",
+    "output": "Return the total elapsed time, or zero for no jobs.",
+    "hint": "Store each finish time using the largest prerequisite finish, defaulting to zero.",
+    "group": "Basic II",
+    "level": "Hard",
+    "cases": [
+      [
+        [
+          [
+            3,
+            []
+          ],
+          [
+            5,
+            []
+          ],
+          [
+            2,
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        7
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          [
+            2,
+            []
+          ],
+          [
+            4,
+            [
+              0
+            ]
+          ],
+          [
+            3,
+            [
+              1
+            ]
+          ]
+        ],
+        9
+      ],
+      [
+        [
+          [
+            5,
+            []
+          ],
+          [
+            1,
+            []
+          ]
+        ],
+        5
+      ]
+    ],
+    "solution": "end=[]\nfor duration,deps in data:end.append(duration+max((end[i] for i in deps),default=0))\nreturn max(end,default=0)",
+    "why": "The first two jobs run in parallel. The third starts at time five and finishes at seven."
+  }
+]
