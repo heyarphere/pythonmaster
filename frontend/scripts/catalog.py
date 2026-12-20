@@ -22,6 +22,7 @@ def page(file,name,desc,body,script=''):
     title=esc(name+' · PyPath')
     canonical=public_url(file)
     desc=esc(desc)
+    prefix='../' * file.count('/')
     write(file,f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><link rel="canonical" href="{canonical}"><meta name="description" content="{desc}">
@@ -29,9 +30,9 @@ def page(file,name,desc,body,script=''):
 <meta property="og:description" content="{desc}"><meta name="twitter:description" content="{desc}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}">
 <meta name="twitter:url" content="{canonical}"><meta name="twitter:image" content="{root}assets/server-studio.jpg"><meta property="og:image" content="{root}assets/server-studio.jpg"><meta name="twitter:card" content="summary_large_image">
-<script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=course3">{script}</head>
+<script src="{prefix}theme.js"></script><link rel="stylesheet" href="{prefix}style.css?v=course3">{script}</head>
 <body><a href="#main" class="skip">Skip to content</a><header class="mast"><div class="wrap navrow">
-<a href="../" class="brand">PyPath</a><nav aria-label="Learning"><a href="../#roadmap">Roadmap</a><a href="../repos/">Repos</a><a href="../projects/">Projects</a><a href="../#resources">Resources</a></nav>
+<a href="{prefix}" class="brand">PyPath</a><nav aria-label="Learning"><a href="{prefix}technologies/">Technologies</a><a href="{prefix}#roadmap">Roadmap</a><a href="{prefix}repos/">Repos</a><a href="{prefix}projects/">Projects</a><a href="{prefix}#resources">Resources</a></nav>
 <button class="theme" data-theme-switch aria-label="Switch theme"></button></div></header>
 <main id="main" class="wrap catalog"><p class="label">PyPath / {file.split('/')[0]}</p><h1>{esc(name)}</h1><p class="lead">{desc}</p>{body}</main></body></html>
 """)
@@ -68,6 +69,7 @@ def sitemap():
     paths=['','PyPath.html','lessons/login.html']+['lessons/'+k+'.html' for k in lessons]
     for folder in ('repos','projects','resources'):
         paths.extend(str(p.as_posix()).removesuffix('index.html') for p in sorted(Path(folder).glob('*.html')))
+    paths.extend(p.as_posix().removesuffix('index.html') for p in sorted(Path('technologies').rglob('index.html')))
     write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+public_url(p)+'</loc></url>\n' for p in paths)+'</urlset>\n')
 def projects():
     manifest=[]
@@ -144,4 +146,6 @@ if __name__=='__main__':
     practice.build()
     page('resources/practice.html','Practice bank','6,800 generated drills · 68 patterns · Python, backend and SQLite',(Path(__file__).resolve().parents[1]/'templates/practice.inc').read_text('utf8'),'<script type="module" src="practice.js"></script>')
     page('resources/challenges.html','Coding challenges','60 coding challenges · 20 Python, 20 SQL and 20 backend problems. Start with an example, then submit against edge cases.',(Path(__file__).resolve().parents[1]/'templates/arena.inc').read_text('utf8'),'<script type="module" src="arena.js"></script>')
+    import technologies
+    technologies.build(page, write)
     sitemap()

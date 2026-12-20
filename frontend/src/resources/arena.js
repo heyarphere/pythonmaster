@@ -209,4 +209,6 @@ function run(submit){
    'json.dumps(results)'].join('\n'));
  }catch{fail('Could not start the worker.')}
 }
+const requestedTrack=new URLSearchParams(location.search).get('track');
+if([...$('subject').options].some(option=>option.value===requestedTrack))$('subject').value=requestedTrack;
 filter();

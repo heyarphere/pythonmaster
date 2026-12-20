@@ -1,0 +1,27 @@
+{
+  "name": "Python",
+  "intro": "Write small programs, test your assumptions and learn to structure reusable code.",
+  "phases": [
+    1
+  ],
+  "topics": [],
+  "youtube": [
+    "corey-schafer",
+    "arjancodes",
+    "freecodecamp-org"
+  ],
+  "certificates": [
+    "pcep",
+    "pcap",
+    "pcpp1",
+    "introduction-to-programming-with-python",
+    "python-basic"
+  ],
+  "documentation": [
+    "python-tutorial"
+  ],
+  "practice": {
+    "project": "expense-tracker-cli",
+    "repo": "psf-requests"
+  }
+}

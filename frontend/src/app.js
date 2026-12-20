@@ -1439,6 +1439,9 @@ const lookup=$('#lookup'), search=$('#lookup-input');
 function results(){
   const box=$('#matches'),term=normalize(search.value);
   box.replaceChildren();
+  for(const hub of document.querySelectorAll('#technology-search a')){
+    if(normalize(hub.textContent).includes(term))box.append(hub.cloneNode(true));
+  }
   for(const x of [...catalog,...directory]){
     if(!normalize([x.title,x.description,x.body,x.category].join(' ')).includes(term))continue;
     const link=x.kind==='lesson'?lessonLink(x):x.kind==='phase'?make('button',x.title,'secondary'):resourceLink(x);

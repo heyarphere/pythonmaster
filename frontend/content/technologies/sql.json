@@ -1,0 +1,24 @@
+{
+  "name": "SQL",
+  "intro": "Model data, join tables and investigate how queries run.",
+  "phases": [
+    4
+  ],
+  "topics": [],
+  "youtube": [
+    "postgrestv",
+    "freecodecamp-org"
+  ],
+  "certificates": [
+    "introduction-to-databases-with-sql",
+    "sql-basic",
+    "sql-certificate"
+  ],
+  "documentation": [
+    "postgresql-tutorial"
+  ],
+  "practice": {
+    "project": "order-database",
+    "repo": "sqlalchemy-sqlalchemy"
+  }
+}

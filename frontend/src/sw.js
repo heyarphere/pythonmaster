@@ -1,7 +1,7 @@
 // Cache only the public course. Never cache auth callbacks, profiles or API traffic.
 const prefix='pypath-course:'+new URL(self.registration.scope).pathname+':';
 const version=prefix+'v18';
-const files=['./','assets/crystal.png','i18n/en.json','i18n/hinglish.json','dashboard.js','activity.js','repo-index.js','sync.js','index.html','reader.js','app.js','style.css','theme.js','guide.js','labs.js','challenges.js','course.json','library.json','hub.js','supabase-client.js','config.js','manifest.webmanifest','icon.svg'];
+const files=['./','technologies.css','technologies/','assets/crystal.png','i18n/en.json','i18n/hinglish.json','dashboard.js','activity.js','repo-index.js','sync.js','index.html','reader.js','app.js','style.css','theme.js','guide.js','labs.js','challenges.js','course.json','library.json','hub.js','supabase-client.js','config.js','manifest.webmanifest','icon.svg'];
 const local=path=>new URL(path,self.registration.scope).href;
 const allowed=new Set(files.map(local));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -33,7 +33,8 @@ self.addEventListener('fetch',event=>{
   if([...url.searchParams.keys()].some(k=>k!=='v'))return;
   url.search='';
   const lesson=/^lessons\/(?!login(?:\.html)?$)[a-z0-9-]+(?:\.html)?$/.test(url.href.slice(self.registration.scope.length));
-  if(!lesson&&!allowed.has(url.href))return;
+  const hub=/^technologies\/(python|sql|backend|html|css|javascript|certificates)\/$/.test(url.href.slice(self.registration.scope.length));
+  if(!lesson&&!hub&&!allowed.has(url.href))return;
   event.respondWith((async()=>{
     const cache=await caches.open(version);
     try{

@@ -1,7 +1,7 @@
 name: Cloudflare branch browser checks
 on:
   push:
-    branches: [chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
+    branches: [feature/technology-hubs, chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
           python scripts/pages.py && node scripts/check-links.mjs dist
           npm run check:links
           node scripts/check-student.mjs
-      - name: Run both suites in a loopback-only network namespace
+      - name: Run browser suites in a loopback-only network namespace
         run: |
           sudo unshare --net bash -eu -c '
             ip link set lo up
@@ -37,7 +37,7 @@ jobs:
           failed = False
           with http.server.ThreadingHTTPServer(("127.0.0.1", 8791), Silent) as server:
               threading.Thread(target=server.serve_forever, daemon=True).start()
-              for suite in ("test_auth", "test_pages"):
+              for suite in ("test_auth", "test_pages", "test_technologies"):
                   result = subprocess.run([sys.executable, f"frontend/tests/{suite}.py"], capture_output=True, timeout=300)
                   if result.returncode:
                       failed = True

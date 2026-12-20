@@ -1,0 +1,84 @@
+"""360px, no live traffic. Render the same preview as test_pages."""
+from pathlib import Path
+from urllib.parse import urlsplit
+import mimetypes
+from playwright.sync_api import sync_playwright
+import sys
+import json
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from verify_external_links import validate
+
+for item in json.loads((Path(__file__).resolve().parents[1] / 'content/providers.json').read_text('utf8')).values():
+    validate(item['url'])
+for bad in ('http://www.youtube.com/', 'https://127.0.0.1/', 'https://www.youtube.com.invalid/', 'https://www.youtube.com/?ref=ad'):
+    try:
+        validate(bad)
+    except ValueError:
+        continue
+    raise AssertionError('Unexpected destination accepted')
+
+ROOT = Path(__file__).resolve().parents[2] / '.preview'
+BASE = 'https://preview.invalid/'
+TRACKS = ['Python', 'SQL', 'Backend', 'HTML', 'CSS', 'JavaScript']
+
+
+def serve(route):
+    if not route.request.url.startswith(BASE):
+        return route.abort()
+    f = (ROOT / urlsplit(route.request.url).path.lstrip('/')).resolve()
+    if f.is_dir():
+        f = f / 'index.html'
+    if ROOT not in f.parents or not f.is_file():
+        return route.fulfill(status=404)
+    return route.fulfill(path=f, content_type='application/javascript' if f.suffix == '.js'
+                         else mimetypes.guess_type(f)[0] or 'application/octet-stream')
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome', args=['--disable-background-networking'])
+    p = browser.new_page(viewport={'width':360, 'height':800}, service_workers='block')
+    p.route('**/*', serve)
+    p.set_default_timeout(6000)
+    errors = []
+    p.on('pageerror', lambda _: errors.append('script error'))
+    p.goto(BASE)
+    for name in TRACKS:
+        slug = name.lower()
+        p.click(f'[data-subject="{name}"]')
+        assert p.get_attribute('#openHub','href') == f'technologies/{slug}/'
+        p.keyboard.press('Control+k')
+        p.fill('#lookup-input', name + ' hub')
+        p.click(f'#matches a[href="technologies/{slug}/"]')
+        p.wait_for_url(BASE + 'technologies/' + slug + '/')
+        options = p.locator('.tech-options a')
+        assert options.count() == (4 if name in TRACKS[:3] else 3)
+        for card in options.all():
+            target = card.get_attribute('href')
+            card.focus()
+            p.keyboard.press('Enter')
+            p.wait_for_url('**/' + target)
+            assert p.locator(target + ' a').first.is_visible()
+        for _ in range(2):
+            assert p.evaluate('document.documentElement.scrollWidth <= 360'), name
+            p.click('[data-theme-switch]')
+        assert p.locator('.tech a[href^="https:"]').count() >= 3
+        assert p.locator('.tech a[href^="https:"]').evaluate_all("""links=>links.every(a=>
+            a.target==='_blank' && a.rel==='noopener noreferrer' &&
+            a.innerText.includes('External site. Not issued by PyPath.'))""")
+        if name in TRACKS[:3]:
+            p.locator('#practice a').nth(1).click()
+            p.wait_for_function('name=>document.querySelector("#subject")?.value===name', arg=name)
+        else:
+            p.locator('#practice a').first.click()
+            p.wait_for_selector('#starter:visible')
+            assert name in p.inner_text('#miniTitle')
+        p.goto(BASE)
+    p.click('#resources a[href="technologies/"]')
+    assert p.locator('.tech-grid a').count() == 6
+    assert p.evaluate('document.documentElement.scrollWidth <= 360')
+    p.click('.tech a[href="certificates/"]')
+    assert p.locator('.tech-link').count() == 19
+    assert p.evaluate('document.documentElement.scrollWidth <= 360')
+    assert not errors, len(errors)
+    browser.close()
+print('All six technology hubs, search, cards, practice and directory passed at 360px')

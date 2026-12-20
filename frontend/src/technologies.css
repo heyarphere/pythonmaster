@@ -1,0 +1,23 @@
+.tech { margin: 2rem auto 5rem; overflow-wrap:anywhere }
+.tech a { color:var(--text); text-underline-offset:4px }
+.tech a:hover,.tech strong,.tech-card small { color:var(--cyan) }
+.tech :focus-visible { outline:3px solid currentColor; outline-offset:3px }
+.tech-grid,.tech-list,.tech .tech-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem; margin:1.5rem 0 }
+.tech .tech-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)) }
+.tech .tech-card,.tech-link,.tech details,.tech article { display:flex; flex-direction:column; align-items:start; gap:.7rem; padding:1.4rem; line-height:1.55; min-width:0; border-radius:22px; text-decoration:none }
+.tech .tech-card { font-size:1.16rem; font-weight:700; background:linear-gradient(135deg,var(--wash),transparent),var(--card) }
+.tech-card span,.tech-link span,.tech-link small { color:var(--muted); font-size:.93rem; font-weight:400 }
+.tech section { scroll-margin-top:8rem; margin:3rem 0 }
+.tech summary { font-weight:bold; cursor:pointer }
+.tech li { padding:.45rem 0 }
+.tech .actions { flex-wrap:wrap }
+.tech .actions a { white-space:normal }
+@media(prefers-reduced-motion:no-preference){
+ .tech-card,.tech-link { transition:transform .2s ease,border-color .2s ease }
+ .tech-card:hover,.tech-link:hover { transform:translateY(-3px); border-color:var(--cyan) }
+}
+@media(max-width:540px){
+ .tech .tech-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem }
+ .tech .tech-options .tech-card { font-size:.9rem; padding:.8rem }
+ .tech .actions { display:grid; grid-template-columns:1fr }
+}

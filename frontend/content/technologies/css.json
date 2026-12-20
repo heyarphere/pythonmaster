@@ -1,0 +1,20 @@
+{
+  "name": "CSS",
+  "intro": "Explore spacing, selectors and layout with small visual changes.",
+  "phases": [],
+  "topics": [],
+  "youtube": [
+    "kevin-powell",
+    "freecodecamp-org"
+  ],
+  "certificates": [
+    "css-basic",
+    "css-certificate"
+  ],
+  "documentation": [
+    "w3c"
+  ],
+  "practice": {
+    "starter": true
+  }
+}

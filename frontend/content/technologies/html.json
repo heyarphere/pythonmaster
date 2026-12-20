@@ -1,0 +1,18 @@
+{
+  "name": "HTML",
+  "intro": "Start with semantic elements and give a page a meaningful structure.",
+  "phases": [],
+  "topics": [],
+  "youtube": [
+    "freecodecamp-org"
+  ],
+  "certificates": [
+    "html-certificate"
+  ],
+  "documentation": [
+    "whatwg"
+  ],
+  "practice": {
+    "starter": true
+  }
+}

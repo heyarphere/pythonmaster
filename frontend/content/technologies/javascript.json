@@ -1,0 +1,21 @@
+{
+  "name": "JavaScript",
+  "intro": "Trace values through variables, arrays and JSON responses.",
+  "phases": [],
+  "topics": [],
+  "youtube": [
+    "freecodecamp-org"
+  ],
+  "certificates": [
+    "jse",
+    "jsa",
+    "javascript-basic",
+    "javascript-certificate"
+  ],
+  "documentation": [
+    "tc39"
+  ],
+  "practice": {
+    "starter": true
+  }
+}

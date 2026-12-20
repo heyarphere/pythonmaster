@@ -21,3 +21,7 @@ python -m http.server 8791 --bind 127.0.0.1 --directory .preview
 ```
 
 Open [the local preview](http://127.0.0.1:8791/). Cloudflare Pages builds production from GitHub.
+
+## Technology hubs
+
+[Browse six technologies](https://pypath-9ue.pages.dev/technologies/). To review external destinations manually, run `python frontend/scripts/verify_external_links.py` with network access and open `provider-review.html`. The [frontend guide](frontend/README.md#technology-hubs) covers review and approval. Builds work offline.
