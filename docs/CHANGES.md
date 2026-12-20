@@ -1,3 +1,11 @@
+# Source-only repository layout
+
+- **Fixed** - Separate frontend source, generators, tests, backend SQL and documentation. Render generated HTML, UUID aliases and practice data during builds. Keep stable root commands and exclude private and local artifacts.
+- **Already OK** - Preserve all 269 production files byte for byte against 0c9c25d, including the 148 redirect rules. The isolated browser and auth suites passed. Four rollback tests passed with disposable PGlite fixtures.
+- **Still open** - Native Supabase integration remains a separate disposable-environment check. Review the branch preview and any overlap with the planner redesign before merging.
+
+The former Sites edition remains in Git history at 0c9c25d. Earlier entries and audits use historical paths. Browser files now live in frontend/src, authoring data in frontend/content, generators in frontend/scripts and browser tests in frontend/tests. SQL moved to backend/supabase/migrations and backend/tests.
+
 # Dashboard visual refresh
 
 - **Fixed** - Simplify navigation, use emerald and violet accents, improve subject and challenge states and show the existing completion percentage beside a custom summit illustration. Add responsive checks at 360, 1024 and 1440 pixels in both themes.
