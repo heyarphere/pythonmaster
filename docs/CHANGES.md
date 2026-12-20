@@ -1,3 +1,9 @@
+# Optional Cloud AI
+
+- **Fixed** - Separate cloud and device modes, same-origin Pages Function with confirmed account checks, bounded request sizes, burst limits, plain-text output and mock tests.
+- **Already OK** - No changes to curriculum IDs, awards, database schema or auth return URLs.
+- **Still open** - Production activation requires the Workers AI binding, plan review and a real signed-in smoke test. Per-isolate rate controls are not a global spending cap.
+
 # Backend and Ask AI
 
 - **Fixed** - Backend opens the existing eight-phase course. The hub also lists all 74 lessons, 12 projects and guides, 12 interview prompts, 52 coding tasks, 16 drill scenarios and five documentation sources. Ask AI is visible across the home, learning and practice pages.
