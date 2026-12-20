@@ -1,0 +1,295 @@
+{
+  "pcep": {
+    "name": "PCEP",
+    "kind": "certificates",
+    "url": "https://pythoninstitute.org/pcep",
+    "checked": "2026-12-20",
+    "provider": "Python Institute",
+    "technology": "Python",
+    "level": "Entry",
+    "cost": "paid",
+    "delivery": "Online exam"
+  },
+  "pcap": {
+    "name": "PCAP",
+    "kind": "certificates",
+    "url": "https://pythoninstitute.org/pcap",
+    "checked": "2026-12-20",
+    "provider": "Python Institute",
+    "technology": "Python",
+    "level": "Associate",
+    "cost": "paid",
+    "delivery": "Online exam"
+  },
+  "pcpp1": {
+    "name": "PCPP1",
+    "kind": "certificates",
+    "url": "https://pythoninstitute.org/pcpp1",
+    "checked": "2026-12-20",
+    "provider": "Python Institute",
+    "technology": "Python",
+    "level": "Professional",
+    "cost": "paid",
+    "delivery": "Online exam"
+  },
+  "aws-certified-developer-associate": {
+    "name": "AWS Certified Developer - Associate",
+    "kind": "certificates",
+    "url": "https://aws.amazon.com/certification/certified-developer-associate/",
+    "checked": "2026-12-20",
+    "provider": "AWS",
+    "technology": "Backend",
+    "level": "Associate",
+    "cost": "paid",
+    "delivery": "Proctored exam"
+  },
+  "linux-foundation-certified-system-administrator-lfcs": {
+    "name": "Linux Foundation Certified System Administrator (LFCS)",
+    "kind": "certificates",
+    "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
+    "checked": "2026-12-20",
+    "provider": "Linux Foundation",
+    "technology": "Backend",
+    "level": "Intermediate",
+    "cost": "paid",
+    "delivery": "Proctored exam"
+  },
+  "certified-kubernetes-administrator-cka": {
+    "name": "Certified Kubernetes Administrator (CKA)",
+    "kind": "certificates",
+    "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+    "checked": "2026-12-20",
+    "provider": "Linux Foundation",
+    "technology": "Backend",
+    "level": "Advanced",
+    "cost": "paid",
+    "delivery": "Proctored exam"
+  },
+  "introduction-to-programming-with-python": {
+    "name": "Introduction to Programming with Python",
+    "kind": "certificates",
+    "url": "https://cs50.harvard.edu/python/certificate/",
+    "checked": "2026-12-20",
+    "provider": "Harvard CS50",
+    "technology": "Python",
+    "level": "Beginner",
+    "cost": "free",
+    "delivery": "Online course with assessed assignments"
+  },
+  "introduction-to-databases-with-sql": {
+    "name": "Introduction to Databases with SQL",
+    "kind": "certificates",
+    "url": "https://cs50.harvard.edu/sql/certificate/",
+    "checked": "2026-12-20",
+    "provider": "Harvard CS50",
+    "technology": "SQL",
+    "level": "Beginner",
+    "cost": "free",
+    "delivery": "Online course with assessed assignments"
+  },
+  "web-programming-with-python-and-javascript": {
+    "name": "Web Programming with Python and JavaScript",
+    "kind": "certificates",
+    "url": "https://cs50.harvard.edu/web/certificate/",
+    "checked": "2026-12-20",
+    "provider": "Harvard CS50",
+    "technology": "Backend",
+    "level": "Intermediate",
+    "cost": "free",
+    "delivery": "Online course with assessed assignments"
+  },
+  "jse": {
+    "name": "JSE",
+    "kind": "certificates",
+    "url": "https://jsinstitute.org/jse-certification",
+    "checked": "2026-12-20",
+    "provider": "OpenEDG JavaScript Institute",
+    "technology": "JavaScript",
+    "level": "Entry",
+    "cost": "paid",
+    "delivery": "Online exam"
+  },
+  "jsa": {
+    "name": "JSA",
+    "kind": "certificates",
+    "url": "https://jsinstitute.org/jsa-certification",
+    "checked": "2026-12-20",
+    "provider": "OpenEDG JavaScript Institute",
+    "technology": "JavaScript",
+    "level": "Associate",
+    "cost": "paid",
+    "delivery": "Proctored exam"
+  },
+  "python-basic": {
+    "name": "Python (Basic)",
+    "kind": "certificates",
+    "url": "https://www.hackerrank.com/skills-verification/python_basic",
+    "checked": "2026-12-20",
+    "provider": "HackerRank",
+    "technology": "Python",
+    "level": "Basic",
+    "cost": "free",
+    "delivery": "Timed online exam"
+  },
+  "sql-basic": {
+    "name": "SQL (Basic)",
+    "kind": "certificates",
+    "url": "https://www.hackerrank.com/skills-verification/sql_basic",
+    "checked": "2026-12-20",
+    "provider": "HackerRank",
+    "technology": "SQL",
+    "level": "Basic",
+    "cost": "free",
+    "delivery": "Timed online exam"
+  },
+  "javascript-basic": {
+    "name": "JavaScript (Basic)",
+    "kind": "certificates",
+    "url": "https://www.hackerrank.com/skills-verification/javascript_basic",
+    "checked": "2026-12-20",
+    "provider": "HackerRank",
+    "technology": "JavaScript",
+    "level": "Basic",
+    "cost": "free",
+    "delivery": "Timed online exam"
+  },
+  "css-basic": {
+    "name": "CSS (Basic)",
+    "kind": "certificates",
+    "url": "https://www.hackerrank.com/skills-verification/css",
+    "checked": "2026-12-20",
+    "provider": "HackerRank",
+    "technology": "CSS",
+    "level": "Basic",
+    "cost": "free",
+    "delivery": "Timed online exam"
+  },
+  "html-certificate": {
+    "name": "HTML Certificate",
+    "kind": "certificates",
+    "url": "https://campus.w3schools.com/products/html-certificate",
+    "checked": "2026-12-20",
+    "provider": "W3Schools",
+    "technology": "HTML",
+    "level": "Basic",
+    "cost": "paid",
+    "delivery": "Timed online exam"
+  },
+  "css-certificate": {
+    "name": "CSS Certificate",
+    "kind": "certificates",
+    "url": "https://campus.w3schools.com/products/css-certificate",
+    "checked": "2026-12-20",
+    "provider": "W3Schools",
+    "technology": "CSS",
+    "level": "Basic",
+    "cost": "paid",
+    "delivery": "Timed online exam"
+  },
+  "javascript-certificate": {
+    "name": "JavaScript Certificate",
+    "kind": "certificates",
+    "url": "https://campus.w3schools.com/products/javascript-certificate",
+    "checked": "2026-12-20",
+    "provider": "W3Schools",
+    "technology": "JavaScript",
+    "level": "Basic",
+    "cost": "paid",
+    "delivery": "Timed online exam"
+  },
+  "sql-certificate": {
+    "name": "SQL Certificate",
+    "kind": "certificates",
+    "url": "https://campus.w3schools.com/products/sql-certificate",
+    "checked": "2026-12-20",
+    "provider": "W3Schools",
+    "technology": "SQL",
+    "level": "Basic",
+    "cost": "paid",
+    "delivery": "Timed online exam"
+  },
+  "freecodecamp-org": {
+    "name": "freeCodeCamp.org",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/@freecodecamp",
+    "checked": "2026-12-20"
+  },
+  "corey-schafer": {
+    "name": "Corey Schafer",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/@coreyms",
+    "checked": "2026-12-20"
+  },
+  "arjancodes": {
+    "name": "ArjanCodes",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/@ArjanCodes",
+    "checked": "2026-12-20"
+  },
+  "postgrestv": {
+    "name": "PostgresTV",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/@PostgresTV",
+    "checked": "2026-12-20"
+  },
+  "kevin-powell": {
+    "name": "Kevin Powell",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/@KevinPowell",
+    "checked": "2026-12-20"
+  },
+  "python-tutorial": {
+    "name": "Python tutorial · Control flow",
+    "kind": "documentation",
+    "url": "https://docs.python.org/3/tutorial/controlflow.html",
+    "checked": "2026-12-20"
+  },
+  "postgresql-tutorial": {
+    "name": "PostgreSQL tutorial · Joins",
+    "kind": "documentation",
+    "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+    "checked": "2026-12-20"
+  },
+  "fastapi": {
+    "name": "FastAPI · First steps",
+    "kind": "documentation",
+    "url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+    "checked": "2026-12-20"
+  },
+  "whatwg": {
+    "name": "WHATWG · HTML Living Standard",
+    "kind": "documentation",
+    "url": "https://html.spec.whatwg.org/multipage/",
+    "checked": "2026-12-20"
+  },
+  "w3c": {
+    "name": "W3C · Cascading Style Sheets",
+    "kind": "documentation",
+    "url": "https://www.w3.org/Style/CSS/",
+    "checked": "2026-12-20"
+  },
+  "tc39": {
+    "name": "TC39 · ECMAScript specification",
+    "kind": "documentation",
+    "url": "https://tc39.es/ecma262/",
+    "checked": "2026-12-20"
+  },
+  "cs50": {
+    "name": "CS50",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/channel/UCcabW7890RKJzL968QWEykA",
+    "checked": "2026-12-20"
+  },
+  "web-dev-simplified": {
+    "name": "Web Dev Simplified",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/channel/UCFbNIlppjAuEX4znoulh0Cw",
+    "checked": "2026-12-20"
+  },
+  "hussein-nasser": {
+    "name": "Hussein Nasser",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/@hnasr",
+    "checked": "2026-12-20"
+  }
+}

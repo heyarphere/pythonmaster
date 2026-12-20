@@ -62,6 +62,12 @@ subjects={r[0]:r[1] for r in bank.rows}
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 
+import json
+for row in json.loads((REPO/'frontend/content/python-practice.json').read_text('utf8')):
+    solutions[row['id']]=row['solution']
+reports=json.loads((REPO/'frontend/content/sql-practice.json').read_text('utf8'))
+for row in reports['tasks']:
+    solutions[row['id']]=row['query']
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 Thread(target=server.serve_forever,daemon=True).start()
 root=f'http://127.0.0.1:{server.server_port}/'
@@ -71,8 +77,8 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':360,'height':800})
     def route(r):
         url=r.request.url
-        if url==root+'resources/sql-check.js':
-            src=Path('resources/sql-check.js').read_text('utf8')
+        if url in (root+'resources/sql-check.js',root+'sql-worker.js'):
+            src=Path(url.removeprefix(root)).read_text('utf8')
             r.fulfill(content_type='application/javascript',body=src.replace(src.split("'")[1],root+'sqlite/'))
         elif url.startswith(root+'sqlite/'):
             asset=Path(os.environ['SQLJS_DIR'])/url.split('/')[-1]
@@ -86,6 +92,16 @@ with sync_playwright() as pw:
         elif url.startswith(root): r.continue_()
         else: r.abort()
     page.context.route('**/*',route)
+    page.goto(root+'technologies/sql/')
+    page.fill('#sql-search','Keyset pagination')
+    page.click('[data-example]:visible')
+    page.wait_for_function("document.querySelector('#source').value.includes('WHERE id>2')")
+    page.fill('#source','SELECT 100 AS demo;')
+    page.click('#restore')
+    assert 'WHERE id>2' in page.input_value('#source')
+    page.click('#studio-run')
+    page.wait_for_function("document.querySelector('#studio-output').textContent.includes('Flask')",timeout=45000)
+    page.keyboard.press('Escape')
     page.goto(root+'resources/challenges.html')
     def run(button,expected):
         page.click('#'+button)
@@ -113,11 +129,12 @@ with sync_playwright() as pw:
         print(name,'passed',flush=True)
     page.reload()
     page.wait_for_selector('#problem option',state='attached')
-    for subject,count in [('SQL',21),('Backend',20),('Python',21)]:
+    for subject,count in [('SQL',53),('Backend',20),('Python',53)]:
         if focus and subject!=focus:continue
         if only_sql and subject!='SQL': continue
         page.select_option('#subject',subject)
-        assert f'20 / 20 solved · {count} submissions' in page.inner_text('#metrics'),page.inner_text('#metrics')
+        total=20 if subject=='Backend' else 52
+        assert f'{total} / {total} solved · {count} submissions' in page.inner_text('#metrics'),page.inner_text('#metrics')
     if not only_sql and focus in (None,'Python'): assert 'lower' in page.input_value('#program')
     browser.close()
 server.shutdown()

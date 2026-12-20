@@ -1,0 +1,106 @@
+{
+  "name": "CSS",
+  "intro": "Explore spacing, selectors and layout with small visual changes.",
+  "phases": [],
+  "topics": [
+    {
+      "stage": "Control the cascade",
+      "steps": [
+        {
+          "title": "Selectors and states",
+          "goal": "Style a course card by class and its link with hover and focus-visible. Check that unrelated links keep their original appearance."
+        },
+        {
+          "title": "Cascade and inheritance",
+          "goal": "Give a parent a text color, then override one child. Use the browser Styles panel to explain the winning declaration."
+        },
+        {
+          "title": "The box model",
+          "goal": "Make a 280px panel with padding and a border. Compare its measured width under content-box and border-box."
+        },
+        {
+          "title": "Units and type",
+          "goal": "Use rem for text, unitless line height and ch for reading width. Increase the browser font size and check that the last line stays visible."
+        }
+      ]
+    },
+    {
+      "stage": "Arrange components",
+      "steps": [
+        {
+          "title": "Normal flow",
+          "goal": "Compare block and inline elements in a lesson card. Add a long title and let the card grow without a fixed height."
+        },
+        {
+          "title": "Flexbox",
+          "goal": "Arrange a title, level tag and action in a wrapping row. Change justify-content and align-items separately to identify the two axes."
+        },
+        {
+          "title": "Grid",
+          "goal": "Use repeat, minmax and auto-fit for a card gallery. Let one column shrink to the container width on a narrow phone."
+        },
+        {
+          "title": "Position and stacking",
+          "goal": "Keep a progress label sticky while a long list scrolls. Inspect parent overflow and stacking contexts if it disappears behind a card."
+        }
+      ]
+    },
+    {
+      "stage": "Adapt to users",
+      "steps": [
+        {
+          "title": "Responsive breakpoints",
+          "goal": "Build a single column first. Add a sidebar only when the content has room and check both sides of the breakpoint."
+        },
+        {
+          "title": "Images and proportions",
+          "goal": "Reserve space with aspect-ratio and compare cover with contain. Pick the option that keeps every label on a diagram visible."
+        },
+        {
+          "title": "Custom properties",
+          "goal": "Define surface, text and accent variables for two themes. Switch themes on the root element and check text and focus outlines in both."
+        },
+        {
+          "title": "Accessible controls",
+          "goal": "Style a form with visible labels, keyboard focus and an error message that uses words as well as color. Check at 200% zoom."
+        }
+      ]
+    },
+    {
+      "stage": "Ship a responsive dashboard",
+      "steps": [
+        {
+          "title": "Container queries",
+          "goal": "Put one summary widget in a sidebar and a full-width row. Change its layout according to its own container size."
+        },
+        {
+          "title": "Motion preferences",
+          "goal": "Animate a small transform on hover only when motion is allowed. Emulate reduced motion and confirm all actions remain clear."
+        },
+        {
+          "title": "Debug layout",
+          "goal": "Test a long unbroken filename at 360px. Inspect the overflowing child and fix its minimum width or wrapping without hiding the page overflow."
+        },
+        {
+          "title": "Progress dashboard",
+          "goal": "Combine a responsive card grid, study calendar and goal form. Test at 360px and 1280px in both themes with keyboard navigation."
+        }
+      ]
+    }
+  ],
+  "youtube": [
+    "kevin-powell",
+    "freecodecamp-org",
+    "web-dev-simplified"
+  ],
+  "certificates": [
+    "css-basic",
+    "css-certificate"
+  ],
+  "documentation": [
+    "w3c"
+  ],
+  "practice": {
+    "starter": true
+  }
+}

@@ -71,3 +71,23 @@ python scripts/pages.py && node scripts/check-links.mjs dist
 ```
 
 Keep hosting.json at the root. SITE_ORIGIN can override the HTTPS production origin, SITE_BASE must resolve to / and SITE_TARGET defaults to cloudflare. Review the branch preview before merging. Check mobile layout, clean lesson links, response headers and offline reload. To roll back, restore a known-good Cloudflare deployment and revert the corresponding source change via PR.
+
+## Technology hubs
+
+After course generation, catalog.py calls technologies.py before the final sitemap. Edit content/technologies/<slug>.json to select course phase positions or supply original topics as stage objects with a stage name and a steps array of title and goal pairs. Leave topics and phases empty for starter-only subjects. Empty options are hidden. Practice routes use project and repo slugs. Use the normal preview build, then run `python frontend/tests/test_technologies.py` with Chrome and Playwright.
+
+Use content/providers.json for reviewed HTTPS destinations. Reuse provider IDs across tracks. Only add official domains to the explicit allowlist in scripts/verify_external_links.py after review. From the repository root, run `python frontend/scripts/verify_external_links.py` manually. It makes GET requests, limits redirects to five, validates every hop, and writes an ignored provider-review.html outside the build. Open the original and final links. Review even successful responses for incorrect landing pages, ownership, tracking, identity, level, cost and delivery. Recheck after 90 days. Omit unverifiable new entries and flag existing failures for review. Only change checked dates after human verification. HTTP success alone never approves a destination.
+
+## Python workspace
+
+Edit content/python-path.txt for the eight stages. Header rows contain the level, stage, project, interview prompt and explanation. Other rows reference a course slug or contain an inline lesson with a title, explanation, Python example and task. Keep review identifiers stable. The catalog reuses the same markup on the homepage and Python hub.
+
+The coding collections in content/python-practice.json use subject areas from w3resource Python Basic I and II. Problem statements, worked examples and public cases are written for PyPath. The build removes the public exercise reference implementations from the browser bundle. Test them with test_arena.py. The existing Python practice bank uses 40 patterns with 100 numerical variations each. Its contexts in resources/practice.js follow the order in scripts/practice.py.
+
+Review marks, challenge drafts and progress remain device-local. These exercises cannot issue awards. The optional tutor uses a ready browser LanguageModel only when asked. It has no server fallback and never sends drafts to a provider. Without support it returns a written hint.
+
+## SQL workspace
+
+Edit content/sql-path.txt using the same stage format as the Python workspace. The lesson editor starts each run in a fresh SQLite database with books(id, title) containing Python and FastAPI. The ten existing database lessons remain available under the SQL hub. Review marks use a separate local namespace.
+
+Edit content/sql-practice.json for the public members and receipts schema, fixtures and read-only report tasks. scripts/sql_path.py computes example results offline with SQLite. Keep IDs unique and order rows deterministically. The browser tests run the SQL editor and submissions in sql.js against the provided fixtures. Public practice answers do not grant certificate credit.

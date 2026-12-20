@@ -28,7 +28,7 @@ console.log('74 local lesson links passed');
 // Cover catalog links and navigation, including static assets and fragment IDs.
 import {readdirSync,statSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
-const folders=['.','lessons','projects','repos','resources'];
+const folders=['technologies',...readdirSync('technologies').filter(x=>statSync(join('technologies',x)).isDirectory()).map(x=>join('technologies',x)),'.','lessons','projects','repos','resources'];
 const docs=folders.flatMap(dir=>readdirSync(dir).filter(x=>x.endsWith('.html')).map(x=>join(dir,x)));
 for(const doc of docs){
   const html=read(doc);

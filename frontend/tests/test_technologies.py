@@ -1,0 +1,129 @@
+"""360px, no live traffic. Render the same preview as test_pages."""
+from pathlib import Path
+from urllib.parse import urlsplit
+import mimetypes
+from playwright.sync_api import sync_playwright
+import sys
+import json
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from verify_external_links import validate
+
+for item in json.loads((Path(__file__).resolve().parents[1] / 'content/providers.json').read_text('utf8')).values():
+    validate(item['url'])
+for bad in ('http://www.youtube.com/', 'https://127.0.0.1/', 'https://www.youtube.com.invalid/', 'https://www.youtube.com/?ref=ad'):
+    try:
+        validate(bad)
+    except ValueError:
+        continue
+    raise AssertionError('Unexpected destination accepted')
+
+ROOT = Path(__file__).resolve().parents[2] / '.preview'
+BASE = 'https://preview.invalid/'
+TRACKS = ['Python', 'SQL', 'Backend', 'HTML', 'CSS', 'JavaScript']
+
+
+def serve(route):
+    if not route.request.url.startswith(BASE):
+        return route.abort()
+    f = (ROOT / urlsplit(route.request.url).path.lstrip('/')).resolve()
+    if f.is_dir():
+        f = f / 'index.html'
+    if ROOT not in f.parents or not f.is_file():
+        return route.fulfill(status=404)
+    return route.fulfill(path=f, content_type='application/javascript' if f.suffix == '.js'
+                         else mimetypes.guess_type(f)[0] or 'application/octet-stream')
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome', args=['--disable-background-networking'])
+    p = browser.new_page(viewport={'width':360, 'height':800}, service_workers='block')
+    p.route('**/*', serve)
+    p.set_default_timeout(6000)
+    errors = []
+    p.on('pageerror', lambda _: errors.append('script error'))
+    p.goto(BASE)
+    for name in TRACKS:
+        slug = name.lower()
+        p.click(f'[data-subject="{name}"]')
+        assert p.get_attribute('#openHub','href') == f'technologies/{slug}/'
+        p.keyboard.press('Control+k')
+        p.fill('#lookup-input', name + ' hub')
+        p.click(f'#matches a[href="technologies/{slug}/"]')
+        p.wait_for_url(BASE + 'technologies/' + slug + '/')
+        options = p.locator('.tech-options a')
+        assert options.count() == 4
+        for card in options.all():
+            target = card.get_attribute('href')
+            card.focus()
+            p.keyboard.press('Enter')
+            p.wait_for_url('**/' + target)
+            assert p.locator(target + ' a').first.is_visible()
+        if name in TRACKS[3:]:
+            stages = p.locator('.path-stage')
+            assert stages.count() == 4
+            for stage in stages.all():
+                if stage.get_attribute('open') is None:
+                    stage.locator('summary').press('Enter')
+                assert stage.locator('li:visible').count() == 4
+            assert len(set(p.locator('.path-stage li strong').all_text_contents())) == 16
+        for _ in range(2):
+            assert p.evaluate('document.documentElement.scrollWidth <= 360'), name
+            p.click('[data-theme-switch]')
+        assert p.locator('.tech a[href^="https:"]').count() >= 3
+        assert p.locator('.tech a[href^="https:"]').evaluate_all("""links=>links.every(a=>
+            a.target==='_blank' && a.rel==='noopener noreferrer' &&
+            a.innerText.includes('External site. Not issued by PyPath.'))""")
+        if name in TRACKS[:3]:
+            p.locator('#practice a').nth(1).click()
+            p.wait_for_function('name=>document.querySelector("#subject")?.value===name', arg=name)
+        else:
+            p.locator('#practice a').first.click()
+            p.wait_for_selector('#starter:visible')
+            assert name in p.inner_text('#miniTitle')
+        p.goto(BASE)
+    p.click('[data-subject="Python"]')
+    assert p.locator('#python-study .py-stage:visible').count()==8
+    p.fill('#py-search','closures')
+    assert p.locator('.py-stage:visible').count()==1
+    p.click('[data-example]:visible')
+    p.wait_for_function("document.querySelector('#source').value.includes('def scale')")
+    assert p.url==BASE
+    assert p.locator('#sandbox[open]').is_visible()
+    assert p.evaluate('document.querySelector("#py-practice").scrollWidth<=360')
+    p.keyboard.press('Escape')
+    p.click('#topbar summary:text-is("Exercises")')
+    p.click('#topbar a:text-is("Coding challenges")')
+    p.wait_for_selector('#py-arena[open] .problemRow')
+    for group in ['Basic I','Basic II']:
+        p.select_option('#groupFilter',group)
+        assert p.locator('.problemRow').count()==16
+        p.locator('.problemRow').first.click()
+        assert p.inner_text('#studio-task').startswith(group+' ·')
+    assert p.evaluate('document.querySelector("#py-arena").scrollWidth<=360')
+    p.keyboard.press('Escape')
+    p.click('[data-subject="SQL"]')
+    assert p.locator('#sql-study .py-stage:visible').count()==8
+    assert p.locator('#python-study').is_hidden()
+    p.fill('#sql-search','Keyset pagination')
+    p.click('#sql-study [data-example]:visible')
+    p.wait_for_function("document.querySelector('#source').value.includes('WHERE id>2')")
+    assert p.input_value('#track')=='SQL'
+    p.keyboard.press('Escape')
+    p.click('#sql-study a:text-is("Coding challenges")')
+    p.wait_for_function("document.querySelector('#subject').value==='SQL'")
+    for group in ['Basic I','Basic II']:
+        p.select_option('#groupFilter',group)
+        assert p.locator('.problemRow').count()==16
+        assert p.input_value('#problem').startswith('report-')
+        assert p.locator('#tables table').count()==2
+    assert p.evaluate('document.querySelector("#py-arena").scrollWidth<=360')
+    p.keyboard.press('Escape')
+    p.click('#resources a[href="technologies/"]')
+    assert p.locator('.tech-grid a').count() == 6
+    assert p.evaluate('document.documentElement.scrollWidth <= 360')
+    p.click('.tech a[href="certificates/"]')
+    assert p.locator('.tech-link').count() == 19
+    assert p.evaluate('document.documentElement.scrollWidth <= 360')
+    assert not errors, len(errors)
+    browser.close()
+print('All six technology hubs, search, cards, practice and directory passed at 360px')

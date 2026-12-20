@@ -1,0 +1,107 @@
+{
+  "name": "JavaScript",
+  "intro": "Trace values through variables, arrays and JSON responses.",
+  "phases": [],
+  "topics": [
+    {
+      "stage": "Reason about values",
+      "steps": [
+        {
+          "title": "Variables and types",
+          "goal": "Store a study goal and a completed minute count. Compare adding a number and a string, then explicitly convert the input before calculating."
+        },
+        {
+          "title": "Decisions and validation",
+          "goal": "Classify a session as invalid, in progress or complete. Test zero, a negative number, the exact goal and an empty field."
+        },
+        {
+          "title": "Loops and arrays",
+          "goal": "Collect seven daily durations. Use a loop to find the longest streak of positive values, including a streak ending on the final day."
+        },
+        {
+          "title": "Functions and scope",
+          "goal": "Extract a percentage function with two parameters. Decide what zero goal means and verify the function does not change any outside value."
+        }
+      ]
+    },
+    {
+      "stage": "Model study sessions",
+      "steps": [
+        {
+          "title": "Objects and identity",
+          "goal": "Represent a session with an ID, subject and minutes. Copy it with spread, edit the copy and inspect which nested values remain shared."
+        },
+        {
+          "title": "Array transformations",
+          "goal": "Filter sessions by subject, map them to durations and reduce the result to a total. Start the reduction at zero for empty results."
+        },
+        {
+          "title": "Modules and errors",
+          "goal": "Move validation and totals into an exported module. Load it through a local HTTP server and handle malformed rows with a useful error."
+        },
+        {
+          "title": "Tests and debugging",
+          "goal": "Write assertions for empty input, duplicate IDs and mixed subjects. Pause inside a failing case and inspect the value before it changes."
+        }
+      ]
+    },
+    {
+      "stage": "Build an interactive page",
+      "steps": [
+        {
+          "title": "DOM rendering",
+          "goal": "Render one list item per session with createElement and textContent. Enter text containing angle brackets and confirm it stays literal."
+        },
+        {
+          "title": "Events and forms",
+          "goal": "Handle form submission with preventDefault. Validate minutes, add one session and return focus to the first field."
+        },
+        {
+          "title": "Delegation and state",
+          "goal": "Attach one click listener to the session list. Use the closest button and its record ID to remove the correct item after sorting."
+        },
+        {
+          "title": "Local persistence",
+          "goal": "Save a versioned JSON list to localStorage. Handle invalid JSON and unavailable storage while keeping the current session usable."
+        }
+      ]
+    },
+    {
+      "stage": "Handle asynchronous work",
+      "steps": [
+        {
+          "title": "Promises and scheduling",
+          "goal": "Predict the order of a synchronous log, a resolved promise handler and a timer. Run the experiment and explain the observed order."
+        },
+        {
+          "title": "Fetch and response checks",
+          "goal": "Request a local JSON fixture with await. Check response.ok and validate the data shape before replacing the list."
+        },
+        {
+          "title": "Cancellation and feedback",
+          "goal": "Cancel a previous request with AbortController when the subject changes. Show loading, empty and retry states without announcing a cancelled request as a failure."
+        },
+        {
+          "title": "Study log application",
+          "goal": "Combine the form, filters, totals and local storage. Test a reload, rapid subject changes and a missing fixture without losing manually added sessions."
+        }
+      ]
+    }
+  ],
+  "youtube": [
+    "freecodecamp-org",
+    "web-dev-simplified"
+  ],
+  "certificates": [
+    "jse",
+    "jsa",
+    "javascript-basic",
+    "javascript-certificate"
+  ],
+  "documentation": [
+    "tc39"
+  ],
+  "practice": {
+    "starter": true
+  }
+}

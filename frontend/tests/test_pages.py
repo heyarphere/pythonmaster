@@ -218,7 +218,8 @@ with sync_playwright() as w:
     p.click('#ui-language')
     p.wait_for_function("document.querySelector('#search-all').textContent.includes('Khojein')")
     p.click('.study-menu summary')
-    assert p.locator('nav [data-guide]').count()==8
+    assert p.locator('nav [data-guide]').count()==9
+    assert p.locator('nav [data-guide][href="technologies/"]').count()==1
     assert p.evaluate('document.documentElement.scrollWidth<=360')
     p.click('.study-menu summary')
     guides=[('cheat-sheets',6),('glossary',121),('common-errors',30),('faq',25),('interview',16),('certificates',3)]
@@ -261,7 +262,7 @@ with sync_playwright() as w:
     assert p.locator('.problemRow').count()==1
     p.select_option('#solveState','Any status')
     p.select_option('#tier','Hard')
-    assert p.locator('#problem option').count()==5
+    assert p.locator('#problem option').count()==9
     p.fill('#program','def solve(data): return 0')
     p.click('#advance')
     p.select_option('#problem','merge')

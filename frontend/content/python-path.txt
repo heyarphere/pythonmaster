@@ -1,0 +1,40 @@
+#Beginner|Basic I · First programs|Create a fare calculator that accepts a trip length and a rate. Reject negative distances, then show a two-decimal total.|Why does input return text even when someone types a number?|Text preserves the exact input, including leading zeros. Convert it explicitly before calculating.
+variables-and-data-types
+Printing and formatting|An f-string inserts values into text. A format specifier controls the presentation without changing the underlying number.|fare = 35 / 2\nprint(f"Fare: {fare:.2f}")|Display three decimal places. Does fare itself change?
+Strings and slicing|A slice starts at the first index and stops before the second. Strings cannot be edited in place, so cleanup methods return new text.|name = "  Delhi  ".strip()\nprint(name[:3], name[-2:])|Extract the final three characters after trimming.
+conditions-and-comparisons
+#Beginner|Basic II · Control flow|Build a study streak counter. Count the longest run of positive minutes, resetting at zero. Test an empty list and a run ending on the last day.|When should you use break instead of continue?|Break ends the nearest loop. Continue skips the current iteration but leaves later items available.
+loops-and-iteration
+Ranges and enumeration|Range describes evenly spaced integers without storing an entire list. Enumerate pairs each incoming value with a position.|for n, task in enumerate(["read", "test"], start=1):\n    print(n, task)\nprint(list(range(2, 9, 2)))|Print the odd numbers below ten and number each result.
+functions-and-scope
+Arguments and defaults|A default expression runs when Python defines a function. A shared mutable default can retain changes across calls. Create the list inside the function instead.|def record(x, items=None):\n    if items is None:\n        items = []\n    items.append(x)\n    return items\nprint(record(4), record(7))|Pass the same list twice and compare it with two calls using the default.
+#Beginner|Collections and transformations|Build a grocery receipt. Group repeated product codes, retain first appearance order and show each quantity plus the total bill.|Why is a set useful when scanning for duplicates?|Membership is fast on average. Keep the ordered result separately because set iteration does not guarantee input order.
+lists-dictionaries-and-sets
+Tuples and unpacking|Tuples group related values in a fixed order. Unpacking assigns them to names so the rest of a program can describe their meaning.|item, price, count = ("pen", 12, 3)\nprint(item, price * count)|Unpack a list of products inside a loop and calculate the combined bill.
+Comprehensions|A comprehension builds a collection by transforming selected values. The condition decides what to keep before the expression runs.|print([n*n for n in range(6) if n % 2 == 0])|Use a dictionary comprehension to map each odd number to its square.
+Sorting and frequency tables|Counter tracks how often a hashable value appears. A sort key can rank by frequency and then by name to make ties predictable.|from collections import Counter\nc = Counter("babaac")\nprint(sorted(c, key=lambda x: (-c[x], x)))|Return the most frequent word, resolving ties alphabetically.
+#Intermediate|Files, errors and data formats|Write a CSV expense importer. Return valid rows as JSON and report the line number for every malformed amount. Keep the good rows.|Why catch a specific exception?|A narrow handler lets you recover from expected bad input while allowing unrelated programming errors to surface.
+errors-and-debugging
+files-and-json
+CSV and context managers|A context manager closes its stream even when processing fails. DictReader uses the header as keys and handles quoted commas without manual splitting.|from io import StringIO\nimport csv\nwith StringIO("item,cost\\nbook,50") as f:\n    print(list(csv.DictReader(f)))|Convert the cost column to integers and total it.
+Dates and regular expressions|Use a pattern for the expected shape and a calendar parser for actual validity. A matching string can still represent an impossible day.|import re\nfrom datetime import date\ns = "2028-02-29"\nif re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", s):\n    print(date.fromisoformat(s).weekday())|Handle an invalid leap day without crashing.
+#Intermediate|Object design and reusable code|Design a lending library with Book and Loan records. Block a second checkout while a copy is borrowed and allow checkout after return.|When would you prefer composition over inheritance?|Use composition when an object uses a collaborator that can be swapped independently, such as an invoice with a tax calculator.
+classes-and-type-hints
+Dataclasses and composition|A dataclass generates common record behavior. Combining records keeps ownership explicit without forcing unrelated classes into an inheritance tree.|from dataclasses import dataclass\n@dataclass\nclass Book:\n    title: str\n@dataclass\nclass Loan:\n    book: Book\nprint(Loan(Book("Rivers")).book.title)|Add a return date to Loan without changing Book.
+modules-and-packages
+clean-code-and-type-hints
+#Intermediate|Environments, testing and debugging|Turn the fare calculator into a small package. Add tests for zero, negative and fractional distances and record the commands needed to reproduce them.|What does a virtual environment isolate?|It provides its own package installation area and interpreter entry point so projects can use different dependency versions.
+virtual-environments-and-pip
+unit-tests-with-pytest
+Boundary tests|A boundary test checks behavior where the rule changes. Test just below, exactly at and just above a limit to catch an incorrect comparison.|def free_delivery(amount):\n    return amount >= 500\nassert [free_delivery(x) for x in (499,500,501)] == [False,True,True]\nprint("Passed")|Change the comparison to greater-than and explain which case fails.
+Debugging with logging|A logger separates diagnostic information from normal return values. Use levels to decide what an operator needs to see and omit private data.|import logging\nlogging.warning("Skipped %d invalid rows", 2)|Log one summary after a batch instead of one message per row.
+#Advanced|Iteration and functional patterns|Build a streaming log summarizer using generators. Skip blank lines, count events by level and verify it handles an empty stream without loading the entire file.|Why can a generator appear empty on the second pass?|A generator keeps a single advancing execution state. Once exhausted, create a new generator to traverse the source again.
+generators-and-yield
+Iterators and lazy pipelines|Iter calls the iteration protocol and next consumes one item. A default lets you handle the end of a stream without an exception.|stream = iter([4, 7])\nprint(next(stream), list(stream), next(stream, "end"))|Use a generator expression to skip negative inputs before taking the first item.
+Closures and callbacks|A closure remembers bindings from its enclosing scope. A factory can return multiple functions with different settings without global variables.|def scale(factor):\n    return lambda x: x * factor\ndouble = scale(2)\nprint(double(9))|Create two independent converters and use each on the same input.
+decorators
+#Advanced|Algorithms, concurrency and performance|Build a job scheduler with a bounded queue, retries and a final report. Simulate slow operations locally, preserve input order and show failed jobs separately.|Does async make CPU-heavy Python work faster?|Async lets other tasks run when one yields during a wait. CPU-heavy work can block the loop and may need another process.
+complexity-and-data-structures
+Recursion and memoization|A recursive call must reduce the remaining problem and reach a base case. Caching avoids repeating a calculation for the same input, at the cost of memory.|from functools import cache\n@cache\ndef ways(n):\n    return 1 if n < 2 else ways(n-1) + ways(n-2)\nprint(ways(8), ways.cache_info())|Explain the base cases for climbing stairs one or two at a time.
+asyncio-event-loop
+async-python

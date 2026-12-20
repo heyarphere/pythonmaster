@@ -1,0 +1,33 @@
+.py-path,.py-path *,.py-window * {min-width:0}
+.py-path {margin:2rem auto 4rem;overflow-wrap:anywhere}
+#sql-study,#python-study,.py-extra,.py-window #desk {scroll-margin-top:10rem}
+.py-path h2 {font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.12;letter-spacing:-.045em;margin:1rem 0}
+.py-meter,.py-step,.py-toolbar {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.py-meter progress {flex:1;accent-color:var(--emerald);height:10px}
+.py-meter span,.py-stage small {color:var(--muted);font-size:.85rem}
+#py-search,#sql-search {width:100%;margin:1rem 0;padding:1rem;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:18px}
+.py-path .py-stage,.py-extra {display:block;padding:0;border-radius:20px}
+.py-stage>summary {display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:1.2rem;list-style:none}
+.py-stage>summary::after {content:'+';color:var(--mark)}
+.py-stage[open]>summary::after {content:'−'}
+.py-stage small {display:block;margin-top:.35rem}
+.py-body,.py-extra,.py-extra details {padding:1rem}
+.py-extra {margin:.7rem 0}
+.py-stage summary,.py-extra summary {cursor:pointer}
+.py-step {padding:.8rem 0;border-top:1px solid var(--line);align-items:start;flex-wrap:wrap}
+.py-step a,.py-note {flex:1 1 14rem}
+.py-step label {display:flex;gap:.4rem;font-size:.85rem}
+.py-note pre,.py-window pre {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.py-note pre {background:var(--bg);padding:.8rem}
+.tech #roadmap:has(.py-path)>h2 {display:none}
+.tech #roadmap .tech-list:has(.py-path) {grid-template-columns:minmax(0,1fr)}
+dialog.py-window {width:min(1220px,96vw);max-height:92dvh;overflow:auto;padding:0 1rem 1rem;overflow-wrap:anywhere}
+.py-toolbar {position:sticky;top:0;background:var(--solid);padding:.6rem 0;z-index:6;border-bottom:1px solid var(--line)}
+.py-window select,.py-window textarea,.py-window input {max-width:100%}
+@media(max-width:600px){dialog.py-window{padding-inline:.55rem}.py-stage>summary{padding:.8rem}.py-path .filters{flex-wrap:wrap}.py-window .actions{flex-wrap:wrap}.py-window #arena,.py-window #drill{padding:.65rem}}
+
+.py-window.lesson-example > :not(.py-toolbar,#drill),
+.py-window.lesson-example #drill > :not(#work),
+.py-window.lesson-example #work > :not(#sandbox) {display:none}
+.py-window #source {font: .92rem/1.55 var(--mono);width:100%}
+.py-window #tables {overflow:auto;max-width:100%}

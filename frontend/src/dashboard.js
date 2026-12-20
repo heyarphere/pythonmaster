@@ -49,20 +49,29 @@ function choose(name){
  try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
  document.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subject===name));
  get('trackName').textContent=name;
+ get('openHub').href='technologies/'+name.toLowerCase()+'/';
+ get('openHub').textContent=name+' hub';
  const course=tracks[name];
  get('trackInfo').textContent=course?course[0]:'Explore '+name+' with three short interactive examples. Read the code and check your understanding.';
  get('learnNow').href=course?'lessons/'+course[1]+'.html':'#starter';
+ for(const subject of ['Python','SQL']){
+   const id=subject.toLowerCase()+'-study';
+   if(name===subject)get('learnNow').href='#'+id;
+   else get(id).hidden=true;
+ }
  get('practiceNow').href=course?'resources/practice.html?track='+name:'#miniAsk';
  get('starter').hidden=!!course;if(!course)example();
  update();
 }
 get('miniNext').onclick=()=>{step=(step+1)%3;example()};
-document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{choose(b.dataset.subject);get('dashboard').scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{choose(b.dataset.subject);
+ const area=get(['SQL','Python'].includes(chosen)?chosen.toLowerCase()+'-study':'dashboard');
+ area.hidden=false;area.scrollIntoView({block:'start'})});
 const menus=[...document.querySelectorAll('#topbar details')];
 function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
 document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
-const initial=readLocal('pypath.dashboard.track','Python');
+const initial=new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
 choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
 window.addEventListener('pageshow',update);
 window.addEventListener('storage',update);

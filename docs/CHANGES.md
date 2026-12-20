@@ -1,3 +1,21 @@
+# SQL workspace
+
+- **Fixed** - Added eight SQL stages, 32 runnable SQLite lessons, 32 report challenges across six public fixtures, 12 contextual drill prompts, project briefs, interviews and SQL-specific navigation. Restore in the lesson editor now returns to the selected example.
+- **Already OK** - Existing database lessons, practice records, three SQL provider entries and certificate rules stay in place.
+- **Still open** - SQLite examples run locally. PostgreSQL server administration and database-backed assessment credit are outside this track.
+
+# Python study workspace
+
+- **Fixed** - Python selection opens eight searchable stages. Practice and challenges use the current page. Added 32 original Basic I and II tasks, 131 public cases, a local hint fallback and optional on-device AI for challenges.
+- **Already OK** - Existing 74 lesson records, legacy aliases, certificate requirements, and saved problem IDs are unchanged.
+- **Still open** - New review ticks are device-only. On-device AI requires a ready compatible model. Other subjects retain their existing course content pending separate approval.
+
+# Technology hubs
+
+- **Fixed** - Added 16 original roadmap steps each for HTML, CSS and JavaScript, retained all starters and verified three more YouTube channels. Added six searchable hubs, a picker and an external certificate directory. Shared course links, subject-aware practice, optional provider links, mobile tests and manual URL review are generated or maintained separately from assessment data.
+- **Already OK** - Course identities, 148 legacy redirects, progress, awards and the Cloudflare build command remain in place. The six existing provider qualifications are included.
+- **Still open** - The freeCodeCamp certificate pages could not be confirmed and remain excluded. Recheck provider details periodically and review the branch preview before merging.
+
 # Student planner redesign
 
 - **Fixed** - Include the planner branch in the existing loopback-only GitHub Actions auth and browser tests.

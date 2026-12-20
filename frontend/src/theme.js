@@ -9,11 +9,12 @@
       button.title = button.ariaLabel = light ? 'Switch to dark mode' : 'Switch to light mode';
     });
   }
+  const siteRoot=new URL('./',document.currentScript.src);
   // Secondary pages keep their form state when launching course search.
   document.addEventListener('keydown',event=>{
     if(document.getElementById('lookup')||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='k')return;
     event.preventDefault();
-    const url=new URL(/\/(lessons|resources|projects|repos)\//.test(location.pathname)?'../?search=1':'./?search=1',location.href);
+    const url=new URL('?search=1',siteRoot);
     window.open(url,'_blank','noopener');
   });
   let preference;

@@ -1,0 +1,32 @@
+{
+  "name": "Backend",
+  "intro": "Follow requests from the browser to a deployed, tested service.",
+  "phases": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    8
+  ],
+  "topics": [],
+  "youtube": [
+    "arjancodes",
+    "freecodecamp-org",
+    "cs50",
+    "hussein-nasser"
+  ],
+  "certificates": [
+    "aws-certified-developer-associate",
+    "linux-foundation-certified-system-administrator-lfcs",
+    "certified-kubernetes-administrator-cka",
+    "web-programming-with-python-and-javascript"
+  ],
+  "documentation": [
+    "fastapi"
+  ],
+  "practice": {
+    "project": "library-api",
+    "repo": "fastapi-fastapi"
+  }
+}

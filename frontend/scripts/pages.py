@@ -53,7 +53,7 @@ def build(dest):
             meta+=f'<meta {attr}="{kind}:url" content="{canonical}"><meta {attr}="{kind}:image" content="{root+image}">'
         text=text.replace('</head>',meta+'</head>')
         # Preserve file links in source. Use clean lesson URLs in deployed HTML.
-        text=re.sub(r'(href="(?:\.\./)?lessons/[\w-]+)\.html"',r'\1"',text)
+        text=re.sub(r'(href="(?:\.\./)*lessons/[\w-]+)\.html"',r'\1"',text)
         text=text.replace('href="index.html#','href="./#').replace('href="../index.html#','href="../#')
         # Externalize the planner script so script-src needs no inline exception.
         if path=='PyPath.html':

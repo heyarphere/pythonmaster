@@ -21,6 +21,8 @@ class Pages(BaseHTTPRequestHandler):
             self.end_headers()
             return
         f=(root/(rel or 'index.html')).resolve()
+        if f.is_dir():
+            f=f/'index.html'
         if not f.suffix:
             f=f.with_suffix('.html')
         if not path.startswith(prefix) or not f.is_relative_to(root) or not f.is_file():
@@ -116,10 +118,17 @@ with sync_playwright() as w:
         p.evaluate('async()=>{const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",()=>resolve(true),{once:true}));await (await navigator.serviceWorker.ready).update();return changed}')
         p.wait_for_function('async()=>{const keys=await caches.keys();return keys.some(k=>k.includes("second"))&&!keys.some(k=>k.includes("first")||k.endsWith("v12"))&&keys.includes("pypath-course:/other/:v1")}')
         print('cloudflare','updated')
+        p.goto(base+'technologies/python/')
+        p.wait_for_selector('.tech-options')
+        p.wait_for_function("async()=>Boolean(await caches.match(location.href))")
+        p.goto(base)
         p.context.set_offline(True)
         p.reload()
         assert p.get_attribute('body','data-build')=='second'
         p.wait_for_function('document.querySelector("#ui-language")?.textContent==="English"')
+        p.goto(base+'technologies/')
+        p.click('.tech-grid a[href="python/"]')
+        p.wait_for_selector('#roadmap a')
         for suffix in ('.html',''):
             p.goto(base+'lessons/variables-and-data-types'+suffix)
             p.wait_for_selector('#lesson-dialog[open]')
