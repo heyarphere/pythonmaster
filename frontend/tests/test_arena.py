@@ -62,6 +62,9 @@ subjects={r[0]:r[1] for r in bank.rows}
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 
+import json
+for row in json.loads((REPO/'frontend/content/python-practice.json').read_text('utf8')):
+    solutions[row['id']]=row['solution']
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 Thread(target=server.serve_forever,daemon=True).start()
 root=f'http://127.0.0.1:{server.server_port}/'
@@ -113,11 +116,12 @@ with sync_playwright() as pw:
         print(name,'passed',flush=True)
     page.reload()
     page.wait_for_selector('#problem option',state='attached')
-    for subject,count in [('SQL',21),('Backend',20),('Python',21)]:
+    for subject,count in [('SQL',21),('Backend',20),('Python',53)]:
         if focus and subject!=focus:continue
         if only_sql and subject!='SQL': continue
         page.select_option('#subject',subject)
-        assert f'20 / 20 solved · {count} submissions' in page.inner_text('#metrics'),page.inner_text('#metrics')
+        total=52 if subject=='Python' else 20
+        assert f'{total} / {total} solved · {count} submissions' in page.inner_text('#metrics'),page.inner_text('#metrics')
     if not only_sql and focus in (None,'Python'): assert 'lower' in page.input_value('#program')
     browser.close()
 server.shutdown()

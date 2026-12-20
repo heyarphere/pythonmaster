@@ -1,0 +1,1306 @@
+[
+  {
+    "id": "basic-badge",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Conference badges",
+    "brief": "A registration desk prints badges in surname order. Attendees often paste their names from forms with uneven spacing. The printer expects the final word first, followed by a comma, a space and all earlier words in their original order. Preserve case. A single name stands alone and a blank entry stays empty.",
+    "input": "A string of up to 200 letters and spaces.",
+    "output": "A single formatted string.",
+    "hint": "Split on whitespace without supplying a delimiter. Handle fewer than two words before indexing.",
+    "solution": "s=data.split(); return s[-1]+\", \"+\" \".join(s[:-1]) if len(s)>1 else \"\".join(s)",
+    "cases": [
+      [
+        "  Ada   May Lee ",
+        "Lee, Ada May"
+      ],
+      [
+        "Ravi",
+        "Ravi"
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Li Wu",
+        "Wu, Li"
+      ]
+    ]
+  },
+  {
+    "id": "basic-extension",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Photo import queue",
+    "brief": "A photo importer decides which decoder to use from the last extension of each filename. Ignore earlier dots and normalize the extension to lowercase. A leading dot alone starts a hidden name, not an extension. A trailing dot or missing extension must produce an empty label so the file can go to manual review.",
+    "input": "One filename without directory separators, up to 200 characters.",
+    "output": "The extension without its dot, or an empty string.",
+    "hint": "Separate the last dot and check that both parts contain text.",
+    "solution": "a,_,b=data.rpartition(\".\"); return b.lower() if a and b else \"\"",
+    "cases": [
+      [
+        "Trip.v2.JPG",
+        "jpg"
+      ],
+      [
+        ".profile",
+        ""
+      ],
+      [
+        "readme",
+        ""
+      ],
+      [
+        "file.",
+        ""
+      ],
+      [
+        ".a.PnG",
+        "png"
+      ]
+    ]
+  },
+  {
+    "id": "basic-ends",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Route endpoints",
+    "brief": "A bus route is stored as an ordered list of stop names. A small display can only fit the origin and destination. Preserve the direction and show both endpoints even on a circular route. A route with one stop starts and ends there. If no stops were recorded, return an empty list.",
+    "input": "Zero to 500 stop names.",
+    "output": "A list with zero or two strings.",
+    "hint": "Check emptiness before reading positions 0 and -1.",
+    "solution": "return [data[0],data[-1]] if data else []",
+    "cases": [
+      [
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        [
+          "A",
+          "C"
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          "X"
+        ],
+        [
+          "X",
+          "X"
+        ]
+      ],
+      [
+        [
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "basic-schedule",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Schedule labels",
+    "brief": "A bookings export stores valid dates as three integers. A partner sorts its text column alphabetically and requires a fixed-width year-month-day label. Do not let a single-digit month or day shift the separators. The year already has four digits and no timezone conversion is necessary.",
+    "input": "[day, month, year] for a valid calendar date.",
+    "output": "A YYYY-MM-DD string.",
+    "hint": "Use a two-digit zero-padded format for the month and day.",
+    "solution": "d,m,y=data; return f\"{y}-{m:02d}-{d:02d}\"",
+    "cases": [
+      [
+        [
+          3,
+          2,
+          2028
+        ],
+        "2028-02-03"
+      ],
+      [
+        [
+          31,
+          12,
+          2026
+        ],
+        "2026-12-31"
+      ],
+      [
+        [
+          9,
+          10,
+          2001
+        ],
+        "2001-10-09"
+      ],
+      [
+        [
+          29,
+          2,
+          2024
+        ],
+        "2024-02-29"
+      ]
+    ]
+  },
+  {
+    "id": "basic-repeat",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Ticket checksum",
+    "brief": "A kiosk receives a single decimal digit. Its old firmware constructs three amounts by writing the same digit once, twice and three times. Reproduce the total so technicians can compare the new printer against archived receipts. The digit zero is allowed and repeated digits represent decimal numbers, not multiplication.",
+    "input": "One integer from 0 through 9.",
+    "output": "The sum as an integer.",
+    "hint": "Build each repeated string before converting it to a number.",
+    "solution": "return sum(int(str(data)*i) for i in range(1,4))",
+    "cases": [
+      [
+        3,
+        369
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        9,
+        1107
+      ],
+      [
+        1,
+        123
+      ]
+    ]
+  },
+  {
+    "id": "basic-days",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Rental nights",
+    "brief": "A rental system bills once per night between check-in and check-out. The departure date is excluded. Compute the stay length even when the range crosses a leap day or the end of a year. A same-day cancellation costs zero nights. Both dates are valid and in chronological order.",
+    "input": "Two ISO calendar date strings without times.",
+    "output": "A nonnegative integer count.",
+    "hint": "Subtract two date objects and inspect the resulting duration.",
+    "solution": "from datetime import date; a,b=map(date.fromisoformat,data); return (b-a).days",
+    "cases": [
+      [
+        [
+          "2024-02-28",
+          "2024-03-01"
+        ],
+        2
+      ],
+      [
+        [
+          "2025-12-31",
+          "2026-01-01"
+        ],
+        1
+      ],
+      [
+        [
+          "2025-01-01",
+          "2025-01-01"
+        ],
+        0
+      ],
+      [
+        [
+          "2023-02-28",
+          "2023-03-01"
+        ],
+        1
+      ]
+    ]
+  },
+  {
+    "id": "basic-threshold",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Sensor tolerance",
+    "brief": "A control panel displays an alert when a reading is outside the acceptable range around a target. The endpoints are valid, so a reading exactly one tolerance away should stay quiet. Negative readings are possible. Report the decision as a Boolean so the caller can decide whether to display a warning.",
+    "input": "[reading, target, tolerance] with integer values and nonnegative tolerance.",
+    "output": "True for an alert and False otherwise.",
+    "hint": "Use the absolute distance to treat both directions equally.",
+    "solution": "x,y,t=data; return abs(x-y)>t",
+    "cases": [
+      [
+        [
+          8,
+          10,
+          2
+        ],
+        false
+      ],
+      [
+        [
+          13,
+          10,
+          2
+        ],
+        true
+      ],
+      [
+        [
+          -5,
+          -2,
+          2
+        ],
+        true
+      ],
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        false
+      ]
+    ]
+  },
+  {
+    "id": "basic-prefix",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Safe ticket labels",
+    "brief": "Support staff sometimes paste ticket numbers that already contain the required uppercase prefix. Ensure the label starts with INC- exactly by adding it only when the exact prefix is absent. Do not strip characters, change case or remove repeated prefixes already in the input. An empty identifier still receives the prefix.",
+    "input": "One string of at most 100 characters.",
+    "output": "The resulting label.",
+    "hint": "Check startswith before concatenating.",
+    "solution": "return data if data.startswith(\"INC-\") else \"INC-\"+data",
+    "cases": [
+      [
+        "72",
+        "INC-72"
+      ],
+      [
+        "INC-2",
+        "INC-2"
+      ],
+      [
+        "inc-5",
+        "INC-inc-5"
+      ],
+      [
+        "",
+        "INC-"
+      ],
+      [
+        "INC-INC-9",
+        "INC-INC-9"
+      ]
+    ]
+  },
+  {
+    "id": "basic-parity",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Packing lanes",
+    "brief": "A conveyor receives signed integer tracking numbers in arrival order. Route even numbers to the first lane and odd numbers to the second. Keep duplicates, preserve order within each lane and treat zero as even. A shift without deliveries still has two empty lanes.",
+    "input": "A list of up to 500 integers.",
+    "output": "A list containing the even lane then the odd lane.",
+    "hint": "The remainder after division by two also works for negative values.",
+    "solution": "return [[x for x in data if x%2==i] for i in range(2)]",
+    "cases": [
+      [
+        [
+          5,
+          2,
+          3,
+          0
+        ],
+        [
+          [
+            2,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      ],
+      [
+        [],
+        [
+          [],
+          []
+        ]
+      ],
+      [
+        [
+          -3,
+          -2
+        ],
+        [
+          [
+            -2
+          ],
+          [
+            -3
+          ]
+        ]
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        [
+          [
+            2,
+            2
+          ],
+          []
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "basic-count",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Missing readings",
+    "brief": "An air quality logger writes -1 whenever a sensor disconnects. Quality control wants the number of missing samples, including consecutive outages. Zero is a valid measurement and must stay out of the count. Do not replace or reorder the original values because a later report needs their timestamps.",
+    "input": "A list of integers between -1 and 500.",
+    "output": "The number of missing readings.",
+    "hint": "Count exact matches instead of relying on truthiness.",
+    "solution": "return data.count(-1)",
+    "cases": [
+      [
+        [
+          -1,
+          0,
+          -1,
+          3
+        ],
+        2
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          0
+        ],
+        0
+      ],
+      [
+        [
+          -1,
+          -1,
+          -1
+        ],
+        3
+      ]
+    ]
+  },
+  {
+    "id": "basic-vowels",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Audio cue counter",
+    "brief": "A reading app gives a short cue for each English vowel in a practice phrase. Count each occurrence, including adjacent and repeated vowels. Treat uppercase and lowercase equally. Spaces, digits, punctuation and the letter y do not trigger cues. The text may be empty.",
+    "input": "An ASCII string up to 2000 characters.",
+    "output": "An integer count.",
+    "hint": "A membership check produces a Boolean that can be summed.",
+    "solution": "return sum(c in \"aeiou\" for c in data.lower())",
+    "cases": [
+      [
+        "Audio 2",
+        4
+      ],
+      [
+        "rhythm",
+        0
+      ],
+      [
+        "",
+        0
+      ],
+      [
+        "EEa!",
+        3
+      ]
+    ]
+  },
+  {
+    "id": "basic-chart",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Text occupancy chart",
+    "brief": "A volunteer records the number of occupied desks in each study room. Create a plain-text bar for each room using one hash sign per occupied desk. A room with zero people needs an empty string in its original position. Keep the result as separate lines rather than one combined string.",
+    "input": "A list of counts from 0 through 50.",
+    "output": "One string per room, in order.",
+    "hint": "Multiply a one-character string by each count.",
+    "solution": "return [\"#\"*n for n in data]",
+    "cases": [
+      [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          "##",
+          "",
+          "#"
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          0
+        ],
+        [
+          ""
+        ]
+      ],
+      [
+        [
+          4,
+          3
+        ],
+        [
+          "####",
+          "###"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "basic-difference",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Unreturned equipment",
+    "brief": "At closing time the lab has a list of issued tags and a second list of returned tags. Produce a sorted list of distinct issued tags that did not come back. Duplicate scans should have no effect. A tag returned from another lab must not appear in this report.",
+    "input": "Two lists of integer tags.",
+    "output": "Missing tags in increasing order.",
+    "hint": "Set subtraction removes all returned identifiers.",
+    "solution": "return sorted(set(data[0])-set(data[1]))",
+    "cases": [
+      [
+        [
+          [
+            3,
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            7
+          ]
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            9
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            4,
+            4
+          ],
+          []
+        ],
+        [
+          4
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "basic-tiles",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Square tile planner",
+    "brief": "A designer wants to cover a rectangular panel with identical square tiles. Cutting tiles and leaving gaps are both forbidden. Find the largest integer side length that fits the panel exactly in both directions. Return the side length rather than the number of tiles purchased.",
+    "input": "Two positive integer dimensions, up to one million.",
+    "output": "An integer length.",
+    "hint": "The required length must divide both dimensions.",
+    "solution": "from math import gcd; return gcd(*data)",
+    "cases": [
+      [
+        [
+          18,
+          24
+        ],
+        6
+      ],
+      [
+        [
+          7,
+          11
+        ],
+        1
+      ],
+      [
+        [
+          8,
+          8
+        ],
+        8
+      ],
+      [
+        [
+          1,
+          15
+        ],
+        1
+      ]
+    ]
+  },
+  {
+    "id": "basic-bells",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Next joint reminder",
+    "brief": "Two study timers ring together at the start of a session. Each then repeats after its own fixed interval. Find the first positive minute at which both ring together again. Intervals may be equal or one may already divide the other. The starting signal does not count.",
+    "input": "Two positive intervals in minutes.",
+    "output": "Minutes until the next shared signal.",
+    "hint": "Find the least common multiple.",
+    "solution": "from math import lcm; return lcm(*data)",
+    "cases": [
+      [
+        [
+          6,
+          8
+        ],
+        24
+      ],
+      [
+        [
+          4,
+          12
+        ],
+        12
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        7
+      ],
+      [
+        [
+          3,
+          5
+        ],
+        15
+      ]
+    ]
+  },
+  {
+    "id": "basic-clock",
+    "group": "Basic I",
+    "level": "Easy",
+    "title": "Recording duration",
+    "brief": "A video editor exports clip lengths as hours, minutes and seconds. Convert a single clip to a total number of seconds so the timeline can add clips together. Hours may exceed one day. Do not wrap around at midnight or return a formatted clock string.",
+    "input": "[hours, minutes, seconds] with nonnegative hours and other fields below 60.",
+    "output": "An integer number of seconds.",
+    "hint": "Convert hours into minutes before converting the full amount to seconds.",
+    "solution": "h,m,s=data; return (h*60+m)*60+s",
+    "cases": [
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        3723
+      ],
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          25,
+          0,
+          0
+        ],
+        90000
+      ],
+      [
+        [
+          0,
+          59,
+          59
+        ],
+        3599
+      ]
+    ]
+  },
+  {
+    "id": "basic-unique",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Duplicate seat reservations",
+    "brief": "A row of reservations is ready to publish. Each integer identifies one seat, and any repeated number means two people were assigned the same place. Decide whether the batch can be published unchanged. An empty batch is valid. Do not sort the original list because arrival order is used later.",
+    "input": "Up to 10000 seat numbers.",
+    "output": "True when every seat is unique.",
+    "hint": "Compare the length before and after removing duplicates.",
+    "solution": "return len(data)==len(set(data))",
+    "cases": [
+      [
+        [
+          7,
+          4,
+          3
+        ],
+        true
+      ],
+      [
+        [
+          1,
+          2,
+          1
+        ],
+        false
+      ],
+      [
+        [],
+        true
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        false
+      ]
+    ]
+  },
+  {
+    "id": "basic-aliases",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Alias collision report",
+    "brief": "A new chat room checks display names without regard to surrounding spaces or letter case. Find the first normalized name that appears a second time as the list is scanned from left to right. Report its lowercase form. If every name remains distinct, return an empty string.",
+    "input": "Up to 500 nonblank ASCII names.",
+    "output": "One normalized name or an empty string.",
+    "hint": "Keep a set of earlier normalized names and stop on the first collision.",
+    "solution": "seen=set(); return next((x for x in (s.strip().lower() for s in data) if x in seen or seen.add(x)),\"\")",
+    "cases": [
+      [
+        [
+          " Jo",
+          "Sam",
+          "sam ",
+          "jo"
+        ],
+        "sam"
+      ],
+      [
+        [],
+        ""
+      ],
+      [
+        [
+          "x",
+          "Y"
+        ],
+        ""
+      ],
+      [
+        [
+          "A",
+          "a"
+        ],
+        "a"
+      ]
+    ]
+  },
+  {
+    "id": "basic-round",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Circular review queue",
+    "brief": "A tutor schedules peer reviews in a circle. Start counting at the first name as one and remove every third remaining participant. Resume with the next participant as one and continue until no one remains. Return the names in removal order, including the final reviewer.",
+    "input": "Zero to 300 distinct names in seating order.",
+    "output": "The ordered list of selected names.",
+    "hint": "After popping an index, the next item slides into that index. Wrap with modulo.",
+    "solution": "items=data.copy(); out=[]; i=0\nwhile items:\n    i=(i+2)%len(items); out.append(items.pop(i))\nreturn out",
+    "cases": [
+      [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          "c",
+          "b",
+          "d",
+          "a"
+        ]
+      ],
+      [
+        [],
+        []
+      ],
+      [
+        [
+          "a"
+        ],
+        [
+          "a"
+        ]
+      ],
+      [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "a",
+          "b"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "basic-balance",
+    "group": "Basic II",
+    "level": "Hard",
+    "title": "Balanced correction triples",
+    "brief": "A ledger stores signed corrections. Identify every distinct triple of entries that cancels to zero. Each input position may be used only once per triple, although equal values at different positions may be combined. Sort each triple and then sort the resulting list. Multiple index choices with the same values count once.",
+    "input": "At most 60 integer corrections.",
+    "output": "A list of sorted three-item lists.",
+    "hint": "Try combinations of three positions and remove duplicate value tuples.",
+    "solution": "from itertools import combinations; return sorted(map(list,{t for t in combinations(sorted(data),3) if sum(t)==0}))",
+    "cases": [
+      [
+        [
+          -1,
+          0,
+          1,
+          2,
+          -1,
+          -4
+        ],
+        [
+          [
+            -1,
+            -1,
+            2
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        []
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        [],
+        []
+      ]
+    ]
+  },
+  {
+    "id": "basic-pins",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Three-wheel lock",
+    "brief": "A lock uses three different digits drawn from a supplied inventory. A valid code cannot begin with zero and cannot reuse a digit. Inventory duplicates describe the same wheel choice. Count how many distinct three-digit codes a technician needs to check, including codes ending with zero.",
+    "input": "A list of decimal digits, possibly repeated.",
+    "output": "An integer count.",
+    "hint": "Build ordered selections of length three from the distinct digits.",
+    "solution": "from itertools import permutations; return sum(t[0]!=0 for t in permutations(set(data),3))",
+    "cases": [
+      [
+        [
+          0,
+          1,
+          2
+        ],
+        4
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        6
+      ],
+      [
+        [
+          1,
+          1,
+          2
+        ],
+        0
+      ],
+      [
+        [],
+        0
+      ]
+    ]
+  },
+  {
+    "id": "basic-words",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Search query vocabulary",
+    "brief": "A librarian wants a frequency table of the words used in a search session. Ignore capitalization and split on runs of whitespace. Punctuation stays attached to its word so that a later stage can study how people typed the query. Empty input produces an empty mapping.",
+    "input": "One ASCII string of up to 3000 characters.",
+    "output": "A dictionary of lowercase words to occurrence counts.",
+    "hint": "The Counter type accepts any iterable of words.",
+    "solution": "from collections import Counter; return dict(Counter(data.lower().split()))",
+    "cases": [
+      [
+        "Blue  blue SKY",
+        {
+          "blue": 2,
+          "sky": 1
+        }
+      ],
+      [
+        "a! a",
+        {
+          "a!": 1,
+          "a": 1
+        }
+      ],
+      [
+        "",
+        {}
+      ],
+      [
+        "x x x",
+        {
+          "x": 3
+        }
+      ]
+    ]
+  },
+  {
+    "id": "basic-letters",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "First unique signal",
+    "brief": "A radio receiver emits a continuous string of symbols. Find the earliest index whose symbol occurs exactly once in the whole message. Treat case as significant and include whitespace in the count. Return minus one if the message is empty or every symbol repeats.",
+    "input": "A string up to 10000 characters.",
+    "output": "A zero-based index or -1.",
+    "hint": "Count characters first, then scan the original order.",
+    "solution": "from collections import Counter; c=Counter(data); return next((i for i,x in enumerate(data) if c[x]==1),-1)",
+    "cases": [
+      [
+        "abacb",
+        3
+      ],
+      [
+        "aabb",
+        -1
+      ],
+      [
+        "",
+        -1
+      ],
+      [
+        "aA",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "basic-median",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Three sensor consensus",
+    "brief": "A station has three integer temperature sensors. One may be faulty, so the dashboard uses the middle reading after sorting instead of an average. Repeated readings are meaningful and must be kept. Determine the value to display even when all temperatures are below freezing.",
+    "input": "Exactly three signed integers.",
+    "output": "The median reading.",
+    "hint": "Sort a copy and take the middle position.",
+    "solution": "return sorted(data)[1]",
+    "cases": [
+      [
+        [
+          100,
+          4,
+          3
+        ],
+        4
+      ],
+      [
+        [
+          -4,
+          -8,
+          -1
+        ],
+        -4
+      ],
+      [
+        [
+          7,
+          7,
+          1
+        ],
+        7
+      ],
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ]
+    ]
+  },
+  {
+    "id": "basic-powers",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Buffer capacity",
+    "brief": "A storage service allocates buffers only in powers of two, starting at one byte. For a requested size, choose the smallest allowed capacity that can hold the entire request. An exact fit should not trigger a larger allocation. Zero still receives the minimum buffer.",
+    "input": "A nonnegative integer up to one billion.",
+    "output": "The allocated capacity.",
+    "hint": "Double a running capacity until it reaches the requested size.",
+    "solution": "n=1\nwhile n<data: n*=2\nreturn n",
+    "cases": [
+      [
+        9,
+        16
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1000,
+        1024
+      ]
+    ]
+  },
+  {
+    "id": "basic-zeros",
+    "group": "Basic II",
+    "level": "Hard",
+    "title": "Factorial display",
+    "brief": "A maths display compresses a factorial by hiding the final run of zeros. Compute how many zeros it hides without constructing the factorial. Very large inputs make direct multiplication impractical. Remember that some factors contribute more than one factor of five. The factorial of zero equals one.",
+    "input": "A single integer from 0 through one billion.",
+    "output": "The count of trailing zeros.",
+    "hint": "Add the quotients for successive powers of five.",
+    "solution": "total=0\nwhile data: data//=5; total+=data\nreturn total",
+    "cases": [
+      [
+        25,
+        6
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        125,
+        31
+      ],
+      [
+        1000000000,
+        249999998
+      ]
+    ]
+  },
+  {
+    "id": "basic-change",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Cash drawer",
+    "brief": "A kiosk has unlimited notes worth 100, 50, 20, 10, 5, 2 and 1 units. Dispense the exact withdrawal using the fewest pieces for these denominations. The drawer reports only how many pieces were used. A zero withdrawal should produce no notes.",
+    "input": "One integer amount from 0 to 100000.",
+    "output": "An integer count.",
+    "hint": "Use divmod at each denomination from largest to smallest.",
+    "solution": "count=0\nfor n in (100,50,20,10,5,2,1):\n    q,data=divmod(data,n); count+=q\nreturn count",
+    "cases": [
+      [
+        186,
+        6
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        40,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "basic-digits",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Keypad inspection",
+    "brief": "A tester records every digit entered during a keypad check. Identify the keys that have never been pressed and return them as one string in increasing order. Repeated presses have no extra effect. Preserve zero as a character when it is missing. A complete test returns an empty string.",
+    "input": "A string of decimal digits.",
+    "output": "Missing digits in ascending order.",
+    "hint": "Walk through the ten possible digits rather than sorting the log.",
+    "solution": "return \"\".join(x for x in \"0123456789\" if x not in data)",
+    "cases": [
+      [
+        "012345678",
+        "9"
+      ],
+      [
+        "9876543210",
+        ""
+      ],
+      [
+        "",
+        "0123456789"
+      ],
+      [
+        "111",
+        "023456789"
+      ]
+    ]
+  },
+  {
+    "id": "basic-spread",
+    "group": "Basic II",
+    "level": "Hard",
+    "title": "Pairwise distance budget",
+    "brief": "A delivery planner measures how far apart its stops are along a straight street. Add the absolute difference for every unordered pair of positions. Two deliveries at the same position still represent distinct stops but contribute zero distance to each other. Avoid a quadratic loop for long routes.",
+    "input": "Up to 100000 signed integer positions.",
+    "output": "An integer sum.",
+    "hint": "Once sorted, each value contributes positively to all earlier pairs and negatively to later ones.",
+    "solution": "return sum((2*i-len(data)+1)*v for i,v in enumerate(sorted(data)))",
+    "cases": [
+      [
+        [
+          1,
+          4,
+          6
+        ],
+        10
+      ],
+      [
+        [
+          3,
+          3,
+          3
+        ],
+        0
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          -2,
+          1
+        ],
+        3
+      ]
+    ]
+  },
+  {
+    "id": "basic-carry",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Handwritten addition",
+    "brief": "A teacher wants to count how many columns require a carry when two whole numbers are added on paper. A carry received from the previous column can cause another carry. Start at the units column and include the last carry out, but do not count writing the new leading digit twice.",
+    "input": "Two nonnegative integers below one billion.",
+    "output": "The number of carry operations.",
+    "hint": "Extract the last digit from each number and carry one into the next column when needed.",
+    "solution": "a,b=data; c=n=0\nwhile a or b:\n    c=(a%10+b%10+c)//10; n+=c; a//=10; b//=10\nreturn n",
+    "cases": [
+      [
+        [
+          999,
+          1
+        ],
+        3
+      ],
+      [
+        [
+          123,
+          321
+        ],
+        0
+      ],
+      [
+        [
+          55,
+          45
+        ],
+        2
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ]
+    ]
+  },
+  {
+    "id": "basic-triangle",
+    "group": "Basic II",
+    "level": "Medium",
+    "title": "Workshop corner check",
+    "brief": "A builder has three integer lengths in an arbitrary order. Report whether the pieces can form a right triangle. A piece of zero length cannot be used. Compare squared lengths exactly and avoid rounding a floating-point square root when the pieces are large.",
+    "input": "Three nonnegative integer lengths.",
+    "output": "A Boolean decision.",
+    "hint": "Sort the lengths to identify the only possible hypotenuse.",
+    "solution": "a,b,c=sorted(data); return a>0 and a*a+b*b==c*c",
+    "cases": [
+      [
+        [
+          5,
+          3,
+          4
+        ],
+        true
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        false
+      ],
+      [
+        [
+          0,
+          4,
+          4
+        ],
+        false
+      ],
+      [
+        [
+          8,
+          15,
+          17
+        ],
+        true
+      ]
+    ]
+  },
+  {
+    "id": "basic-segment",
+    "group": "Basic II",
+    "level": "Hard",
+    "title": "Strongest trading window",
+    "brief": "A shop records daily net changes and wants the most profitable consecutive stretch. Choose at least one day whenever records exist, even if every day lost money. Return only the highest possible sum. For an empty history return zero. Process the series in a single pass.",
+    "input": "Up to 100000 signed integer changes.",
+    "output": "The best consecutive sum.",
+    "hint": "For each day choose between starting fresh and extending the previous stretch.",
+    "solution": "if not data: return 0\nbest=run=data[0]\nfor v in data[1:]: run=max(v,run+v); best=max(best,run)\nreturn best",
+    "cases": [
+      [
+        [
+          -2,
+          3,
+          -1,
+          4,
+          -5
+        ],
+        6
+      ],
+      [
+        [
+          -4,
+          -1,
+          -7
+        ],
+        -1
+      ],
+      [
+        [],
+        0
+      ],
+      [
+        [
+          2,
+          -3,
+          6
+        ],
+        6
+      ]
+    ]
+  }
+]

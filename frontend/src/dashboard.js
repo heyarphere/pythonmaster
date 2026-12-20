@@ -54,12 +54,16 @@ function choose(name){
  const course=tracks[name];
  get('trackInfo').textContent=course?course[0]:'Explore '+name+' with three short interactive examples. Read the code and check your understanding.';
  get('learnNow').href=course?'lessons/'+course[1]+'.html':'#starter';
+ if(name==='Python')get('learnNow').href='#python-study';
+ if(name!=='Python')get('python-study').hidden=true;
  get('practiceNow').href=course?'resources/practice.html?track='+name:'#miniAsk';
  get('starter').hidden=!!course;if(!course)example();
  update();
 }
 get('miniNext').onclick=()=>{step=(step+1)%3;example()};
-document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{choose(b.dataset.subject);get('dashboard').scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{choose(b.dataset.subject);
+ const area=get(chosen==='Python'?'python-study':'dashboard');
+ area.hidden=false;area.scrollIntoView({block:'start'})});
 const menus=[...document.querySelectorAll('#topbar details')];
 function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
 document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});

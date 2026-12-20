@@ -1,8 +1,8 @@
 import {trackSubject} from '../activity.js';
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById('studio-'+id)||document.getElementById(id);
 const track=$('track'),topic=$('topic'),queue=$('queue'),answer=$('answer');
 async function concepts(){
- const response=await fetch('../course.json');
+ const response=await fetch(new URL('../course.json',import.meta.url));
  if(!response.ok)throw Error();
  const lessons=(await response.json()).filter(x=>x.assessment);
  return {default:Array.from({length:5},(_,i)=>lessons.map(l=>{
@@ -61,7 +61,7 @@ $('run').onclick=()=>{
  $('run').disabled=true;
  function finish(text){stop();$('output').textContent=text}
  try{
-   worker=new Worker(sql?'../sql-worker.js':'../python-worker.js');
+   worker=new Worker(new URL(sql?'../sql-worker.js':'../python-worker.js',import.meta.url));
    timer=setTimeout(()=>finish('Time limit reached.'),45000);
    worker.onmessage=({data})=>{
      if(sql||data.done)finish(sql?data:data.text);
@@ -78,7 +78,7 @@ function draw(r){
  if(!r){$('position').textContent='No questions here. Try another queue.';return}
  $('sandbox').hidden=!!r.slug;$('sandbox').open=false;
  $('reviewLesson').hidden=!r.slug;
- if(r.slug)$('reviewLesson').href='../lessons/'+r.slug+'.html';
+ if(r.slug)$('reviewLesson').href=new URL('../lessons/'+r.slug+'.html',import.meta.url);
  else $('restore').click();
  $('position').textContent=(r.level?r.level+' · ':'')+r.title+' · #'+(r.id+1)+' · '+list().length+' in queue';
  $('ask').textContent=r.ask;
@@ -104,18 +104,20 @@ async function load(){
    const prompt=sql?'orders (id, amount)\n'+v.map((x,k)=>'  '+(k+1)+'   '+x).join('\n')+'\n\n'+expr.replace(/\bB\b/g,b)+';':vars+(backend?'':'\nprint('+expr+')');
    const level=['Joins','Windows','Subqueries','Functions','Mappings','Workers','Retries'].includes(title)?'Hard':['Arithmetic','Strings','Filtering','Pagination','HTTP'].includes(title)?'Easy':'Medium';
    const code=sql?'CREATE TABLE orders(id INTEGER PRIMARY KEY, amount INTEGER);\nINSERT INTO orders VALUES '+v.map((x,k)=>'('+(k+1)+','+x+')').join(',')+';\n'+expr.replace(/\bB\b/g,b)+';':vars+'\nprint('+expr+')';
-   rows.push({level,code,title,value,hint,prompt,id:rows.length,key:name+'-'+j+'-'+i,ask:sql?'Which number does SQLite return?':backend?scenarios[j]:'What does Python print?',solution:backend?expr+' → '+value:String(value)});
+   rows.push({level,code,title,value,hint,prompt,id:rows.length,key:name+'-'+j+'-'+i,ask:sql?'Which number does SQLite return?':backend?scenarios[j]:'Trace this '+title.toLowerCase()+' example. Work through the values in order and enter the single number printed by the final expression. Use the scratchpad below to test your reasoning.',solution:backend?expr+' → '+value:String(value)});
  });
  draw(list().find(r=>r.key===last)||list()[0]);last='';
 }
 let last='';
 try{last=localStorage.getItem(prefix+'last')||''}catch{}
 if(Object.hasOwn(modules,last.split('-')[0]))track.value=last.split('-')[0];
-const requested=new URLSearchParams(location.search).get('track');
+const requested=document.getElementById('py-practice')?.dataset.track||new URLSearchParams(location.search).get('track');
 if(Object.hasOwn(modules,requested)){track.value=requested;last=''}
-function start(){load().catch(()=>{$('position').textContent='Drills unavailable. Reconnect and reload.'})}
+export let ready;
+function start(){ready=load().catch(()=>{$('position').textContent='Drills unavailable. Reconnect and reload.'})}
 track.onchange=()=>{queue.selectedIndex=0;$('difficulty').selectedIndex=0;start()};
 $('difficulty').onchange=topic.onchange=queue.onchange=()=>draw(list()[0]);
+document.getElementById('py-practice')?.addEventListener('close',stop);
 $('attempt').onsubmit=e=>{
  e.preventDefault();
  const r=active,ok=answer.valueAsNumber===r.value;

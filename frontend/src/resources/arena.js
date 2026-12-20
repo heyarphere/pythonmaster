@@ -61,16 +61,24 @@ const stories={
  running:'A ledger needs to display a historical balance alongside each successful payment. Treat the order ID as a clock. A row must include its own payment and earlier payments from the same customer, but never a later payment.',
  leaders:'A loyalty program rewards every customer sharing the largest paid total. Rank customers by aggregate spend rather than the price of their largest single order. An account with zero paid purchases must never win by default.'
 };
-const $=id=>document.getElementById(id), select=$('problem'), editor=$('program');
+import basics from './python-basics.js';
+for(const row of basics){
+ const {id,group,level,title,brief,input,output,hint,cases}=row;
+ specs[id]=['Python',input,output,hint];
+ tasks.push([id,level,group+' · '+title,brief,hint,cases]);
+}
+const $=id=>document.getElementById('studio-'+id)||document.getElementById(id), select=$('problem'), editor=$('program');
 const key='pypath.arena.v1.';
 let current,worker,timer,stats={};
 try{stats=JSON.parse(localStorage.getItem(key+'stats')||'{}')}catch{}
 function save(k,v){try{localStorage.setItem(key+k,v)}catch{$('metrics').textContent='Storage unavailable. Changes are temporary.'}}
 function directory(){
+ $('basicGroup').hidden=$('subject').value!=='Python';
  const query=$('findProblem').value.toLowerCase().trim(),state=$('solveState').value;
  const list=$('problemList');list.replaceChildren();
  for(const option of select.options){
    const id=option.value,t=tasks.find(x=>x[0]===id),s=stats[id]||{};
+   if(!$('basicGroup').hidden && $('groupFilter').value && !t[2].startsWith($('groupFilter').value+' ·'))continue;
    const status=s.passes?'Solved':s.attempts?'Attempted':'Unsolved';
    const num=String(tasks.indexOf(t)+1).padStart(2,'0');
    if(state==='Saved'?!s.saved:state!=='Any status'&&state!==status)continue;
@@ -86,6 +94,14 @@ function directory(){
  $('found').textContent=list.children.length?list.children.length+' problems':'No matches. Try another filter.';
  $('pin').textContent=stats[current[0]]?.saved?'★ Saved':'☆ Save problem';
 }
+$('groupFilter').onchange=()=>{
+ $('tier').selectedIndex=0;
+ const group=$('groupFilter').value;
+ filter();
+ $('groupFilter').value=group;
+ if(group)select.value=tasks.find(t=>t[2].startsWith(group+' ·'))[0];
+ openTask();
+};
 $('findProblem').oninput=$('solveState').onchange=directory;
 $('pin').onclick=()=>{
  const s=stats[current[0]]??={attempts:0,best:0,passes:0};s.saved=!s.saved;save('stats',JSON.stringify(stats));directory();
@@ -132,6 +148,7 @@ function renderTables(id){
  });
 }
 function openTask(){
+ document.dispatchEvent(new Event('problem-change'));
  stop();current=tasks.find(t=>t[0]===select.value);
  const [id,level,title,brief,hint,[[input,expected]]]=current;
  $('story').textContent=stories[id]||'';$('story').hidden=!stories[id];
@@ -153,12 +170,16 @@ function openTask(){
 function filter(){
  trackSubject($('subject').value);
  try{localStorage.setItem('pypath.track.ids.'+$('subject').value,JSON.stringify(tasks.filter(t=>specs[t[0]][0]===$('subject').value).map(t=>t[0])))}catch{}
- $('findProblem').value='';$('solveState').selectedIndex=0;
+ $('groupFilter').value='';$('findProblem').value='';$('solveState').selectedIndex=0;
  select.replaceChildren(...tasks.filter(t=>specs[t[0]][0]===$('subject').value).filter(t=>$('tier').selectedIndex===0||t[1]===$('tier').value).map(t=>new Option(t[2],t[0])));
  openTask();
 }
 $('subject').onchange=$('tier').onchange=filter;select.onchange=openTask;
-$('advance').onclick=()=>{select.selectedIndex=(select.selectedIndex+1)%select.length;openTask()};
+$('advance').onclick=()=>{
+ const options=[...select.options].filter(o=>!$('groupFilter').value||tasks.find(t=>t[0]===o.value)[2].startsWith($('groupFilter').value+' ·'));
+ const index=options.findIndex(o=>o.value===select.value);
+ if(options.length){select.value=options[(index+1)%options.length].value;openTask()}
+};
 editor.oninput=()=>save(current[0],editor.value);
 editor.onkeydown=e=>{
  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(false)}
@@ -172,7 +193,7 @@ function run(submit){
  function fail(text){stop();show(text)}
  try{
   const isSQL=!!current[6];
-  const w=worker=new Worker(isSQL?'sql-check.js':'../python-worker.js');
+  const w=worker=new Worker(new URL(isSQL?'sql-check.js':'../python-worker.js',import.meta.url));
   $('try').disabled=$('submitCode').disabled=true;$('stopCode').hidden=false;
   show(isSQL?'Starting SQLite…':'Starting Python…');
   timer=setTimeout(()=>fail('Time limit reached. Check for infinite loops or a slow connection.'),45000);
@@ -209,6 +230,36 @@ function run(submit){
    'json.dumps(results)'].join('\n'));
  }catch{fail('Could not start the worker.')}
 }
-const requestedTrack=new URLSearchParams(location.search).get('track');
+document.getElementById('py-arena')?.addEventListener('close',stop);
+// The optional tutor only uses an already-installed, on-device model.
+let session, generation=0;
+function resetTutor(){
+ generation++;
+ session?.destroy();session=null;
+ $('askTutor').open=false;$('doubt').value='';$('advice').textContent='';$('askLocal').disabled=false;
+}
+document.addEventListener('problem-change',resetTutor);
+document.getElementById('py-arena')?.addEventListener('close',resetTutor);
+$('askLocal').onclick=async()=>{
+ const question=$('doubt').value.trim(),reply=$('advice');
+ if(!question){reply.textContent='Type a question first.';return}
+ const run=++generation;
+ $('askLocal').disabled=true;
+ reply.textContent='Checking this browser…';
+ try{
+   if(!globalThis.LanguageModel||await LanguageModel.availability()!=='available')throw Error();
+   if(run!==generation)return;
+   const local=await LanguageModel.create();
+   if(run!==generation){local.destroy();return}
+   session=local;
+   const answer=await local.prompt('Give one short learning hint, without a full solution, for this exercise: '+current[3]+' Student question: '+question);
+   if(run===generation)reply.textContent=answer;
+ }catch{
+   if(run===generation)reply.textContent='Local AI is unavailable. Study hint: '+current[4];
+ }finally{
+   if(run===generation){session?.destroy();session=null;$('askLocal').disabled=false}
+ }
+};
+const requestedTrack=document.getElementById('py-arena')?.dataset.track||new URLSearchParams(location.search).get('track');
 if([...$('subject').options].some(option=>option.value===requestedTrack))$('subject').value=requestedTrack;
 filter();

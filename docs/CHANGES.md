@@ -1,3 +1,9 @@
+# Python study workspace
+
+- **Fixed** - Python selection opens eight searchable stages. Practice and challenges use the current page. Added 32 original Basic I and II tasks, 131 public cases, a local hint fallback and optional on-device AI for challenges.
+- **Already OK** - Existing 74 lesson records, legacy aliases, certificate requirements, and saved problem IDs are unchanged.
+- **Still open** - New review ticks are device-only. On-device AI requires a ready compatible model. Other subjects retain their existing course content pending separate approval.
+
 # Technology hubs
 
 - **Fixed** - Added 16 original roadmap steps each for HTML, CSS and JavaScript, retained all starters and verified three more YouTube channels. Added six searchable hubs, a picker and an external certificate directory. Shared course links, subject-aware practice, optional provider links, mobile tests and manual URL review are generated or maintained separately from assessment data.

@@ -81,6 +81,24 @@ with sync_playwright() as pw:
             p.wait_for_selector('#starter:visible')
             assert name in p.inner_text('#miniTitle')
         p.goto(BASE)
+    p.click('[data-subject="Python"]')
+    assert p.locator('#python-study .py-stage:visible').count()==8
+    p.fill('#py-search','closures')
+    assert p.locator('.py-stage:visible').count()==1
+    p.click('[data-example]:visible')
+    p.wait_for_function("document.querySelector('#source').value.includes('def scale')")
+    assert p.url==BASE
+    p.keyboard.press('Escape')
+    p.click('#topbar summary:text-is("Exercises")')
+    p.click('#topbar a:text-is("Coding challenges")')
+    p.wait_for_selector('#py-arena[open] .problemRow')
+    for group in ['Basic I','Basic II']:
+        p.select_option('#groupFilter',group)
+        assert p.locator('.problemRow').count()==16
+        p.locator('.problemRow').first.click()
+        assert p.inner_text('#studio-task').startswith(group+' ·')
+    assert p.evaluate('document.querySelector("#py-arena").scrollWidth<=360')
+    p.keyboard.press('Escape')
     p.click('#resources a[href="technologies/"]')
     assert p.locator('.tech-grid a').count() == 6
     assert p.evaluate('document.documentElement.scrollWidth <= 360')

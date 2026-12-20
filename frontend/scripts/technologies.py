@@ -74,6 +74,8 @@ def practice(track):
 
 
 def build(page, write):
+    import python_path
+    python_path.build(write)
     providers = read('providers')
     styles = '<link rel="stylesheet" href="../../technologies.css">'
     directory, search, certs = [], [], []
@@ -82,7 +84,7 @@ def build(page, write):
         name = track['name']
         if name.lower() != slug:
             raise ValueError(slug)
-        sections = {'roadmap': roadmap(track)}
+        sections = {'roadmap': python_path.render('../../') if slug == 'python' else roadmap(track)}
         for kind in ('youtube', 'certificates', 'documentation'):
             entries = [providers[key] for key in track[kind]]
             for row in entries:
@@ -104,7 +106,11 @@ def build(page, write):
                 '<nav class="tech-options" aria-label="Explore this technology">' + ''.join(cards) +
                 '</nav><section id="practice"><h2>Practice on PyPath</h2><div class="actions">' +
                 practice(track) + '</div></section>' + ''.join(panels) + '<a href="#main">Back to top ↑</a></div>')
-        page(f'technologies/{slug}/index.html', name + ' hub', track['intro'], body, styles)
+        extra = ''
+        if slug == 'python':
+            extra = '<link rel="stylesheet" href="../../python-path.css"><script type="module" src="../../python-path.js"></script>'
+            body += python_path.dialogs('../../')
+        page(f'technologies/{slug}/index.html', name + ' hub', track['intro'], body, styles+extra)
     page('technologies/index.html', 'Technologies', 'Choose a subject to find study materials and practice.',
          '<div class="tech"><div class="tech-grid">' + ''.join(directory) +
          '</div><a class="secondary" href="certificates/">Browse external certificates →</a></div>',
@@ -114,4 +120,5 @@ def build(page, write):
          '<div class="tech"><a href="../">← All technologies</a>' + ''.join(certs) + '</div>', styles)
     search.append('<a class="secondary" href="technologies/certificates/">External certificates</a>')
     home = Path('index.html').read_text('utf8')
+    home = home.replace('<!-- Python study -->', python_path.render('')).replace('</body>', python_path.dialogs('')+'</body>')
     write('index.html', home.replace('</body>', '<div hidden id="technology-search">' + ''.join(search) + '</div></body>'))

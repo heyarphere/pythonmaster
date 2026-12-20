@@ -262,7 +262,7 @@ with sync_playwright() as w:
     assert p.locator('.problemRow').count()==1
     p.select_option('#solveState','Any status')
     p.select_option('#tier','Hard')
-    assert p.locator('#problem option').count()==5
+    assert p.locator('#problem option').count()==9
     p.fill('#program','def solve(data): return 0')
     p.click('#advance')
     p.select_option('#problem','merge')

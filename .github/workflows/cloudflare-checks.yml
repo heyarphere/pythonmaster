@@ -7,7 +7,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,6 +17,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/py"
           "$RUNNER_TEMP/py/bin/pip" install --quiet playwright==1.55.0
           google-chrome --version
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/runtime" pyodide@0.27.7 sql.js@1.13.0 codemirror@5.65.16 @supabase/supabase-js@2.49.4
       - name: Build the production and file-based test sites
         run: |
           python scripts/pages.py && node scripts/check-links.mjs dist
@@ -28,7 +29,12 @@ jobs:
             ip link set lo up
             exec runuser -u "$1" -- "$2" - 
           ' browser "$(id -un)" "$RUNNER_TEMP/py/bin/python" <<'PY'
-          import http.server, re, subprocess, sys, threading
+          import http.server, os, re, subprocess, sys, threading
+          from pathlib import Path
+          packages = Path(sys.executable).parents[2] / "runtime/node_modules"
+          os.environ.update(TEST_TARGET="cloudflare", PYODIDE_DIR=str(packages/"pyodide"),
+                            SQLJS_DIR=str(packages/"sql.js/dist"), CODEMIRROR_DIR=str(packages/"codemirror"),
+                            SUPABASE_JS_DIR=str(packages/"@supabase/supabase-js"))
           class Silent(http.server.SimpleHTTPRequestHandler):
               def __init__(self, *args, **kwargs):
                   super().__init__(*args, directory=".preview", **kwargs)
@@ -37,8 +43,8 @@ jobs:
           failed = False
           with http.server.ThreadingHTTPServer(("127.0.0.1", 8791), Silent) as server:
               threading.Thread(target=server.serve_forever, daemon=True).start()
-              for suite in ("test_auth", "test_pages", "test_technologies"):
-                  result = subprocess.run([sys.executable, f"frontend/tests/{suite}.py"], capture_output=True, timeout=300)
+              for suite in ("test_technologies", "test_pages", "test_auth", "test_deploy", "test_arena"):
+                  result = subprocess.run([sys.executable, f"frontend/tests/{suite}.py"], capture_output=True, timeout=420)
                   if result.returncode:
                       failed = True
                       lines = re.findall(rb"\.py\x22, line (\d+), in <module>", result.stderr)
