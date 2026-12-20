@@ -606,7 +606,7 @@ function stats(){
 }
 function dashboard(){
  let i=phaseNum(),p=P[i],j=first()%6,done=complete(topicKeys)
- return `<section class="hero"><div class="intro"><div class="kicker">${ic("layers",17)} PHASE ${i+1} OF 8</div><h2>${j<0?'Roadmap complete':p.title}</h2><p>${j<0?'Review your portfolio and interview skills.':`Up next <span>·</span> ${p.topics[j][0]}`}</p><div class="flex wrap">${btn(j<0?'go:job':`lesson:${i}:${j}`,j<0?'Job readiness':done?'Continue learning':'Start learning','primary','play')}${btn('current','View roadmap','light')}</div></div>${illustration}</section>
+ return `<section class="hero"><div class="intro"><div class="kicker">${ic("layers",17)} PHASE ${i+1} OF 8</div><h2>${j<0?'Roadmap complete':p.title}</h2><p>${j<0?'Review your portfolio and interview skills.':`Up next <span>·</span> ${p.topics[j][0]}`}</p><div class="flex wrap">${btn(j<0?'go:job':`lesson:${i}:${j}`,j<0?'Job readiness':done?'Continue learning':'Start learning','primary','play')}${btn('current','View roadmap','light')}</div><div class="course-meter" aria-hidden="true"><i style="width:${pct(done,48)}%"></i></div></div>${illustration}</section>
  ${stats()}
  <div class="split"><section class="card plan"><div class="between"><h2>Today’s plan</h2>${btn('task:new:'+today,'Add task','link','plus')}</div>${taskList(today)}<div class="between foot">${taskSummary(today)}${btn('today','View planner','link')}</div></section>${chart()}</div>
  <div class="card pad roadPreview"><div class="between"><h2>Learning roadmap</h2>${btn('current','View all phases','link')}</div>${P.slice(Math.min(i,5),Math.min(i,5)+3).map((p,k)=>phaseHeader(Math.min(i,5)+k,true)).join('')}</div>`

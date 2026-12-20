@@ -1,3 +1,9 @@
+# Student planner redesign
+
+- **Fixed** - Give guest actions a separate mobile row, simplify sidebar and card styling, and animate existing progress and weekly activity with reduced-motion support.
+- **Already OK** - Preserve the planner's existing progress calculation, local storage and account sync.
+- **Still open** - Check the hosted student login row at 360px in the Cloudflare preview and rerun the final browser suite after workspace recovery.
+
 # Dashboard visual refresh
 
 - **Fixed** - Simplify navigation, use emerald and violet accents, improve subject and challenge states and show the existing completion percentage beside a custom summit illustration. Add responsive checks at 360, 1024 and 1440 pixels in both themes.

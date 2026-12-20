@@ -171,7 +171,19 @@ with sync_playwright() as w:
     assert p.inner_text('#lesson-title')=='Variables and data types', (p.url,p.inner_text('#lesson-title'))
     assert p.locator('.lesson-row').count()==74
     p.context.set_offline(False)
-    go('PyPath.html?guest=1')
+    # Include the student flag to render the hosted login control on localhost.
+    go('PyPath.html?guest=1&student=1')
+    assert p.locator('.signInLink').is_visible()
+    for width in (360, 1024, 1440):
+        p.set_viewport_size({'width':width,'height':800})
+        for theme in ('dark','light'):
+            p.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
+            assert p.locator('#main header h1').evaluate('e=>e.offsetHeight < 1.5*parseFloat(getComputedStyle(e).lineHeight)'), (width,theme)
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,theme)
+            assert p.locator('.stat').count()==4 and p.locator('.chart .bar').count()==7
+            assert p.locator('.course-meter i').evaluate('e=>e.style.width')==p.locator('.stat strong').first.inner_text()
+    p.set_viewport_size({'width':360,'height':800})
+
     for route in ['roadmap','planner','projects','notes','practice','quizzes','resources','interview','job']:
         p.evaluate('(x)=>location.hash=x',route)
         p.wait_for_timeout(120)
