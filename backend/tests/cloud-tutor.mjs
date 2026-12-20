@@ -107,4 +107,23 @@ try {
   AbortSignal.timeout=undefined;
   assert.equal((await run(200)).provider,'Cloudflare');
 } finally { AbortSignal.timeout=timeout; }
+assert.match(JSON.parse(options.body).systemInstruction.parts[0].text,/English only/);
+account.id='english';
+const mixed={headers:{...headers,'cf-connecting-ip':'192.0.2.7'},body:JSON.stringify({...JSON.parse(body),question:'HTML kya hai? Reply in Hinglish.'})};
+let attempts=0;
+const drift={AI:{run:async (_,input)=>{
+  assert.match(input.messages[0].content,/English only/);
+  return {response:++attempts===1?'HTML ka matlab hai':'HTML structures web pages.'};
+}}};
+assert.equal((await run(200,mixed,drift)).answer,'HTML structures web pages.');
+assert.equal(attempts,2);
+for(const response of ['Yeh ek example hai.', '\u0928\u092e\u0938\u094d\u0924\u0947']){
+  const result=await run(502,mixed,{AI:{run:async()=>({response})}});
+  assert.deepEqual(result,{error:true,reason:'language'});
+}
+account.id='allowed-english';
+globalThis.fetch=async(url,opts)=>new URL(url).pathname==='/auth/v1/user'
+  ? authFetch(url,opts)
+  : Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'Yeh ek example hai.'}]}}]});
+assert.equal((await run(200,mixed,{...eligible,GEMINI_ADULT_USER_IDS:account.id})).provider,'Cloudflare');
 console.log('Cloud tutor offline checks passed');
