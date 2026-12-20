@@ -9,7 +9,7 @@ globalThis.fetch=async (url,options)=>{
   assert.equal(new URL(url).pathname,'/auth/v1/user');
   assert.equal(options.method,'GET');
   assert.ok(options.signal instanceof AbortSignal);
-  assert.equal(options.redirect,'error');
+  assert.equal(options.redirect,'manual');
   return account ? Response.json(account) : new Response(null,{status:401});
 };
 const env={AI:{async run(model,input){
@@ -72,7 +72,7 @@ assert.deepEqual(await run(200,{},eligible),{answer:'First in, first out',provid
 const {url,options}=requests[0];
 assert.equal(new URL(url).origin,'https://generativelanguage.googleapis.com');
 assert.equal(new URL(url).search,'');
-assert.equal(options.redirect,'error');
+assert.equal(options.redirect,'manual');
 assert.deepEqual(Object.keys(options.headers).sort(),['Content-Type','x-goog-api-key']);
 assert.deepEqual(JSON.parse(JSON.parse(options.body).contents[0].parts[0].text),
   {question:'What is a queue?',topic:'Backend',material:'Tasks'});
@@ -89,6 +89,11 @@ assert.equal(requests.length,5);
 assert.equal(calls,before+3);
 globalThis.fetch=async()=>{throw Error('private detail')};
 assert.deepEqual(await run(502),{error:true,reason:'account'});
+globalThis.fetch=async (url,opts)=>{
+  assert.equal(opts.redirect,'manual');
+  return Response.redirect('https://other.invalid',307);
+};
+assert.equal((await run(502)).reason,'auth_service');
 globalThis.fetch=async()=>new Response(null,{status:503});
 assert.equal((await run(502)).reason,'auth_service');
 globalThis.fetch=async()=>new Response('invalid');

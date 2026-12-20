@@ -59,7 +59,11 @@ async function fetchJSON(url,options,ms) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),ms);
   try {
-    const response=await fetch(url,{...options,signal:controller.signal,redirect:'error'});
+    const response=await fetch(url,{...options,signal:controller.signal,redirect:'manual'});
+    // Pages runtimes before 2026-12-22 can throw on redirect: error.
+    // Never follow Location or forward credentials to another destination.
+    if (response.status>=300 && response.status<400)
+      return {status:502,ok:false,data:null};
     return {status:response.status,ok:response.ok,data:response.ok?await response.json():null};
   } finally { clearTimeout(timer); }
 }
