@@ -1,14 +1,15 @@
-// Opt-in browser model. Never read editors, account fields, notes or auth state.
+// Both modes are opt-in. Do not include notebooks, drafts or account fields in prompts.
+import {askCloud} from './cloud-tutor.js';
 const get=id=>document.getElementById(id);
 const tutor=document.createElement('dialog');
 tutor.id='study-tutor';
 tutor.setAttribute('aria-labelledby','tutor-title');
 tutor.innerHTML=`<form method="dialog"><button class="secondary">Close ×</button></form>
 <h2 id="tutor-title">✦ Ask AI</h2><p id="tutor-topic"></p>
-<p>Ask in English. Only your question and the learning material are used on this device. Leave out personal information. AI can make mistakes.</p>
+<p>Cloud AI sends your question and the current study material to Cloudflare Workers AI. Sign in to use it. Device AI and study hints stay local. Leave out personal details and secrets. AI can make mistakes.</p>
 <form id="ask-form"><label>Your question<textarea id="tutor-question" rows="3" maxlength="700" required placeholder="What should I try first?"></textarea></label>
-<div class="actions"><button class="primary">Ask AI</button><button type="button" class="secondary" id="study-hint">Study hint</button></div></form>
-<p id="tutor-status" role="status"></p><p id="tutor-answer" aria-live="polite"></p><div id="tutor-links"></div>`;
+<div class="actions"><button class="primary" type="button" id="cloud-ask">Ask Cloud AI</button><button class="secondary" type="submit">Device AI</button><button type="button" class="secondary" id="study-hint">Study hint</button></div></form>
+<p id="tutor-status" role="status"></p><a class="inline" hidden id="tutor-login">Sign in for Cloud AI →</a><p id="tutor-answer" aria-live="polite"></p><div id="tutor-links"></div>`;
 document.body.append(tutor);
 const floating=document.createElement('button');
 floating.type='button';
@@ -31,10 +32,15 @@ function context(button){
  return [get('trackName')?.textContent||document.querySelector('h1')?.textContent||'PyPath','Explain the topic using a small example.'];
 }
 
-const status=get('tutor-status'),answer=get('tutor-answer'),input=get('tutor-question'),ask=get('ask-form').querySelector('button');
+const status=get('tutor-status'),answer=get('tutor-answer'),input=get('tutor-question'),ask=get('ask-form').querySelector('button[type=submit]');
+const cloud=get('cloud-ask'),login=get('tutor-login');
+login.href=new URL('./#signinPanel',import.meta.url).href;
+login.onclick=()=>{tutor.close();document.querySelectorAll('dialog[open]').forEach(d=>d.close())};
+let request;
 let topic,material,hint,session,serial=0;
 function stop(){
  serial++;
+ request?.abort();request=null;cloud.disabled=false;login.hidden=true;
  session?.destroy();
  session=null;
  ask.disabled=false;
@@ -45,7 +51,7 @@ document.addEventListener('click',event=>{
  if(!button)return;
  [topic,material,hint]=context(button);
  get('tutor-topic').textContent=topic;
- status.textContent='AI requires a ready on-device model. Study hints work without AI.';
+ status.textContent='Choose Cloud AI, Device AI or a study hint.';
  tutor.showModal();input.focus();
 });
 
@@ -73,6 +79,39 @@ async function help(reason){
  }catch{if(id===serial&&!answer.textContent)answer.textContent='Reconnect to load study materials.'}
 }
 get('study-hint').onclick=()=>help('Study hint from PyPath · No AI used');
+cloud.onclick=async()=>{
+ const question=input.value.trim();
+ if(!question){input.focus();status.textContent='Enter your question first.';return}
+ stop();
+ const id=serial;
+ request=new AbortController();
+ const timer=setTimeout(()=>{if(id===serial)request?.abort()},30000);
+ ask.disabled=cloud.disabled=true;
+ status.textContent='Asking Cloud AI…';answer.textContent='';get('tutor-links').replaceChildren();
+ try{
+   const result=await askCloud({question,topic:(topic||'PyPath').slice(0,140),material:(material||'').slice(0,1600)},request.signal);
+   if(id!==serial)return;
+   if(result.status===200){
+     answer.textContent=result.answer;
+     status.textContent='Cloud AI · Check important details.';
+   }else if(result.status===401){
+     status.textContent='Use a confirmed student account for Cloud AI. You can still use a study hint.';
+     login.hidden=false;
+   }else if(result.status===429){
+     status.textContent='Too many questions. Try again in a minute or use a study hint.';
+   }else{
+     status.textContent='Cloud AI is unavailable. Try Device AI or Study hint.';
+   }
+ }catch{
+   if(id===serial)status.textContent='Cloud AI could not connect. Try again or use a study hint.';
+ }finally{
+   clearTimeout(timer);
+   if(id===serial)stopAfterRequest();
+ }
+};
+function stopAfterRequest(){
+ request=null;ask.disabled=cloud.disabled=false;
+}
 get('ask-form').onsubmit=async event=>{
  event.preventDefault();
  const question=input.value.trim();

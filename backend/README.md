@@ -48,3 +48,13 @@ Run psql from this directory with a preconfigured connection to an isolated, dis
 | `psql -v ON_ERROR_STOP=1 -f tests/test_compact.sql` | Event and compaction functions installed |
 
 The migration rehearsals include the SQL under test with relative psql includes. When provisioning session-local inputs, use the same psql session to include the test. Do not run these scripts against production.
+
+## Cloud AI tutor
+
+Cloudflare discovers functions/api/tutor.js at the repository root. The static build and dist directory stay unchanged. The function needs a Workers AI binding named AI. No model API credential belongs in browser source. Use the Cloudflare Pages project settings, Bindings, Add binding, Workers AI. Select the intended environment, name it AI and redeploy. Leave previews unbound unless deliberately testing them. No database migration is required.
+
+The function checks the session against Supabase Auth and accepts only confirmed accounts. It sends the model only the question, topic and a short study excerpt. The application does not log prompts or model responses. Cloudflare and Supabase process requests under their own policies. No model actions or tools are enabled. Responses are displayed as plain text.
+
+Each running isolate permits up to five attempts per verified user and thirty per IP per minute. These are burst limits, not a global budget. Review Workers AI usage and plan before enabling. On a paid plan add account-level controls before wider rollout. Set TUTOR_DISABLED to 1 and redeploy to disable cloud requests, or remove the binding. Device AI and study hints remain independent.
+
+Run node backend/tests/cloud-tutor.mjs for offline checks. In an approved preview test a confirmed account, a guest, an unavailable binding and a short programming question. A simulated response does not verify a live model.

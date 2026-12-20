@@ -1,7 +1,7 @@
 name: Cloudflare branch browser checks
 on:
   push:
-    branches: [feature/backend-workspace, feature/technology-hubs, chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
+    branches: [feature/cloud-tutor, feature/backend-workspace, feature/technology-hubs, chore/cloudflare-only, design/clean-dashboard, design/student-planner, chore/repo-structure]
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,7 @@ jobs:
           python scripts/pages.py && node scripts/check-links.mjs dist
           npm run check:links
           node scripts/check-student.mjs
+          node backend/tests/cloud-tutor.mjs
       - name: Run browser suites in a loopback-only network namespace
         run: |
           sudo unshare --net bash -eu -c '
