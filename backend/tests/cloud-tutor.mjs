@@ -12,7 +12,7 @@ globalThis.fetch=async (url,options)=>{
 const env={AI:{async run(model,input){
   calls++;
   assert.ok(model.startsWith('@cf/'));
-  assert.equal(input.max_completion_tokens,512);
+  assert.equal(input.max_tokens,512);
   const payload=JSON.parse(input.messages[1].content);
   assert.deepEqual(Object.keys(payload).sort(),['material','question','topic']);
   return {choices:[{message:{content:'A queue holds pending work.'}}]};
@@ -48,9 +48,9 @@ for(let i=0;i<4;i++)await run(200);
 await run(429);
 assert.equal(calls,5);
 account.id='other';
-await run(502,{},{AI:{run:async()=>{throw Error('offline')}}});
-await run(502,{},{AI:{run:async()=>({})}});
-assert.equal((await run(200,{},{AI:{run:async()=>({response:'Alternate shape'})}})).answer,'Alternate shape');
+assert.deepEqual(await run(502,{},{AI:{run:async()=>{throw Error('offline')}}}),{error:true,reason:'model'});
+assert.equal((await run(502,{},{AI:{run:async()=>({})}})).reason,'empty');
+assert.equal((await run(200,{},{AI:{run:async()=>({choices:[{message:{content:''}}],response:'Alternate shape'})}})).answer,'Alternate shape');
 const authFetch=globalThis.fetch;
 const eligible={...env,GEMINI_API_KEY:'fixture',GEMINI_ADULT_USER_IDS:'allowed'};
 let requests=[],response;
@@ -84,4 +84,6 @@ for(const failure of [429,503,'timeout']){
 await run(429,{},eligible);
 assert.equal(requests.length,5);
 assert.equal(calls,before+3);
+globalThis.fetch=async()=>{throw Error('private detail')};
+assert.deepEqual(await run(502),{error:true,reason:'account'});
 console.log('Cloud tutor offline checks passed');

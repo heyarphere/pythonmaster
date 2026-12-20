@@ -1,7 +1,7 @@
 // Cloudflare Pages Function. The AI binding never passes through browser code.
 import {SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from '../../frontend/src/config.js';
 
-const model = '@cf/google/gemma-4-26b-a4b-it';
+const model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const system = [
   'You are the PyPath programming tutor. Teach Python, backend, SQL and web development.',
   'Answer in the language of the question, including Hinglish. Use short beginner-friendly explanations.',
@@ -79,11 +79,13 @@ async function gemini(input,key) {
 }
 
 export async function onRequest({request, env}) {
-  const fail=status=>reply(status,{error:true});
+  // Report only fixed categories, never provider exceptions or student data.
+  let stage='request';
+  const fail=(status,reason=stage)=>reply(status,{error:true,reason});
   if (request.method!=='POST') return fail(405);
   if (request.headers.get('origin')!==new URL(request.url).origin) return fail(403);
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||'')) return fail(415);
-  if (!env.AI || env.TUTOR_DISABLED==='1') return fail(503);
+  if (!env.AI || env.TUTOR_DISABLED==='1') return fail(503,'configuration');
   const auth=request.headers.get('authorization')||'';
   if (!/^Bearer [^\s]{1,8192}$/.test(auth)) return fail(401);
   if (!allow('ip:'+request.headers.get('cf-connecting-ip'),30)) return fail(429);
@@ -91,6 +93,7 @@ export async function onRequest({request, env}) {
   try { input=await readInput(request); } catch { return fail(400); }
   if (!input) return fail(400);
   try {
+    stage='account';
     // Resolve the actual user on the configured project. Never trust client-supplied IDs.
     const check=await fetch(new URL('/auth/v1/user',SUPABASE_URL),{
       headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:auth},
@@ -101,17 +104,20 @@ export async function onRequest({request, env}) {
     if (!user.id || !user.email_confirmed_at || user.is_anonymous) return fail(401);
     if (!allow('student:'+user.id,5)) return fail(429);
     if (env.GEMINI_API_KEY && env.GEMINI_ADULT_USER_IDS?.split(',').map(s=>s.trim()).includes(user.id)) {
+      stage='gemini';
       const result=await gemini(input,env.GEMINI_API_KEY);
       if (result?.blocked) return fail(422);
       if (result?.error) return fail(502);
       if (result) return reply(200,result);
     }
+    stage='model';
     const result=await env.AI.run(model,{
       messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(input)}],
-      max_completion_tokens:512,temperature:0.35
+      max_tokens:512,temperature:0.35
     });
-    const answer=result?.choices?.[0]?.message?.content ?? result?.response;
-    if (typeof answer!=='string'||!answer.trim()) return fail(502);
+    const answer=[result?.response,result?.choices?.[0]?.message?.content]
+      .find(value=>typeof value==='string' && value.trim());
+    if (!answer) return fail(502,'empty');
     return reply(200,{answer:answer.trim().slice(0,5000),provider:'Cloudflare'});
   } catch { return fail(502); }
 }

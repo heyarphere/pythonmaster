@@ -9,7 +9,10 @@ export async function askCloud(input, signal) {
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},
     body:JSON.stringify(input)
   });
-  if (!response.ok) return {status:response.status};
+  if (!response.ok) {
+    const details=await response.json().catch(()=>null);
+    return {status:response.status,reason:details?.reason};
+  }
   const {answer,provider}=await response.json();
   if (typeof answer!=='string'||!answer.trim()) return {status:502};
   return {status:200,answer,provider:provider==='Gemini'?'Gemini':'Cloudflare'};
