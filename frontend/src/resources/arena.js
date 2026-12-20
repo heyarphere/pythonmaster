@@ -64,7 +64,7 @@ const stories={
 import basics from './python-basics.js';
 for(const row of basics){
  const {id,group,level,title,brief,input,output,hint,cases}=row;
- specs[id]=['Python',input,output,hint];
+ specs[id]=['Python',input,output,row.why];
  tasks.push([id,level,group+' · '+title,brief,hint,cases]);
 }
 const $=id=>document.getElementById('studio-'+id)||document.getElementById(id), select=$('problem'), editor=$('program');

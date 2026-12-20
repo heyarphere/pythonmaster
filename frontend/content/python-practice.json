@@ -26,7 +26,8 @@
         "Li Wu",
         "Wu, Li"
       ]
-    ]
+    ],
+    "why": "Lee is the final word. The two earlier words keep their order after the comma."
   },
   {
     "id": "basic-extension",
@@ -59,7 +60,8 @@
         ".a.PnG",
         "png"
       ]
-    ]
+    ],
+    "why": "Only the part after the final dot matters. Lowercasing JPG gives jpg."
   },
   {
     "id": "basic-ends",
@@ -106,7 +108,8 @@
           "A"
         ]
       ]
-    ]
+    ],
+    "why": "The middle stop is not an endpoint. Keep the first and third names."
   },
   {
     "id": "basic-schedule",
@@ -151,7 +154,8 @@
         ],
         "2024-02-29"
       ]
-    ]
+    ],
+    "why": "Day 3 and month 2 each need a leading zero, with the year placed first."
   },
   {
     "id": "basic-repeat",
@@ -180,7 +184,8 @@
         1,
         123
       ]
-    ]
+    ],
+    "why": "The printer adds 3, 33 and 333 for a total of 369."
   },
   {
     "id": "basic-days",
@@ -221,7 +226,8 @@
         ],
         1
       ]
-    ]
+    ],
+    "why": "The nights begin on February 28 and February 29. March 1 is the checkout date."
   },
   {
     "id": "basic-threshold",
@@ -266,7 +272,8 @@
         ],
         false
       ]
-    ]
+    ],
+    "why": "The reading differs by exactly two, so it is still inside the allowed band."
   },
   {
     "id": "basic-prefix",
@@ -299,7 +306,8 @@
         "INC-INC-9",
         "INC-INC-9"
       ]
-    ]
+    ],
+    "why": "The original number does not start with INC-, so the label needs one prefix."
   },
   {
     "id": "basic-parity",
@@ -364,7 +372,8 @@
           []
         ]
       ]
-    ]
+    ],
+    "why": "The even numbers arrive as 2 then 0. The odd numbers arrive as 5 then 3."
   },
   {
     "id": "basic-count",
@@ -404,7 +413,8 @@
         ],
         3
       ]
-    ]
+    ],
+    "why": "The first and third positions are missing. Zero is a successful reading."
   },
   {
     "id": "basic-vowels",
@@ -433,7 +443,8 @@
         "EEa!",
         3
       ]
-    ]
+    ],
+    "why": "A, u, i and o contribute one cue each. The space and digit contribute none."
   },
   {
     "id": "basic-chart",
@@ -480,7 +491,8 @@
           "###"
         ]
       ]
-    ]
+    ],
+    "why": "Use two marks, an empty row, then a single mark. Keep all three positions."
   },
   {
     "id": "basic-difference",
@@ -543,7 +555,8 @@
           4
         ]
       ]
-    ]
+    ],
+    "why": "Remove tag 2 entirely. The extra return 7 does not affect tags 1 and 3."
   },
   {
     "id": "basic-tiles",
@@ -584,7 +597,8 @@
         ],
         1
       ]
-    ]
+    ],
+    "why": "A tile of side 6 fits three times across and four times down."
   },
   {
     "id": "basic-bells",
@@ -625,7 +639,8 @@
         ],
         15
       ]
-    ]
+    ],
+    "why": "The fourth six-minute signal and the third eight-minute signal meet at 24."
   },
   {
     "id": "basic-clock",
@@ -670,7 +685,8 @@
         ],
         3599
       ]
-    ]
+    ],
+    "why": "One hour contributes 3600 seconds and two minutes add 120. Add three more."
   },
   {
     "id": "basic-unique",
@@ -710,7 +726,8 @@
         ],
         false
       ]
-    ]
+    ],
+    "why": "None of the three seats is repeated, so the batch can be published."
   },
   {
     "id": "basic-aliases",
@@ -750,7 +767,8 @@
         ],
         "a"
       ]
-    ]
+    ],
+    "why": "The first repeat is sam at position three, even though Jo was registered earlier."
   },
   {
     "id": "basic-round",
@@ -799,7 +817,8 @@
           "b"
         ]
       ]
-    ]
+    ],
+    "why": "Remove c, then b after wrapping through d and a. The last two are d and a."
   },
   {
     "id": "basic-balance",
@@ -860,7 +879,8 @@
         [],
         []
       ]
-    ]
+    ],
+    "why": "Both copies of -1 can pair with 2. The other distinct triple is -1, 0 and 1."
   },
   {
     "id": "basic-pins",
@@ -901,7 +921,8 @@
         [],
         0
       ]
-    ]
+    ],
+    "why": "Choose 1 or 2 first. The other two digits can then appear in either order."
   },
   {
     "id": "basic-words",
@@ -938,36 +959,73 @@
           "x": 3
         }
       ]
-    ]
+    ],
+    "why": "The two spellings of blue share one key while sky occurs once."
   },
   {
     "id": "basic-letters",
     "group": "Basic II",
     "level": "Medium",
-    "title": "First unique signal",
-    "brief": "A radio receiver emits a continuous string of symbols. Find the earliest index whose symbol occurs exactly once in the whole message. Treat case as significant and include whitespace in the count. Return minus one if the message is empty or every symbol repeats.",
+    "title": "Signal histogram",
+    "brief": "A radio technician needs a compact frequency report for a message. List each different symbol once, paired with its count. Place the most frequent symbols first. Break ties by first appearance in the message. Spaces and letter case both matter. An empty message has no rows.",
     "input": "A string up to 10000 characters.",
-    "output": "A zero-based index or -1.",
-    "hint": "Count characters first, then scan the original order.",
-    "solution": "from collections import Counter; c=Counter(data); return next((i for i,x in enumerate(data) if c[x]==1),-1)",
+    "output": "A list of [symbol, count] pairs.",
+    "hint": "Count each symbol. A stable sort can keep the insertion order when counts tie.",
+    "solution": "from collections import Counter; return [list(pair) for pair in Counter(data).most_common()]",
     "cases": [
       [
         "abacb",
-        3
+        [
+          [
+            "a",
+            2
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "c",
+            1
+          ]
+        ]
       ],
       [
-        "aabb",
-        -1
+        "bbaa",
+        [
+          [
+            "b",
+            2
+          ],
+          [
+            "a",
+            2
+          ]
+        ]
       ],
       [
         "",
-        -1
+        []
       ],
       [
-        "aA",
-        0
+        "aA ",
+        [
+          [
+            "a",
+            1
+          ],
+          [
+            "A",
+            1
+          ],
+          [
+            " ",
+            1
+          ]
+        ]
       ]
-    ]
+    ],
+    "why": "Both a and b occur twice. The earlier a comes first, followed by b and then c."
   },
   {
     "id": "basic-median",
@@ -1012,7 +1070,8 @@
         ],
         0
       ]
-    ]
+    ],
+    "why": "The sorted readings are 3, 4 and 100. The middle one ignores the high outlier."
   },
   {
     "id": "basic-powers",
@@ -1041,7 +1100,8 @@
         1000,
         1024
       ]
-    ]
+    ],
+    "why": "Eight is too small for nine bytes. The next allowed size is sixteen."
   },
   {
     "id": "basic-zeros",
@@ -1074,7 +1134,8 @@
         1000000000,
         249999998
       ]
-    ]
+    ],
+    "why": "Five multiples of 5 contribute one each. The factor 25 contributes one more."
   },
   {
     "id": "basic-change",
@@ -1103,7 +1164,8 @@
         40,
         2
       ]
-    ]
+    ],
+    "why": "Use 100, 50, 20, 10, 5 and 1. Their total is 186 in six pieces."
   },
   {
     "id": "basic-digits",
@@ -1132,7 +1194,8 @@
         "111",
         "023456789"
       ]
-    ]
+    ],
+    "why": "Every digit except 9 appears at least once."
   },
   {
     "id": "basic-spread",
@@ -1172,7 +1235,8 @@
         ],
         3
       ]
-    ]
+    ],
+    "why": "The three distances are 3, 5 and 2. Their sum is 10."
   },
   {
     "id": "basic-carry",
@@ -1213,7 +1277,8 @@
         ],
         0
       ]
-    ]
+    ],
+    "why": "The units carry into tens, tens into hundreds and hundreds into thousands."
   },
   {
     "id": "basic-triangle",
@@ -1258,7 +1323,8 @@
         ],
         true
       ]
-    ]
+    ],
+    "why": "The two shorter pieces give 9 plus 16, matching the longest square of 25."
   },
   {
     "id": "basic-segment",
@@ -1301,6 +1367,7 @@
         ],
         6
       ]
-    ]
+    ],
+    "why": "The middle stretch adds 3, -1 and 4 to reach 6. Adding either neighbor lowers it."
   }
 ]

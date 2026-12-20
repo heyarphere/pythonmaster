@@ -10,6 +10,7 @@ def build(write):
     rows = json.loads((ROOT/'content/python-practice.json').read_text('utf8'))
     assert len({r['id'] for r in rows}) == len(rows) == 32
     for row in rows:
+        assert len(row['cases'])>=4 and row['why'] and row['hint']
         del row['solution']  # Reference implementations stay in the test checkout.
     write('resources/python-basics.js', 'export default '+json.dumps(rows)+';\n')
 

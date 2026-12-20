@@ -30,6 +30,49 @@ const scenarios=[
  'What is the median latency in v?',
  'How many latencies in v exceed a milliseconds if one unit equals 10 ms?'
 ];
+// These contexts follow the existing 40 stable Python pattern IDs.
+const contexts=[
+ 'The help desk already has a tickets. Three shifts each add b new tickets. How many need processing?',
+ 'A coach has a players and needs exactly b people per team. How many full teams can start?',
+ 'A shop packs a books in boxes of b. How many books remain outside the full boxes?',
+ 'A ledger splits a negative adjustment across b units using floor division. Which signed whole value is recorded?',
+ 'A square garden grows by b metres along each side from its old side length a. What is its new area?',
+ 'Three classrooms each requested b seats. How far is that total from the available a seats, regardless of direction?',
+ 'A classroom divides a counters into groups of b. A scoring rule adds the full group count to the leftover count.',
+ 'Two feature masks represent enabled settings. Which integer describes just the settings enabled in both masks?',
+ 'A ticket printer repeats the decimal label a exactly b times without separators. How many characters does it print?',
+ 'A puzzle reverses the digits of a, drops leading zeros during numeric conversion and then awards b extra points.',
+ 'A scanning device joins two decimal labels in order, without adding a separator. Which number does the parser receive?',
+ 'The display pads code a to at least b characters. It cannot truncate a longer code. How wide is the result?',
+ 'A sampler combines the opening measurement with the one immediately before the final reading.',
+ 'A review team handles the second, fourth and following alternate entries. Find their total workload.',
+ 'Read the inventory backwards from the last shelf, taking every other shelf. Total the selected counts.',
+ 'A judge orders the scores from lowest to highest. Which score is second when repeated scores keep separate places?',
+ 'Report the size of the gap between the busiest and quietest intervals.',
+ 'A rotating preview uses the remainder of b divided by five as its length. What is the total of the visible prefix?',
+ 'The chart highlights the earliest occurrence of the largest reading. Which zero-based position is highlighted?',
+ 'Repeated badge scans count once per visitor. How many visitors were present?',
+ 'A route begins at checkpoint b, advances three at a time and stops before a. Add the visited checkpoint numbers.',
+ 'A countdown starts at a and drops by b. How many positive values appear before it ends?',
+ 'Odd readings contribute their squares to a checksum. Even readings contribute nothing.',
+ 'A sensor triggers only when a value is strictly above b. Count how often the alert fires.',
+ 'Each score is multiplied by its zero-based position. What is the total weighted score?',
+ 'A signal processor multiplies neighboring samples and adds the products. The last sample has no following partner.',
+ 'Each branch packs its own inventory into bundles of b. Add all loose items without combining them into new bundles.',
+ 'The first two codes are blocked everywhere in the list. Add the remaining codes, keeping repeats.',
+ 'Each sample receives a sequential ID starting at zero. Look up the sample whose ID is b modulo five.',
+ 'Duplicate product codes overwrite earlier map entries. Sum the distinct numeric keys that survive.',
+ 'The remainder modulo b selects a storage slot. Later writes overwrite earlier ones. Total the final stored values.',
+ 'Count distinct submitted IDs that are valid zero-based positions in a table with b slots.',
+ 'A helper scales its single argument using a default multiplier. The caller supplies the combined subtotal.',
+ 'Three corrections can be positive or negative. A report needs their combined magnitude without cancellations.',
+ 'Only quantities divisible by three qualify for shipment. What is the total quantity dispatched?',
+ 'A search stops at the first sample above b. If none qualify, a sentinel value is returned.',
+ 'A routing rule uses the original amount when division leaves a remainder. Otherwise it takes the divisor.',
+ 'A fallback expression chooses the remainder when truthy. Otherwise it keeps the original ticket number.',
+ 'A reading is valid only when strictly between zero and the upper bound. Count the valid readings.',
+ 'A quality check passes only if no reading is divisible by b. The final Boolean is converted to a numeric flag.'
+];
 let rows=[],active,version=0;
 const prefix='pypath.practice.v1.';
 let state={};
@@ -104,7 +147,7 @@ async function load(){
    const prompt=sql?'orders (id, amount)\n'+v.map((x,k)=>'  '+(k+1)+'   '+x).join('\n')+'\n\n'+expr.replace(/\bB\b/g,b)+';':vars+(backend?'':'\nprint('+expr+')');
    const level=['Joins','Windows','Subqueries','Functions','Mappings','Workers','Retries'].includes(title)?'Hard':['Arithmetic','Strings','Filtering','Pagination','HTTP'].includes(title)?'Easy':'Medium';
    const code=sql?'CREATE TABLE orders(id INTEGER PRIMARY KEY, amount INTEGER);\nINSERT INTO orders VALUES '+v.map((x,k)=>'('+(k+1)+','+x+')').join(',')+';\n'+expr.replace(/\bB\b/g,b)+';':vars+'\nprint('+expr+')';
-   rows.push({level,code,title,value,hint,prompt,id:rows.length,key:name+'-'+j+'-'+i,ask:sql?'Which number does SQLite return?':backend?scenarios[j]:'Trace this '+title.toLowerCase()+' example. Work through the values in order and enter the single number printed by the final expression. Use the scratchpad below to test your reasoning.',solution:backend?expr+' → '+value:String(value)});
+   rows.push({level,code,title,value,hint,prompt,id:rows.length,key:name+'-'+j+'-'+i,ask:sql?'Which number does SQLite return?':backend?scenarios[j]:contexts[j]+' Predict the printed number before running the code.',solution:backend?expr+' → '+value:String(value)});
  });
  draw(list().find(r=>r.key===last)||list()[0]);last='';
 }

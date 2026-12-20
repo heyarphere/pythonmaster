@@ -88,6 +88,8 @@ with sync_playwright() as pw:
     p.click('[data-example]:visible')
     p.wait_for_function("document.querySelector('#source').value.includes('def scale')")
     assert p.url==BASE
+    assert p.locator('#sandbox[open]').is_visible()
+    assert p.evaluate('document.querySelector("#py-practice").scrollWidth<=360')
     p.keyboard.press('Escape')
     p.click('#topbar summary:text-is("Exercises")')
     p.click('#topbar a:text-is("Coding challenges")')

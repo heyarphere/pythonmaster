@@ -12,6 +12,8 @@ function filter(){
    let found=false;
    for(const item of stage.querySelectorAll('.py-step')){
      item.hidden=!whole&&!item.textContent.toLowerCase().includes(q);
+     const note=item.querySelector('.py-note');
+     if(note)note.open=!!q&&!whole&&!item.hidden;
      if(!item.hidden)found=true;
    }
    stage.hidden=!found||(band!=='All phases'&&band!==stage.dataset.band);
