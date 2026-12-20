@@ -51,4 +51,37 @@ account.id='other';
 await run(502,{},{AI:{run:async()=>{throw Error('offline')}}});
 await run(502,{},{AI:{run:async()=>({})}});
 assert.equal((await run(200,{},{AI:{run:async()=>({response:'Alternate shape'})}})).answer,'Alternate shape');
+const authFetch=globalThis.fetch;
+const eligible={...env,GEMINI_API_KEY:'fixture',GEMINI_ADULT_USER_IDS:'allowed'};
+let requests=[],response;
+globalThis.fetch=async (url,options)=>{
+  if (typeof url!=='string') return authFetch(url,options);
+  requests.push({url,options});
+  return response();
+};
+await run(200,{},eligible);
+assert.equal(requests.length,0);
+account.id='allowed';
+response=()=>Response.json({candidates:[{finishReason:'STOP',content:{parts:[
+  {thought:true,text:'omit'},{text:'First in'},{text:', first out'}
+]}}]});
+assert.deepEqual(await run(200,{},eligible),{answer:'First in, first out',provider:'Gemini'});
+const {url,options}=requests[0];
+assert.equal(new URL(url).origin,'https://generativelanguage.googleapis.com');
+assert.equal(new URL(url).search,'');
+assert.equal(options.redirect,'error');
+assert.deepEqual(Object.keys(options.headers).sort(),['Content-Type','x-goog-api-key']);
+assert.deepEqual(JSON.parse(JSON.parse(options.body).contents[0].parts[0].text),
+  {question:'What is a queue?',topic:'Backend',material:'Tasks'});
+const before=calls;
+response=()=>Response.json({promptFeedback:{blockReason:'SAFETY'}});
+await run(422,{},eligible);
+assert.equal(calls,before);
+for(const failure of [429,503,'timeout']){
+  response=()=>{if(failure==='timeout')throw Error('timeout');return new Response(null,{status:failure})};
+  assert.equal((await run(200,{},eligible)).provider,'Cloudflare');
+}
+await run(429,{},eligible);
+assert.equal(requests.length,5);
+assert.equal(calls,before+3);
 console.log('Cloud tutor offline checks passed');

@@ -53,6 +53,31 @@ async function readInput(request) {
   return {topic:input.topic,material:input.material,question:input.question.trim()};
 }
 
+// Only enable in a restricted deployment after checking Google terms and region.
+async function gemini(input,key) {
+  const url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
+  try {
+    const res=await fetch(url,{
+      method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({
+        systemInstruction:{parts:[{text:system}]},
+        contents:[{role:'user',parts:[{text:JSON.stringify(input)}]}],
+        generationConfig:{maxOutputTokens:768,thinkingConfig:{thinkingLevel:'minimal'}}
+      })
+    });
+    // Retry availability failures only. Never reroute a safety refusal.
+    if (!res.ok) return [408,429].includes(res.status)||res.status>=500 ? null : {error:true};
+    const data=await res.json();
+    const c=data.candidates?.[0];
+    if (data.promptFeedback?.blockReason || !['STOP','MAX_TOKENS'].includes(c?.finishReason))
+      return {blocked:true};
+    const text=c.content?.parts?.filter(p=>!p.thought && typeof p.text==='string')
+      .map(p=>p.text).join('').trim();
+    return text ? {answer:text.slice(0,5000),provider:'Gemini'} : {error:true};
+  } catch { return null; }
+}
+
 export async function onRequest({request, env}) {
   const fail=status=>reply(status,{error:true});
   if (request.method!=='POST') return fail(405);
@@ -75,12 +100,18 @@ export async function onRequest({request, env}) {
     const user=await check.json();
     if (!user.id || !user.email_confirmed_at || user.is_anonymous) return fail(401);
     if (!allow('student:'+user.id,5)) return fail(429);
+    if (env.GEMINI_API_KEY && env.GEMINI_ADULT_USER_IDS?.split(',').map(s=>s.trim()).includes(user.id)) {
+      const result=await gemini(input,env.GEMINI_API_KEY);
+      if (result?.blocked) return fail(422);
+      if (result?.error) return fail(502);
+      if (result) return reply(200,result);
+    }
     const result=await env.AI.run(model,{
       messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(input)}],
       max_completion_tokens:512,temperature:0.35
     });
     const answer=result?.choices?.[0]?.message?.content ?? result?.response;
     if (typeof answer!=='string'||!answer.trim()) return fail(502);
-    return reply(200,{answer:answer.trim().slice(0,5000)});
+    return reply(200,{answer:answer.trim().slice(0,5000),provider:'Cloudflare'});
   } catch { return fail(502); }
 }

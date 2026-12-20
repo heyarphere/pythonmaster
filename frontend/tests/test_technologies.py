@@ -161,12 +161,13 @@ with sync_playwright() as pw:
     # Exercise the opt-in Cloud AI UI without sending data off this test origin.
     p.route(BASE+'supabase-client.js',lambda r:r.fulfill(content_type='application/javascript',
         body="export async function getClient(){return {auth:{getSession:async()=>({data:{session:{access_token:'fixture'}}})}}}"))
-    p.route(BASE+'api/tutor',lambda r:r.fulfill(json={'answer':'Cloud test reply'}))
+    p.route(BASE+'api/tutor',lambda r:r.fulfill(json={'answer':'Cloud test reply','provider':'Gemini'}))
     p.goto(BASE+'technologies/backend/')
     p.click('.tutor-float')
     p.fill('#tutor-question','How do I pick a framework?')
     p.click('#cloud-ask')
     p.wait_for_function("document.querySelector('#tutor-answer').textContent==='Cloud test reply'")
+    assert 'Gemini' in p.inner_text('#tutor-status')
     assert p.evaluate('document.querySelector("#study-tutor").scrollWidth<=360')
     assert not errors, len(errors)
     browser.close()
