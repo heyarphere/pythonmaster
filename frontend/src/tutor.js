@@ -105,6 +105,10 @@ cloud.onclick=async()=>{
      const messages=new Map([
        ['configuration','Cloud AI is disabled or missing its binding.'],
        ['account','The account check could not finish. Retry in a moment.'],
+       ['auth_service','The sign-in service is unavailable. Retry shortly.'],
+       ['auth_network','The tutor could not reach the account service.'],
+       ['auth_format','The account service returned an unexpected reply.'],
+       ['auth_timeout','The account check timed out. Retry in a moment.'],
        ['model','Cloudflare could not generate a reply. Please retry shortly.'],
        ['gemini','Gemini could not process this request.'],
        ['empty','The model returned no text. Try a shorter question.'],

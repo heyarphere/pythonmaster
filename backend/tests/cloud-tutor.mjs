@@ -5,7 +5,10 @@ import {onRequest} from '../../functions/api/tutor.js';
 let checks=0, calls=0, account=null;
 globalThis.fetch=async (url,options)=>{
   checks++;
-  assert.equal(url.pathname,'/auth/v1/user');
+  assert.equal(typeof url,'string');
+  assert.equal(new URL(url).pathname,'/auth/v1/user');
+  assert.equal(options.method,'GET');
+  assert.ok(options.signal instanceof AbortSignal);
   assert.equal(options.redirect,'error');
   return account ? Response.json(account) : new Response(null,{status:401});
 };
@@ -55,7 +58,7 @@ const authFetch=globalThis.fetch;
 const eligible={...env,GEMINI_API_KEY:'fixture',GEMINI_ADULT_USER_IDS:'allowed'};
 let requests=[],response;
 globalThis.fetch=async (url,options)=>{
-  if (typeof url!=='string') return authFetch(url,options);
+  if (new URL(url).pathname==='/auth/v1/user') return authFetch(url,options);
   requests.push({url,options});
   return response();
 };
@@ -86,4 +89,17 @@ assert.equal(requests.length,5);
 assert.equal(calls,before+3);
 globalThis.fetch=async()=>{throw Error('private detail')};
 assert.deepEqual(await run(502),{error:true,reason:'account'});
+globalThis.fetch=async()=>new Response(null,{status:503});
+assert.equal((await run(502)).reason,'auth_service');
+globalThis.fetch=async()=>new Response('invalid');
+assert.equal((await run(502)).reason,'auth_format');
+globalThis.fetch=async()=>{throw new DOMException('timeout','AbortError')};
+assert.equal((await run(504)).reason,'auth_timeout');
+globalThis.fetch=authFetch;
+account.id='compatibility';
+const timeout=AbortSignal.timeout;
+try {
+  AbortSignal.timeout=undefined;
+  assert.equal((await run(200)).provider,'Cloudflare');
+} finally { AbortSignal.timeout=timeout; }
 console.log('Cloud tutor offline checks passed');

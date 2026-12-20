@@ -53,22 +53,33 @@ async function readInput(request) {
   return {topic:input.topic,material:input.material,question:input.question.trim()};
 }
 
+// Use string URLs and an explicit timer for older Pages compatibility dates.
+// Keep the timeout active through JSON decoding, and never pass a session to AI.
+async function fetchJSON(url,options,ms) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),ms);
+  try {
+    const response=await fetch(url,{...options,signal:controller.signal,redirect:'error'});
+    return {status:response.status,ok:response.ok,data:response.ok?await response.json():null};
+  } finally { clearTimeout(timer); }
+}
+
 // Only enable in a restricted deployment after checking Google terms and region.
 async function gemini(input,key) {
   const url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
   try {
-    const res=await fetch(url,{
-      method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+    const res=await fetchJSON(url,{
+      method:'POST',
       headers:{'Content-Type':'application/json','x-goog-api-key':key},
       body:JSON.stringify({
         systemInstruction:{parts:[{text:system}]},
         contents:[{role:'user',parts:[{text:JSON.stringify(input)}]}],
         generationConfig:{maxOutputTokens:768,thinkingConfig:{thinkingLevel:'minimal'}}
       })
-    });
+    },10000);
     // Retry availability failures only. Never reroute a safety refusal.
     if (!res.ok) return [408,429].includes(res.status)||res.status>=500 ? null : {error:true};
-    const data=await res.json();
+    const data=res.data;
     const c=data.candidates?.[0];
     if (data.promptFeedback?.blockReason || !['STOP','MAX_TOKENS'].includes(c?.finishReason))
       return {blocked:true};
@@ -95,12 +106,15 @@ export async function onRequest({request, env}) {
   try {
     stage='account';
     // Resolve the actual user on the configured project. Never trust client-supplied IDs.
-    const check=await fetch(new URL('/auth/v1/user',SUPABASE_URL),{
-      headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:auth},
-      redirect:'error',signal:AbortSignal.timeout(6000)
-    });
-    if (!check.ok) return fail(check.status===429?429:check.status>=500?502:401);
-    const user=await check.json();
+    const check=await fetchJSON(SUPABASE_URL.replace(/\/+$/,'')+'/auth/v1/user',{
+      method:'GET',
+      headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:auth,Accept:'application/json'}
+    },6000);
+    if (!check.ok) {
+      if (check.status>=500) return fail(502,'auth_service');
+      return fail(check.status===429?429:401);
+    }
+    const user=check.data;
     if (!user.id || !user.email_confirmed_at || user.is_anonymous) return fail(401);
     if (!allow('student:'+user.id,5)) return fail(429);
     if (env.GEMINI_API_KEY && env.GEMINI_ADULT_USER_IDS?.split(',').map(s=>s.trim()).includes(user.id)) {
@@ -119,5 +133,12 @@ export async function onRequest({request, env}) {
       .find(value=>typeof value==='string' && value.trim());
     if (!answer) return fail(502,'empty');
     return reply(200,{answer:answer.trim().slice(0,5000),provider:'Cloudflare'});
-  } catch { return fail(502); }
+  } catch (err) {
+    if (stage==='account') {
+      if (err?.name==='SyntaxError') return fail(502,'auth_format');
+      if (err?.name==='AbortError') return fail(504,'auth_timeout');
+      if (err?.name==='TypeError') return fail(502,'auth_network');
+    }
+    return fail(502);
+  }
 }

@@ -1,3 +1,9 @@
+# Tutor account check
+
+- **Fixed** - Use string fetch destinations and a bounded AbortController for Pages subrequests. Distinguish service, network, format and timeout failures.
+- **Already OK** - Supabase still verifies every account before inference.
+- **Still open** - Production returned 502 during account validation. Retest after rollout.
+
 # Cloud tutor replies
 
 - **Fixed** - Use Workers AI Llama 3.3 with its native output limit, select a nonempty reply and distinguish account, provider and configuration errors without leaking upstream details.
