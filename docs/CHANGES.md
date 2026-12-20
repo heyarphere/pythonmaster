@@ -1,3 +1,9 @@
+# Workers redirect compatibility
+
+- **Fixed** - Reject redirects manually on both server subrequests. Earlier Workers compatibility dates can reject the error mode before sending a request.
+- **Already OK** - No automatic credential forwarding or account bypass.
+- **Still open** - Retest the production tutor with a confirmed account.
+
 # Tutor account check
 
 - **Fixed** - Use string fetch destinations and a bounded AbortController for Pages subrequests. Distinguish service, network, format and timeout failures.
