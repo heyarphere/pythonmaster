@@ -6,7 +6,7 @@ insert into auth.users(id,email,raw_user_meta_data) values(auth.uid(),auth.uid()
 insert into public.profiles(id,email,full_name) values(auth.uid(),auth.uid()::text||'@example.invalid','Assessment Fixture') on conflict(id) do update set full_name='Assessment Fixture';
 insert into public.user_progress(user_id,lesson_id) select auth.uid(),id from public.lessons where kind='lesson' limit 1;
 insert into public.pypath_awards(learner,recipient,shared) values(auth.uid(),'Assessment Fixture',true);
-\ir ../supabase/assessed-awards.sql
+\ir ../supabase/migrations/assessed-awards.sql
 set local role authenticated;
 insert into public.user_progress(user_id,lesson_id) select auth.uid(),id from public.lessons where kind='lesson' on conflict do nothing;
 do $test$

@@ -17,7 +17,7 @@ begin
  perform public.pypath_claim();
 end $old$;
 create temporary table preserved as select * from public.pypath_awards where learner=auth.uid();
-\ir ../supabase/upgrade20.sql
+\ir ../supabase/migrations/upgrade20.sql
 set local role authenticated;
 do $after$
 declare cert uuid;
