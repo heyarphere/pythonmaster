@@ -892,3 +892,22 @@ body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #d
 @keyframes phase-turn{from{transform:rotate(-90deg)}}
 @keyframes phase-reveal{from{opacity:.65;transform:translateY(-5px)}}
 @keyframes phase-appear{from{opacity:.65}}
+
+/* Reveal lesson headings and inline explanations without delaying interaction. */
+@media (prefers-reduced-motion:no-preference){
+ :is(#lesson-dialog[open],main.wrap > a[href="../#roadmap"]:first-child + h1,
+     .py-note[open] > summary + *) {
+  animation:lesson-entry 260ms ease-out
+ }
+ @media (pointer:coarse),(max-width:760px){
+  :is(#lesson-dialog[open],main.wrap > a[href="../#roadmap"]:first-child + h1,
+      .py-note[open] > summary + *) {
+   animation:lesson-fade 160ms ease-out
+  }
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ #lesson-dialog[open]{animation:none}
+}
+@keyframes lesson-entry{from{opacity:.72;translate:0 5px}}
+@keyframes lesson-fade{from{opacity:.72}}

@@ -1,3 +1,9 @@
+# Lesson opening
+
+- **Fixed** - Lesson dialogs, static lesson headings and inline explanations now use a short entrance with a fade on small screens and touch devices.
+- **Already OK** - Reader routing, keyboard dismissal, assessments and saved progress are unchanged.
+- **Still open** - Quiz feedback and milestone celebrations remain separate work.
+
 # Roadmap motion
 
 - **Fixed** - Phase headings stay still during hover. Opening a card reveals the lesson list, with a shorter fade on touch screens. Difficulty filters highlight the selected level.
