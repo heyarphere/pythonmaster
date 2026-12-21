@@ -198,6 +198,21 @@ with sync_playwright() as pw:
         page.set_default_timeout(6000)
         page.goto(BASE)
         assert page.evaluate("sessionStorage.getItem('pypath.welcome')") == ('1' if width == 1440 else None)
+        cube = page.locator('#summaryCard canvas.code-cube')
+        cube.wait_for()
+        page.wait_for_function("""() => {
+            const c=document.querySelector('canvas.code-cube');
+            return c.width>0 && c.height>0 &&
+                c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0;
+        }""")
+        assert cube.get_attribute('aria-hidden') == 'true'
+        assert cube.evaluate('el=>getComputedStyle(el).touchAction.includes("pan-y")')
+        if motion == 'reduce':
+            before = cube.evaluate('el=>el.toDataURL()')
+            page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+            assert cube.evaluate('el=>el.toDataURL()') == before
+            cube.drag_to(cube, source_position={'x':60,'y':60}, target_position={'x':120,'y':60})
+            page.wait_for_function('before=>document.querySelector("canvas.code-cube").toDataURL()!==before', arg=before)
         page.locator('#topbar details > summary:visible').first.click()
         menu = page.locator('#topbar details[open] > div').first
         assert menu.evaluate('el => getComputedStyle(el).animationName') == (
