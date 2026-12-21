@@ -46,11 +46,61 @@ function example(){
 }
 const subjects=[...document.querySelectorAll('[data-subject]')].map(b=>b.dataset.subject);
 const pathId=name=>name==='Backend'?'roadmap':name.toLowerCase()+'-study';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const compact=matchMedia('(max-width:760px), (pointer:coarse)');
+const tabs=[...document.querySelectorAll('[data-subject]')];
+const motions=new Set();
+function reveal(el,delay=0,entrance=false){
+ if(!el?.animate||reduced.matches)return;
+ const mobile=compact.matches;
+ const animation=el.animate([
+  {opacity:.65,transform:mobile?'none':'translateY(6px)'},
+  {opacity:1,transform:'none'}
+ ],{duration:mobile?180:entrance?400:280,delay,fill:'backwards',easing:'ease-out'});
+ motions.add(animation);
+ animation.onfinish=animation.oncancel=()=>motions.delete(animation);
+}
+function stopMotion(){
+ for(const animation of motions)animation.cancel();
+ motions.clear();
+}
+reduced.addEventListener('change',stopMotion);
+function welcome(){
+ if(location.hash||location.search||scrollY||reduced.matches)return;
+ try{
+  if(sessionStorage.getItem('pypath.welcome'))return;
+  sessionStorage.setItem('pypath.welcome','1');
+ }catch{return}
+ const parts=[document.querySelector('#topbar .brand'),document.querySelector('#topbar nav'),get('trackName'),...tabs];
+ parts.forEach((el,i)=>reveal(el,compact.matches?0:i*55,true));
+}
+function selectTab(name,changed){
+ const next=tabs.find(b=>b.dataset.subject===name);
+ const previous=tabs.find(b=>b.matches('[aria-pressed=true]'));
+ for(const tab of tabs){
+  tab.classList.remove('switching');
+  tab.setAttribute('aria-pressed',tab===next);
+ }
+ if(changed&&previous&&!reduced.matches&&next.offsetWidth){
+  const a=previous.getBoundingClientRect(),b=next.getBoundingClientRect();
+  next.style.setProperty('--shift',(a.left-b.left+(a.width-b.width)/2)+'px');
+  next.style.setProperty('--ratio',a.width/b.width);
+  next.classList.add('switching');
+ }
+ const strip=next.parentElement;
+ const box=next.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
+ if(box.left<bounds.left||box.right>bounds.right){
+  strip.scrollBy({left:box.left-bounds.left+(box.width-bounds.width)/2,behavior:changed&&!reduced.matches?'smooth':'instant'});
+ }
+}
 function choose(name){
+ const changed=ready&&chosen!==name;
+ stopMotion();
+ selectTab(name,changed);
  for(const subject of subjects)get(pathId(subject)).hidden=subject!==name;
  chosen=name;step=0;trackSubject(name);
  try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
- document.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subject===name));
+ if(changed)reveal(get(pathId(name)));
  get('trackName').textContent=name;
  get('openHub').href='technologies/'+name.toLowerCase()+'/';
  get('openHub').textContent=name+' hub';
@@ -88,8 +138,11 @@ const menus=[...document.querySelectorAll('#topbar details')];
 function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
 document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+let ready=false;
 const initial=linkedSubject()||new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
 choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
+ready=true;
+welcome();
 window.addEventListener('pageshow',update);
 window.addEventListener('storage',update);
 setInterval(update,5000);

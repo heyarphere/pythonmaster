@@ -186,5 +186,25 @@ with sync_playwright() as pw:
     assert 'Gemini' in p.inner_text('#tutor-status')
     assert p.evaluate('document.querySelector("#study-tutor").scrollWidth<=360')
     assert not errors, len(errors)
+    for width, motion in [(1440, 'no-preference'), (360, 'reduce')]:
+        page = browser.new_page(viewport={'width': width, 'height': 800},
+                                reduced_motion=motion, service_workers='block')
+        page.route('**/*', serve)
+        page.set_default_timeout(6000)
+        page.goto(BASE)
+        assert page.evaluate("sessionStorage.getItem('pypath.welcome')") == ('1' if width == 1440 else None)
+        for track in TRACKS:
+            page.evaluate("name => document.querySelector('[data-subject=' + name + ']').click()", track)
+            selected = page.locator('[data-subject][aria-pressed=true]')
+            assert selected.get_attribute('data-subject') == track
+            assert selected.evaluate('el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth')
+            assert selected.evaluate("el => getComputedStyle(el,'::before').animationName") == (
+                'none' if motion == 'reduce' or track == 'Python' else 'subject-slide')
+            panel = '#roadmap' if track == 'Backend' else '#' + track.lower() + '-study'
+            assert page.locator(panel).is_visible()
+            assert page.locator('#roadmap:visible,section[id$="-study"]:visible').count() == 1
+            if motion == 'reduce':
+                assert page.locator(panel).evaluate('el => !el.getAnimations().length')
+        page.close()
     browser.close()
 print('All six technology hubs, search, cards, practice and directory passed at 360px')
