@@ -1090,3 +1090,15 @@ body:has(#topbar) #main > section:is(#roadmap,[id$="-study"]){scroll-margin-top:
  28%{opacity:1}
  100%{opacity:0;background-size:250% 250%}
 }
+
+/* Decorative technology scenes leave headings and actions in normal flow. */
+.tech-art{
+ float:right;width:clamp(168px,24%,240px);height:auto;margin:0 0 8px 18px;
+ cursor:pointer;touch-action:pan-y pinch-zoom
+}
+.catalog:has(> .tech-art) > .tech,.py-path:has(> .tech-art) > .actions,
+#roadmap .tech-art ~ #find-topic{clear:both}
+@media(max-width:680px){
+ .tech-art{width:clamp(88px,28vw,144px);margin:0 0 6px 10px}
+}
+@media(prefers-reduced-motion:reduce){.tech-art{cursor:default}}
