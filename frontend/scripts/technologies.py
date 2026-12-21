@@ -198,7 +198,7 @@ def build(page, write):
                 practice(track) + '</div></section>' + ''.join(panels) + '<a href="#main">Back to top ↑</a></div>')
         extra = ''
         if slug in TRACKS:
-            extra = '<link rel="stylesheet" href="../../python-path.css"><script type="module" src="../../python-path.js"></script>'
+            extra = '<link rel="stylesheet" href="../../python-path.css"><script type="module" src="../../python-path.js"></script><script type="module" src="../../technology-art.js"></script>'
             if slug in ('python','sql','backend'):
                 body += python_path.dialogs('../../')
         page(f'technologies/{slug}/index.html', name + ' hub', track['intro'], body, styles+extra)
