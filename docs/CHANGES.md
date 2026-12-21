@@ -1,3 +1,9 @@
+# Sign-in illustration
+
+- **Fixed** - A perspective illustration enters when the sign-in form appears. A confirmed password login triggers a short portal effect. Reduced motion keeps the illustration static.
+- **Already OK** - Existing session handling, Google sign-in, recovery and progress data remain unchanged.
+- **Still open** - Physical mobile device checks.
+
 # Mountain progress card
 
 - **Fixed** - Restore the mountain trail and flag illustration, with responsive XP and heading sizes.
