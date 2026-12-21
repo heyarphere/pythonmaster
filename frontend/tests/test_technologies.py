@@ -206,5 +206,28 @@ with sync_playwright() as pw:
             if motion == 'reduce':
                 assert page.locator(panel).evaluate('el => !el.getAnimations().length')
         page.close()
+    # Simulate grading only in this isolated preview. No requests reach a backend.
+    def credit_preview(route):
+        if route.request.url.startswith(BASE + 'app.js'):
+            js = (ROOT / 'app.js').read_text('utf8') + """
+window.testCredit = async outcome => {
+  sessionUser = outcome === 'guest' ? null : {id:'local-test'};
+  db = {rpc:async () => ({data:outcome === 'pass', error:outcome === 'offline'})};
+  await grade(activeLesson.id, 'quiz', [], true, userEpoch);
+  return [document.querySelector('#feedback').textContent, document.querySelector('#heroXP').textContent];
+};"""
+            return route.fulfill(body=js, content_type='application/javascript')
+        return serve(route)
+
+    credit = browser.new_page(service_workers='block', reduced_motion='reduce')
+    credit.route('**/*', credit_preview)
+    credit.goto(BASE + 'lessons/alembic-schema-migrations.html')
+    credit.wait_for_selector('#lesson-dialog[open]')
+    for index, result in enumerate(['guest', 'fail', 'offline', 'pass', 'pass']):
+        message, xp = credit.evaluate('outcome => window.testCredit(outcome)', result)
+        assert ('+10 XP' in message) == (index == 3), result
+        assert xp == ('10 XP' if index >= 3 else '0 XP'), result
+        assert not credit.evaluate("document.getAnimations().some(a => a.id === 'lesson-credit')")
+    credit.close()
     browser.close()
 print('All six technology hubs, search, cards, practice and directory passed at 360px')
