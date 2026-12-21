@@ -756,8 +756,8 @@ body:has(#topbar) :is(section,details,button,p)[id]{scroll-margin-top:140px}
 #dashboard article small{margin-top:14px;font-size:12px}
 #dashboard #summaryCard{isolation:isolate;overflow:hidden;border-radius:24px;padding:clamp(25px,3vw,36px);background:radial-gradient(ellipse at 89% 8%,var(--violet),transparent 75%),var(--pane);box-shadow:inset 0 1px 0 var(--glint),0 20px 58px -20px var(--shade)}
 #summaryCard .summit{position:absolute;z-index:-1;right:-2%;top:1%;width:67%;color:var(--iris);pointer-events:none}
-#summaryCard .label{color:var(--muted);margin-bottom:12px}
-#summaryCard #heroXP{color:var(--ink);line-height:1.15;font-weight:650;letter-spacing:-.055em;display:block}
+#summaryCard .label{color:var(--muted);margin-bottom:12px;font-size:12px;letter-spacing:.12em}
+#summaryCard #heroXP{font-size:clamp(36px,4vw,48px);color:var(--ink);line-height:1.15;font-weight:650;letter-spacing:-.055em;display:block}
 #summaryCard .progressCaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:30px;font-size:14px}
 #summaryCard #heroLessons{color:var(--muted);margin:0}
 #heroPercent{font:600 14px var(--mono);color:var(--mint)}
@@ -796,6 +796,8 @@ body:has(#topbar) :is(section,details,button,p)[id]{scroll-margin-top:140px}
  #dashboard .numbers .ui-icon{width:17px}
  #dashboard #summaryCard{padding:22px}
  #summaryCard .summit{width:min(64%,245px)}
+ #summaryCard .label{font-size:11px}
+ #summaryCard .streakRow{margin-top:22px;padding-top:18px}
  #summaryCard .progressCaption{font-size:13px;margin-top:23px}
  #roadmap .phase summary{gap:10px;padding:16px}
 }
@@ -1020,19 +1022,4 @@ body:has(#topbar) #main > section:is(#roadmap,[id$="-study"]){scroll-margin-top:
 @media (prefers-reduced-motion:reduce){
  body,#topbar [data-theme-switch]{transition:none!important}
  body :is(button:enabled,.primary,.secondary):is(:hover,:active){transform:none!important}
-}
-
-/* Reserve the illustration area before the canvas loads. */
-#summaryCard .code-cube{
- position:absolute;top:0;right:0;width:60%;height:clamp(158px,17vw,230px);
- touch-action:pan-y pinch-zoom;cursor:grab;user-select:none
-}
-#summaryCard .code-cube:active{cursor:grabbing}
-#summaryCard:has(.code-cube) .summit{display:none}
-#summaryCard .label{max-width:40%}
-#dashboard #summaryCard #heroXP{font-size:clamp(26px,3vw,42px);max-width:41%}
-#dashboard #summaryCard .progressCaption{margin-top:clamp(60px,7.8vw,110px)}
-@media(max-width:760px){
- #summaryCard .code-cube{height:158px;width:min(60%,236px)}
- #dashboard #summaryCard .progressCaption{margin-top:57px}
 }
