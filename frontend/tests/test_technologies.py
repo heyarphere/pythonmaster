@@ -83,7 +83,12 @@ with sync_playwright() as pw:
         for _ in range(2):
             assert p.evaluate('document.documentElement.scrollWidth <= 360'), name
             p.click('[data-theme-switch]')
-        assert p.locator('.tech .tech-link').count() >= 3
+        providers = json.loads((ROOT.parent / 'frontend/content/providers.json').read_text('utf8'))
+        hub = json.loads((ROOT.parent / 'frontend/content/technologies' / (slug + '.json')).read_text('utf8'))
+        for section in ('youtube', 'certificates'):
+            links = p.locator('#' + section + ' a.tech-link')
+            assert links.evaluate_all('els => els.map(a => a.href)') == [providers[k]['url'] for k in hub[section]], name
+        assert not p.locator('.tech div.tech-link').count()
         assert p.locator('.tech .tech-link a').count()==0
         assert p.locator('.tech a[href^="https:"]').evaluate_all("""links=>links.every(a=>
             a.target==='_blank' && a.rel==='noopener noreferrer' &&
@@ -161,7 +166,7 @@ with sync_playwright() as pw:
     assert p.locator('.tech-grid a').count() == 6
     assert p.evaluate('document.documentElement.scrollWidth <= 360')
     p.click('.tech a[href="certificates/"]')
-    assert p.locator('.tech-link').count() == 19
+    assert p.locator('a.tech-link[target="_blank"]').count() == 19
     assert p.evaluate('document.documentElement.scrollWidth <= 360')
     # Exercise the browser API contract without downloading or using a real model.
     p.evaluate("""Object.defineProperty(window,'LanguageModel',{configurable:true,value:{
