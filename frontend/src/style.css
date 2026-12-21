@@ -823,3 +823,28 @@ body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #d
 @media(max-width:600px){.py-toolbar .ask-ai,#studio .ask-ai{padding:.45rem .65rem;font-size:.8rem}.py-toolbar{flex-wrap:wrap;gap:.4rem}.backend-actions a{font-size:.85rem}}
 
 #studio .studio-tools button.ask-ai {background:var(--mark);color:var(--bg)}
+
+/* Home navigation: only the technology buttons change the selected track. */
+.subject-strip{position:relative;min-width:0}
+#topbar .subjects{scroll-padding-inline:6px 44px;overscroll-behavior-x:contain}
+#topbar .subjects .global-start{border-left:1px solid var(--line)}
+#topbar .strip-next{position:absolute;right:0;top:0;bottom:0;width:42px;padding:0;border:0;border-radius:0;background:var(--solid);color:var(--ink);font-size:24px;box-shadow:-6px 0 12px var(--solid)}
+#topbar .strip-next[hidden]{display:none}
+#topbar .subjects button:hover{color:var(--mint)}
+[data-theme="light"] #topbar .subjects :is(button:hover,button[aria-pressed=true],a:hover){color:#065f46}
+#topbar .subjects :focus-visible,.home-tools button:focus-visible,#topbar .strip-next:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+::placeholder{color:#a1a1aa;opacity:1}
+[data-theme="light"] ::placeholder{color:#52525b}
+.home-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px;padding-right:env(safe-area-inset-right)}
+#dashboard .home-tools .label{margin:0}
+#dashboard .home-tools .tutor-float{position:static;min-height:44px;padding:8px 14px;font-size:14px}
+#dashboard .platform-counts{font-size:13px;line-height:1.65;margin:12px 0;color:var(--muted);text-wrap:balance}
+@media(max-width:800px){
+ #topbar .navrow{padding-block:3px}
+ #topbar nav .studio-launch{min-width:44px;min-height:44px;flex:none}
+ #dashboard article>.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #dashboard article>.actions a{min-width:0;padding-inline:6px;justify-content:center;text-align:center}
+ #dashboard :is(#learnNow,#resume){grid-column:1/-1}
+ #dashboard #resume[hidden]{display:none}
+}
+@media(prefers-reduced-motion:reduce){#topbar .subjects{scroll-behavior:auto}}

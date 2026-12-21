@@ -44,15 +44,40 @@ function example(){
   get('miniOptions').append(b);
  });
 }
+const strip=get('subjects'), more=document.querySelector('.strip-next');
+function hint(){
+ more.hidden=strip.scrollWidth-strip.clientWidth-strip.scrollLeft<2;
+}
+function reveal(item){
+ const box=strip.getBoundingClientRect(), rect=item.getBoundingClientRect();
+ const right=box.right-(more.hidden?0:44);
+ if(rect.left<box.left)strip.scrollLeft+=rect.left-box.left-6;
+ else if(rect.right>right)strip.scrollLeft+=rect.right-right+6;
+ hint();
+}
+strip.addEventListener('scroll',hint,{passive:true});
+strip.addEventListener('focusin',event=>reveal(event.target));
+more.onclick=()=>{
+ const edge=strip.getBoundingClientRect().right-44;
+ const next=[...strip.children].find(el=>el.getBoundingClientRect().right>edge);
+ if(next){strip.scrollLeft+=next.getBoundingClientRect().left-strip.getBoundingClientRect().left;next.focus({preventScroll:true})}
+};
+function alignSubject(){
+ hint();
+ reveal(strip.querySelector('[aria-pressed=true]'));
+}
+window.addEventListener('resize',alignSubject);
+document.fonts.ready.then(alignSubject);
 function choose(name){
  chosen=name;step=0;trackSubject(name);
  try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
  document.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subject===name));
+ alignSubject();
  get('trackName').textContent=name;
  get('openHub').href='technologies/'+name.toLowerCase()+'/';
  get('openHub').textContent=name+' hub';
  const course=tracks[name];
- get('trackInfo').textContent=course?course[0]:'Explore '+name+' with three short interactive examples. Read the code and check your understanding.';
+ get('trackInfo').textContent=course?course[0]:'Starter lessons \u00b7 Explore '+name+' with three short interactive examples. Read the code and check your understanding.';
  get('learnNow').href=course?'lessons/'+course[1]+'.html':'#starter';
  for(const subject of ['Python','SQL']){
    const id=subject.toLowerCase()+'-study';
