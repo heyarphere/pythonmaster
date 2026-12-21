@@ -101,7 +101,7 @@ jobs:
         run: bash .github/ci/offline.sh serve python .github/ci/screenshots.py
       - name: Upload only guest screenshots
         if: failure() && steps.preview.outcome == 'success' && matrix.group != 'static'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: guest-layouts-${{ matrix.group }}-${{ github.run_attempt }}
           path: ci-layouts/home-*.png
