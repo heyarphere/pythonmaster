@@ -1,3 +1,4 @@
+import {report} from '../report.js';
 import {trackSubject} from '../activity.js';
 const $=id=>document.getElementById('studio-'+id)||document.getElementById(id);
 const track=$('track'),topic=$('topic'),queue=$('queue'),answer=$('answer');
@@ -5,7 +6,7 @@ async function concepts(){
  const response=await fetch(new URL('../course.json',import.meta.url));
  if(!response.ok)throw Error();
  const lessons=(await response.json()).filter(x=>x.assessment);
- return {default:Array.from({length:5},(_,i)=>lessons.map(l=>{
+ return {default:Array.from({length:lessons[0].assessment.quiz.length},(_,i)=>lessons.map(l=>{
    const q=l.assessment.quiz[i];
    return {slug:l.slug,title:l.title,prompt:q.prompt+'\n\n'+q.options.map((v,k)=>(k+1)+'. '+v).join('\n'),key:'lesson-'+l.slug+'-'+i,
     ask:'Enter the correct option number',value:q.key+1,hint:q.why,solution:q.options[q.key]};
@@ -151,6 +152,7 @@ function draw(r){
  if(r.slug)$('reviewLesson').href=new URL('../lessons/'+r.slug+'.html',import.meta.url);
  else $('restore').click();
  $('position').textContent=(r.level?r.level+' · ':'')+r.title+' · #'+(r.id+1)+' · '+list().length+' in queue';
+ report($('ask'),'practice',r.key,r.title,'resources/practice.html');
  $('ask').textContent=r.ask;
  $('snippet').textContent=r.prompt;
  $('tip').textContent=track.value==='Concepts'?'Review '+r.title+' and rule out each incorrect option.':r.hint;
@@ -168,7 +170,7 @@ async function load(){
  topic.replaceChildren(new Option('All topics',''),...[...new Set(data.map(d=>d[0]))].map(t=>new Option(t,t)));
  // Interleave patterns before repeating any with new inputs.
  if(name==="Concepts")rows=data.map((r,id)=>({...r,id}));
- else for(let i=0;i<100;i++)data.forEach(([title,expr,hint,cases],j)=>{
+ else for(let i=0;i<data[0][3].length;i++)data.forEach(([title,expr,hint,cases],j)=>{
    const [a,b,v,value]=cases[i],sql=name==='SQL',backend=name==='Backend';
    const vars=[['a',a],['b',b],['v',JSON.stringify(v)]].filter(([k])=>new RegExp('\\b'+k+'\\b').test(expr)).map(([k,x])=>k+' = '+x).join('\n');
    const prompt=sql?'orders (id, amount)\n'+v.map((x,k)=>'  '+(k+1)+'   '+x).join('\n')+'\n\n'+expr.replace(/\bB\b/g,b)+';':vars+(backend?'':'\nprint('+expr+')');

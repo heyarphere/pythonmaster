@@ -1,3 +1,20 @@
+# Frontend roadmaps
+
+- **Fixed** - HTML, CSS and JavaScript now share the phase layout, filters and local review controls on the homepage and subject hubs. Each includes eight projects, interview prompts and YouTube search suggestions.
+- **Already OK** - Existing starter exercises and the Python, SQL and Backend learning paths remain available.
+- **Still open** - Direct channel and certificate links await owner review.
+
+# Practice and review
+- **Fixed** - Replaced five challenge scenarios and their fixtures. Added a delayed guest-note regression and weekly read-only report.
+- **Already OK** - Guest notes survived delayed startup. Challenge IDs and saved progress keys remain unchanged.
+- **Still open** - Manual review for channels, certificates, uncertain destinations and repository transfers.
+
+# Public counts and mistake reports
+
+- **Fixed** - Separate the backend-specific set from the general interview bank. Generate totals from course, practice and challenge data. Identify variations and disclose assessment limits. Add public GitHub report links with clean paths and item identifiers. Defer closed-dialog messages.
+- **Already OK** - Existing lesson IDs, grading rules, awards and routes are preserved.
+- **Still open** - See [the review](EXTERNAL_LINK_REVIEW.md) for 127 approved links and 42 held for review. Channels and certificates remain informational. Leave reviews.json and changelog.json empty until real editorial records are supplied.
+
 # English-only cloud tutor
 
 - **Fixed** - Both cloud prompts require English regardless of input or UI language. Filter common mixed-language output, retry once on Workers AI and suppress repeated detected drift.

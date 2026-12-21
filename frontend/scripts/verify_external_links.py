@@ -46,7 +46,7 @@ def check(url):
                     url = urljoin(url, response.getheader('Location'))
                     continue
                 status = 'Review' if response.status == 200 else 'Unverified'
-                return status + ' · ' + ' → '.join(chain), url
+                return status + f' ({len(chain)-1} redirects)' + ' · ' + ' → '.join(chain), url
         finally:
             conn.close()
     raise ValueError('too many redirects')
@@ -68,6 +68,13 @@ def main():
             rows.append(f'<p>{escape(result)}</p>' + link(final, 'Final destination'))
         except (ValueError, OSError, http.client.HTTPException):
             rows.append('<p>Unverified · blocked destination or failed request</p>')
+    # Legacy resources have no editorial review record. Never fetch arbitrary URLs.
+    registered={item['url'] for item in providers.values()}
+    rows.append('<h2>Library URLs outside the provider registry (unverified)</h2>')
+    urls={x['url'] for f in ('library.json','planner-library.json')
+          for x in json.loads((ROOT/'frontend/content'/f).read_text('utf8'))}
+    for url in sorted(urls-registered):
+        rows.append('<p>'+escape(url)+'</p>')
     report = ROOT / 'provider-review.html'
     report.write_text('\n'.join(rows), encoding='utf8')
     print('Open provider-review.html and review each destination manually.')

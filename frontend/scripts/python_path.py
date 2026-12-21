@@ -1,3 +1,4 @@
+import trust
 """Static Python and SQL study plans and shared on-page practice dialogs."""
 import json
 from html import escape as esc
@@ -39,6 +40,7 @@ def render(prefix, subject='Python'):
                 code = esc(code.replace(r'\\n', '␤').replace(r'\n', '\n').replace('␤', r'\n'))
                 content = (f'<details class="py-note"><summary>{esc(name)}</summary><p>{esc(text)}</p>'
                            f'<pre>{code}</pre><p>Try it · {esc(task)}</p>'
+                           +trust.report('lesson',name,'technologies/'+slug+'/',slug+'-'+name.lower().replace(' ','-'))+
                            '<button type="button" class="secondary" data-example>Run and edit</button></details>')
                 key = name.lower().replace(' ', '-')
             else:
@@ -49,7 +51,7 @@ def render(prefix, subject='Python'):
 <summary><span class="phase-num">{i:02}</span><span><strong>{title}</strong><small>{level} · {len(rows)} lessons · 1 project</small></span></summary>
 <div class="py-body">{''.join(items)}<p><strong>Build</strong> · {project}</p></div></details>""")
         projects.append(f'<li><strong>{title}</strong><p>{project}</p></li>')
-        interviews.append(f'<details class="glass"><summary>{question}</summary><p>{answer}</p></details>')
+        interviews.append(f'<details class="glass"><summary>{question}</summary><p>{answer}</p>{trust.report("interview",head.split("|")[3],"technologies/"+slug+"/")}</details>')
     controls = ''.join(f'<button type="button" data-band-filter="{x}" aria-pressed="{str(i==0).lower()}">{x}</button>'
                        for i,x in enumerate(['All phases','Beginner','Intermediate','Advanced']))
     guides = [('learn-trekhleb-learn-python','Learn Python'), ('learn-exercism-python','Exercism'),
@@ -60,14 +62,14 @@ def render(prefix, subject='Python'):
                   ('sqlalchemy-sqlalchemy','SQLAlchemy')]
     links = ''.join(f'<a class="secondary" href="{prefix}repos/{slug}.html">{name}</a>' for slug,name in guides)
     return f"""<div class="py-path" data-study="{subject}">
-<p class="label">{subject} · 8 phases / 32 lessons / 8 projects</p>
+<p class="label">{subject} · {len(groups)} phases / {sum(len(g.splitlines())-1 for g in groups)} lessons / {len(projects)} projects</p>
 <h2>Your {subject} learning roadmap</h2>
 <p>Start with Basic I or pick a level. Review marks stay on this device and do not count toward a certificate.</p>
 <div class="actions"><a class="secondary" href="{prefix}resources/practice.html?track={subject}">Practice bank</a>
 <a class="primary" href="{prefix}resources/challenges.html?track={subject}">Coding challenges</a>
 <a class="secondary" href="{prefix}technologies/{slug}/#youtube">YouTube tutorials</a>
 <a class="secondary" href="{prefix}technologies/{slug}/#certificates">Certificates</a></div>
-<div class="py-meter"><progress max="32" value="0" aria-label="{subject} review progress"></progress><span aria-live="polite"></span></div>
+<div class="py-meter"><progress max="{sum(len(g.splitlines())-1 for g in groups)}" value="0" aria-label="{subject} review progress"></progress><span aria-live="polite"></span></div>
 <input type="search" id="{ns}-search" aria-label="Search {subject} phases and lessons" placeholder="Search {subject} phases and lessons">
 <div class="filters" role="group" aria-label="{subject} difficulty">{controls}</div>
 <p id="{ns}-empty" hidden>No matches. Clear the search or try another level.</p>

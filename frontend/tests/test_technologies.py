@@ -42,6 +42,21 @@ with sync_playwright() as pw:
     errors = []
     p.on('pageerror', lambda _: errors.append('script error'))
     p.goto(BASE)
+    for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:
+        p.click(f'[data-subject="{track}"]')
+        assert p.locator('[data-subject]:visible').count()==6
+        for subject in TRACKS:
+            panel='#roadmap' if subject=='Backend' else '#'+subject.lower()+'-study'
+            assert p.locator(panel).is_visible()==(subject==track),(track,subject)
+        if track in TRACKS[3:]:
+            path=p.locator('.subject-path:visible')
+            assert path.locator('.py-step').count()==32
+            for label,total in [('Beginner',3),('Intermediate',3),('Advanced',2),('All phases',8)]:
+                path.locator(f'[data-band-filter="{label}"]').click()
+                assert path.locator('.py-stage:visible').count()==total
+            path.locator('a:text-is("YouTube guide")').click()
+            assert path.locator('.py-extra[open] li').count()==8
+            assert p.inner_text('#trackName')==track
     for name in TRACKS:
         slug = name.lower()
         p.click(f'[data-subject="{name}"]')
@@ -57,22 +72,22 @@ with sync_playwright() as pw:
             card.focus()
             p.keyboard.press('Enter')
             p.wait_for_url('**/' + target)
-            assert p.locator(target + ' a').first.is_visible()
+            assert p.locator(target + ' :is(a, div.tech-link)').first.is_visible()
         if name in TRACKS[3:]:
-            stages = p.locator('.path-stage')
-            assert stages.count() == 4
+            stages=p.locator('.web-path .py-stage')
+            assert stages.count()==8
             for stage in stages.all():
-                if stage.get_attribute('open') is None:
-                    stage.locator('summary').press('Enter')
-                assert stage.locator('li:visible').count() == 4
-            assert len(set(p.locator('.path-stage li strong').all_text_contents())) == 16
+                stage.locator(':scope > summary').press('Enter')
+                assert stage.locator('.py-step:visible').count()==4
+            assert len(set(p.locator('.web-path .py-note > summary').all_text_contents()))==32
         for _ in range(2):
             assert p.evaluate('document.documentElement.scrollWidth <= 360'), name
             p.click('[data-theme-switch]')
-        assert p.locator('.tech a[href^="https:"]').count() >= 3
+        assert p.locator('.tech .tech-link').count() >= 3
+        assert p.locator('.tech .tech-link a').count()==0
         assert p.locator('.tech a[href^="https:"]').evaluate_all("""links=>links.every(a=>
             a.target==='_blank' && a.rel==='noopener noreferrer' &&
-            a.innerText.includes('External site. Not issued by PyPath.'))""")
+            (a.matches('a.tech-link') || (a.closest('.report-note') && a.href.startsWith('https://github.com/heyarphere/pythonmaster/issues/new?'))))""")
         if name in TRACKS[:3]:
             p.locator('#practice a').nth(1).click()
             p.wait_for_function('name=>document.querySelector("#subject")?.value===name', arg=name)
@@ -121,7 +136,7 @@ with sync_playwright() as pw:
     p.click('[data-subject="Backend"]')
     assert p.locator('#phases .phase').count()==8
     assert p.locator('#phases .lesson-row').count()==74
-    assert p.locator('#backend-interview details').count()==12
+    assert p.locator('#backend-interview > details').count()==12
     assert p.locator('#backend-projects a').count()==12
     assert p.locator('.tutor-float').is_visible()
     p.click('.tutor-float')

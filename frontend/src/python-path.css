@@ -5,7 +5,7 @@
 .py-meter,.py-step,.py-toolbar {display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .py-meter progress {flex:1;accent-color:var(--emerald);height:10px}
 .py-meter span,.py-stage small {color:var(--muted);font-size:.85rem}
-#py-search,#sql-search {width:100%;margin:1rem 0;padding:1rem;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:18px}
+.py-path input[type=search] {width:100%;margin:1rem 0;padding:1rem;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:18px}
 .py-path .py-stage,.py-extra {display:block;padding:0;border-radius:20px}
 .py-stage>summary {display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:1.2rem;list-style:none}
 .py-stage>summary::after {content:'+';color:var(--mark)}
@@ -31,3 +31,10 @@ dialog.py-window {width:min(1220px,96vw);max-height:92dvh;overflow:auto;padding:
 .py-window.lesson-example #work > :not(#sandbox) {display:none}
 .py-window #source {font: .92rem/1.55 var(--mono);width:100%}
 .py-window #tables {overflow:auto;max-width:100%}
+
+.subject-path{scroll-margin-top:10rem}
+.web-path .py-stage[hidden],.web-path .py-step[hidden]{display:none}
+.web-path .py-extra ol{padding-inline-start:1.4rem}
+.web-path .py-note p{line-height:1.6}
+.tech .web-path details.py-note,.tech .web-path .py-extra{display:block}
+.web-path .py-extra summary{font-weight:600}

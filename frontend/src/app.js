@@ -1,3 +1,4 @@
+import {report} from './report.js';
 import './tutor.js';
 import {lessonTime} from './dashboard.js';
 import {repos} from './repo-index.js';
@@ -5,7 +6,7 @@ import {channel} from './sync.js';
 import './labs.js';
 import './guide.js';
 import {challenges} from './challenges.js';
-import {external,showDiagram} from './hub.js';
+import {showDiagram} from './hub.js';
 import {configured, getClient, pages, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from './supabase-client.js';
 
 import {AUTH_RETURN, SITE_ROOT, PUBLIC_ROOT, CLEAN_URLS} from './config.js';
@@ -138,7 +139,7 @@ function rewards(lessons){
 function showCertificate(award){
     $('#recipient').textContent=award?.recipient || sessionUser?.user_metadata?.full_name || sessionUser?.user_metadata?.name || 'Your name';
     $('#seal').textContent=award?'PYPATH • COURSE COMPLETED':'PREVIEW • NOT ISSUED';
-    $('#issue').textContent=award?'Awarded on '+award.issued:'Complete the roadmap to unlock your dated certificate.';
+    $('#issue').textContent=award?'Awarded on '+award.issued:'Pass each required lesson assessment to qualify for a completion certificate.';
     $('#serial').textContent=award?'Verification ID · '+award.id+' · '+SITE_ROOT+'#account':'Sample certificate';
     $('#print-award').hidden=!award;
     $('#award').showModal();if(award)celebrate($('#award'));
@@ -193,7 +194,7 @@ function renderCatalog() {
   const phases = catalog.filter(row => row.kind === 'phase').sort(sorted);
   const lessons = catalog.filter(row => row.kind === 'lesson');
   rewards(lessons); resumeLesson(); shelf();
-  $('#overview-counts').textContent = phases.length + ' phases  /  ' + lessons.length + ' lessons  /  ' + '12 projects';
+  $('#overview-counts').textContent = phases.length + ' phases  /  ' + lessons.length + ' lessons  /  ' + '@@projects@@ projects';
   $('#progress-summary').textContent = sessionUser && progressReady ? completed.size + ' / ' + lessons.length + ' completed' : '';
   const fragment = document.createDocumentFragment();
   for (const [index,phase] of phases.entries()) {
@@ -274,19 +275,24 @@ function openLesson(lesson) {
   };
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
+  const published=baseline.find(row=>row.id===lesson.id && row.slug);
+  report($('#lesson-body'),'lesson',published?.slug||'custom',published?.title||'Additional lesson',published?'lessons/'+published.slug+'.html':'');
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
   if(lesson.assessment){
     $('#lesson-body').textContent='Learning objectives\n'+lesson.assessment.goal+'\n\n'+lesson.body;
   }
   showDiagram(lesson);
   const reading=$('#reading');
-  reading.replaceChildren(make('h3','Optional further learning'));
-  const original=baseline.find(x=>x.id===lesson.id);
-  const doc=original?.doc_url||lesson.doc_url;
-  if(/^https:\/\/[^/]+\/.+/.test(doc))reading.append(external('Documentation',doc));
-  if(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}/.test(lesson.youtube_url))
-    reading.append(external('Watch video',lesson.youtube_url));
-  reading.hidden=reading.children.length===1;
+  reading.replaceChildren();
+  const docs=/*verifiedDocs*/[];
+  if(published && docs.includes(published.doc_url)){
+    const link=make('a','Documentation ↗','inline');
+    link.href=published.doc_url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    reading.append(make('h3','Optional further learning'),link);
+  }
+  reading.hidden=!reading.children.length;
   $('#lesson-code').hidden = Boolean(lesson.assessment)||!lesson.code_sample;
   $('#lesson-code').textContent = lesson.code_sample;
   $('#exercise').hidden = !lesson.practice;
@@ -856,6 +862,7 @@ async function initializeRecovery() {
   try {
     $('#verification-label').textContent = type === 'recovery'
       ? 'Verifying your reset link…' : 'Verifying your email link…';
+    $('#verification-hint').textContent='Keep this page open. If the connection stalls, close this notice and start again from Sign in.';
     verificationProgress.showModal();
     db = await getClient();
     let initialReady, recoveryReady;
@@ -1194,6 +1201,7 @@ json.dumps(_batch_results,allow_nan=False)
   $('#feedback').textContent='';
   const box=$('#options');
   box.replaceChildren();
+  const publicLesson=baseline.find(row=>row.id===lesson.id && row.slug);
   const answers=Array(5).fill(null);
   const notes=[];
   const submit=make('button','Check answers','primary');
@@ -1213,9 +1221,11 @@ json.dumps(_batch_results,allow_nan=False)
     });
     notes[i]=make('p');
     group.append(notes[i]);box.append(group);
+    if(publicLesson) report(notes[i],'question',publicLesson.slug+'-q'+(i+1),
+      publicLesson.title+' - Question '+(i+1),'lessons/'+publicLesson.slug+'.html');
   });
   submit.onclick=()=>{
-    if(answers.includes(null)){$('#feedback').textContent='Answer all five questions first.';return;}
+    if(answers.includes(null)){$('#feedback').textContent='Answer every question first.';return;}
     let hits=0;
     quiz.forEach((q,i)=>{
       const right=q.key===answers[i];
@@ -1341,7 +1351,7 @@ function shelf(){
 }
 const homeTitle='PyPath — Python Backend Developer Hub';
 const description=document.querySelector('meta[name=description]');
-const homeDescription='Learn Python backend development from fundamentals to deployment with 74 lessons, exercises and guided projects.';
+const homeDescription='Learn Python backend development from fundamentals to deployment with @@lessons@@ lessons, exercises and guided projects.';
 function updateSocial(){
   for(const name of ['og:title','twitter:title','og:description','twitter:description','og:url']){
     const tag=document.querySelector('meta[property="'+name+'"],meta[name="'+name+'"]');
@@ -1406,6 +1416,7 @@ function decorateLesson(item){
   const home=make('a','Home','inline'),back=make('button',phase?.title||'Roadmap','secondary');
   home.href='./';
   back.onclick=()=>{
+    document.querySelector('[data-subject=Backend]').click();
     filter='All';$('#find-topic').value='';$('#levels button').click();
     viewer.close();
     const target=[...document.querySelectorAll('.phase')].find(x=>x.dataset.id===item.parent_id);

@@ -1,3 +1,4 @@
+import trust
 """Run in staging via scripts/pages.py. Pages include a JS-free reading view."""
 import json,html,re
 from pathlib import Path
@@ -25,9 +26,10 @@ for row in rows:
         for i,hint in enumerate(spec['hints'],1):
             hints+=f'<details><summary>Hint {i}</summary>{esc(hint)}</details>'
         quiz='<h2>Quiz · 4 of 5 to pass</h2><p>Use the interactive reader while signed in for credit.</p>'
-        for q in spec['quiz']:
+        for number,q in enumerate(spec['quiz'],1):
             quiz+='<p>'+esc(q['prompt'])+'</p><ol>'+''.join('<li>'+esc(o)+'</li>' for o in q['options'])+'</ol>'
             quiz+='<details><summary>Check answer</summary>'+esc(q['options'][q['key']])+' · '+esc(q['why'])+'</details>'
+            quiz+=trust.report('question',f"{row['title']} - Question {number}",name,f"{row['slug']}-q{number}")
     Path(name).write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · PyPath</title><meta name="description" content="{desc}">
@@ -38,7 +40,7 @@ for row in rows:
 <script type="module" src="../reader.js?v=upgrade20"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › {phase}</a><h1>{title}</h1>
 {objectives}<p class="batch-body">{esc(row['body'])}</p><pre>{esc(row['starter_code'])}</pre>{hints}<p>{esc(row['practice'])}</p>
-{quiz}<details><summary>Hinglish</summary>{esc(row['hinglish'])}</details>{related}{links('lesson',row['slug'])}<aside class="glass optional"><h2>Optional further learning</h2><a href="{esc(row['doc_url'])}" target="_blank" rel="noopener noreferrer">Documentation ↗</a></aside></main></body></html>
+{quiz}{trust.report('lesson',row['title'],name,row['slug'])}<details><summary>Hinglish</summary>{esc(row['hinglish'])}</details>{related}{links('lesson',row['slug'])}{trust.resource(row.get('doc_url'),'Documentation')}</main></body></html>
 """,encoding='utf8',newline='\n')
 Path('sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+public_url(p)+'</loc></url>\n' for p in urls)+'</urlset>\n',encoding='utf8',newline='\n')
 

@@ -22,7 +22,34 @@
           "title": "Units and type",
           "goal": "Use rem for text, unitless line height and ch for reading width. Increase the browser font size and check that the last line stays visible."
         }
-      ]
+      ],
+      "project": "Style a profile card that stays readable when the font size doubles.",
+      "question": "When does specificity decide a conflict?",
+      "answer": "It decides between competing declarations at the same origin, importance and cascade layer."
+    },
+    {
+      "stage": "Type and visual rhythm",
+      "steps": [
+        {
+          "title": "Readable measures",
+          "goal": "Set max-inline-size to 65ch on a paragraph and compare line lengths on a wide screen."
+        },
+        {
+          "title": "Line spacing",
+          "goal": "Try a unitless line-height of 1.5. Increase a nested font size and inspect its line box."
+        },
+        {
+          "title": "Logical spacing",
+          "goal": "Use padding-inline and margin-block on a quotation. Change text direction to test the result."
+        },
+        {
+          "title": "Color and focus",
+          "goal": "Use a visible outline on focus-visible. Navigate with Tab against light and dark backgrounds."
+        }
+      ],
+      "project": "Design a reading page with a clear type scale and consistent spacing.",
+      "question": "Why use rem for spacing?",
+      "answer": "It follows the root font size so spacing can adapt to user settings."
     },
     {
       "stage": "Arrange components",
@@ -43,7 +70,10 @@
           "title": "Position and stacking",
           "goal": "Keep a progress label sticky while a long list scrolls. Inspect parent overflow and stacking contexts if it disappears behind a card."
         }
-      ]
+      ],
+      "project": "Build a product grid with a flexible toolbar and a sticky filter panel.",
+      "question": "When should you choose Grid over Flexbox?",
+      "answer": "Grid aligns rows and columns together. Flexbox distributes space along one main axis."
     },
     {
       "stage": "Adapt to users",
@@ -64,7 +94,82 @@
           "title": "Accessible controls",
           "goal": "Style a form with visible labels, keyboard focus and an error message that uses words as well as color. Check at 200% zoom."
         }
-      ]
+      ],
+      "project": "Build a responsive gallery that adapts to long captions and zoom.",
+      "question": "Why prefer a content-based breakpoint?",
+      "answer": "It responds to the width at which the content needs a new layout, independent of a device model."
+    },
+    {
+      "stage": "Layout edge cases",
+      "steps": [
+        {
+          "title": "Intrinsic sizing",
+          "goal": "Compare min-content and max-content on the same caption. Record the two widths."
+        },
+        {
+          "title": "Overflow control",
+          "goal": "Apply overflow-wrap anywhere to an unbroken URL and check for horizontal scrolling."
+        },
+        {
+          "title": "Flexible tracks",
+          "goal": "Compare 1fr with minmax(0,1fr) beside a fixed sidebar containing long text."
+        },
+        {
+          "title": "Sticky boundaries",
+          "goal": "Add overflow auto to a parent and observe which scroll container now controls a sticky heading."
+        }
+      ],
+      "project": "Build a message list that handles long URLs, avatars and empty states.",
+      "question": "Why can a flex item refuse to shrink?",
+      "answer": "Its automatic minimum size can follow its content. Try min-inline-size zero on the flexible item."
+    },
+    {
+      "stage": "Reusable design systems",
+      "steps": [
+        {
+          "title": "Token hierarchy",
+          "goal": "Map a brand color to a semantic action token. Switch themes by overriding the semantic token."
+        },
+        {
+          "title": "Cascade layers",
+          "goal": "Declare reset, components and utilities layers. Reverse their order and compare the winning rule."
+        },
+        {
+          "title": "Low specificity",
+          "goal": "Wrap a component selector in :where() and override its default padding with a single class."
+        },
+        {
+          "title": "State styling",
+          "goal": "Use :has() to highlight a field group with an invalid input. Preserve a visible fallback on the input."
+        }
+      ],
+      "project": "Build a themeable button family with primary, subtle and disabled states.",
+      "question": "What does a custom property fallback cover?",
+      "answer": "It supplies a value when the referenced custom property is missing or invalid as a variable."
+    },
+    {
+      "stage": "Adaptive components",
+      "steps": [
+        {
+          "title": "Containment",
+          "goal": "Set container-type to inline-size on a wrapper. Change the child layout with an @container rule."
+        },
+        {
+          "title": "Fluid scales",
+          "goal": "Use clamp() for a card heading. Verify its minimum and maximum at narrow and wide widths."
+        },
+        {
+          "title": "Subgrid",
+          "goal": "Align titles and footers across two product cards using inherited row tracks."
+        },
+        {
+          "title": "Rendering cost",
+          "goal": "Record a transition in browser performance tools. Compare animating width with a transform."
+        }
+      ],
+      "project": "Make a reusable statistics card that adapts inside a sidebar or full panel.",
+      "question": "Why query a container instead of the viewport?",
+      "answer": "Two cards can share a viewport while having very different available widths."
     },
     {
       "stage": "Ship a responsive dashboard",
@@ -85,7 +190,10 @@
           "title": "Progress dashboard",
           "goal": "Combine a responsive card grid, study calendar and goal form. Test at 360px and 1280px in both themes with keyboard navigation."
         }
-      ]
+      ],
+      "project": "Ship a responsive study dashboard with a compact layout, theme tokens and reduced motion.",
+      "question": "How would you investigate a horizontal scrollbar?",
+      "answer": "Inspect overflowing elements, check their minimum sizes and test long content before hiding overflow."
     }
   ],
   "youtube": [

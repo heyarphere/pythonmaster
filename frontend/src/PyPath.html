@@ -379,6 +379,7 @@ const first=()=>topicKeys.findIndex(k=>!S.done[k])
 const phaseNum=()=>first()<0?7:Math.floor(first()/6)
 const complete=keys=>keys.filter(k=>S.done[k]).length
 const phaseCount=i=>complete(topicKeys.slice(i*6,i*6+6))
+const plannerReports=/*report-list*/[];
 const builds=/*catalog*/[]/*endcatalog*/
 // Preserve numeric identifiers on old tasks. Map them to the nearest current brief.
 const legacy=[1,0,2,3,4,6,10,11]
@@ -601,7 +602,7 @@ function stats(){
  ['Overall progress',pct(complete(topicKeys),48)+'%','target','blue','go:roadmap'],
  ['Study time',duration(total),'clock','purple','history'],
  ['Day streak',n+(n===1?' day':' days'),'flame','orange','history'],
- ['Projects done',count+' <small>/ 12</small>','folder','green','go:projects']
+ ['Projects done',count+' <small>/ '+builds.length+'</small>','folder','green','go:projects']
  ].map(([name,val,icon,color,cmd])=>`<button class="card stat" data-act="${cmd}"><span class="art ${color}">${ic(icon,24)}</span><span><span class="muted">${name}</span><strong>${val}</strong></span></button>`).join('')}</section>`
 }
 function dashboard(){
@@ -627,10 +628,10 @@ function chart(){
 }
 function phaseHeader(i,preview=false){
  let p=P[i],n=phaseCount(i)
- return `<button type="button" class="phaseRow" data-act="${preview?'phase':'expand'}:${i}" ${preview?'':`aria-expanded="${phaseOpen===i}"`}><span class="art ${colors[i]}">${ic(p.icon,22)}</span><span class="grow"><small>Phase ${i+1} · ${p.level}${preview?'':' · '+p.weeks+' weeks'}</small><strong>${p.title}</strong></span><span class="phaseMeter">${meter(pct(n,6))}</span><span class="muted">${n}/6 topics</span>${ic(!preview&&phaseOpen===i?'down':'right',18)}</button>`
+ return `<button type="button" class="phaseRow" data-act="${preview?'phase':'expand'}:${i}" ${preview?'':`aria-expanded="${phaseOpen===i}"`}><span class="art ${colors[i]}">${ic(p.icon,22)}</span><span class="grow"><small>Phase ${i+1} · ${p.level}${preview?'':' · '+p.weeks+' weeks'}</small><strong>${p.title}</strong></span><span class="phaseMeter">${meter(pct(n,p.topics.length))}</span><span class="muted">${n}/${p.topics.length} topics</span>${ic(!preview&&phaseOpen===i?'down':'right',18)}</button>`
 }
 function roadmap(){
- return `<div class="sub"><p>Python backend development · ${complete(topicKeys)} of 48 topics complete</p><p class="muted">Open a topic for a lesson. Check it off when you can explain and apply it. Week estimates are flexible.</p>${meter(pct(complete(topicKeys),48))}</div>
+ return `<div class="sub"><p>Python backend development · ${complete(topicKeys)} of ${topicKeys.length} planning topics complete</p><p class="muted">Open a topic for a lesson. Check it off when you can explain and apply it. Week estimates are flexible.</p>${meter(pct(complete(topicKeys),48))}</div>
  <div class="stack">${P.map((p,i)=>`<section id="phase${i}" class="card phase">${phaseHeader(i)}${phaseOpen===i?`<div class="details"><p>${p.goal}</p>${p.topics.map(([name],j)=>`<div class="item">${box(`t${i}-${j}`,name)}${btn(`lesson:${i}:${j}`,name,'taskName')}${btn(`lesson:${i}:${j}`,'Open lesson','link')}</div>`).join('')}<div class="flex wrap tools">${btn(`exercise:${i}`,'Practice','light','code')}${btn(`quiz:${i}`,'Quiz','light','quiz')}${btn(`project:${i}`,'Project','light','folder')}</div></div>`:''}</section>`).join('')}</div>`
 }
 function lesson(i,j){
@@ -702,11 +703,11 @@ function resources(){
  return `<div class="flex wrap filters">${types.map((t,j)=>btn('filter:'+j,t,resourceType===t?'primary':'light')).join('')}</div>`+cards(R.filter(([type])=>resourceType==='All'||type===resourceType).map(([type,title,desc,url])=>`<a class="card pad resource" href="${url}">${badge(type)}<h2>${title}</h2><p>${desc}</p><span class="link">Read guide →</span></a>`).join(''))
 }
 function interview(){
- return `<div class="sub"><p>Answer aloud before revealing the key points. Aim for a clear explanation and a real example.</p><b>${complete(P.map((_,i)=>'i'+i))} of 8 questions practised</b></div>`+P.map((p,i)=>`<section class="card pad"><small>${p.title}</small><h2>${esc(p.interview[0])}</h2><details ${S.done['i'+i]?'open':''}><summary>Review key points</summary><p>${esc(p.interview[1])}</p></details>${row('i'+i,'Practised aloud')}</section>`).join('')
+ return `<div class="sub"><p>Answer aloud before revealing the key points. Aim for a clear explanation and a real example.</p><b>${complete(P.map((_,i)=>'i'+i))} of ${P.length} planner questions practised</b></div>`+P.map((p,i)=>`<section class="card pad"><small>${p.title}</small><h2>${esc(p.interview[0])}</h2><details ${S.done['i'+i]?'open':''}><summary>Review key points</summary><p>${esc(p.interview[1])}</p></details>${plannerReports[i]}${row('i'+i,'Practised aloud')}</section>`).join('')
 }
 function job(){
  let keys=ready.flatMap(([,a],i)=>a.map((_,j)=>`r${i}-${j}`))
- return `<section class="card pad"><div class="between wrap"><h2>Job-ready checklist</h2><b>${complete(keys)} of ${keys.length} complete</b></div><p>Check each skill when you can demonstrate it independently.</p>${meter(pct(complete(keys),keys.length))}</section>`+ready.map(([title,items],i)=>`<section class="card pad"><h2>${title}</h2>${items.map((t,j)=>row(`r${i}-${j}`,t)).join('')}</section>`).join('')+`<div class="flex wrap">${btn('quiz:8','Take final test','primary','quiz')}${btn('go:interview','Practise interviews','light')}</div>`
+ return `<section class="card pad"><div class="between wrap"><h2>Backend career preparation checklist</h2><b>${complete(keys)} of ${keys.length} complete</b></div><p>Check each skill when you can demonstrate it independently.</p>${meter(pct(complete(keys),keys.length))}</section>`+ready.map(([title,items],i)=>`<section class="card pad"><h2>${title}</h2>${items.map((t,j)=>row(`r${i}-${j}`,t)).join('')}</section>`).join('')+`<div class="flex wrap">${btn('quiz:8','Take final test','primary','quiz')}${btn('go:interview','Practise interviews','light')}</div>`
 }
 
 
@@ -717,7 +718,7 @@ function best(i){
  return attempts.length?`Best ${Math.max(...attempts.map(a=>a.score))}/${questions(i).length} · ${attempts.length} attempt${attempts.length===1?'':'s'}`:'Not attempted'
 }
 function quizzes(){
- return `<section class="card pad between wrap"><div><h2>Final backend test</h2><p>8 questions across all phases · ${best(8)}</p></div>${btn('quiz:8','Start test','primary','play')}</section>`+cards(P.map((p,i)=>tile(i,p.title,`<p>3 questions · ${best(i)}</p>`,btn('quiz:'+i,'Start quiz','light','play'),'quiz')).join(''))+
+ return `<section class="card pad between wrap"><div><h2>Final backend test</h2><p>${P.length} questions across all phases · ${best(8)}</p></div>${btn('quiz:8','Start test','primary','play')}</section>`+cards(P.map((p,i)=>tile(i,p.title,`<p>${p.quiz.length} questions · ${best(i)}</p>`,btn('quiz:'+i,'Start quiz','light','play'),'quiz')).join(''))+
  (S.attempts.length?`<section class="card pad"><h2>Recent attempts</h2>${S.attempts.slice(-8).reverse().map((a,k)=>`<div class="item"><span class="grow">${qTitle(a.i)}<small>${fmt(a.date)}</small></span><b>${a.score}/${questions(a.i).length}</b>${btn(`review:${S.attempts.length-k-1}`,'Review','link')}</div>`).join('')}</section>`:'')
 }
 function runQuiz(i){
