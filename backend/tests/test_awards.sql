@@ -25,6 +25,54 @@ begin
  or has_table_privilege('anon','pypath_private.assessments','select')
  then raise exception 'Unexpected batch size or public rubric access'; end if;
 end $check$;
+-- Synthetic users only. All changes roll back with this suite.
+do $access$
+begin
+ if exists (
+   select 1 from pg_class c join pg_namespace n on c.relnamespace=n.oid
+   where n.nspname='public' and c.relname in
+    ('profiles','user_progress','study_fields','learning_events','pypath_awards','lessons')
+   and not c.relrowsecurity
+ ) then raise exception 'Expected row security'; end if;
+ if exists (
+   select 1 from pg_class c join pg_namespace n on c.relnamespace=n.oid
+   cross join (values ('anon'),('authenticated')) roles(client)
+   where n.nspname='pypath_private' and c.relkind in ('r','p')
+    and (has_any_column_privilege(client::name,c.oid,'SELECT,INSERT,UPDATE')
+         or has_table_privilege(client::name,c.oid,'DELETE,TRUNCATE'))
+ ) then raise exception 'Private tables require server access'; end if;
+end $access$;
+select set_config('test.owner_id',auth.uid()::text,true);
+select set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data)
+ values(auth.uid(),auth.uid()::text||'@example.invalid',now(),'{"role":"admin"}');
+do $identity$
+begin
+ if pypath_private.is_admin() is distinct from false then
+   raise exception 'Profile metadata cannot grant administrator rights';
+ end if;
+end $identity$;
+set local role authenticated;
+do $learner$
+begin
+ begin
+ if public.pypath_is_admin() is distinct from false then
+   raise exception 'Learner must not be an administrator';
+ end if;
+ -- A denied helper call also blocks access. Record it independently of the write test.
+ exception when insufficient_privilege then raise notice 'Admin helper denied';
+ end;
+ if exists(select from public.profiles where id=current_setting('test.owner_id')::uuid)
+ or exists(select from public.user_progress where user_id=current_setting('test.owner_id')::uuid)
+ then raise exception 'Expected separate learner records'; end if;
+ begin
+   update public.lessons set title=title where kind='lesson';
+   if found then raise exception 'Learner cannot edit curriculum'; end if;
+ exception when insufficient_privilege then null;
+ end;
+end $learner$;
+reset role;
+select set_config('request.jwt.claim.sub',current_setting('test.owner_id'),true);
 grant select on fixture to authenticated;
 set local role authenticated;
 insert into public.user_progress(user_id,lesson_id) select auth.uid(),id from public.lessons where kind='lesson' on conflict do nothing;
