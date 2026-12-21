@@ -38,6 +38,7 @@ function example(){
  options.forEach((text,i)=>{
   const b=document.createElement('button');b.className='secondary';b.textContent=text;
   b.onclick=()=>{
+   get('miniResult').dataset.result=i===answer?'correct':'review';
    get('miniResult').textContent=i===answer?'Correct! '+info:'Try again. '+info;
    if(i===answer){try{localStorage.setItem('pypath.mini.'+chosen+step,'true')}catch{}update()}
   };
