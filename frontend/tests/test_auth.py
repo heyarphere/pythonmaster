@@ -190,8 +190,14 @@ with sync_playwright() as playwright:
     check_failure({'code':'invalid_credentials'},'incorrect')
     assert not resend.is_visible()
     check_failure({'status':500},'Could not sign in')
+    assert not page.locator('#signinPanel.login-success').count()
+    page.evaluate("""() => document.addEventListener('animationstart', e=>{
+        if (e.animationName==='login-portal') window.portalShown=true;
+    })""")
     page.click('#auth-submit')
     page.wait_for_selector('#logout')
+    page.wait_for_function('window.portalShown === true')
+    assert not page.is_visible('.login-orbit')
     assert not page.is_visible('#local-plan')
     assert 'student=1' in page.get_attribute('#planner-nav','href')
     page.click('#history button')
