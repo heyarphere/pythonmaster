@@ -161,31 +161,50 @@
     "id": "basic-repeat",
     "group": "Basic I",
     "level": "Easy",
-    "title": "Ticket checksum",
-    "brief": "A kiosk receives a single decimal digit. Its old firmware constructs three amounts by writing the same digit once, twice and three times. Reproduce the total so technicians can compare the new printer against archived receipts. The digit zero is allowed and repeated digits represent decimal numbers, not multiplication.",
-    "input": "One integer from 0 through 9.",
-    "output": "The sum as an integer.",
-    "hint": "Build each repeated string before converting it to a number.",
-    "solution": "return sum(int(str(data)*i) for i in range(1,4))",
+    "title": "Beacon replay",
+    "brief": "A lighthouse stores a two-character pulse code. Repeat it until the recorder reaches its digit limit. Keep leading zeros and trim the last pulse if needed.",
+    "input": "[code, limit], two decimal characters and 0 to 60 digits.",
+    "output": "The recorded string.",
+    "hint": "Round the required pulse count up before slicing.",
+    "solution": "s,n=data; return (s*((n+1)//2))[:n]",
     "cases": [
       [
-        3,
-        369
+        [
+          "07",
+          5
+        ],
+        "07070"
       ],
       [
-        0,
-        0
+        [
+          "12",
+          0
+        ],
+        ""
       ],
       [
-        9,
-        1107
+        [
+          "90",
+          1
+        ],
+        "9"
       ],
       [
-        1,
-        123
+        [
+          "00",
+          4
+        ],
+        "0000"
+      ],
+      [
+        [
+          "31",
+          6
+        ],
+        "313131"
       ]
     ],
-    "why": "The printer adds 3, 33 and 333 for a total of 369."
+    "why": "Two full pulses fill four slots. The fifth slot takes only the first character."
   },
   {
     "id": "basic-days",
@@ -774,51 +793,84 @@
     "id": "basic-round",
     "group": "Basic II",
     "level": "Medium",
-    "title": "Circular review queue",
-    "brief": "A tutor schedules peer reviews in a circle. Start counting at the first name as one and remove every third remaining participant. Resume with the next participant as one and continue until no one remains. Return the names in removal order, including the final reviewer.",
-    "input": "Zero to 300 distinct names in seating order.",
-    "output": "The ordered list of selected names.",
-    "hint": "After popping an index, the next item slides into that index. Wrap with modulo.",
-    "solution": "items=data.copy(); out=[]; i=0\nwhile items:\n    i=(i+2)%len(items); out.append(items.pop(i))\nreturn out",
+    "title": "Rotating studio roster",
+    "brief": "A studio books one performer per session. Start at the first name. Each session skips the specified number of available performers clockwise, books the next one and resumes at the successor. Stop when sessions or performers run out.",
+    "input": "[names, skips], up to 100 distinct names and 100 skip counts from 0 to 10000.",
+    "output": "Booked names in session order.",
+    "hint": "Keep a cursor in the shrinking roster. Reduce it modulo the remaining size.",
+    "solution": "a,k=data; a=a[:]; i=0; out=[]\nfor n in k:\n    if not a: break\n    i=(i+n)%len(a); out.append(a.pop(i))\nreturn out",
     "cases": [
       [
         [
-          "a",
-          "b",
-          "c",
-          "d"
+          [
+            "Jo",
+            "Rae",
+            "Kit"
+          ],
+          [
+            1,
+            0
+          ]
         ],
         [
-          "c",
-          "b",
-          "d",
-          "a"
+          "Rae",
+          "Kit"
         ]
       ],
       [
-        [],
+        [
+          [],
+          [
+            2
+          ]
+        ],
         []
       ],
       [
         [
-          "a"
+          [
+            "Ivy"
+          ],
+          [
+            10,
+            2
+          ]
         ],
         [
-          "a"
+          "Ivy"
         ]
       ],
       [
         [
-          "a",
-          "b"
+          [
+            "Mo",
+            "Pia"
+          ],
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [
+            5,
+            1,
+            0
+          ]
         ],
         [
-          "a",
-          "b"
+          "C",
+          "B",
+          "A"
         ]
       ]
     ],
-    "why": "Remove c, then b after wrapping through d and a. The last two are d and a."
+    "why": "Skip Jo to book Rae. The next session starts at Kit and skips nobody."
   },
   {
     "id": "basic-balance",
@@ -1107,35 +1159,55 @@
     "id": "basic-zeros",
     "group": "Basic II",
     "level": "Hard",
-    "title": "Factorial display",
-    "brief": "A maths display compresses a factorial by hiding the final run of zeros. Compute how many zeros it hides without constructing the factorial. Very large inputs make direct multiplication impractical. Remember that some factors contribute more than one factor of five. The factorial of zero equals one.",
-    "input": "A single integer from 0 through one billion.",
-    "output": "The count of trailing zeros.",
-    "hint": "Add the quotients for successive powers of five.",
-    "solution": "total=0\nwhile data: data//=5; total+=data\nreturn total",
+    "title": "Factory gear batches",
+    "brief": "Machine runs numbered low through high produce a combined gear ratio equal to the product of their run numbers. Find how many times that ratio can be divided evenly by a specified prime. Avoid building the product.",
+    "input": "[low, high, prime], 1 <= low <= high <= 1000000000, prime in 2, 3, 5, 7.",
+    "output": "Number of exact divisions.",
+    "hint": "Count multiples of successive prime powers within both endpoints.",
+    "solution": "a,b,p=data; q=p; n=0\nwhile q<=b:\n    n+=b//q-(a-1)//q; q*=p\nreturn n",
     "cases": [
       [
-        25,
-        6
+        [
+          7,
+          10,
+          2
+        ],
+        4
       ],
       [
-        5,
-        1
-      ],
-      [
-        0,
+        [
+          1,
+          1,
+          3
+        ],
         0
       ],
       [
-        125,
-        31
+        [
+          49,
+          49,
+          7
+        ],
+        2
       ],
       [
-        1000000000,
-        249999998
+        [
+          9,
+          12,
+          3
+        ],
+        3
+      ],
+      [
+        [
+          1000000000,
+          1000000000,
+          5
+        ],
+        9
       ]
     ],
-    "why": "Five multiples of 5 contribute one each. The factor 25 contributes one more."
+    "why": "Run 8 contributes three factors of two and run 10 adds one."
   },
   {
     "id": "basic-change",
@@ -1201,84 +1273,225 @@
     "id": "basic-spread",
     "group": "Basic II",
     "level": "Hard",
-    "title": "Pairwise distance budget",
-    "brief": "A delivery planner measures how far apart its stops are along a straight street. Add the absolute difference for every unordered pair of positions. Two deliveries at the same position still represent distinct stops but contribute zero distance to each other. Avoid a quadratic loop for long routes.",
-    "input": "Up to 100000 signed integer positions.",
-    "output": "An integer sum.",
-    "hint": "Once sorted, each value contributes positively to all earlier pairs and negatively to later ones.",
-    "solution": "return sum((2*i-len(data)+1)*v for i,v in enumerate(sorted(data)))",
+    "title": "Warehouse shuttle quotes",
+    "brief": "Each warehouse sends one shuttle per parcel to each proposed depot. A shuttle travels one way along a straight rail. Quote total distance for each depot independently, preserving proposal order.",
+    "input": "[warehouses, depots]. Each warehouse is [position, parcels]. Up to 10000 entries per list, positions from -10000 to 10000 and 1 to 100 parcels per warehouse.",
+    "output": "One integer per proposed depot.",
+    "hint": "Sort positions and build prefix totals for parcel counts and weighted positions. Split at each depot.",
+    "solution": "from bisect import bisect_right\nrows,ds=data; xs=[]; w=[0]; s=[0]; out=[]\nfor x,n in sorted(rows):\n    xs.append(x); w.append(w[-1]+n); s.append(s[-1]+x*n)\nfor d in ds:\n    i=bisect_right(xs,d); out.append(d*(2*w[i]-w[-1])+s[-1]-2*s[i])\nreturn out",
     "cases": [
       [
         [
-          1,
-          4,
-          6
+          [
+            [
+              0,
+              2
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            1,
+            5
+          ]
         ],
-        10
+        [
+          6,
+          10
+        ]
       ],
       [
         [
-          3,
-          3,
-          3
+          [],
+          [
+            2
+          ]
         ],
-        0
-      ],
-      [
-        [],
-        0
+        [
+          0
+        ]
       ],
       [
         [
-          -2,
-          1
+          [
+            [
+              2,
+              3
+            ]
+          ],
+          []
         ],
-        3
+        []
+      ],
+      [
+        [
+          [
+            [
+              -1,
+              2
+            ],
+            [
+              -1,
+              3
+            ]
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            6,
+            2,
+            6
+          ]
+        ],
+        [
+          9,
+          5,
+          9
+        ]
       ]
     ],
-    "why": "The three distances are 3, 5 and 2. Their sum is 10."
+    "why": "At depot 1 the two parcels at zero travel one unit each and the other travels four."
   },
   {
     "id": "basic-carry",
     "group": "Basic II",
     "level": "Medium",
-    "title": "Handwritten addition",
-    "brief": "A teacher wants to count how many columns require a carry when two whole numbers are added on paper. A carry received from the previous column can cause another carry. Start at the units column and include the last carry out, but do not count writing the new leading digit twice.",
-    "input": "Two nonnegative integers below one billion.",
-    "output": "The number of carry operations.",
-    "hint": "Extract the last digit from each number and carry one into the next column when needed.",
-    "solution": "a,b=data; c=n=0\nwhile a or b:\n    c=(a%10+b%10+c)//10; n+=c; a//=10; b//=10\nreturn n",
+    "title": "Festival lantern crates",
+    "brief": "A depot bundles loose lanterns into trays and full trays into crates. Combine two deliveries and normalize both levels. Crates have no upper limit.",
+    "input": "[tray capacity, trays per crate, first, second]. Capacities 2 to 50. Each delivery is [crates, trays, loose] with entries 0 to 10000, possibly unpacked.",
+    "output": "[crates, trays, loose] after bundling.",
+    "hint": "Apply divmod twice, starting with loose lanterns.",
+    "solution": "t,c,a,b=data\nn,l=divmod(a[2]+b[2],t)\nm,r=divmod(a[1]+b[1]+n,c)\nreturn [a[0]+b[0]+m,r,l]",
     "cases": [
       [
         [
-          999,
+          4,
+          3,
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ]
+        ],
+        [
+          2,
+          0,
           1
-        ],
-        3
+        ]
       ],
       [
         [
-          123,
-          321
+          2,
+          2,
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
         ],
-        0
-      ],
-      [
-        [
-          55,
-          45
-        ],
-        2
-      ],
-      [
         [
           0,
+          0,
           0
+        ]
+      ],
+      [
+        [
+          5,
+          2,
+          [
+            0,
+            0,
+            26
+          ],
+          [
+            1,
+            0,
+            0
+          ]
         ],
-        0
+        [
+          3,
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          4,
+          [
+            1,
+            8,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ]
+        ],
+        [
+          5,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          7,
+          2,
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            5
+          ]
+        ],
+        [
+          0,
+          1,
+          6
+        ]
       ]
     ],
-    "why": "The units carry into tens, tens into hundreds and hundreds into thousands."
+    "why": "Five loose lanterns make one tray with one left. Three trays fill a new crate."
   },
   {
     "id": "basic-triangle",
