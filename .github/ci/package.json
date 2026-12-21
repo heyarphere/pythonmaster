@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "@supabase/supabase-js": "2.49.4",
+    "codemirror": "5.65.16",
+    "pyodide": "0.27.7",
+    "sql.js": "1.13.0"
+  }
+}
