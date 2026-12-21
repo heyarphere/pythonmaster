@@ -1,3 +1,9 @@
+# Progress feedback
+
+- **Fixed** - Confirmed first passes show the XP increase and a brief highlight. Progress transitions are shorter on mobile and disabled with reduced motion.
+- **Already OK** - Existing grading, progress persistence and award rules are unchanged.
+- **Still open** - Visual testing on physical mobile devices.
+
 # Quiz feedback
 
 - **Fixed** - Selected answers are outlined. Explanations and mini quiz feedback fade in briefly with a static reduced-motion alternative.
