@@ -48,8 +48,9 @@ export function createClient(){
       if(location.search.includes('changed'))return {data:{user:{id:'other'}}};
       return {data:{user}}
     },
-    async updateUser(){return {data:{user}}},
-    async signOut(){session=null;emit('SIGNED_OUT');return {}},
+    async updateUser(){window.updates=(window.updates||0)+1;return {data:{user}}},
+    async signInWithOAuth({provider,options}){window.oauth=[provider,options.redirectTo];return {}},
+    async signOut(options){window.logoutScope=options?.scope;session=null;emit('SIGNED_OUT');return {}},
     async signInWithPassword(){if(window.authFailure)return {error:window.authFailure};session={user};emit('SIGNED_IN');return {data:{session}}},
     async resend({type,email,options}){
       window.resends=(window.resends||0)+1;
@@ -73,14 +74,21 @@ with sync_playwright() as playwright:
     page.set_default_timeout(12000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    clean_root=False
     def route(r):
+        if urlsplit(r.request.url).path == '/auth/v1/settings':
+            r.fulfill(json={'external':{'google':True}},headers={'Access-Control-Allow-Origin':'*'})
+            return
         if 'supabase-js@' in r.request.url:
             r.fulfill(status=200,content_type='application/javascript',body=mock,headers={'Access-Control-Allow-Origin':'*'})
         elif r.request.url.startswith('http://127.0.0.1:8791/'):
             relative = urlsplit(r.request.url).path.lstrip('/') or 'index.html'
             asset = (ROOT / relative).resolve()
             if asset.is_relative_to(ROOT) and asset.suffix in MIME and asset.is_file():
-                r.fulfill(body=asset.read_bytes(), content_type=MIME[asset.suffix]+'; charset=utf-8')
+                body=asset.read_bytes()
+                if clean_root and relative=='config.js':
+                    body=body.replace(b'CLEAN_URLS = false',b'CLEAN_URLS = true')
+                r.fulfill(body=body, content_type=MIME[asset.suffix]+'; charset=utf-8')
             else:
                 r.abort()
         else:
@@ -92,6 +100,27 @@ with sync_playwright() as playwright:
         page.wait_for_function("document.querySelector('#auth-form:not([hidden]),#signed-in:not([hidden]),#verification-progress[open],#recovery-dialog[open]') !== null")
         if 'slow' not in path:
             page.wait_for_selector('#verification-progress',state='hidden')
+    # Only the app's configured root should be passed to the SDK.
+    for clean_root, suffix in [(True,''),(False,'index.html')]:
+        go('?next=study&lang=en#account')
+        target='http://127.0.0.1:8791/'+suffix
+        page.click('#google-login')
+        page.wait_for_function('!!window.oauth')
+        assert page.evaluate('window.oauth') == ['google',target]
+        page.evaluate("sessionStorage.removeItem('pypath.google.started')")
+        page.click('[data-mode=signup]')
+        page.fill('[name=full_name]','Preview Learner')
+        page.fill('#auth-form [name=email]','preview@example.invalid')
+        page.fill('#account-password','test-only')
+        page.click('#auth-submit')
+        page.wait_for_function('!!window.signupURL')
+        page.click('[data-mode=login]')
+        page.click('#forgot-password')
+        page.fill('#reset-email','preview@example.invalid')
+        page.click('#send-reset')
+        page.wait_for_selector('#reset-notice')
+        assert page.evaluate('[signupURL,resetURL]') == [target,target]
+        page.evaluate("sessionStorage.clear()")
     go('#account')
     for width, motion, expected in [(1440, 'no-preference', 'account-enter'),
                                     (360, 'no-preference', 'account-fade'),
@@ -206,6 +235,7 @@ with sync_playwright() as playwright:
     page.click('#dismiss-award')
     assert page.inner_text('#xp')=='0 XP'
     page.click('#logout')
+    assert page.evaluate('window.logoutScope') == 'local'
     page.wait_for_selector('#auth-form')
     for path in ['?code=signup&type=recovery','?code=signup','#access_token=valid&type=signup','#access_token=valid']:
         go(path)
@@ -314,9 +344,12 @@ with sync_playwright() as playwright:
         page.fill('#confirm-password','wrong-test')
         page.click('#update-password')
         assert 'match' in page.inner_text('#recovery-result')
+        assert page.evaluate('!window.updates')
         page.fill('#confirm-password','test-only')
         page.click('#update-password')
         assert 'updated' in page.inner_text('#recovery-result')
+        assert page.evaluate("window.updates===1 && !sessionStorage.getItem('pypath.reset.incomplete')")
+        assert not page.is_visible('#recovery-form')
     assert not errors,errors
     print('Synthetic authentication and callback checks passed.')
     browser.close()
