@@ -911,3 +911,29 @@ body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #d
 }
 @keyframes lesson-entry{from{opacity:.72;translate:0 5px}}
 @keyframes lesson-fade{from{opacity:.72}}
+
+/* Quiz feedback keeps explanations readable and never moves the answer controls. */
+#options .batch-question label{border-radius:10px}
+#options .batch-question label:has(input:checked){
+ background:color-mix(in srgb,var(--mint) 10%,transparent);
+ box-shadow:inset 0 0 0 1px var(--mint)
+}
+:is(#miniResult,#options .batch-question p)[data-result]:not(:empty){
+ border-inline-start:3px solid var(--mint);
+ padding-inline-start:.75rem
+}
+:is(#miniResult,#options .batch-question p)[data-result="review"]:not(:empty){
+ border-inline-start-color:currentColor
+}
+@media (prefers-reduced-motion:no-preference){
+ #options .batch-question label{transition:background-color 160ms,box-shadow 160ms}
+ :is(#feedback,#miniResult,#options .batch-question p):not(:empty){
+  animation:quiz-reveal 220ms ease-out
+ }
+ #miniResult[data-result="review"]:not(:empty){animation-name:quiz-review}
+ @media (max-width:760px),(pointer:coarse){
+  :is(#feedback,#miniResult,#options .batch-question p):not(:empty){animation-duration:150ms}
+ }
+}
+@keyframes quiz-reveal{from{opacity:.65}}
+@keyframes quiz-review{from{opacity:.7}}
