@@ -193,6 +193,14 @@ with sync_playwright() as pw:
         page.set_default_timeout(6000)
         page.goto(BASE)
         assert page.evaluate("sessionStorage.getItem('pypath.welcome')") == ('1' if width == 1440 else None)
+        page.locator('#topbar details > summary:visible').first.click()
+        menu = page.locator('#topbar details[open] > div').first
+        assert menu.evaluate('el => getComputedStyle(el).animationName') == (
+            'none' if motion == 'reduce' else 'menu-enter')
+        page.keyboard.press('Escape')
+        assert not menu.count()
+        assert page.evaluate('getComputedStyle(document.documentElement).scrollBehavior') == (
+            'auto' if motion == 'reduce' else 'smooth')
         for track in TRACKS:
             page.evaluate("name => document.querySelector('[data-subject=' + name + ']').click()", track)
             selected = page.locator('[data-subject][aria-pressed=true]')
