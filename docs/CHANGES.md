@@ -386,3 +386,8 @@ The first public Lesson 1 request paired the new reader with an older index.html
 2. Create a guest task, register a disposable account, confirm email and approve the import. Verify the task on a second device and sign out.
 3. Request a password reset, follow the latest link, update, sign in and replay the link. The expired link must not show password fields.
 4. Open a resource, repository and project on a phone. Tick a milestone, reload, and verify only optional references open in a new tab.
+
+## GitHub Actions checks
+- **Fixed** - Replace branch-specific triggers with PR and main checks, including separate local deployment, example and SQL checks. Add weekly Actions dependency updates.
+- **Already OK** - Keep mocked authentication, Chrome and local runtime assets. GitHub Pages is retired.
+- **Still open** - Confirm runner results and require ci-result manually. Only capture clean guest screenshots because raw browser traces can contain authentication data.
