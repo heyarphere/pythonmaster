@@ -1,3 +1,10 @@
+# Launch controls 01–05
+
+- **Changed** - Static CI checks tracked credential and seed path patterns without reporting names or content. The disposable awards suite checks RLS flags, private table privileges, learner isolation and curriculum write restrictions.
+- **Already OK** - Ignore patterns, synthetic database fixtures and the aggregate ci-result job already exist.
+- **Still open** - Owner review of GitHub push protection, secret scanning, main rules and Supabase deployment settings. In local PGlite the public admin helper returned a permission denial for a learner. This counts as denial only. Authorized admin access remains unverified.
+- **Risks** - Filename checks do not detect arbitrary secrets or historical commits. Synthetic tests do not certify production. No runtime or migration changes.
+
 # Technology illustrations
 
 - **Fixed** - Six perspective scenes on roadmap and hub headings with shorter mobile playback and static reduced-motion rendering.
