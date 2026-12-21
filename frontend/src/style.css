@@ -853,3 +853,42 @@ body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #d
  }
 }
 @keyframes subject-slide{from{transform:translateX(var(--shift)) scaleX(var(--ratio))}}
+
+/* Keep roadmap headings stationary as phases open and filters change. */
+@media (prefers-reduced-motion:no-preference){
+ #main :is(.phase,.py-stage){
+  --phase-speed:260ms;
+  transition:border-color var(--phase-speed),box-shadow var(--phase-speed);
+  transform:none!important
+ }
+ #main :is(.phase,.py-stage)>summary .phase-num{
+  transition:background-color var(--phase-speed),color var(--phase-speed),box-shadow var(--phase-speed)
+ }
+ #main :is(.phase,.py-stage)[open]>summary .phase-num{
+  box-shadow:inset 0 0 0 1px currentColor
+ }
+ #main :is(.phase,.py-stage)[open]>summary::after{
+  animation:phase-turn var(--phase-speed) ease-out
+ }
+ #main :is(.phase,.py-stage)[open]>:is(.py-body,.phase-content){
+  animation:phase-reveal var(--phase-speed) ease-out
+ }
+ #main :is(.phase,.py-stage)>summary,
+ #main :is(#levels button,[data-band-filter])[aria-pressed=true]{
+  animation:phase-appear var(--phase-speed,200ms) ease-out
+ }
+ @media (hover:hover) and (pointer:fine){
+  #main :is(.phase,.py-stage):has(>summary:hover,>summary:focus-visible){
+   border-color:var(--mint);
+   box-shadow:0 4px 18px color-mix(in srgb,var(--mint) 10%,transparent)
+  }
+ }
+ @media (max-width:760px),(pointer:coarse){
+  #main :is(.phase,.py-stage){--phase-speed:160ms}
+  #main :is(.phase,.py-stage)[open]>:is(.py-body,.phase-content){animation-name:phase-appear}
+  #main :is(.phase,.py-stage)>summary:active{background:color-mix(in srgb,var(--mint) 8%,transparent)}
+ }
+}
+@keyframes phase-turn{from{transform:rotate(-90deg)}}
+@keyframes phase-reveal{from{opacity:.65;transform:translateY(-5px)}}
+@keyframes phase-appear{from{opacity:.65}}
