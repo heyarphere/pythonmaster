@@ -937,3 +937,17 @@ body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #d
 }
 @keyframes quiz-reveal{from{opacity:.65}}
 @keyframes quiz-review{from{opacity:.7}}
+
+/* Progress and XP feedback */
+@media (prefers-reduced-motion:no-preference){
+ #heroBar::-webkit-progress-value,#meter::-webkit-progress-value{transition:width 380ms ease-out}
+ #heroBar::-moz-progress-bar,#meter::-moz-progress-bar{transition:width 380ms ease-out}
+ @media (pointer:coarse),(max-width:760px){
+  #heroBar::-webkit-progress-value,#meter::-webkit-progress-value{transition-duration:200ms}
+  #heroBar::-moz-progress-bar,#meter::-moz-progress-bar{transition-duration:200ms}
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ #heroBar::-webkit-progress-value,#meter::-webkit-progress-value{transition:none}
+ #heroBar::-moz-progress-bar,#meter::-moz-progress-bar{transition:none}
+}
