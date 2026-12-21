@@ -1,3 +1,9 @@
+# Technology hub destinations
+
+- **Fixed** - Verified providers now link from all six hubs and the certificate directory. Certificate metadata remains visible. Reviewed 8 channel and 19 certificate URLs on 2026-12-21.
+- **Already OK** - Existing documentation links and external tab protections remain in place.
+- **Still open** - Four W3Schools product URLs returned HTTP 429 to the automated client. The official exam pages were separately reviewed through web search. Keep rate limits classified as unknown in weekly reports.
+
 # Account and theme motion
 
 - **Fixed** - Account controls and theme switching now have responsive feedback. Touch screens skip continuous background motion. Reduced motion disables the new transitions.
