@@ -1,3 +1,9 @@
+# Dashboard motion
+
+- **Fixed** - The homepage welcomes visitors once per tab session. The selected technology slides into place and stays in view on narrow screens. Navigation responds to hover, focus and touch.
+- **Already OK** - Existing subject visibility, lesson links and saved progress remain under their original controls.
+- **Still open** - Motion inside lessons and exercises is outside this phase.
+
 # Frontend roadmaps
 
 - **Fixed** - HTML, CSS and JavaScript now share the phase layout, filters and local review controls on the homepage and subject hubs. Each includes eight projects, interview prompts and YouTube search suggestions.
