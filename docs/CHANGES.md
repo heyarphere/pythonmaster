@@ -1,8 +1,8 @@
-# Interactive dashboard illustration
+# Mountain progress card
 
-- **Fixed** - The dashboard mountain assembles into an interactive coding cube. The renderer loads separately, respects reduced motion, pauses during lessons and stops when idle. Keep the SVG as the fallback.
-- **Already OK** - Course progress, grading, account controls and navigation are unchanged.
-- **Still open** - Physical device testing and the separate login concept.
+- **Fixed** - Restore the mountain trail and flag illustration, with responsive XP and heading sizes.
+- **Already OK** - Progress, streak and account actions still use the existing data.
+- **Still open** - Physical device checks.
 
 # Technology hub destinations
 
