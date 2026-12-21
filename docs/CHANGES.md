@@ -1,3 +1,9 @@
+# Account and theme motion
+
+- **Fixed** - Account controls and theme switching now have responsive feedback. Touch screens skip continuous background motion. Reduced motion disables the new transitions.
+- **Already OK** - No changes to authentication requests, saved sessions or theme storage.
+- **Still open** - Performance measurements on physical mobile devices.
+
 # Dashboard motion refinements
 
 - **Fixed** - Dashboard hover and focus feedback, shorter menu transitions, bounded Python loading animation and less space between the header and roadmap after navigation.

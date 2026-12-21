@@ -93,6 +93,26 @@ with sync_playwright() as playwright:
         if 'slow' not in path:
             page.wait_for_selector('#verification-progress',state='hidden')
     go('#account')
+    for width, motion, expected in [(1440, 'no-preference', 'account-enter'),
+                                    (360, 'no-preference', 'account-fade'),
+                                    (360, 'reduce', 'none')]:
+        page.set_viewport_size({'width':width,'height':800})
+        page.emulate_media(reduced_motion=motion)
+        page.click('[data-mode=signup]')
+        assert page.locator('#name-label').evaluate('el=>getComputedStyle(el).animationName') == expected
+        page.fill('#auth-form [name=email]', 'learner@example.org')
+        theme = page.locator('#topbar [data-theme-switch]').first
+        before = page.evaluate('document.documentElement.dataset.theme')
+        theme.click()
+        assert page.evaluate('document.documentElement.dataset.theme') != before
+        assert page.input_value('#auth-form [name=email]') == 'learner@example.org'
+        if motion == 'reduce':
+            assert theme.evaluate('el=>getComputedStyle(el).transitionDuration') == '0s'
+        theme.click()
+        page.click('[data-mode=login]')
+        assert not page.is_visible('#name-label')
+    page.emulate_media(reduced_motion='no-preference')
+    page.fill('#auth-form [name=email]', '')
     page.click('.study-menu summary')
     assert 'saved on this device only' in page.inner_text('#planner-nav')
     page.click('.study-menu summary')
