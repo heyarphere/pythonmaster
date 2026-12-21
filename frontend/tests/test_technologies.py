@@ -65,6 +65,12 @@ with sync_playwright() as pw:
         p.fill('#lookup-input', name + ' hub')
         p.click(f'#matches a[href="technologies/{slug}/"]')
         p.wait_for_url(BASE + 'technologies/' + slug + '/')
+        art = p.locator('canvas.tech-art')
+        assert art.get_attribute('data-scene') == slug
+        p.wait_for_function("""() => {
+            const c=document.querySelector('canvas.tech-art');
+            return c.getContext('2d').getImageData(240,152,1,1).data[3]>0
+        }""")
         options = p.locator('.tech-options a')
         assert options.count() == 4
         for card in options.all():
@@ -218,6 +224,8 @@ with sync_playwright() as pw:
                 'none' if motion == 'reduce' or track == 'Python' else 'subject-slide')
             panel = '#roadmap' if track == 'Backend' else '#' + track.lower() + '-study'
             assert page.locator(panel).is_visible()
+            assert page.locator(panel + ' canvas.tech-art').get_attribute('data-scene') == track.lower()
+            assert page.locator('canvas.tech-art:visible').count() == 1
             assert page.locator('#roadmap:visible,section[id$="-study"]:visible').count() == 1
             if motion == 'reduce':
                 assert page.locator(panel).evaluate('el => !el.getAnimations().length')
