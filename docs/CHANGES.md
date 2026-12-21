@@ -1,3 +1,9 @@
+# Interactive dashboard illustration
+
+- **Fixed** - The dashboard mountain assembles into an interactive coding cube. The renderer loads separately, respects reduced motion, pauses during lessons and stops when idle. Keep the SVG as the fallback.
+- **Already OK** - Course progress, grading, account controls and navigation are unchanged.
+- **Still open** - Physical device testing and the separate login concept.
+
 # Technology hub destinations
 
 - **Fixed** - Verified providers now link from all six hubs and the certificate directory. Certificate metadata remains visible. Reviewed 8 channel and 19 certificate URLs on 2026-12-21.
