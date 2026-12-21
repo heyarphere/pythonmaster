@@ -29,9 +29,9 @@ def external(row):
             raise ValueError(row['name'])
         info = (f'<span>{e(row["provider"])} · {e(row["technology"])} · {e(row["level"])}</span>'
                 f'<span>{e(row["delivery"])} · {row["cost"]} (check the provider for the current price)</span>')
-    if row['kind']=='documentation' and url in trust.verified:
+    if url in trust.verified:
         return (f'<a class="glass tech-link" href="{e(url)}" target="_blank" rel="noopener noreferrer">'
-                f'<strong>{e(row["name"])} ↗</strong><small>Checked {trust.verified[url][:10]}</small></a>')
+                f'<strong>{e(row["name"])} ↗</strong>{info}<small>Checked {trust.verified[url][:10]}</small></a>')
     return (f'<div class="glass tech-link"><strong>{e(row["name"])}</strong>{info}'
             '<small>Link withheld pending verification.</small></div>')
 
@@ -198,7 +198,7 @@ def build(page, write):
                 practice(track) + '</div></section>' + ''.join(panels) + '<a href="#main">Back to top ↑</a></div>')
         extra = ''
         if slug in TRACKS:
-            extra = '<link rel="stylesheet" href="../../python-path.css"><script type="module" src="../../python-path.js"></script>'
+            extra = '<link rel="stylesheet" href="../../python-path.css"><script type="module" src="../../python-path.js"></script><script type="module" src="../../technology-art.js"></script>'
             if slug in ('python','sql','backend'):
                 body += python_path.dialogs('../../')
         page(f'technologies/{slug}/index.html', name + ' hub', track['intro'], body, styles+extra)

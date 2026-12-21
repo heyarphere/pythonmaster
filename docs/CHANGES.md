@@ -1,3 +1,27 @@
+# Technology illustrations
+
+- **Fixed** - Six perspective scenes on roadmap and hub headings with shorter mobile playback and static reduced-motion rendering.
+- **Already OK** - The mountain card, lessons, sign-in controls and provider links are unchanged.
+- **Still open** - Physical device performance checks.
+
+# Sign-in illustration
+
+- **Fixed** - A perspective illustration enters when the sign-in form appears. A confirmed password login triggers a short portal effect. Reduced motion keeps the illustration static.
+- **Already OK** - Existing session handling, Google sign-in, recovery and progress data remain unchanged.
+- **Still open** - Physical mobile device checks.
+
+# Mountain progress card
+
+- **Fixed** - Restore the mountain trail and flag illustration, with responsive XP and heading sizes.
+- **Already OK** - Progress, streak and account actions still use the existing data.
+- **Still open** - Physical device checks.
+
+# Technology hub destinations
+
+- **Fixed** - Verified providers now link from all six hubs and the certificate directory. Certificate metadata remains visible. Reviewed 8 channel and 19 certificate URLs on 2026-12-21.
+- **Already OK** - Existing documentation links and external tab protections remain in place.
+- **Still open** - Four W3Schools product URLs returned HTTP 429 to the automated client. The official exam pages were separately reviewed through web search. Keep rate limits classified as unknown in weekly reports.
+
 # Account and theme motion
 
 - **Fixed** - Account controls and theme switching now have responsive feedback. Touch screens skip continuous background motion. Reduced motion disables the new transitions.
