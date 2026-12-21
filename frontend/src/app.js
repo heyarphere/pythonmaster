@@ -486,6 +486,15 @@ passwordToggle.onclick = () => {
   passwordField.focus({preventScroll:true});
 };
 window.addEventListener('pagehide', () => setPasswordVisible(false));
+const orbit = document.querySelector('.login-orbit');
+if (orbit && window.IntersectionObserver) {
+  const observer = new IntersectionObserver(([entry])=>{
+    if (!entry.isIntersecting) return;
+    orbit.classList.add('entered');
+    observer.disconnect();
+  },{threshold:.25});
+  observer.observe(orbit);
+}
 $('#auth-modes').onclick = event => {
   const button = event.target.closest('button[data-mode]'); if (!button) return;
   hideResend();
@@ -581,6 +590,11 @@ $('#auth-form').onsubmit = async event => {
       emailRedirectTo:AUTH_RETURN}}) : await db.auth.signInWithPassword({email,password});
     if (result.error) throw result.error;
     form.elements.password.value='';
+    if (!signup && result.data?.session?.user && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const panel = $('#signinPanel');
+      panel.classList.add('login-success');
+      setTimeout(()=>panel.classList.remove('login-success'),850);
+    }
     if (signup && !result.data.session && mode === 'signup') offerResend(email,true);
     status('#auth-status',signup && !result.data.session ? 'Check your email for the confirmation link, then sign in.' : 'Signed in.');
   } catch (error) {
