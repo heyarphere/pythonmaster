@@ -44,7 +44,13 @@ with sync_playwright() as pw:
     p.goto(BASE)
     for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:
         p.click(f'[data-subject="{track}"]')
-        assert p.locator('#roadmap').is_visible()==(track=='Backend'),track
+        assert p.locator('[data-subject]:visible').count()==6
+        for subject in TRACKS:
+            panel='#roadmap' if subject=='Backend' else '#'+subject.lower()+'-study'
+            assert p.locator(panel).is_visible()==(subject==track),(track,subject)
+        if track in TRACKS[3:]:
+            assert p.locator('.subject-path:visible .path-stage').count()==4
+            assert p.locator('.subject-path:visible li').count()==16
     for name in TRACKS:
         slug = name.lower()
         p.click(f'[data-subject="{name}"]')

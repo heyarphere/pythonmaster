@@ -1,3 +1,7 @@
+.subject-path .path-stage{padding:1rem;margin:1rem 0}
+.subject-path summary{font-weight:700;cursor:pointer}
+.subject-path li p{color:var(--muted);line-height:1.6}
+.subject-path ol{padding-inline-start:1.5rem}
 .py-path,.py-path *,.py-window * {min-width:0}
 .py-path {margin:2rem auto 4rem;overflow-wrap:anywhere}
 #sql-study,#python-study,.py-extra,.py-window #desk {scroll-margin-top:10rem}

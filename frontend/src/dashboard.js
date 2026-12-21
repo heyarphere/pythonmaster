@@ -44,8 +44,10 @@ function example(){
   get('miniOptions').append(b);
  });
 }
+const subjects=[...document.querySelectorAll('[data-subject]')].map(b=>b.dataset.subject);
+const pathId=name=>name==='Backend'?'roadmap':name.toLowerCase()+'-study';
 function choose(name){
- get('roadmap').hidden=name!=='Backend';
+ for(const subject of subjects)get(pathId(subject)).hidden=subject!==name;
  chosen=name;step=0;trackSubject(name);
  try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
  document.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subject===name));
@@ -54,37 +56,39 @@ function choose(name){
  get('openHub').textContent=name+' hub';
  const course=tracks[name];
  get('trackInfo').textContent=course?course[0]:'Explore '+name+' with three short interactive examples. Read the code and check your understanding.';
- get('learnNow').href=course?'lessons/'+course[1]+'.html':'#starter';
- for(const subject of ['Python','SQL']){
-   const id=subject.toLowerCase()+'-study';
-   if(name===subject)get('learnNow').href='#'+id;
-   else get(id).hidden=true;
- }
- if(name==='Backend')get('learnNow').href='#roadmap';
+ get('learnNow').href='#'+pathId(name);
  get('practiceNow').href=course?'resources/practice.html?track='+name:'#miniAsk';
  get('starter').hidden=!!course;if(!course)example();
  update();
 }
 get('miniNext').onclick=()=>{step=(step+1)%3;example()};
-document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{if(location.hash==='#roadmap'||location.hash.startsWith('#backend-')||location.hash==='#python-study'||location.hash==='#sql-study'){
-  history.replaceState(history.state,'',location.pathname+location.search);
- }
+function linkedSubject(){
+ const id=location.hash.slice(1);
+ if(id.startsWith('backend-'))return 'Backend';
+ if(id.startsWith('py-'))return 'Python';
+ if(id.startsWith('sql-'))return 'SQL';
+ return subjects.find(name=>pathId(name)===id);
+}
+document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{
+ const url=new URL(location.href);
+ if(linkedSubject())url.hash='';
+ url.searchParams.delete('track');
+ history.replaceState(history.state,'',url);
  choose(b.dataset.subject);
- const area=get(['SQL','Python'].includes(chosen)?chosen.toLowerCase()+'-study':chosen==='Backend'?'roadmap':'dashboard');
- area.hidden=false;area.scrollIntoView({block:'start'})});
+ get(pathId(chosen)).scrollIntoView({block:'start'});
+});
 document.querySelectorAll('a[href="#roadmap"]').forEach(link=>link.addEventListener('click',()=>choose('Backend')));
-const backendLink=()=>location.hash==='#roadmap'||location.hash.startsWith('#backend-');
 window.addEventListener('hashchange',()=>{
- if(backendLink()){
-  choose('Backend');
-  document.getElementById(location.hash.slice(1))?.scrollIntoView();
- }
+ const name=linkedSubject();
+ if(!name)return;
+ if(chosen!==name)choose(name);
+ get(location.hash.slice(1))?.scrollIntoView();
 });
 const menus=[...document.querySelectorAll('#topbar details')];
 function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
 document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
-const initial=backendLink()?'Backend':new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
+const initial=linkedSubject()||new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
 choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
 window.addEventListener('pageshow',update);
 window.addEventListener('storage',update);

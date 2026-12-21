@@ -152,6 +152,15 @@ def build(page, write):
          '<div class="tech"><a href="../">← All technologies</a>' + ''.join(certs) + '</div>', styles)
     search.append('<a class="secondary" href="technologies/certificates/">External certificates</a>')
     home = Path('index.html').read_text('utf8')
+    paths = []
+    for slug in ('html','css','javascript'):
+        track = read('technologies/' + slug)
+        stages = roadmap(track).replace('href="#practice"', 'href="#starter"')
+        paths.append(f'<section class="wrap band subject-path" id="{slug}-study" hidden>'
+                     f'<h2>Your {e(track["name"])} learning roadmap</h2>{stages}</section>')
+    marker = '<section class="wrap glass" id="starter"'
+    assert home.count(marker) == 1
+    home = home.replace(marker, ''.join(paths) + marker)
     home = home.replace('<!-- backend resources -->',backend_extras(read('technologies/backend'),''))
     home = home.replace('<!-- SQL study -->', python_path.render('', 'SQL'))
     home = home.replace('<!-- Python study -->', python_path.render('')).replace('</body>', python_path.dialogs('')+'</body>')
