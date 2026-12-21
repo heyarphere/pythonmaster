@@ -1,3 +1,9 @@
+# Quiz feedback
+
+- **Fixed** - Selected answers are outlined. Explanations and mini quiz feedback fade in briefly with a static reduced-motion alternative.
+- **Already OK** - Existing answer text, grading, progress and award handling are unchanged.
+- **Still open** - Progress and completion effects remain separate work.
+
 # Lesson opening
 
 - **Fixed** - Lesson dialogs, static lesson headings and inline explanations now use a short entrance with a fade on small screens and touch devices.
