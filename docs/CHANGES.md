@@ -1,3 +1,10 @@
+# Launch controls 06–07
+
+- **Changed** - Offline Chrome tests now check Google, signup and reset destinations with both clean and index.html roots, ignoring page query and fragment. Verify local logout scope, no update on mismatch, one update on success and recovery UI cleanup.
+- **Already OK** - The app uses AUTH_RETURN for provider redirects. Existing tests exercise resend, expired links and interrupted recovery. Successful recovery keeps the current session signed in.
+- **Still open** - Owner checks in Supabase Authentication → URL Configuration (exact approved app roots), Google Auth Platform → Clients (Supabase provider callback), and Supabase Authentication → Sessions (expiry policy). Test actual provider returns only on an isolated preview project. Do not use the live project to test a branch.
+- **Risks** - The SDK is simulated and the clean URL setting is substituted in memory. These tests do not certify provider configuration, delivery or revocation of sessions on other devices. No runtime changes.
+
 # Launch controls 01–05
 
 - **Changed** - Static CI checks tracked credential and seed path patterns without reporting names or content. The disposable awards suite checks RLS flags, private table privileges, learner isolation and curriculum write restrictions.
