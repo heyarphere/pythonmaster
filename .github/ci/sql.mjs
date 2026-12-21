@@ -38,6 +38,18 @@ try {
   await db.exec(read('.github/ci/mock-auth.sql'));
   for (const name of ['schema','quizzes','hub','awards','google-profile','public-profile',
                       'resource-links','learning-events','compact']) await apply(name);
+  // hub.sql assigns random IDs to added lessons. Align only these empty local
+  // fixture rows with the snapshot before the assessment foreign keys exist.
+  stage = 'fixture-ids';
+  const lessons = JSON.parse(read('frontend/content/course.json')).filter(l => l.kind === 'lesson')
+    .map(({id,parent_id,title}) => ({id,parent_id,title}));
+  assert.equal(lessons.length, 74);
+  await db.query(`update public.lessons l set id=c.id
+    from jsonb_to_recordset($1::jsonb) as c(id uuid, parent_id uuid, title text)
+    where l.kind='lesson' and l.title=c.title and l.parent_id=c.parent_id and l.id<>c.id`,
+    [JSON.stringify(lessons)]);
+  const actual = await db.query("select id from public.lessons where kind='lesson'");
+  assert.deepEqual(actual.rows.map(l=>l.id).sort(), lessons.map(l=>l.id).sort());
   if (suite === 'upgrade20' || suite === 'awards') {
     await apply('assessed-awards');
     for (const [name, count] of Object.entries({batch1:14,batch2:14,batch3:14,batch4:12,upgrade20:20}))
