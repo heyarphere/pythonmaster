@@ -1,3 +1,9 @@
+# Roadmap motion
+
+- **Fixed** - Phase headings stay still during hover. Opening a card reveals the lesson list, with a shorter fade on touch screens. Difficulty filters highlight the selected level.
+- **Already OK** - Native keyboard controls and existing search and filtering logic are unchanged.
+- **Still open** - Lesson interiors and quiz feedback remain outside this phase.
+
 # Dashboard motion
 
 - **Fixed** - The homepage welcomes visitors once per tab session. The selected technology slides into place and stays in view on narrow screens. Navigation responds to hover, focus and touch.
