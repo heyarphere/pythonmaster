@@ -18,8 +18,7 @@ def write(file,content):
 def link(target,label,cls='inline'):
     return f'<a class="{cls}" href="{esc(target)}">{esc(label)}</a>'
 def optional(url,label):
-    # Keep source metadata for review. Only publish on-site guides.
-    return ''
+    return trust.resource(url,label)
 def page(file,name,desc,body,script=''):
     title=esc(name+' · PyPath')
     canonical=public_url(file)

@@ -284,7 +284,15 @@ function openLesson(lesson) {
   showDiagram(lesson);
   const reading=$('#reading');
   reading.replaceChildren();
-  reading.hidden=true;
+  const docs=/*verifiedDocs*/[];
+  if(published && docs.includes(published.doc_url)){
+    const link=make('a','Documentation ↗','inline');
+    link.href=published.doc_url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    reading.append(make('h3','Optional further learning'),link);
+  }
+  reading.hidden=!reading.children.length;
   $('#lesson-code').hidden = Boolean(lesson.assessment)||!lesson.code_sample;
   $('#lesson-code').textContent = lesson.code_sample;
   $('#exercise').hidden = !lesson.practice;

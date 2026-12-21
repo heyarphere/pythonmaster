@@ -8,6 +8,13 @@ from urllib.parse import urlencode
 from hosting import public_url
 
 content=Path(__file__).resolve().parents[1]/'content'
+verified=json.loads((content/'verified-links.json').read_text('utf8'))
+
+def resource(url,label):
+    if url not in verified:
+        return ''
+    return f'<aside class="glass optional"><h3>Optional further learning</h3><a class="inline" target="_blank" rel="noopener noreferrer" href="{escape(url)}">{escape(label)} ↗</a></aside>'
+
 reviews=json.loads((content/'reviews.json').read_text('utf8'))
 changes=json.loads((content/'changelog.json').read_text('utf8'))
 notice='<p class="fine trust-note">PyPath course assessments are formative and unproctored. Completion is not professional accreditation or a job guarantee. External certificates are issued by their providers, not PyPath.</p>'
@@ -27,6 +34,8 @@ def report(kind,title,path,identity=None):
 def publish(page,write):
     for value in reviews.values():
         if value is not None: checked(value)
+    write('verified-links.json',json.dumps(verified))
+    write('app.js',Path('app.js').read_text('utf8').replace('/*verifiedDocs*/[]',json.dumps(sorted({r.get('doc_url') for r in json.loads(Path('course.json').read_text('utf8')) if r.get('doc_url') in verified}))))
     module=Path('report.js')
     write(module,module.read_text('utf8').replace('/*reviews*/{}',json.dumps(reviews)).replace('/*origin*/""',json.dumps(public_url(''))))
     if changes:

@@ -40,7 +40,7 @@ for row in rows:
 <script type="module" src="../reader.js?v=upgrade20"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › {phase}</a><h1>{title}</h1>
 {objectives}<p class="batch-body">{esc(row['body'])}</p><pre>{esc(row['starter_code'])}</pre>{hints}<p>{esc(row['practice'])}</p>
-{quiz}{trust.report('lesson',row['title'],name,row['slug'])}<details><summary>Hinglish</summary>{esc(row['hinglish'])}</details>{related}{links('lesson',row['slug'])}</main></body></html>
+{quiz}{trust.report('lesson',row['title'],name,row['slug'])}<details><summary>Hinglish</summary>{esc(row['hinglish'])}</details>{related}{links('lesson',row['slug'])}{trust.resource(row.get('doc_url'),'Documentation')}</main></body></html>
 """,encoding='utf8',newline='\n')
 Path('sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+public_url(p)+'</loc></url>\n' for p in urls)+'</urlset>\n',encoding='utf8',newline='\n')
 

@@ -69,11 +69,11 @@ with sync_playwright() as pw:
         for _ in range(2):
             assert p.evaluate('document.documentElement.scrollWidth <= 360'), name
             p.click('[data-theme-switch]')
-        assert p.locator('.tech div.tech-link').count() >= 3
+        assert p.locator('.tech .tech-link').count() >= 3
         assert p.locator('.tech .tech-link a').count()==0
         assert p.locator('.tech a[href^="https:"]').evaluate_all("""links=>links.every(a=>
-            a.closest('.report-note') && a.target==='_blank' && a.rel==='noopener noreferrer' &&
-            a.href.startsWith('https://github.com/heyarphere/pythonmaster/issues/new?'))""")
+            a.target==='_blank' && a.rel==='noopener noreferrer' &&
+            (a.matches('a.tech-link') || (a.closest('.report-note') && a.href.startsWith('https://github.com/heyarphere/pythonmaster/issues/new?'))))""")
         if name in TRACKS[:3]:
             p.locator('#practice a').nth(1).click()
             p.wait_for_function('name=>document.querySelector("#subject")?.value===name', arg=name)

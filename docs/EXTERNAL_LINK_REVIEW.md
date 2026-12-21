@@ -1,4 +1,178 @@
-# External destinations withheld from PyPath
+# External review · [Actions run 50776095636](https://github.com/heyarphere/pythonmaster/actions/runs/50776095636)
+
+| UTC | URL | Result | HTTP or reason | Decision |
+|---|---|---|---|---|
+| 2026-12-21T10:03:10+00:00 | `https://aws.amazon.com/certification/certified-developer-associate/` | Working | 200 | Hold |
+| 2026-12-21T10:03:10+00:00 | `https://campus.w3schools.com/products/css-certificate` | Working | 200 | Hold |
+| 2026-12-21T10:03:10+00:00 | `https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:10+00:00 | `https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:10+00:00 | `https://cs50.harvard.edu/python/certificate/` | Working | 200 | Hold |
+| 2026-12-21T10:03:10+00:00 | `https://cs50.harvard.edu/python/notes/0/` | Working | 200 | Restore |
+| 2026-12-21T10:03:10+00:00 | `https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction` | Working | 200 | Restore |
+| 2026-12-21T10:03:10+00:00 | `https://docs.celeryq.dev/en/stable/getting-started/introduction.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:11+00:00 | `https://campus.w3schools.com/products/html-certificate` | Working | 200 | Hold |
+| 2026-12-21T10:03:11+00:00 | `https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:11+00:00 | `https://cs50.harvard.edu/sql/certificate/` | Working | 200 | Hold |
+| 2026-12-21T10:03:11+00:00 | `https://cs50.harvard.edu/web/certificate/` | Working | 200 | Hold |
+| 2026-12-21T10:03:11+00:00 | `https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL` | Working | 200 | Restore |
+| 2026-12-21T10:03:11+00:00 | `https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API` | Working | 200 | Restore |
+| 2026-12-21T10:03:11+00:00 | `https://docs.github.com/en/actions/get-started/quickstart` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://campus.w3schools.com/products/javascript-certificate` | Working | 200 | Hold |
+| 2026-12-21T10:03:12+00:00 | `https://campus.w3schools.com/products/sql-certificate` | Working | 200 | Hold |
+| 2026-12-21T10:03:12+00:00 | `https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://docs.github.com/en/get-started/using-github/hello-world` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://docs.pytest.org/en/stable/getting-started.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://docs.python.org/3/library/asyncio-task.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://docs.python.org/3/library/asyncio.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://docs.sqlalchemy.org/en/20/tutorial/` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://exercism.org/tracks/python` | Working | 200 | Restore |
+| 2026-12-21T10:03:12+00:00 | `https://fastapi.tiangolo.com/deployment/` | Working | 200 | Restore |
+| 2026-12-21T10:03:13+00:00 | `https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview` | Working | 200 | Restore |
+| 2026-12-21T10:03:13+00:00 | `https://docs.python.org/3/library/typing.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:13+00:00 | `https://docs.python.org/3/tutorial/classes.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:13+00:00 | `https://fastapi.tiangolo.com/tutorial/first-steps/` | Working | 200 | Restore |
+| 2026-12-21T10:03:13+00:00 | `https://flask.palletsprojects.com/en/stable/quickstart/` | Working | 200 | Restore |
+| 2026-12-21T10:03:13+00:00 | `https://git-scm.com/book/en/v2` | Working | 200 | Restore |
+| 2026-12-21T10:03:13+00:00 | `https://html.spec.whatwg.org/multipage/` | Working | 200 | Restore |
+| 2026-12-21T10:03:14+00:00 | `https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections` | Working | 200 | Restore |
+| 2026-12-21T10:03:14+00:00 | `https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status` | Working | 200 | Restore |
+| 2026-12-21T10:03:14+00:00 | `https://docs.python.org/3/tutorial/controlflow.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:14+00:00 | `https://docs.python.org/3/tutorial/controlflow.html#defining-functions` | Working | 200 | Restore |
+| 2026-12-21T10:03:14+00:00 | `https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/` | Working | 200 | Restore |
+| 2026-12-21T10:03:14+00:00 | `https://fastapi.tiangolo.com/tutorial/testing/` | Working | 200 | Restore |
+| 2026-12-21T10:03:14+00:00 | `https://jsinstitute.org/jsa-certification` | Working | 200 | Hold |
+| 2026-12-21T10:03:14+00:00 | `https://jsinstitute.org/jse-certification` | Working | 200 | Hold |
+| 2026-12-21T10:03:14+00:00 | `https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside` | Working | 200 | Restore |
+| 2026-12-21T10:03:15+00:00 | `https://docs.python.org/3/tutorial/datastructures.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:15+00:00 | `https://docs.python.org/3/tutorial/datastructures.html#sets` | Working | 200 | Restore |
+| 2026-12-21T10:03:15+00:00 | `https://pythoninstitute.org/pcap` | Working | 200 | Hold |
+| 2026-12-21T10:03:15+00:00 | `https://pythoninstitute.org/pcep` | Working | 200 | Hold |
+| 2026-12-21T10:03:15+00:00 | `https://redis.io/docs/latest/commands/expire/` | Working | 200 | Restore |
+| 2026-12-21T10:03:15+00:00 | `https://render.com/docs/deploy-fastapi` | Working | 200 | Restore |
+| 2026-12-21T10:03:15+00:00 | `https://roadmap.sh/backend` | Working | 200 | Restore |
+| 2026-12-21T10:03:16+00:00 | `https://docs.python.org/3/tutorial/errors.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:16+00:00 | `https://docs.python.org/3/tutorial/introduction.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:16+00:00 | `https://github.com/Delgan/loguru` | Working | 200 | Restore |
+| 2026-12-21T10:03:16+00:00 | `https://pythoninstitute.org/pcpp1` | Working | 200 | Hold |
+| 2026-12-21T10:03:16+00:00 | `https://redis.io/docs/latest/develop/get-started/` | Working | 200 | Restore |
+| 2026-12-21T10:03:16+00:00 | `https://render.com/docs/web-services` | Working | 200 | Restore |
+| 2026-12-21T10:03:16+00:00 | `https://roadmap.sh/backend/projects` | Working | 200 | Restore |
+| 2026-12-21T10:03:16+00:00 | `https://tc39.es/ecma262/` | Working | 200 | Restore |
+| 2026-12-21T10:03:16+00:00 | `https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/` | Working | 200 | Hold |
+| 2026-12-21T10:03:16+00:00 | `https://www.djangoproject.com/start/` | Working | 200 | Restore |
+| 2026-12-21T10:03:17+00:00 | `https://docs.python.org/3/tutorial/modules.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:17+00:00 | `https://docs.python.org/3/tutorial/venv.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:17+00:00 | `https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/` | Working | 200 | Hold |
+| 2026-12-21T10:03:17+00:00 | `https://www.hackerrank.com/skills-verification/css` | Working | 200 | Hold |
+| 2026-12-21T10:03:17+00:00 | `https://www.postgresql.org/docs/current/tutorial-join.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:18+00:00 | `https://www.hackerrank.com/skills-verification/javascript_basic` | Working | 200 | Hold |
+| 2026-12-21T10:03:18+00:00 | `https://www.hackerrank.com/skills-verification/python_basic` | Working | 200 | Hold |
+| 2026-12-21T10:03:18+00:00 | `https://www.postgresql.org/docs/current/tutorial-sql.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:18+00:00 | `https://www.w3.org/Style/CSS/` | Working | 200 | Restore |
+| 2026-12-21T10:03:18+00:00 | `https://www.youtube.com/@ArjanCodes` | Working | 200 | Hold |
+| 2026-12-21T10:03:19+00:00 | `https://github.com/HypothesisWorks/hypothesis` | Working | 200 | Restore |
+| 2026-12-21T10:03:19+00:00 | `https://www.hackerrank.com/skills-verification/sql_basic` | Working | 200 | Hold |
+| 2026-12-21T10:03:19+00:00 | `https://www.postgresql.org/docs/current/tutorial.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:19+00:00 | `https://www.youtube.com/@KevinPowell` | Working | 200 | Hold |
+| 2026-12-21T10:03:20+00:00 | `https://www.postgresql.org/docs/current/using-explain.html` | Working | 200 | Restore |
+| 2026-12-21T10:03:20+00:00 | `https://www.youtube.com/@PostgresTV` | Working | 200 | Hold |
+| 2026-12-21T10:03:21+00:00 | `https://www.youtube.com/@coreyms` | Working | 200 | Hold |
+| 2026-12-21T10:03:22+00:00 | `https://github.com/MagicStack/asyncpg` | Working | 200 | Restore |
+| 2026-12-21T10:03:22+00:00 | `https://www.youtube.com/@freecodecamp` | Working | 200 | Hold |
+| 2026-12-21T10:03:23+00:00 | `https://www.youtube.com/@hnasr` | Working | 200 | Hold |
+| 2026-12-21T10:03:24+00:00 | `https://github.com/OWASP/ASVS` | Working | 200 | Restore |
+| 2026-12-21T10:03:24+00:00 | `https://www.youtube.com/channel/UCFbNIlppjAuEX4znoulh0Cw` | Working | 200 | Hold |
+| 2026-12-21T10:03:25+00:00 | `https://www.youtube.com/channel/UCcabW7890RKJzL968QWEykA` | Working | 200 | Hold |
+| 2026-12-21T10:03:27+00:00 | `https://github.com/OWASP/CheatSheetSeries` | Working | 200 | Restore |
+| 2026-12-21T10:03:29+00:00 | `https://github.com/PyMySQL/PyMySQL` | Working | 200 | Restore |
+| 2026-12-21T10:03:33+00:00 | `https://github.com/Textualize/rich` | Working | 200 | Restore |
+| 2026-12-21T10:03:36+00:00 | `https://github.com/TheAlgorithms/Python` | Working | 200 | Restore |
+| 2026-12-21T10:03:38+00:00 | `https://github.com/actions/starter-workflows` | Working | 200 | Restore |
+| 2026-12-21T10:03:41+00:00 | `https://github.com/agronholm/anyio` | Working | 200 | Restore |
+| 2026-12-21T10:03:43+00:00 | `https://github.com/aio-libs/aiohttp` | Working | 200 | Restore |
+| 2026-12-21T10:03:46+00:00 | `https://github.com/benoitc/gunicorn` | Working | 200 | Restore |
+| 2026-12-21T10:03:48+00:00 | `https://github.com/celery/celery` | Working | 200 | Restore |
+| 2026-12-21T10:03:49+00:00 | `https://github.com/cookiecutter/cookiecutter-django` | Working | 200 | Restore |
+| 2026-12-21T10:03:51+00:00 | `https://github.com/django/django` | Working | 200 | Restore |
+| 2026-12-21T10:03:54+00:00 | `https://github.com/django/djangoproject.com` | Working | 200 | Restore |
+| 2026-12-21T10:03:57+00:00 | `https://github.com/docker/awesome-compose` | Working | 200 | Restore |
+| 2026-12-21T10:03:59+00:00 | `https://github.com/docker/getting-started` | Working | 200 | Restore |
+| 2026-12-21T10:04:03+00:00 | `https://github.com/encode/django-rest-framework` | Working | 200 | Restore |
+| 2026-12-21T10:04:05+00:00 | `https://github.com/encode/httpx` | Working | 200 | Restore |
+| 2026-12-21T10:04:13+00:00 | `https://github.com/exercism/python` | Working | 200 | Restore |
+| 2026-12-21T10:04:15+00:00 | `https://github.com/fastapi/fastapi` | Working | 200 | Restore |
+| 2026-12-21T10:04:16+00:00 | `https://github.com/fastapi/full-stack-fastapi-template` | Working | 200 | Restore |
+| 2026-12-21T10:04:17+00:00 | `https://github.com/fastapi/sqlmodel` | Working | 200 | Restore |
+| 2026-12-21T10:04:19+00:00 | `https://github.com/fastapi/typer` | Working | 200 | Restore |
+| 2026-12-21T10:04:20+00:00 | `https://github.com/florinpop17/app-ideas` | Working | 200 | Restore |
+| 2026-12-21T10:04:22+00:00 | `https://github.com/grpc/grpc.io` | Working | 200 | Restore |
+| 2026-12-21T10:04:23+00:00 | `https://github.com/hynek/structlog` | Working | 200 | Restore |
+| 2026-12-21T10:04:25+00:00 | `https://github.com/jOOQ/sakila` | Working | 200 | Restore |
+| 2026-12-21T10:04:26+00:00 | `https://github.com/jpadilla/pyjwt` | Working | 200 | Restore |
+| 2026-12-21T10:04:28+00:00 | `https://github.com/jwasham/coding-interview-university` | Working | 200 | Restore |
+| 2026-12-21T10:04:30+00:00 | `https://github.com/keon/algorithms` | Working | 200 | Restore |
+| 2026-12-21T10:04:31+00:00 | `https://github.com/lerocha/chinook-database` | Working | 200 | Restore |
+| 2026-12-21T10:04:32+00:00 | `https://github.com/locustio/locust` | Working | 200 | Restore |
+| 2026-12-21T10:04:33+00:00 | `https://github.com/marshmallow-code/marshmallow` | Working | 200 | Restore |
+| 2026-12-21T10:04:35+00:00 | `https://github.com/mehdihadeli/awesome-software-architecture` | Working | 200 | Restore |
+| 2026-12-21T10:04:36+00:00 | `https://github.com/microsoft/Web-Dev-For-Beginners` | Working | 200 | Restore |
+| 2026-12-21T10:04:38+00:00 | `https://github.com/microsoft/playwright-python` | Working | 200 | Restore |
+| 2026-12-21T10:04:39+00:00 | `https://github.com/mjhea0/awesome-fastapi` | Working | 200 | Restore |
+| 2026-12-21T10:04:43+00:00 | `https://github.com/neetcode-gh/leetcode` | Working | 200 | Restore |
+| 2026-12-21T10:04:43+00:00 | `https://github.com/oauthlib/oauthlib` | Working | 200 | Restore |
+| 2026-12-21T10:04:44+00:00 | `https://github.com/omnilib/aiosqlite` | Working | 200 | Restore |
+| 2026-12-21T10:04:45+00:00 | `https://github.com/pallets/click` | Working | 200 | Restore |
+| 2026-12-21T10:04:47+00:00 | `https://github.com/pallets/flask` | Working | 200 | Restore |
+| 2026-12-21T10:04:48+00:00 | `https://github.com/pallets/itsdangerous` | Working | 200 | Restore |
+| 2026-12-21T10:04:49+00:00 | `https://github.com/pallets/jinja` | Working | 200 | Restore |
+| 2026-12-21T10:04:51+00:00 | `https://github.com/postgres/postgres` | Working | 200 | Restore |
+| 2026-12-21T10:04:53+00:00 | `https://github.com/practical-tutorials/project-based-learning` | Working | 200 | Restore |
+| 2026-12-21T10:04:55+00:00 | `https://github.com/psf/black` | Working | 200 | Restore |
+| 2026-12-21T10:04:56+00:00 | `https://github.com/psf/requests` | Working | 200 | Restore |
+| 2026-12-21T10:04:57+00:00 | `https://github.com/public-apis/public-apis` | Working | 200 | Restore |
+| 2026-12-21T10:04:57+00:00 | `https://github.com/pyca/bcrypt` | Working | 200 | Restore |
+| 2026-12-21T10:04:58+00:00 | `https://github.com/pydantic/pydantic` | Working | 200 | Restore |
+| 2026-12-21T10:04:59+00:00 | `https://github.com/pytest-dev/pytest` | Working | 200 | Restore |
+| 2026-12-21T10:05:01+00:00 | `https://github.com/python-attrs/attrs` | Working | 200 | Restore |
+| 2026-12-21T10:05:02+00:00 | `https://github.com/python-jsonschema/jsonschema` | Working | 200 | Restore |
+| 2026-12-21T10:05:04+00:00 | `https://github.com/python-poetry/poetry` | Working | 200 | Restore |
+| 2026-12-21T10:05:06+00:00 | `https://github.com/python-trio/trio` | Working | 200 | Restore |
+| 2026-12-21T10:05:07+00:00 | `https://github.com/python-websockets/websockets` | Working | 200 | Restore |
+| 2026-12-21T10:05:08+00:00 | `https://github.com/python/mypy` | Working | 200 | Restore |
+| 2026-12-21T10:05:09+00:00 | `https://github.com/realworld-apps/realworld` | Working | 200 | Restore |
+| 2026-12-21T10:05:10+00:00 | `https://github.com/redis/redis-py` | Working | 200 | Restore |
+| 2026-12-21T10:05:12+00:00 | `https://github.com/rq/rq` | Working | 200 | Restore |
+| 2026-12-21T10:05:13+00:00 | `https://github.com/sindresorhus/awesome` | Working | 200 | Restore |
+| 2026-12-21T10:05:15+00:00 | `https://github.com/sqlalchemy/alembic` | Working | 200 | Restore |
+| 2026-12-21T10:05:16+00:00 | `https://github.com/sqlalchemy/sqlalchemy` | Working | 200 | Restore |
+| 2026-12-21T10:05:17+00:00 | `https://github.com/testcontainers/testcontainers-python` | Working | 200 | Restore |
+| 2026-12-21T10:05:19+00:00 | `https://github.com/theskumar/python-dotenv` | Working | 200 | Restore |
+| 2026-12-21T10:05:20+00:00 | `https://github.com/trekhleb/learn-python` | Working | 200 | Restore |
+| 2026-12-21T10:05:21+00:00 | `https://github.com/urllib3/urllib3` | Working | 200 | Restore |
+| 2026-12-21T10:05:22+00:00 | `https://github.com/vinta/awesome-python` | Working | 200 | Restore |
+| 2026-12-21T10:05:23+00:00 | `https://github.com/yangshun/tech-interview-handbook` | Working | 200 | Restore |
+| 2026-12-21T10:03:10+00:00 | `https://docs.djangoproject.com/en/stable/intro/tutorial01/` | Redirected | 200 | Restore |
+| 2026-12-21T10:03:10+00:00 | `https://docs.docker.com/get-started/` | Redirected | 200 | Restore |
+| 2026-12-21T10:03:11+00:00 | `https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/` | Redirected | 200 | Restore |
+| 2026-12-21T10:03:17+00:00 | `https://www.rfc-editor.org/rfc/rfc6749#section-3.3` | Redirected | 200 | Hold |
+| 2026-12-21T10:03:18+00:00 | `https://www.rfc-editor.org/rfc/rfc7519#section-4.1.4` | Redirected | 200 | Hold |
+| 2026-12-21T10:04:08+00:00 | `https://github.com/encode/starlette` | Redirected | 200 | Hold |
+| 2026-12-21T10:04:11+00:00 | `https://github.com/encode/uvicorn` | Redirected | 200 | Hold |
+| 2026-12-21T10:04:41+00:00 | `https://github.com/nedbat/coveragepy` | Redirected | 200 | Hold |
+| 2026-12-21T10:03:15+00:00 | `https://realpython.com/python-exceptions/` | Blocked or unknown | 403 | Hold |
+| 2026-12-21T10:03:26+00:00 | `https://www.youtube.com/watch?v=07QqFYILP4w` | Blocked or unknown | out of scope | Hold |
+| 2026-12-21T10:03:26+00:00 | `https://www.youtube.com/watch?v=0sOvCWFmrtA` | Blocked or unknown | out of scope | Hold |
+| 2026-12-21T10:03:27+00:00 | `https://www.youtube.com/watch?v=DLn3jOsNRVE` | Blocked or unknown | out of scope | Hold |
+| 2026-12-21T10:03:28+00:00 | `https://www.youtube.com/watch?v=Eaz5e6M8tL4` | Blocked or unknown | out of scope | Hold |
+| 2026-12-21T10:03:29+00:00 | `https://www.youtube.com/watch?v=FsAPt_9Bf3U` | Blocked or unknown | out of scope | Hold |
+| 2026-12-21T10:03:30+00:00 | `https://www.youtube.com/watch?v=J6G8DdLgdJ4` | Blocked or unknown | out of scope | Hold |
+| 2026-12-21T10:03:31+00:00 | `https://www.youtube.com/watch?v=U4sPMwAiXco` | Blocked or unknown | out of scope | Hold |
+| 2026-12-21T10:03:32+00:00 | `https://www.youtube.com/watch?v=UrsmFxEIp5k` | Blocked or unknown | out of scope | Hold |
+| 2026-12-21T10:04:01+00:00 | `https://github.com/donnemartin/system-design-primer` | Blocked or unknown | 200 | Hold |
+
+## Original inventory
 
 The table records links present in the production build of b844e7c. The paths are build files, not evidence of a live HTTP response. A failed request or missing review does not establish a broken link. URLs are plain text for editorial review. The GitHub issue composer is a separate reporting action.
 
