@@ -74,7 +74,6 @@ function welcome(){
  }catch{return}
  const parts=[document.querySelector('#topbar .brand'),document.querySelector('#topbar nav'),get('trackName'),...tabs];
  parts.forEach((el,i)=>reveal(el,compact.matches?0:i*55,true));
- return true;
 }
 function selectTab(name,changed){
  const next=tabs.find(b=>b.dataset.subject===name);
@@ -144,12 +143,7 @@ let ready=false;
 const initial=linkedSubject()||new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
 choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
 ready=true;
-const showIntro=welcome();
-if(!location.pathname.includes('/lessons/')){
- import('./code-cube.js').then(({mountCube})=>mountCube(get('summaryCard'),showIntro)).catch(()=>{
-  get('summaryCard')?.querySelector('.code-cube')?.remove();
- });
-}
+welcome();
 window.addEventListener('pageshow',update);
 window.addEventListener('storage',update);
 setInterval(update,5000);
