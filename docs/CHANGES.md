@@ -1,3 +1,9 @@
+# Technology illustrations
+
+- **Fixed** - Six perspective scenes on roadmap and hub headings with shorter mobile playback and static reduced-motion rendering.
+- **Already OK** - The mountain card, lessons, sign-in controls and provider links are unchanged.
+- **Still open** - Physical device performance checks.
+
 # Sign-in illustration
 
 - **Fixed** - A perspective illustration enters when the sign-in form appears. A confirmed password login triggers a short portal effect. Reduced motion keeps the illustration static.
