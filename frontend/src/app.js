@@ -138,7 +138,7 @@ function rewards(lessons){
 function showCertificate(award){
     $('#recipient').textContent=award?.recipient || sessionUser?.user_metadata?.full_name || sessionUser?.user_metadata?.name || 'Your name';
     $('#seal').textContent=award?'PYPATH • COURSE COMPLETED':'PREVIEW • NOT ISSUED';
-    $('#issue').textContent=award?'Awarded on '+award.issued:'Complete the roadmap to unlock your dated certificate.';
+    $('#issue').textContent=award?'Awarded on '+award.issued:'Pass each required lesson assessment to qualify for a completion certificate.';
     $('#serial').textContent=award?'Verification ID · '+award.id+' · '+SITE_ROOT+'#account':'Sample certificate';
     $('#print-award').hidden=!award;
     $('#award').showModal();if(award)celebrate($('#award'));
@@ -193,7 +193,7 @@ function renderCatalog() {
   const phases = catalog.filter(row => row.kind === 'phase').sort(sorted);
   const lessons = catalog.filter(row => row.kind === 'lesson');
   rewards(lessons); resumeLesson(); shelf();
-  $('#overview-counts').textContent = phases.length + ' phases  /  ' + lessons.length + ' lessons  /  ' + '12 projects';
+  $('#overview-counts').textContent = phases.length + ' phases  /  ' + lessons.length + ' lessons  /  ' + '@@projects@@ projects';
   $('#progress-summary').textContent = sessionUser && progressReady ? completed.size + ' / ' + lessons.length + ' completed' : '';
   const fragment = document.createDocumentFragment();
   for (const [index,phase] of phases.entries()) {
@@ -856,6 +856,7 @@ async function initializeRecovery() {
   try {
     $('#verification-label').textContent = type === 'recovery'
       ? 'Verifying your reset link…' : 'Verifying your email link…';
+    $('#verification-hint').textContent='Keep this page open. If the connection stalls, close this notice and start again from Sign in.';
     verificationProgress.showModal();
     db = await getClient();
     let initialReady, recoveryReady;
@@ -1215,7 +1216,7 @@ json.dumps(_batch_results,allow_nan=False)
     group.append(notes[i]);box.append(group);
   });
   submit.onclick=()=>{
-    if(answers.includes(null)){$('#feedback').textContent='Answer all five questions first.';return;}
+    if(answers.includes(null)){$('#feedback').textContent='Answer every question first.';return;}
     let hits=0;
     quiz.forEach((q,i)=>{
       const right=q.key===answers[i];
@@ -1341,7 +1342,7 @@ function shelf(){
 }
 const homeTitle='PyPath — Python Backend Developer Hub';
 const description=document.querySelector('meta[name=description]');
-const homeDescription='Learn Python backend development from fundamentals to deployment with 74 lessons, exercises and guided projects.';
+const homeDescription='Learn Python backend development from fundamentals to deployment with @@lessons@@ lessons, exercises and guided projects.';
 function updateSocial(){
   for(const name of ['og:title','twitter:title','og:description','twitter:description','og:url']){
     const tag=document.querySelector('meta[property="'+name+'"],meta[name="'+name+'"]');

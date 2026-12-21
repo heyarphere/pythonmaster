@@ -60,14 +60,14 @@ def render(prefix, subject='Python'):
                   ('sqlalchemy-sqlalchemy','SQLAlchemy')]
     links = ''.join(f'<a class="secondary" href="{prefix}repos/{slug}.html">{name}</a>' for slug,name in guides)
     return f"""<div class="py-path" data-study="{subject}">
-<p class="label">{subject} · 8 phases / 32 lessons / 8 projects</p>
+<p class="label">{subject} · {len(groups)} phases / {sum(len(g.splitlines())-1 for g in groups)} lessons / {len(projects)} projects</p>
 <h2>Your {subject} learning roadmap</h2>
 <p>Start with Basic I or pick a level. Review marks stay on this device and do not count toward a certificate.</p>
 <div class="actions"><a class="secondary" href="{prefix}resources/practice.html?track={subject}">Practice bank</a>
 <a class="primary" href="{prefix}resources/challenges.html?track={subject}">Coding challenges</a>
 <a class="secondary" href="{prefix}technologies/{slug}/#youtube">YouTube tutorials</a>
 <a class="secondary" href="{prefix}technologies/{slug}/#certificates">Certificates</a></div>
-<div class="py-meter"><progress max="32" value="0" aria-label="{subject} review progress"></progress><span aria-live="polite"></span></div>
+<div class="py-meter"><progress max="{sum(len(g.splitlines())-1 for g in groups)}" value="0" aria-label="{subject} review progress"></progress><span aria-live="polite"></span></div>
 <input type="search" id="{ns}-search" aria-label="Search {subject} phases and lessons" placeholder="Search {subject} phases and lessons">
 <div class="filters" role="group" aria-label="{subject} difficulty">{controls}</div>
 <p id="{ns}-empty" hidden>No matches. Clear the search or try another level.</p>

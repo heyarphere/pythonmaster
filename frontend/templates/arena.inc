@@ -14,5 +14,5 @@
 <div class="actions"><button id="try" class="secondary">Run example</button><button id="submitCode" class="primary">Submit solution</button><button id="stopCode" hidden class="secondary">Stop</button></div>
 <pre id="verdict" role="status">Ctrl or Cmd + Enter runs the example.</pre>
 <button id="advance" class="secondary">Next problem →</button></section></div>
-<p>Python Basic I and II explore topics from w3resource Python Basic I and II. PyPath uses new scenarios, examples and test cases.</p><p>Public practice tests run in your browser with a 45-second limit. The first run downloads Python or SQLite. Drafts and statistics stay on this device and do not award certificate credit.</p>
+<p>Topic reference: w3resource Python Basic I and II informed some introductory Python topics. The sites are independent.</p><p>Public practice tests run in your browser with a 45-second limit. The first run downloads Python or SQLite. Drafts and statistics stay on this device and do not award certificate credit.</p>
 <a class="inline" href="practice.html">Back to Practice Bank</a></section>

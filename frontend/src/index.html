@@ -54,14 +54,14 @@
 <circle cx="233" cy="50" r="11" fill="var(--mint)" opacity=".2"/><circle cx="233" cy="50" r="4" fill="var(--mint)"/>
 <path d="M233 50V20" stroke="var(--mint)" stroke-width="2"/><path d="M233 20l24 7-24 8Z" fill="var(--mint)"/>
 </svg><p class="label">Course progress</p>
-<strong id="heroXP">0 XP</strong><div class="progressCaption"><p id="heroLessons">0 of 74 lessons passed</p><strong id="heroPercent">0%</strong></div><progress id="heroBar" max="100" value="0" aria-label="Course progress"></progress>
+<strong id="heroXP">0 XP</strong><div class="progressCaption"><p id="heroLessons">0 of @@lessons@@ lessons passed</p><strong id="heroPercent">0%</strong></div><progress id="heroBar" max="100" value="0" aria-label="Course progress"></progress>
 <div class="streakRow"><svg class="ui-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2 6-4 6-3 12-2-1-3-3-3-5-5 8 1 13 6 13 7 0 11-9 0-20Z"/></svg><strong id="heroDays">0 days</strong><span>Course streak</span></div>
 <a id="heroSign" class="primary" href="#signinPanel">Sign in to sync lessons</a>
 <small id="signOptions">Continue with Google or email</small></aside></section>
 <section class="wrap glass" id="starter" hidden><p class="label">Interactive starter</p><h2 id="miniTitle"></h2><p id="miniText"></p><pre id="miniCode"></pre><p id="miniAsk"></p><div class="actions" id="miniOptions"></div><p id="miniResult" role="status"></p><button class="secondary" id="miniNext">Next example →</button></section>
 <section class="wrap" id="sql-study" hidden><!-- SQL study --></section>
 <section class="wrap" id="python-study" hidden><!-- Python study --></section>
-<section class="band" id="roadmap"><div class="wrap"><p class="counts" id="overview-counts">8 phases / 74 lessons / 12 projects</p><p class="label">Curriculum</p><div class="heading"><div><h2>Your backend learning roadmap</h2><p>Open a phase to read its lessons, try an exercise, and track what you’ve learned.</p></div><span class="mono" id="progress-summary" aria-live="polite"></span></div>
+<section class="band" id="roadmap"><div class="wrap"><p class="counts" id="overview-counts">@@phases@@ phases / @@lessons@@ lessons / @@projects@@ projects</p><p class="label">Curriculum</p><div class="heading"><div><h2>Your backend learning roadmap</h2><p>Open a phase to read its lessons, try an exercise, and track what you’ve learned.</p></div><span class="mono" id="progress-summary" aria-live="polite"></span></div>
 <input type="search" id="find-topic" placeholder="Search phases and lessons" aria-label="Search phases and lessons">
 <div class="actions backend-actions"><a class="primary" href="resources/challenges.html?track=Backend">Coding challenges</a><a class="secondary" href="resources/practice.html?track=Backend">Practice bank</a><a class="secondary" href="technologies/backend/#youtube">YouTube</a><a class="secondary" href="technologies/backend/#certificates">Certificates</a><a class="secondary" href="technologies/backend/#documentation">Docs</a><button class="ask-ai" data-tutor>✦ Ask AI</button></div>
 <div class="filters" id="levels" aria-label="Filter by level" role="group"><button data-level="All" aria-pressed="true">All phases</button><button data-level="Beginner" aria-pressed="false">Beginner</button><button data-level="Intermediate" aria-pressed="false">Intermediate</button><button data-level="Advanced" aria-pressed="false">Advanced</button></div>
@@ -81,7 +81,7 @@ app = <span class="fn">FastAPI</span>()
 <a class="inline" href="lessons/login.html">Read the login walkthrough →</a></div>
 <div class="glass flow-card"><div class="flow" aria-hidden="true" data-step="0"><b>Client</b><i></i><b>Server</b><i></i><b>Response</b></div><div class="trace" aria-live="polite"><span id="trace-stage" class="label"></span><pre id="trace-code"></pre><p id="trace-info"></p></div><button class="secondary" type="button" id="trace-next">Next step →</button></div></section>
 
-<section class="wrap band" id="guide"><p class="label">Field guide</p><h2>Backend essentials</h2><div class="actions"><a class="secondary" href="resources/practice.html">6,800 practice drills</a><a class="secondary" href="projects/">12 guided projects</a><a class="secondary" data-plan="interview">Interview bank</a><a class="secondary" data-plan="job">Job checklist</a><a class="secondary" href="#labs">SQL &amp; API lab</a></div><div class="toolgrid" id="reference"></div><h3>Visual explainers</h3><div class="toolgrid" id="visual"></div></section>
+<section class="wrap band" id="guide"><p class="label">Field guide</p><h2>Backend essentials</h2><div class="actions"><a class="secondary" href="resources/practice.html">@@practice@@</a><a class="secondary" href="projects/">@@projects@@ guided projects</a><a class="secondary" data-plan="interview">Interview bank</a><a class="secondary" data-plan="job">Job checklist</a><a class="secondary" href="#labs">SQL &amp; API lab</a></div><div class="toolgrid" id="reference"></div><h3>Visual explainers</h3><div class="toolgrid" id="visual"></div></section>
 <section class="wrap band" id="review"><p class="label">Your study shelf</p><h2>Review and plan</h2><div class="toolgrid"><article class="glass"><h3>Saved lessons</h3><div id="saved"></div><a class="inline" href="PyPath.html?guest=1#planner" id="plan-day">Plan your week →</a></article><article class="glass"><h3>Flashcards due</h3><div id="due"></div></article></div></section><section class="wrap band" id="labs"><p class="label">Practice lab</p><h2>Experiment with data</h2><div class="toolgrid">
 <article class="glass"><h3>SQL sandbox</h3><p>SQLite · fresh books table on each run</p><textarea aria-label="SQL query" id="sql" rows="4">SELECT title FROM books WHERE id = 1;</textarea><button class="primary" id="query">Run SQL</button><pre role="status" id="rows"></pre></article>
 <article class="glass"><h3>Mock API · simulated</h3><p>Try GET /books/1 or POST /books. Data lasts until reload.</p><select id="verb" aria-label="HTTP method"><option>GET</option><option>POST</option><option>DELETE</option></select><input id="path" aria-label="Endpoint" value="/books/1"><input id="payload" aria-label="JSON body" value='{"title":"Async Python"}'><button class="primary" id="send">Send request</button><pre role="status" id="response"></pre></article></div></section>
@@ -135,13 +135,13 @@ app = <span class="fn">FastAPI</span>()
 <div id="signed-in" hidden><aside id="guest-offer" hidden><p>Bring this device’s guest planner and completed lessons into your account? Existing student entries take priority.</p><a class="secondary" href="PyPath.html?student=1&amp;import=1#planner">Import guest data</a></aside><h3 id="student-name"></h3><p id="student-email"></p><div class="actions"><a href="#roadmap" class="primary">Continue learning</a><button class="secondary" type="button" id="logout">Sign out</button></div><a class="inline" href="PyPath.html?student=1">My study planner</a> <a id="admin-link" class="inline" href="admin.html" hidden>Open admin dashboard →</a></div>
 <p class="status" role="status" id="auth-status"></p></div></div></section>
 </main>
-<dialog id="verification-progress" aria-labelledby="verification-label">
+<dialog data-nosnippet id="verification-progress" aria-labelledby="verification-label">
   <p id="verification-label" role="status"></p>
-  <p class="fine">Keep this page open. If the connection stalls, close this notice and start again from Sign in.</p>
+  <p class="fine" id="verification-hint"></p>
   <form method="dialog"><button class="auth-link">Close notice</button></form>
 </dialog>
-<dialog id="recovery-dialog" aria-labelledby="recovery-title">
-  <h2 id="recovery-title">Reset link unavailable</h2>
+<dialog data-nosnippet id="recovery-dialog" aria-labelledby="recovery-title">
+  <h2 id="recovery-title"></h2>
   <form id="recovery-form" class="recovery-panel" hidden>
     <p class="fine" id="recovery-help">Use at least 8 characters. Choose a password you haven't used here before.</p>
     <label class="password-label" for="new-password">New Password</label>

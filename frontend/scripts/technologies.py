@@ -74,7 +74,7 @@ def backend_extras(track, prefix):
     return f"""<div class="backend-extras">
 <details class="glass" id="backend-projects"><summary>{len(projects)} guided projects</summary><div class="actions">{''.join(projects)}</div></details>
 <details class="glass" id="backend-repos"><summary>Backend repository guides</summary><div class="actions">{''.join(repos)}</div></details>
-<details class="glass" id="backend-interview"><summary>Backend interview prep · {len(track['interview'])} questions</summary><p>Answer aloud before opening the suggested response.</p>{interviews}</details>
+<details class="glass" id="backend-interview"><summary>Backend-specific interview prep · {len(track['interview'])} questions</summary><p>Answer aloud before opening the suggested response.</p>{interviews}</details>
 </div>"""
 
 
