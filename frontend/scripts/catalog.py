@@ -1,3 +1,4 @@
+import trust
 """Render static catalog pages. Run stats.py separately before release."""
 import json,re,html
 from pathlib import Path
@@ -98,6 +99,7 @@ def resources():
         title=item['title']
         description=item['description']
         body='<article class="glass optional"><h2>Practice goal</h2><p>'+esc(item.get('summary',description))+'</p></article>'
+        if item['category']=='Certification': body+=trust.notice
         if 'lesson' in item:
             body+=related(item['lesson'])
             cards.append(f'<article class="glass resource"><small>{esc(item["category"])}</small>{link(target,title)}<p>{esc(description)}</p></article>')
@@ -120,6 +122,8 @@ def references():
             planner=Path('PyPath.html').read_text('utf8')
             questions=re.findall(r'^interview:(\[.*?\])}',planner,re.M)
             assert len(questions)==8
+            planner_reports=[trust.report('interview',json.loads(q)[0],'resources/interview.html') for q in questions]
+            write('PyPath.html',planner.replace('/*report-list*/[]',json.dumps(planner_reports).replace('<',r'\u003c')))
             rows.extend(map(json.loads,questions))
             interview_count=len(rows)
             description='General interview bank: @@interviews@@ questions, including '+str(len(questions))+' from the planner. '+description
@@ -127,7 +131,7 @@ def references():
         if key=='certificates':
             body=link('../#verification','Verify a certificate')
         for title,answer,*extra in rows:
-            block=''
+            block=trust.report('interview',title,'resources/interview.html') if key=='interview' else ''
             if extra:
                 if key=='common-errors':
                     block='<p><strong>Fix</strong> '+esc(extra[0])+'</p>'
@@ -155,4 +159,5 @@ if __name__=='__main__':
     technologies.build(page, write)
     import content_counts
     content_counts.render(content_counts.counts(course,project_count,interview_count),write)
+    trust.publish(page,write)
     sitemap()

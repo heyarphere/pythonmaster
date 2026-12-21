@@ -823,3 +823,8 @@ body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #d
 @media(max-width:600px){.py-toolbar .ask-ai,#studio .ask-ai{padding:.45rem .65rem;font-size:.8rem}.py-toolbar{flex-wrap:wrap;gap:.4rem}.backend-actions a{font-size:.85rem}}
 
 #studio .studio-tools button.ask-ai {background:var(--mark);color:var(--bg)}
+
+.report-note,.trust-note{font-size:.875rem;line-height:1.6;color:var(--muted);margin:1rem 0;overflow-wrap:anywhere;max-width:100%}
+.report-note a span{font-size:.8rem}
+.report-note pre{white-space:pre-wrap;user-select:all;overflow-wrap:anywhere}
+.report-note summary{cursor:pointer;font-size:.875rem}

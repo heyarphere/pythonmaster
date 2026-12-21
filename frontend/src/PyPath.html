@@ -379,6 +379,7 @@ const first=()=>topicKeys.findIndex(k=>!S.done[k])
 const phaseNum=()=>first()<0?7:Math.floor(first()/6)
 const complete=keys=>keys.filter(k=>S.done[k]).length
 const phaseCount=i=>complete(topicKeys.slice(i*6,i*6+6))
+const plannerReports=/*report-list*/[];
 const builds=/*catalog*/[]/*endcatalog*/
 // Preserve numeric identifiers on old tasks. Map them to the nearest current brief.
 const legacy=[1,0,2,3,4,6,10,11]
@@ -702,7 +703,7 @@ function resources(){
  return `<div class="flex wrap filters">${types.map((t,j)=>btn('filter:'+j,t,resourceType===t?'primary':'light')).join('')}</div>`+cards(R.filter(([type])=>resourceType==='All'||type===resourceType).map(([type,title,desc,url])=>`<a class="card pad resource" href="${url}">${badge(type)}<h2>${title}</h2><p>${desc}</p><span class="link">Read guide →</span></a>`).join(''))
 }
 function interview(){
- return `<div class="sub"><p>Answer aloud before revealing the key points. Aim for a clear explanation and a real example.</p><b>${complete(P.map((_,i)=>'i'+i))} of ${P.length} planner questions practised</b></div>`+P.map((p,i)=>`<section class="card pad"><small>${p.title}</small><h2>${esc(p.interview[0])}</h2><details ${S.done['i'+i]?'open':''}><summary>Review key points</summary><p>${esc(p.interview[1])}</p></details>${row('i'+i,'Practised aloud')}</section>`).join('')
+ return `<div class="sub"><p>Answer aloud before revealing the key points. Aim for a clear explanation and a real example.</p><b>${complete(P.map((_,i)=>'i'+i))} of ${P.length} planner questions practised</b></div>`+P.map((p,i)=>`<section class="card pad"><small>${p.title}</small><h2>${esc(p.interview[0])}</h2><details ${S.done['i'+i]?'open':''}><summary>Review key points</summary><p>${esc(p.interview[1])}</p></details>${plannerReports[i]}${row('i'+i,'Practised aloud')}</section>`).join('')
 }
 function job(){
  let keys=ready.flatMap(([,a],i)=>a.map((_,j)=>`r${i}-${j}`))

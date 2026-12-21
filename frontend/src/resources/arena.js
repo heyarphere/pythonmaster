@@ -1,3 +1,4 @@
+import {report} from '../report.js';
 import {trackSubject} from '../activity.js';
 import {specs,sql,datasets,schema} from './problems.js';
 // Public training cases only. Never use client results for certificate credit.
@@ -164,6 +165,7 @@ function openTask(){
  document.dispatchEvent(new Event('problem-change'));
  stop();current=tasks.find(t=>t[0]===select.value);
  const [id,level,title,brief,hint,[[input,expected]]]=current;
+ report($('brief'),'challenge',id,title,'resources/challenges.html');
  $('story').textContent=stories[id]||'';$('story').hidden=!stories[id];
  $('badge').textContent=specs[id][0]+' · '+level+' · '+current[5].length+' tests';$('task').textContent=title;$('brief').textContent=brief;
  $('hint').textContent=hint;$('hintbox').open=false;

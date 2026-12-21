@@ -1,3 +1,4 @@
+import trust
 """Offline hub pages. External destinations are curated separately from course data."""
 import json
 from datetime import date
@@ -69,7 +70,7 @@ def backend_extras(track, prefix):
         guide = re.sub('[^a-z0-9]+','-', repo.lower()).strip('-')
         projects.append(f'<a class="secondary" href="{prefix}projects/#{key}">{e(title)}</a>')
         repos.append(f'<a class="secondary" href="{prefix}repos/{guide}.html">{e(repo)}</a>')
-    interviews = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>'
+    interviews = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p>{trust.report("interview",q,"technologies/backend/")}</details>'
                          for q,a in track['interview'])
     return f"""<div class="backend-extras">
 <details class="glass" id="backend-projects"><summary>{len(projects)} guided projects</summary><div class="actions">{''.join(projects)}</div></details>

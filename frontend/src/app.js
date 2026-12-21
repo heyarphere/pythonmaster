@@ -1,3 +1,4 @@
+import {report} from './report.js';
 import './tutor.js';
 import {lessonTime} from './dashboard.js';
 import {repos} from './repo-index.js';
@@ -274,6 +275,8 @@ function openLesson(lesson) {
   };
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
+  const published=baseline.find(row=>row.id===lesson.id && row.slug);
+  report($('#lesson-body'),'lesson',published?.slug||'custom',published?.title||'Additional lesson',published?'lessons/'+published.slug+'.html':'');
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
   if(lesson.assessment){
     $('#lesson-body').textContent='Learning objectives\n'+lesson.assessment.goal+'\n\n'+lesson.body;

@@ -1,3 +1,4 @@
+import trust
 """Static Python and SQL study plans and shared on-page practice dialogs."""
 import json
 from html import escape as esc
@@ -39,6 +40,7 @@ def render(prefix, subject='Python'):
                 code = esc(code.replace(r'\\n', '␤').replace(r'\n', '\n').replace('␤', r'\n'))
                 content = (f'<details class="py-note"><summary>{esc(name)}</summary><p>{esc(text)}</p>'
                            f'<pre>{code}</pre><p>Try it · {esc(task)}</p>'
+                           +trust.report('lesson',name,'technologies/'+slug+'/',slug+'-'+name.lower().replace(' ','-'))+
                            '<button type="button" class="secondary" data-example>Run and edit</button></details>')
                 key = name.lower().replace(' ', '-')
             else:
@@ -49,7 +51,7 @@ def render(prefix, subject='Python'):
 <summary><span class="phase-num">{i:02}</span><span><strong>{title}</strong><small>{level} · {len(rows)} lessons · 1 project</small></span></summary>
 <div class="py-body">{''.join(items)}<p><strong>Build</strong> · {project}</p></div></details>""")
         projects.append(f'<li><strong>{title}</strong><p>{project}</p></li>')
-        interviews.append(f'<details class="glass"><summary>{question}</summary><p>{answer}</p></details>')
+        interviews.append(f'<details class="glass"><summary>{question}</summary><p>{answer}</p>{trust.report("interview",head.split("|")[3],"technologies/"+slug+"/")}</details>')
     controls = ''.join(f'<button type="button" data-band-filter="{x}" aria-pressed="{str(i==0).lower()}">{x}</button>'
                        for i,x in enumerate(['All phases','Beginner','Intermediate','Advanced']))
     guides = [('learn-trekhleb-learn-python','Learn Python'), ('learn-exercism-python','Exercism'),
