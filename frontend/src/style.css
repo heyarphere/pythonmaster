@@ -827,8 +827,10 @@ body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #d
 /* Home navigation: only the technology buttons change the selected track. */
 .subject-strip{position:relative;min-width:0}
 #topbar .subjects{scroll-padding-inline:6px 44px;overscroll-behavior-x:contain}
+#topbar .subjects .partial:not(:focus){opacity:0;pointer-events:none}
 #topbar .subjects .global-start{border-left:1px solid var(--line)}
 #topbar .strip-next{position:absolute;right:0;top:0;bottom:0;width:42px;padding:0;border:0;border-radius:0;background:var(--solid);color:var(--ink);font-size:24px;box-shadow:-6px 0 12px var(--solid)}
+#topbar .strip-back{left:0;right:auto;box-shadow:6px 0 12px var(--solid)}
 #topbar .strip-next[hidden]{display:none}
 #topbar .subjects button:hover{color:var(--mint)}
 [data-theme="light"] #topbar .subjects :is(button:hover,button[aria-pressed=true],a:hover){color:#065f46}

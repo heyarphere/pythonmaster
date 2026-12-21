@@ -95,7 +95,9 @@ with sync_playwright() as w:
         assert p.evaluate("document.activeElement.matches('.home-tools button')")
         p.set_viewport_size({'width':width, 'height':800})
         for subject in ('JavaScript','Python'):
-            p.locator(f'[data-subject="{subject}"]').click()
+            tab=p.locator(f'[data-subject="{subject}"]')
+            tab.focus()
+            tab.press('Enter')
             assert p.inner_text('#trackName') == subject
             for _ in range(2):
                 p.locator('#topbar [data-theme-switch]').click()
@@ -103,7 +105,7 @@ with sync_playwright() as w:
                     const el = id => document.getElementById(id);
                     const rect = id => el(id).getBoundingClientRect();
                     const tab=document.querySelector('[data-subject][aria-pressed=true]').getBoundingClientRect();
-                    const edge=document.querySelector('.strip-next');
+                    const edge=document.querySelector('.strip-forward');
                     const ai=document.querySelector('.home-tools button').getBoundingClientRect();
                     return matchMedia('(prefers-reduced-motion: reduce)').matches &&
                       getComputedStyle(el('subjects')).scrollBehavior!=='smooth' &&
