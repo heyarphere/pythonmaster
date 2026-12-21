@@ -163,7 +163,7 @@ export function mountCube(card, intro) {
     wake();
   };
   canvas.onlostpointercapture=()=>{pointer=null;wake()};
-  canvas.onpointerleave=()=>{
-    if(pointer===null){targetX= .46;targetY=-.67;wake()}
+  canvas.onpointerleave=e=>{
+    if(e.pointerType==='mouse' && pointer===null && !reduced.matches){targetX= .46;targetY=-.67;wake()}
   };
 }
