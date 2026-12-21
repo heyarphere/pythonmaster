@@ -5,7 +5,7 @@ const home=get('python-study');
 const root=new URL('./',import.meta.url);
 for(const path of paths){
 const subject=path.dataset.study.toLowerCase();
-const ns=subject==='sql'?'sql':'py';
+const ns=subject==='python'?'py':subject;
 const stages=[...path.querySelectorAll('.py-stage')];
 let band='All phases';
 function filter(){
@@ -46,17 +46,16 @@ meter();
 function show(id){
  const el=get(id);
  if(!el)return;
- const subject=id.startsWith('sql-')?'SQL':'Python';
- if(home&&!id.startsWith('backend-')){
+ const subject=el.closest('[data-study]')?.dataset.study;
+ if(home&&subject){
    if(active()!==subject)document.querySelector('[data-subject="'+subject+'"]').click();
-   get(subject.toLowerCase()+'-study').hidden=false;
  }
  if(el.tagName==='DETAILS')el.open=true;
  el.scrollIntoView({block:'start'});
 }
 const sections={'projects/':'projects','repos/':'repos','resources/interview.html':'interview'};
 function active(){return get('trackName')?.textContent||paths[0]?.dataset.study||'Backend'}
-function isStudy(id){return /^(python-study|sql-study|(py|sql|backend)-(projects|repos|interview))$/.test(id)}
+function isStudy(id){return /^(python-study|sql-study|(py|sql|backend|html|css|javascript)-(projects|repos|interview|videos))$/.test(id)}
 function deepLink(){
  const id=location.hash.slice(1);
  if(isStudy(id))show(id);

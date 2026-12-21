@@ -49,8 +49,14 @@ with sync_playwright() as pw:
             panel='#roadmap' if subject=='Backend' else '#'+subject.lower()+'-study'
             assert p.locator(panel).is_visible()==(subject==track),(track,subject)
         if track in TRACKS[3:]:
-            assert p.locator('.subject-path:visible .path-stage').count()==4
-            assert p.locator('.subject-path:visible li').count()==16
+            path=p.locator('.subject-path:visible')
+            assert path.locator('.py-step').count()==32
+            for label,total in [('Beginner',3),('Intermediate',3),('Advanced',2),('All phases',8)]:
+                path.locator(f'[data-band-filter="{label}"]').click()
+                assert path.locator('.py-stage:visible').count()==total
+            path.locator('a:text-is("YouTube guide")').click()
+            assert path.locator('.py-extra[open] li').count()==8
+            assert p.inner_text('#trackName')==track
     for name in TRACKS:
         slug = name.lower()
         p.click(f'[data-subject="{name}"]')
@@ -68,13 +74,12 @@ with sync_playwright() as pw:
             p.wait_for_url('**/' + target)
             assert p.locator(target + ' :is(a, div.tech-link)').first.is_visible()
         if name in TRACKS[3:]:
-            stages = p.locator('.path-stage')
-            assert stages.count() == 4
+            stages=p.locator('.web-path .py-stage')
+            assert stages.count()==8
             for stage in stages.all():
-                if stage.get_attribute('open') is None:
-                    stage.locator('summary').press('Enter')
-                assert stage.locator('li:visible').count() == 4
-            assert len(set(p.locator('.path-stage li strong').all_text_contents())) == 16
+                stage.locator(':scope > summary').press('Enter')
+                assert stage.locator('.py-step:visible').count()==4
+            assert len(set(p.locator('.web-path .py-note > summary').all_text_contents()))==32
         for _ in range(2):
             assert p.evaluate('document.documentElement.scrollWidth <= 360'), name
             p.click('[data-theme-switch]')

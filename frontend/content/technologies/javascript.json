@@ -22,7 +22,34 @@
           "title": "Functions and scope",
           "goal": "Extract a percentage function with two parameters. Decide what zero goal means and verify the function does not change any outside value."
         }
-      ]
+      ],
+      "project": "Write a score calculator that rejects invalid input and returns a grade.",
+      "question": "Why can an empty string be a surprising number?",
+      "answer": "Number converts an empty string to zero. Check for blank input before conversion."
+    },
+    {
+      "stage": "Strings and collections",
+      "steps": [
+        {
+          "title": "Normalize input",
+          "goal": "Split a comma-separated tag list, trim each tag and remove empty entries."
+        },
+        {
+          "title": "Template strings",
+          "goal": "Create a summary using a template literal. Test zero, one and several results."
+        },
+        {
+          "title": "Sets",
+          "goal": "Create a Set from normalized tags. Compare its size with the original array length."
+        },
+        {
+          "title": "Maps",
+          "goal": "Accumulate tag counts with Map.get and Map.set. Print entries in insertion order."
+        }
+      ],
+      "project": "Build a tag counter that ignores blank tags and mixed case.",
+      "question": "When is a Set useful?",
+      "answer": "It retains one entry for each distinct value, making membership checks straightforward."
     },
     {
       "stage": "Model study sessions",
@@ -43,7 +70,34 @@
           "title": "Tests and debugging",
           "goal": "Write assertions for empty input, duplicate IDs and mixed subjects. Pause inside a failing case and inspect the value before it changes."
         }
-      ]
+      ],
+      "project": "Create a session summary grouped by topic with tests for missing durations.",
+      "question": "Why avoid changing an array passed to a function?",
+      "answer": "Other callers may still use the same array. Return a new collection when the original needs to survive."
+    },
+    {
+      "stage": "Functions and lifetimes",
+      "steps": [
+        {
+          "title": "Closures",
+          "goal": "Return an increment function from a factory. Create two counters and check their independence."
+        },
+        {
+          "title": "Callbacks",
+          "goal": "Pass different formatting functions into a session summary. Keep the calculation unchanged."
+        },
+        {
+          "title": "Method context",
+          "goal": "Detach an object method and compare its this value with a direct method call. Try bind."
+        },
+        {
+          "title": "Timer cleanup",
+          "goal": "Start an interval, store its handle and clear it before starting another one."
+        }
+      ],
+      "project": "Build a timer with independent counters and a reset action.",
+      "question": "What does a closure keep accessible?",
+      "answer": "It retains access to variables from its surrounding lexical environment."
     },
     {
       "stage": "Build an interactive page",
@@ -64,7 +118,34 @@
           "title": "Local persistence",
           "goal": "Save a versioned JSON list to localStorage. Handle invalid JSON and unavailable storage while keeping the current session usable."
         }
-      ]
+      ],
+      "project": "Build a filterable reading list with add, remove and reload support.",
+      "question": "Why delegate click events to a list?",
+      "answer": "A stable parent can handle clicks from both existing and newly inserted children."
+    },
+    {
+      "stage": "State and browser history",
+      "steps": [
+        {
+          "title": "Single source of truth",
+          "goal": "Render visible rows from a state object. Update the state first when a filter changes."
+        },
+        {
+          "title": "URL parameters",
+          "goal": "Use URLSearchParams to store a search term. Test spaces and non-English characters."
+        },
+        {
+          "title": "Back and forward",
+          "goal": "Push a filter change to history and restore the view on popstate."
+        },
+        {
+          "title": "Defensive parsing",
+          "goal": "Load malformed JSON in a test fixture and show a recovery message without overwriting the original."
+        }
+      ],
+      "project": "Build a searchable directory whose filters survive a page reload.",
+      "question": "What changes when pushState replaces a normal navigation?",
+      "answer": "It adds a history entry without loading a new document. Your code must update the view."
     },
     {
       "stage": "Handle asynchronous work",
@@ -85,7 +166,34 @@
           "title": "Study log application",
           "goal": "Combine the form, filters, totals and local storage. Test a reload, rapid subject changes and a missing fixture without losing manually added sessions."
         }
-      ]
+      ],
+      "project": "Ship an asynchronous study log with loading, empty, failure and retry states.",
+      "question": "Why inspect response.ok after fetch?",
+      "answer": "HTTP error responses can still resolve the fetch promise."
+    },
+    {
+      "stage": "Reliable async interfaces",
+      "steps": [
+        {
+          "title": "Debouncing",
+          "goal": "Delay search until typing pauses. Clear the previous timeout on every input event."
+        },
+        {
+          "title": "Concurrent results",
+          "goal": "Use Promise.allSettled on two independent lookups. Render available results if one fails."
+        },
+        {
+          "title": "Cache expiry",
+          "goal": "Store results with a timestamp in a Map. Test reuse before and after a short expiry."
+        },
+        {
+          "title": "Race testing",
+          "goal": "Resolve two mock requests in reverse order. Assert that only the newest search result is visible."
+        }
+      ],
+      "project": "Build a type-ahead search with cancellation, caching and deterministic tests.",
+      "question": "How can a slow response overwrite a newer search?",
+      "answer": "Requests may finish out of order. Ignore stale request IDs or cancel superseded requests."
     }
   ],
   "youtube": [

@@ -1,3 +1,9 @@
+# Frontend roadmaps
+
+- **Fixed** - HTML, CSS and JavaScript now share the phase layout, filters and local review controls on the homepage and subject hubs. Each includes eight projects, interview prompts and YouTube search suggestions.
+- **Already OK** - Existing starter exercises and the Python, SQL and Backend learning paths remain available.
+- **Still open** - Direct channel and certificate links await owner review.
+
 # Practice and review
 - **Fixed** - Replaced five challenge scenarios and their fixtures. Added a delayed guest-note regression and weekly read-only report.
 - **Already OK** - Guest notes survived delayed startup. Challenge IDs and saved progress keys remain unchanged.

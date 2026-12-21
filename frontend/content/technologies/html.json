@@ -22,7 +22,34 @@
           "title": "Links and navigation",
           "goal": "Give each section a unique ID. Link to it from a navigation list and check that each destination works after a reload."
         }
-      ]
+      ],
+      "project": "Build a recipe with a linked ingredient list and ordered instructions.",
+      "question": "Why use an ordered list?",
+      "answer": "Changing the order would change the result. The numbering communicates that relationship."
+    },
+    {
+      "stage": "Paths and page navigation",
+      "steps": [
+        {
+          "title": "Relative paths",
+          "goal": "Link from events/index.html to ../about.html. Move the file and fix the path."
+        },
+        {
+          "title": "Fragment targets",
+          "goal": "Give each session a unique id and link to it with a hash. Test a bookmarked section."
+        },
+        {
+          "title": "Navigation groups",
+          "goal": "Add a nav for the main pages and label a second nav for the schedule."
+        },
+        {
+          "title": "Link purpose",
+          "goal": "Replace three identical Read more links with descriptive session names. Read them out of context."
+        }
+      ],
+      "project": "Build a two-page event site with a schedule and working return links.",
+      "question": "When does a relative URL change meaning?",
+      "answer": "The browser resolves it against the document base URL, so moving a file can change its destination."
     },
     {
       "stage": "Give content meaning",
@@ -43,7 +70,10 @@
           "title": "Responsive media",
           "goal": "Provide two widths of the same photo with srcset and sizes. Set width and height and inspect which image loads at two viewport sizes."
         }
-      ]
+      ],
+      "project": "Create a news article with a dated byline, figure and related stories.",
+      "question": "When is an empty alt appropriate?",
+      "answer": "Use it when an image is decorative and adds no information beyond nearby text."
     },
     {
       "stage": "Collect information",
@@ -64,7 +94,82 @@
           "title": "Native validation",
           "goal": "Try an empty required field, an invalid email and a valid entry. Explain why the server must validate submissions again."
         }
-      ]
+      ],
+      "project": "Build a workshop application with a timetable, named fields and dietary preferences.",
+      "question": "Why can a form field appear on screen but be missing from submission?",
+      "answer": "A control without a name does not contribute a named value. Disabled controls are also excluded."
+    },
+    {
+      "stage": "Forms beyond the basics",
+      "steps": [
+        {
+          "title": "Methods and actions",
+          "goal": "Build a GET search form with a q field. Inspect how spaces are encoded in its URL."
+        },
+        {
+          "title": "Autocomplete",
+          "goal": "Add name and email autocomplete tokens to a registration form. Compare them with input types."
+        },
+        {
+          "title": "Submission buttons",
+          "goal": "Place a help button inside a form. Set type to button and confirm it no longer submits."
+        },
+        {
+          "title": "Error descriptions",
+          "goal": "Connect a visible date-format hint with aria-describedby. Check the accessible description."
+        }
+      ],
+      "project": "Build a searchable course catalog and inspect the submitted query.",
+      "question": "Why validate again on the server?",
+      "answer": "A client can send a request without using your form."
+    },
+    {
+      "stage": "Media and language",
+      "steps": [
+        {
+          "title": "Art direction",
+          "goal": "Use picture with a narrow crop below 600px. Resize and inspect the current image source."
+        },
+        {
+          "title": "Image density",
+          "goal": "Give one image 1x and 2x candidates. Compare the selected asset on two simulated displays."
+        },
+        {
+          "title": "Language changes",
+          "goal": "Set the page language and mark a Japanese phrase with lang. Check pronunciation with a reader."
+        },
+        {
+          "title": "Text direction",
+          "goal": "Wrap an unknown-direction username in bdi. Test Arabic and English names beside a score."
+        }
+      ],
+      "project": "Publish a bilingual tour page with captions and art-directed images.",
+      "question": "How does picture differ from a plain img?",
+      "answer": "Source elements let the browser choose an alternative resource while img supplies the fallback and text alternative."
+    },
+    {
+      "stage": "Native interaction and auditing",
+      "steps": [
+        {
+          "title": "Disclosure controls",
+          "goal": "Make a details element with a descriptive summary. Toggle it with the keyboard."
+        },
+        {
+          "title": "Dialog behavior",
+          "goal": "Open a dialog with showModal(). Test Escape and focus return to the triggering button."
+        },
+        {
+          "title": "Focus order",
+          "goal": "Navigate an entire page using Tab. Fix misplaced controls by changing DOM order instead of positive tabindex."
+        },
+        {
+          "title": "Accessibility tree",
+          "goal": "Inspect headings and control names in browser tools. Repair two missing names and repeat the check."
+        }
+      ],
+      "project": "Create a keyboard-friendly FAQ with a help dialog and verify the reading order.",
+      "question": "Why prefer a real button over a styled div?",
+      "answer": "A button supplies focus, semantics and keyboard activation by default."
     },
     {
       "stage": "Publish a workshop guide",
@@ -85,7 +190,10 @@
           "title": "Workshop microsite",
           "goal": "Join the schedule, speaker profiles and registration form into two linked pages. Test a direct section link and an invalid registration without a mouse."
         }
-      ]
+      ],
+      "project": "Deliver a workshop microsite with enrollment, captions and a keyboard-tested confirmation flow.",
+      "question": "How do you test a page without its visual styling?",
+      "answer": "Disable styles, read the content in order and check whether headings, labels and navigation remain clear."
     }
   ],
   "youtube": [

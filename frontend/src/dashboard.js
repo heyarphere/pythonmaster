@@ -67,7 +67,7 @@ function linkedSubject(){
  if(id.startsWith('backend-'))return 'Backend';
  if(id.startsWith('py-'))return 'Python';
  if(id.startsWith('sql-'))return 'SQL';
- return subjects.find(name=>pathId(name)===id);
+ return subjects.find(name=>pathId(name)===id||id.startsWith(name.toLowerCase()+'-'));
 }
 document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{
  const url=new URL(location.href);
