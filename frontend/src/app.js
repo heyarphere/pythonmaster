@@ -1214,7 +1214,7 @@ json.dumps(_batch_results,allow_nan=False)
       radio.type='radio';radio.name='question-'+i;radio.value=j;
       radio.onchange=()=>{
         answers[i]=j;
-        notes.forEach(note=>note.textContent='');
+        notes.forEach(note=>{note.textContent='';delete note.dataset.result});
         $('#feedback').textContent='';
       };
       label.append(radio,document.createTextNode(option));group.append(label);
@@ -1230,6 +1230,7 @@ json.dumps(_batch_results,allow_nan=False)
     quiz.forEach((q,i)=>{
       const right=q.key===answers[i];
       if(right)hits++;
+      notes[i].dataset.result=right?'correct':'review';
       notes[i].textContent=(right?'Correct. ':'Answer: '+q.options[q.key]+'. ')+q.why;
     });
     grade(lesson.id,'quiz',[...answers],hits>=4,userEpoch,hits*20+'% · ');
