@@ -45,6 +45,7 @@ function example(){
  });
 }
 function choose(name){
+ get('roadmap').hidden=name!=='Backend';
  chosen=name;step=0;trackSubject(name);
  try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
  document.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subject===name));
@@ -65,15 +66,25 @@ function choose(name){
  update();
 }
 get('miniNext').onclick=()=>{step=(step+1)%3;example()};
-document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{choose(b.dataset.subject);
+document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{if(location.hash==='#roadmap'||location.hash.startsWith('#backend-')||location.hash==='#python-study'||location.hash==='#sql-study'){
+  history.replaceState(history.state,'',location.pathname+location.search);
+ }
+ choose(b.dataset.subject);
  const area=get(['SQL','Python'].includes(chosen)?chosen.toLowerCase()+'-study':chosen==='Backend'?'roadmap':'dashboard');
  area.hidden=false;area.scrollIntoView({block:'start'})});
-document.querySelector('[data-backend]').onclick=()=>choose('Backend');
+document.querySelectorAll('a[href="#roadmap"]').forEach(link=>link.addEventListener('click',()=>choose('Backend')));
+const backendLink=()=>location.hash==='#roadmap'||location.hash.startsWith('#backend-');
+window.addEventListener('hashchange',()=>{
+ if(backendLink()){
+  choose('Backend');
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+ }
+});
 const menus=[...document.querySelectorAll('#topbar details')];
 function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
 document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
-const initial=new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
+const initial=backendLink()?'Backend':new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
 choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
 window.addEventListener('pageshow',update);
 window.addEventListener('storage',update);

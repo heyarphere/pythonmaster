@@ -67,6 +67,7 @@ with sync_playwright() as w:
     probe.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     probe.goto('http://127.0.0.1:8791/')
     probe.wait_for_selector('.lesson-row',state='attached')
+    probe.click('[data-subject=Backend]')
     probe.locator('.phase summary').first.click()
     probe.locator('.lesson-row').first.click()
     probe.click('#notebook summary')
@@ -157,6 +158,7 @@ with sync_playwright() as w:
     p.click('[data-studio]')
     assert p.input_value('#python')=='print(101)'
     p.click('#studio-close')
+    p.click('[data-subject=Backend]')
     for lesson in lessons:
         link='lessons/'+lesson['slug']+'.html'
         assert (root/link) in pages

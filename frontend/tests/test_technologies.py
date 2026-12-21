@@ -42,6 +42,9 @@ with sync_playwright() as pw:
     errors = []
     p.on('pageerror', lambda _: errors.append('script error'))
     p.goto(BASE)
+    for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:
+        p.click(f'[data-subject="{track}"]')
+        assert p.locator('#roadmap').is_visible()==(track=='Backend'),track
     for name in TRACKS:
         slug = name.lower()
         p.click(f'[data-subject="{name}"]')

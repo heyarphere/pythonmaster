@@ -1416,6 +1416,7 @@ function decorateLesson(item){
   const home=make('a','Home','inline'),back=make('button',phase?.title||'Roadmap','secondary');
   home.href='./';
   back.onclick=()=>{
+    document.querySelector('[data-subject=Backend]').click();
     filter='All';$('#find-topic').value='';$('#levels button').click();
     viewer.close();
     const target=[...document.querySelectorAll('.phase')].find(x=>x.dataset.id===item.parent_id);
