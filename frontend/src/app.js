@@ -321,6 +321,18 @@ $('#mark').onclick=async()=>{
   finally{marking=false;markLabel();}
 };
 
+function highlightCredit(feedback){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const compact=matchMedia('(pointer:coarse),(max-width:760px)').matches;
+  for(const el of [feedback,$('#heroXP'),$('#xp'),$('#heroBar'),$('#meter')]){
+    el.animate?.([
+      {boxShadow:'0 0 0 0 transparent'},
+      {boxShadow:'0 0 0 3px var(--mint)',offset:.32},
+      {boxShadow:'0 0 0 0 transparent'}
+    ],{duration:compact?220:440,easing:'ease-out',id:'lesson-credit'});
+  }
+}
+
 async function grade(id,method,answers,localPass,epoch,prefix=''){
   if(epoch!==userEpoch)return;
   const feedback=method==='quiz'?'#feedback':'#score';
@@ -335,10 +347,16 @@ async function grade(id,method,answers,localPass,epoch,prefix=''){
     if(epoch!==userEpoch)return;
     if(error)throw error;
     if(data!==true)return show('Try again. No credit awarded.');
-    if(!completed.has(id)){completed.add(id);recordStudy();}
+    const firstPass=!completed.has(id);
+    const previousXP=parseInt($('#heroXP').textContent,10);
+    if(firstPass){completed.add(id);recordStudy();}
     renderCatalog();
-    show(method==='quiz'?'Quiz passed · Lesson complete.':'Exercise passed · Lesson complete.',true);
-  }catch{show('Could not confirm your result. Reconnect and retry.');}
+    const gained=parseInt($('#heroXP').textContent,10)-previousXP;
+    const message=method==='quiz'?'Quiz passed · Lesson complete.':'Exercise passed · Lesson complete.';
+    if(!firstPass||!(gained>0))return show(message,true);
+    show(message+' +'+gained+' XP',true);
+  }catch{return show('Could not confirm your result. Reconnect and retry.');}
+  if(activeLesson?.id===id&&$('#lesson-dialog').open)highlightCredit($(feedback));
 }
 
 async function refreshCloud() {
