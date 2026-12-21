@@ -1021,3 +1021,18 @@ body:has(#topbar) #main > section:is(#roadmap,[id$="-study"]){scroll-margin-top:
  body,#topbar [data-theme-switch]{transition:none!important}
  body :is(button:enabled,.primary,.secondary):is(:hover,:active){transform:none!important}
 }
+
+/* Reserve the illustration area before the canvas loads. */
+#summaryCard .code-cube{
+ position:absolute;top:0;right:0;width:60%;height:clamp(158px,17vw,230px);
+ touch-action:pan-y pinch-zoom;cursor:grab;user-select:none
+}
+#summaryCard .code-cube:active{cursor:grabbing}
+#summaryCard:has(.code-cube) .summit{display:none}
+#summaryCard .label{max-width:40%}
+#dashboard #summaryCard #heroXP{font-size:clamp(26px,3vw,42px);max-width:41%}
+#dashboard #summaryCard .progressCaption{margin-top:clamp(60px,7.8vw,110px)}
+@media(max-width:760px){
+ #summaryCard .code-cube{height:158px;width:min(60%,236px)}
+ #dashboard #summaryCard .progressCaption{margin-top:57px}
+}
