@@ -88,6 +88,8 @@ def projects():
     write('PyPath.html',planner.split('/*catalog*/')[0]+'/*catalog*/'+json.dumps(manifest,ensure_ascii=False)+'/*endcatalog*/'+planner.split('/*endcatalog*/')[1])
     page('projects/index.html','12 guided projects','Build in order or choose a standalone brief. Sign in to sync milestones. Guests save on this device.',
          '<p id="project-count" role="status"></p><div class="toolgrid">'+''.join(cards)+'</div>','<script type="module" src="checklist.js?v=5"></script>')
+    return len(manifest)
+
 def resources():
     library=json.loads(Path('library.json').read_text('utf8'))
     planner=json.loads(Path('planner-library.json').read_text('utf8'))
@@ -137,15 +139,30 @@ def references():
 
 if __name__=='__main__':
     resources()
-    projects()
+    project_count=projects()
     repositories()
     references()
     import bank
     bank.build()
     import practice
-    practice.build()
+    drills=practice.build()
     page('resources/practice.html','Practice bank','6,800 generated drills · 68 patterns · Python, backend and SQLite',(Path(__file__).resolve().parents[1]/'templates/practice.inc').read_text('utf8'),'<script type="module" src="practice.js"></script>')
     page('resources/challenges.html','Coding challenges','156 coding challenges · 52 Python, 52 SQL and 52 backend problems. Start with an example, then submit against edge cases.',(Path(__file__).resolve().parents[1]/'templates/arena.inc').read_text('utf8'),'<script type="module" src="arena.js"></script>')
     import technologies
     technologies.build(page, write)
+    # Count the challenge IDs actually loaded by arena.js, including its original JS tuples.
+    def generated(name):
+        module=Path('resources/'+name+'.js').read_text('utf8')
+        return json.loads(module.removeprefix('export default ').strip().removesuffix(';'))
+    base=Path('resources/problems.js').read_text('utf8')
+    ids=re.findall(r"^\s*(\w+):\[",base.split('};')[0],re.M)
+    ids+=re.findall(r"^\s*\['([\w-]+)',",base.split('export const sql=')[1],re.M)
+    ids.extend(row[0] for row in bank.rows)
+    for group in (generated('python-basics'),generated('backend-basics'),generated('sql-reports')['tasks']):
+        ids.extend(row['id'] for row in group)
+    assert len(ids)==len(set(ids))
+    counts=f'Across PyPath &middot; {len(lessons)} lessons &middot; {drills:,} practice questions &middot; {len(ids)} challenges &middot; {project_count} projects'
+    home=Path('index.html').read_text('utf8')
+    assert '<!--platform-counts-->' in home
+    write('index.html',home.replace('<!--platform-counts-->',f'<p class="platform-counts">{counts}</p>'))
     sitemap()

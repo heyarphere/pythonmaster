@@ -1368,7 +1368,9 @@ function stashDraft(){
 }
 viewer.addEventListener('close',stashDraft);
 function resumeLesson(){
-  const last=catalog.find(x=>x.id===localStorage.getItem(lastKey()));
+  const saved=localStorage.getItem(lastKey());
+  const progress=catalog.filter(x=>completed.has(x.id)||reads.has(x.id)||legacy.has(x.id));
+  const last=progress.length && (catalog.find(x=>x.id===saved)||progress.at(-1));
   $('#resume').hidden=!last;
   if(last) $('#resume').href=lessonURL(last.id);
 }

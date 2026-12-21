@@ -79,17 +79,40 @@ with sync_playwright() as w:
     go()
     assert p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     # Cover the responsive dashboard in both themes before opening a lesson.
-    for width in (1440, 1024, 360):
+    assert not p.is_visible('#resume')
+    assert '156 challenges' in p.inner_text('.platform-counts')
+    for width in (1440, 1280, 1024, 411, 360):
+        p.set_viewport_size({'width':width,'height':800})
+        p.locator('[data-subject="JavaScript"]').focus()
+        for link in ('Challenges','Projects','Repos','Interview prep'):
+            p.keyboard.press('Tab')
+            assert p.evaluate('document.activeElement.textContent')==link
+        assert p.locator('[data-tutor]:visible').count()==1
+        p.locator('.home-tools button').focus()
+        p.keyboard.press('Enter')
+        p.wait_for_selector('#study-tutor[open]')
+        p.keyboard.press('Escape')
+        assert p.evaluate("document.activeElement.matches('.home-tools button')")
         p.set_viewport_size({'width':width, 'height':800})
         for subject in ('JavaScript','Python'):
-            p.locator(f'[data-subject="{subject}"]').click()
+            tab=p.locator(f'[data-subject="{subject}"]')
+            tab.focus()
+            tab.press('Enter')
             assert p.inner_text('#trackName') == subject
             for _ in range(2):
                 p.locator('#topbar [data-theme-switch]').click()
                 assert p.evaluate("""() => {
                     const el = id => document.getElementById(id);
                     const rect = id => el(id).getBoundingClientRect();
-                    return document.documentElement.scrollWidth <= innerWidth &&
+                    const tab=document.querySelector('[data-subject][aria-pressed=true]').getBoundingClientRect();
+                    const edge=document.querySelector('.strip-forward');
+                    const ai=document.querySelector('.home-tools button').getBoundingClientRect();
+                    return matchMedia('(prefers-reduced-motion: reduce)').matches &&
+                      getComputedStyle(el('subjects')).scrollBehavior!=='smooth' &&
+                      tab.left>=-1 && tab.right<=(edge.hidden?rect('subjects').right:edge.getBoundingClientRect().left)+1 &&
+                      (ai.right<=rect('summaryCard').left || ai.bottom<=rect('summaryCard').top) &&
+                      Math.abs(rect('practiceNow').top-rect('openHub').top)<1 &&
+                      document.documentElement.scrollWidth <= innerWidth &&
                       rect('summaryCard').right <= innerWidth &&
                       rect('trackName').bottom <= rect('trackInfo').top + 1 &&
                       rect('search-all').width >= 30 &&

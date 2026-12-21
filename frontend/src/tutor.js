@@ -16,7 +16,9 @@ floating.type='button';
 floating.className='ask-ai tutor-float';
 floating.dataset.tutor='';
 floating.textContent='✦ Ask AI';
-document.body.append(floating);
+floating.setAttribute('aria-haspopup','dialog');
+floating.setAttribute('aria-controls','study-tutor');
+(document.querySelector('#dashboard .home-tools')||document.body).append(floating);
 
 function context(button){
  const dialog=button.closest('dialog');

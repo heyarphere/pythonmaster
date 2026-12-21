@@ -44,15 +44,54 @@ function example(){
   get('miniOptions').append(b);
  });
 }
+const strip=get('subjects'), more=document.querySelector('.strip-forward'), back=document.querySelector('.strip-back');
+function hint(){
+ more.hidden=strip.scrollWidth-strip.clientWidth-strip.scrollLeft<2;
+ back.hidden=strip.scrollLeft<2;
+ const box=strip.getBoundingClientRect(), left=box.left+(back.hidden?0:44), limit=box.right-(more.hidden?0:44);
+ for(const el of strip.children){
+   const r=el.getBoundingClientRect();
+   el.classList.toggle('partial',(r.left<left-1 && r.right>box.left) ||
+     (r.right>limit+1 && r.left<box.right));
+ }
+}
+function reveal(item){
+ const box=strip.getBoundingClientRect(), rect=item.getBoundingClientRect();
+ const right=box.right-(more.hidden?0:44);
+ const left=box.left+(back.hidden?0:44);
+ if(rect.left<left)strip.scrollLeft+=rect.left-left-6;
+ else if(rect.right>right)strip.scrollLeft+=rect.right-right+6;
+ hint();
+}
+strip.addEventListener('scroll',hint,{passive:true});
+strip.addEventListener('focusin',event=>reveal(event.target));
+back.onclick=()=>{
+ const edge=strip.getBoundingClientRect().left+44;
+ const prev=[...strip.children].reverse().find(el=>el.getBoundingClientRect().left<edge);
+ if(prev){strip.scrollLeft-=strip.clientWidth-96;prev.focus({preventScroll:true});reveal(prev)}
+};
+more.onclick=()=>{
+ const edge=strip.getBoundingClientRect().right-44;
+ const next=[...strip.children].find(el=>el.getBoundingClientRect().right>edge);
+ if(next){strip.scrollLeft+=next.getBoundingClientRect().left-strip.getBoundingClientRect().left-48;next.focus({preventScroll:true});reveal(next)}
+};
+function alignSubject(){
+ hint();
+ reveal(strip.querySelector(':focus')||strip.querySelector('[aria-pressed=true]'));
+}
+window.addEventListener('resize',alignSubject);
+document.fonts.ready.then(alignSubject);
 function choose(name){
  chosen=name;step=0;trackSubject(name);
  try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
  document.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subject===name));
+ hint();
+ reveal(strip.querySelector('[aria-pressed=true]'));
  get('trackName').textContent=name;
  get('openHub').href='technologies/'+name.toLowerCase()+'/';
  get('openHub').textContent=name+' hub';
  const course=tracks[name];
- get('trackInfo').textContent=course?course[0]:'Explore '+name+' with three short interactive examples. Read the code and check your understanding.';
+ get('trackInfo').textContent=course?course[0]:'Starter lessons \u00b7 Explore '+name+' with three short interactive examples. Read the code and check your understanding.';
  get('learnNow').href=course?'lessons/'+course[1]+'.html':'#starter';
  for(const subject of ['Python','SQL']){
    const id=subject.toLowerCase()+'-study';

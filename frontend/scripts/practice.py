@@ -102,4 +102,5 @@ def build():
             total+=len(cases)
         Path('resources/'+name.lower()+'-drills.js').write_text('export default '+json.dumps(data,separators=(',',':'))+';\n',encoding='utf8',newline='\n')
     assert total==6800
+    return total
 if __name__=='__main__': build()
