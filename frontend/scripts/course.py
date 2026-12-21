@@ -26,9 +26,10 @@ for row in rows:
         for i,hint in enumerate(spec['hints'],1):
             hints+=f'<details><summary>Hint {i}</summary>{esc(hint)}</details>'
         quiz='<h2>Quiz · 4 of 5 to pass</h2><p>Use the interactive reader while signed in for credit.</p>'
-        for q in spec['quiz']:
+        for number,q in enumerate(spec['quiz'],1):
             quiz+='<p>'+esc(q['prompt'])+'</p><ol>'+''.join('<li>'+esc(o)+'</li>' for o in q['options'])+'</ol>'
             quiz+='<details><summary>Check answer</summary>'+esc(q['options'][q['key']])+' · '+esc(q['why'])+'</details>'
+            quiz+=trust.report('question',f"{row['title']} - Question {number}",name,f"{row['slug']}-q{number}")
     Path(name).write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · PyPath</title><meta name="description" content="{desc}">

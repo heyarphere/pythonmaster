@@ -72,7 +72,8 @@ with sync_playwright() as pw:
         assert p.locator('.tech a[href^="https:"]').count() >= 3
         assert p.locator('.tech a[href^="https:"]').evaluate_all("""links=>links.every(a=>
             a.target==='_blank' && a.rel==='noopener noreferrer' &&
-            a.innerText.includes('External site. Not issued by PyPath.'))""")
+            (a.closest('.report-note') ? a.href.startsWith('https://github.com/heyarphere/pythonmaster/issues/new?') :
+             a.innerText.includes('External site. Not issued by PyPath.')))""")
         if name in TRACKS[:3]:
             p.locator('#practice a').nth(1).click()
             p.wait_for_function('name=>document.querySelector("#subject")?.value===name', arg=name)
@@ -121,7 +122,7 @@ with sync_playwright() as pw:
     p.click('[data-subject="Backend"]')
     assert p.locator('#phases .phase').count()==8
     assert p.locator('#phases .lesson-row').count()==74
-    assert p.locator('#backend-interview details').count()==12
+    assert p.locator('#backend-interview > details').count()==12
     assert p.locator('#backend-projects a').count()==12
     assert p.locator('.tutor-float').is_visible()
     p.click('.tutor-float')

@@ -1198,6 +1198,7 @@ json.dumps(_batch_results,allow_nan=False)
   $('#feedback').textContent='';
   const box=$('#options');
   box.replaceChildren();
+  const publicLesson=baseline.find(row=>row.id===lesson.id && row.slug);
   const answers=Array(5).fill(null);
   const notes=[];
   const submit=make('button','Check answers','primary');
@@ -1217,6 +1218,8 @@ json.dumps(_batch_results,allow_nan=False)
     });
     notes[i]=make('p');
     group.append(notes[i]);box.append(group);
+    if(publicLesson) report(notes[i],'question',publicLesson.slug+'-q'+(i+1),
+      publicLesson.title+' - Question '+(i+1),'lessons/'+publicLesson.slug+'.html');
   });
   submit.onclick=()=>{
     if(answers.includes(null)){$('#feedback').textContent='Answer every question first.';return;}

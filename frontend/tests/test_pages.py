@@ -11,6 +11,14 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'frontend' / 'scripts'))
 os.chdir(REPO / '.preview')  # Generated file routes, never the source checkout.
 
+counts=json.loads(Path('content-counts.json').read_text('utf8'))
+assert counts['drills']==counts['patterns']*counts['variations']==6800
+assert counts['challenges']==sum(counts['tracks'].values())==156
+assert counts['questions']==370 and counts['lessons']==74
+assert counts['interviews']==16
+assert f"General interview bank: {counts['interviews']} questions" in Path('resources/interview.html').read_text('utf8')
+assert 'Backend-specific interview prep' in Path('technologies/backend/index.html').read_text('utf8')
+
 class Document(HTMLParser):
     def __init__(self, path):
         super().__init__()
@@ -57,6 +65,10 @@ with sync_playwright() as w:
     static.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     static.goto('http://127.0.0.1:8791/')
     assert static.locator('#phases a').count()==74
+    for message in ('Reset link unavailable', 'Keep this page open'):
+        assert message not in static.content()
+        assert message not in static.inner_text('body')
+    assert not static.locator('dialog:visible').count()
     static.locator('.phase summary').first.click()
     first_lesson=static.locator('.lesson-row').first
     # Opening a native details element can leave its first row under sticky navigation.
@@ -64,6 +76,7 @@ with sync_playwright() as w:
     first_lesson.click()
     assert static.url.endswith('/lessons/variables-and-data-types.html')
     assert static.inner_text('h1')=='Variables and data types'
+    assert static.locator('.report-note a').first.is_visible()
     static.close()
     p=browser.new_page(viewport={'width':360,'height':800},reduced_motion='reduce')
     p.set_default_timeout(6000)
@@ -78,6 +91,19 @@ with sync_playwright() as w:
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
     go()
     assert p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+    for route in ['lessons/variables-and-data-types.html','resources/interview.html',
+                  'resources/challenges.html','resources/practice.html']:
+        go(route+'?probe=privacy-check#local')
+        if 'interview' in route:
+            p.locator('.entry summary').first.click()
+        link=p.locator('.report-note a:visible').first
+        link.wait_for()
+        href=link.get_attribute('href')
+        assert href.startswith('https://github.com/heyarphere/pythonmaster/issues/new?')
+        assert 'privacy-check' not in href and '%23local' not in href
+        assert link.get_attribute('rel')=='noopener noreferrer'
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    go()
     # Cover the responsive dashboard in both themes before opening a lesson.
     for width in (1440, 1024, 360):
         p.set_viewport_size({'width':width, 'height':800})
@@ -112,11 +138,12 @@ with sync_playwright() as w:
         p.locator('.lesson-row[href$="'+link+'"]').evaluate('el=>el.click()')
         assert p.inner_text('#lesson-title')==lesson['title']
         assert p.url.endswith('/'+link)
-        assert not p.locator('#lesson-dialog a[href^="http"]:not(#reading a)').count()
+        assert not p.locator('#lesson-dialog a[href^="http"]:not(#reading a):not(.report-note a[href^="https://github.com/heyarphere/pythonmaster/issues/new?"])').count()
         assert p.input_value('#python')==lesson['starter_code']
         assert lesson['correct_answer'] in lesson['quiz_options']
         if spec:=lesson.get('assessment'):
             assert p.locator('.batch-question').count()==5
+            assert p.locator('.batch-question .report-note a').count()==5
             assert p.locator('#adjacent a[href^="lessons/"]').count()==1
             assert p.locator('#adjacent a[href^="lessons/"]').first.get_attribute('href').endswith(spec['related']+'.html')
             for i,q in enumerate(spec['quiz']):

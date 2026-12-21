@@ -1,3 +1,9 @@
+# Public counts and mistake reports
+
+- **Fixed** - Separate the backend-specific set from the general interview bank. Generate totals from course, practice and challenge data. Identify variations and disclose assessment limits. Add public GitHub report links with clean paths and item identifiers. Defer closed-dialog messages.
+- **Already OK** - Existing lesson IDs, grading rules, awards and routes are preserved.
+- **Still open** - Verify external destinations manually. Leave reviews.json and changelog.json empty until real editorial records are supplied.
+
 # English-only cloud tutor
 
 - **Fixed** - Both cloud prompts require English regardless of input or UI language. Filter common mixed-language output, retry once on Workers AI and suppress repeated detected drift.
