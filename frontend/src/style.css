@@ -668,7 +668,7 @@ body #summaryCard,body #starter{background:linear-gradient(130deg,#ffffff0d,tran
 #starter pre{padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--solid);border-radius:16px}
 body:has(#topbar) :is(section,details,button,p)[id]{scroll-margin-top:140px}
 @media(prefers-reduced-motion:no-preference){
- #topbar details[open]>div,#dashboard article{animation:glassOpen .32s ease-out}
+
  @keyframes glassOpen{from{opacity:0;transform:translateY(6px)}}
 }
 @media(max-width:1120px){
@@ -951,3 +951,34 @@ body:has(dialog[open]) .tutor-float,.py-window #arena [data-tutor],.py-window #d
  #heroBar::-webkit-progress-value,#meter::-webkit-progress-value{transition:none}
  #heroBar::-moz-progress-bar,#meter::-moz-progress-bar{transition:none}
 }
+
+/* Keep dashboard feedback local to the control being used. */
+@media (prefers-reduced-motion:no-preference){
+ #dashboard :is(.numbers>div,#summaryCard){
+  transition:box-shadow 240ms ease-out,border-color 240ms ease-out
+ }
+ #dashboard #summaryCard:focus-within{
+  box-shadow:0 0 0 2px var(--mint)
+ }
+ @media (hover:hover) and (pointer:fine){
+  #dashboard :is(.numbers>div,#summaryCard):hover{
+   border-color:var(--mint);box-shadow:0 5px 18px color-mix(in srgb,var(--mint) 12%,transparent)
+  }
+ }
+ #topbar details[open]>div{animation:menu-enter 220ms ease-out}
+ #lesson-dialog #output[aria-busy=true]{
+  animation:none
+ }
+ #output[aria-busy=true]::after{animation:loading-lines 1.2s ease-in-out 3}
+ @media (pointer:coarse),(max-width:760px){
+  #dashboard .actions a:active,#heroSign:active{box-shadow:inset 0 0 0 2px currentColor}
+  #topbar details[open]>div{animation:menu-fade 150ms ease-out}
+  #output[aria-busy=true]::after{animation-iteration-count:2}
+ }
+}
+@keyframes menu-enter{from{opacity:.65;translate:0 -4px}}
+@keyframes menu-fade{from{opacity:.7}}
+@keyframes loading-lines{50%{opacity:.45}}
+body:has(#topbar) #main > section:is(#roadmap,[id$="-study"]){scroll-margin-top:36px}
+#lesson-dialog #output[aria-busy=true]{background:#090d16;color:#86efac}
+#lesson-dialog #output[aria-busy=true]::after{--line:#608575}

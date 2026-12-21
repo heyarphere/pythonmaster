@@ -1,3 +1,9 @@
+# Dashboard motion refinements
+
+- **Fixed** - Dashboard hover and focus feedback, shorter menu transitions, bounded Python loading animation and less space between the header and roadmap after navigation.
+- **Already OK** - Native smooth scrolling and reduced-motion support remain in place.
+- **Still open** - Physical device testing.
+
 # Progress feedback
 
 - **Fixed** - Confirmed first passes show the XP increase and a brief highlight. Progress transitions are shorter on mobile and disabled with reduced motion.
