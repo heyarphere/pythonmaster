@@ -2,7 +2,7 @@
 
 - **Fixed** - Separate the backend-specific set from the general interview bank. Generate totals from course, practice and challenge data. Identify variations and disclose assessment limits. Add public GitHub report links with clean paths and item identifiers. Defer closed-dialog messages.
 - **Already OK** - Existing lesson IDs, grading rules, awards and routes are preserved.
-- **Still open** - Verify external destinations manually. Leave reviews.json and changelog.json empty until real editorial records are supplied.
+- **Still open** - See [the link inventory](EXTERNAL_LINK_REVIEW.md) for 169 destinations withheld pending manual verification. Provider cards are informational only. Leave reviews.json and changelog.json empty until real editorial records are supplied.
 
 # English-only cloud tutor
 

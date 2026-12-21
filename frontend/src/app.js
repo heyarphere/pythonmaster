@@ -6,7 +6,7 @@ import {channel} from './sync.js';
 import './labs.js';
 import './guide.js';
 import {challenges} from './challenges.js';
-import {external,showDiagram} from './hub.js';
+import {showDiagram} from './hub.js';
 import {configured, getClient, pages, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from './supabase-client.js';
 
 import {AUTH_RETURN, SITE_ROOT, PUBLIC_ROOT, CLEAN_URLS} from './config.js';
@@ -283,13 +283,8 @@ function openLesson(lesson) {
   }
   showDiagram(lesson);
   const reading=$('#reading');
-  reading.replaceChildren(make('h3','Optional further learning'));
-  const original=baseline.find(x=>x.id===lesson.id);
-  const doc=original?.doc_url||lesson.doc_url;
-  if(/^https:\/\/[^/]+\/.+/.test(doc))reading.append(external('Documentation',doc));
-  if(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}/.test(lesson.youtube_url))
-    reading.append(external('Watch video',lesson.youtube_url));
-  reading.hidden=reading.children.length===1;
+  reading.replaceChildren();
+  reading.hidden=true;
   $('#lesson-code').hidden = Boolean(lesson.assessment)||!lesson.code_sample;
   $('#lesson-code').textContent = lesson.code_sample;
   $('#exercise').hidden = !lesson.practice;

@@ -40,6 +40,8 @@ for(const doc of docs){
       assert(html.includes(kind+':image" content="'+canonical+'assets/'),doc);
     }
   }
+  for(const [,url] of html.matchAll(/<a\b[^>]*?\shref=["']((?:https?:)?\/\/[^"']+)/gi))
+    assert(url.startsWith('https://github.com/heyarphere/pythonmaster/issues/new?'),doc+' unexpected external link');
   for(const [,raw] of html.split('<script>const illustration=')[0].matchAll(/<(?:a|script|link|img)\b[^>]*?\s(?:href|src)="([^"]+)"/gi)){
     if(/^(https?:|data:)/.test(raw))continue;
     const [url,hash]=raw.split('#'),file=url.split('?')[0];
@@ -93,7 +95,7 @@ for(const [name,file,lesson] of repoIndex){
   assert(read('lessons/'+lesson+'.html').includes('../repos/'+file),file);
   assert(read('projects/index.html').includes('../repos/'+file),file);
   const html=read('repos/'+file);
-  assert(html.includes('https://github.com/'+name+'"')&&html.includes('Day 7')&&html.includes('License ·'),file);
+  assert(html.includes(name) && !html.includes('href="https://github.com/'+name+'"')&&html.includes('Day 7')&&html.includes('License ·'),file);
 }
 console.log(learning.length+' learning guides and 42 source guides checked');
 

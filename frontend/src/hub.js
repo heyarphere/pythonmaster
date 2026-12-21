@@ -1,15 +1,5 @@
 import {pages} from './supabase-client.js';
 const $ = id => document.getElementById(id);
-export function external(label,url){
-  const link=document.createElement('a');
-  link.className='inline';
-  link.textContent=label+' ↗';
-  if(url?.startsWith('https://')) link.href=url;
-  link.target='_blank';
-  link.rel='noopener noreferrer';
-  return link;
-}
-
 // Re-render only when the lesson or theme changes. Ignore stale async renders.
 let current, revision=0;
 export async function showDiagram(lesson){
@@ -63,7 +53,9 @@ export async function loadResources(db,admin=false){
       const tag=document.createElement('small'),body=document.createElement('p');
       tag.textContent=item.category;
       body.textContent=item.description;
-      card.append(tag,external(item.title,item.url),body);
+      const name=document.createElement('strong');
+      name.textContent=item.title;
+      card.append(tag,name,body);
       if(admin){
         const edit=document.createElement('button'),remove=document.createElement('button');
         edit.className='secondary';remove.className='manage-btn danger';

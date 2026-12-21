@@ -18,7 +18,8 @@ def write(file,content):
 def link(target,label,cls='inline'):
     return f'<a class="{cls}" href="{esc(target)}">{esc(label)}</a>'
 def optional(url,label):
-    return f'<aside class="glass optional"><h3>Optional further learning</h3><a class="inline" target="_blank" rel="noopener noreferrer" href="{esc(url)}">{esc(label)} ↗</a></aside>'
+    # Keep source metadata for review. Only publish on-site guides.
+    return ''
 def page(file,name,desc,body,script=''):
     title=esc(name+' · PyPath')
     canonical=public_url(file)

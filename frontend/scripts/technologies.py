@@ -10,7 +10,7 @@ CONTENT = Path(__file__).resolve().parents[1] / 'content'
 TRACKS = ('python', 'sql', 'backend', 'html', 'css', 'javascript')
 OPTIONS = {'roadmap': 'Roadmap', 'youtube': 'YouTube channels',
            'certificates': 'Certificates', 'documentation': 'Documentation'}
-NOTICE = 'External site. Not issued by PyPath.'
+
 
 
 def read(name):
@@ -22,16 +22,15 @@ def external(row):
     parsed = urlsplit(url)
     if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.query:
         raise ValueError(row['name'])
-    stamp = date.fromisoformat(row['checked'])
+    date.fromisoformat(row['checked'])
     info = ''
     if row['kind'] == 'certificates':
         if row['cost'] not in ('free', 'paid', 'varies'):
             raise ValueError(row['name'])
         info = (f'<span>{e(row["provider"])} · {e(row["technology"])} · {e(row["level"])}</span>'
                 f'<span>{e(row["delivery"])} · {row["cost"]} (check the provider for the current price)</span>')
-    return (f'<a class="glass tech-link" href="{e(url)}" target="_blank" rel="noopener noreferrer">'
-            f'<strong>{e(row["name"])} ↗</strong>{info}<small>Last checked {stamp}</small>'
-            f'<small>{NOTICE}</small></a>')
+    return (f'<div class="glass tech-link"><strong>{e(row["name"])}</strong>{info}'
+            '<small>Link withheld pending verification.</small></div>')
 
 
 def roadmap(track):

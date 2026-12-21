@@ -57,7 +57,7 @@ with sync_playwright() as pw:
             card.focus()
             p.keyboard.press('Enter')
             p.wait_for_url('**/' + target)
-            assert p.locator(target + ' a').first.is_visible()
+            assert p.locator(target + ' :is(a, div.tech-link)').first.is_visible()
         if name in TRACKS[3:]:
             stages = p.locator('.path-stage')
             assert stages.count() == 4
@@ -69,11 +69,11 @@ with sync_playwright() as pw:
         for _ in range(2):
             assert p.evaluate('document.documentElement.scrollWidth <= 360'), name
             p.click('[data-theme-switch]')
-        assert p.locator('.tech a[href^="https:"]').count() >= 3
+        assert p.locator('.tech div.tech-link').count() >= 3
+        assert p.locator('.tech .tech-link a').count()==0
         assert p.locator('.tech a[href^="https:"]').evaluate_all("""links=>links.every(a=>
-            a.target==='_blank' && a.rel==='noopener noreferrer' &&
-            (a.closest('.report-note') ? a.href.startsWith('https://github.com/heyarphere/pythonmaster/issues/new?') :
-             a.innerText.includes('External site. Not issued by PyPath.')))""")
+            a.closest('.report-note') && a.target==='_blank' && a.rel==='noopener noreferrer' &&
+            a.href.startsWith('https://github.com/heyarphere/pythonmaster/issues/new?'))""")
         if name in TRACKS[:3]:
             p.locator('#practice a').nth(1).click()
             p.wait_for_function('name=>document.querySelector("#subject")?.value===name', arg=name)
