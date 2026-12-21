@@ -61,6 +61,32 @@ with sync_playwright() as w:
         '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
         '--proxy-server=http://127.0.0.1:0','--proxy-bypass-list=127.0.0.1',
     ])
+    # Hold the course response across reload. The XP placeholder already
+    # matches before the guest shelf has rendered.
+    probe=browser.new_page(service_workers='block')
+    probe.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    probe.goto('http://127.0.0.1:8791/')
+    probe.wait_for_selector('.lesson-row',state='attached')
+    probe.locator('.phase summary').first.click()
+    probe.locator('.lesson-row').first.click()
+    probe.click('#notebook summary')
+    probe.fill('#memo','synthetic shelf check')
+    probe.click('#lesson-close')
+    probe.wait_for_url('http://127.0.0.1:8791/**')
+    stored=probe.evaluate("localStorage.getItem('pypath.shelf.guest')")
+    assert 'synthetic shelf check' in stored
+    held=[]
+    probe.route('**/course.json*',lambda route:held.append(route))
+    probe.goto('http://127.0.0.1:8791/',wait_until='commit')
+    probe.wait_for_function("document.querySelector('#xp')?.textContent==='0 XP'")
+    assert 'synthetic shelf check' not in probe.inner_text('#saved')
+    assert probe.evaluate("localStorage.getItem('pypath.shelf.guest')")==stored
+    probe.wait_for_function("document.querySelector('#saved')!==null")
+    probe.unroute('**/course.json*')
+    for route in held: route.continue_()
+    probe.wait_for_function("document.querySelector('#saved').innerText.includes('synthetic shelf check')")
+    print('Delayed shelf restored with unchanged guest storage',flush=True)
+    probe.close()
     static=browser.new_page(java_script_enabled=False,reduced_motion="reduce",viewport={'width':360,'height':800})
     static.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     static.goto('http://127.0.0.1:8791/')
@@ -185,6 +211,7 @@ with sync_playwright() as w:
     p.wait_for_timeout(100)
     p.reload()
     p.wait_for_function("document.querySelector('#xp').textContent==='0 XP'")
+    p.wait_for_function("document.querySelector('#saved').innerText.includes('<b>literal text</b>')")
     assert '<b>literal text</b>' in p.inner_text('#saved')
     assert p.locator('#due details').count()==1
     p.click('#send')
