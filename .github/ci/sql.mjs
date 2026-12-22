@@ -55,6 +55,11 @@ try {
     for (const [name, count] of Object.entries({batch1:14,batch2:14,batch3:14,batch4:12,upgrade20:20}))
       await fixtures(name, count);
   }
+  if (suite === 'awards') {
+    await apply('certificate-verification');
+    stage = 'certificate-privacy';
+    await db.exec(read('backend/tests/test_certificate_privacy.sql'));
+  }
   stage = suite;
   // Expand only the two relative includes used by the existing rollback tests.
   const test = read('backend/tests/test_' + suite + '.sql')

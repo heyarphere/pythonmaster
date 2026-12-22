@@ -12,4 +12,4 @@ if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)){
     document.querySelector('#number').textContent=data.id;
     result.textContent='Verified · '+data.basis+' · course completion · '+data.issued;
   }else result.textContent='This profile is private or unavailable.';
-}catch{result.textContent='Verification unavailable. Reconnect and reload.';}
+}catch(error){result.textContent=error?.code==='PT429'?'Verification limit reached. Try again next minute.':'Verification unavailable. Reconnect and reload.';}

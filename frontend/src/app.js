@@ -167,15 +167,17 @@ $('#claim').onclick=async()=>{
 $('#verify').onsubmit=async e=>{
   e.preventDefault();
   const fields=e.currentTarget.elements;
+  const lookup={award_id:fields.serial.value,holder:fields.holder.value};
   status('#verified','Checking…');
   try{
-    const {data,error}=await db.rpc('pypath_verify',{award_id:fields.serial.value,holder:fields.holder.value});
+    const {data,error}=await db.rpc('pypath_verify',lookup);
     if(error)throw error;
-    if(!data)return status('#verified','No matching certificate.',true);
-    const basis=await db.rpc('pypath_basis',{award_id:fields.serial.value,holder:fields.holder.value});
-    if(basis.error||!basis.data)throw Error();
+    if(!data)return status('#verified','Certificate private or unavailable. Check the ID and name with the holder.',true);
+    const basis=await db.rpc('pypath_basis',lookup);
+    if(basis.error)throw basis.error;
+    if(!basis.data)throw Error();
     status('#verified','Verified · '+basis.data+' · awarded '+data);
-  }catch{status('#verified','Verification unavailable. Please retry.',true)}
+  }catch(error){status('#verified',error?.code==='PT429'?'Verification limit reached. Try again next minute.':'Verification unavailable. Please retry.',true)}
 };
 $('#print-award').onclick=()=>window.print();
 $('#dismiss-award').onclick=()=>$('#award').close();
