@@ -587,6 +587,7 @@ function render(){
  $('#nav').innerHTML=Object.entries(nav).map(([id,[title,icon]],i)=>(i===0?'<small>Workspace</small>':i===5?'<small>Learning</small>':i===8?'<small>Career</small>':'')+`<a href="#${id}" ${page===id?'aria-current="page"':''}>${ic(icon)}${title}</a>`).join('')
  $('#main').innerHTML=`<header><div class="flex">${ib('menu','Open navigation','menu')}<h1>${nav[page][0]}</h1></div><div class="flex topRight"><span class="today">${ic("date",18)}${fmt(today,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</span>${hosted && localMode ? '<a class="light signInLink" href="?student=1">Student login</a>' : ''}${btn('log:new','Log time','primary','plus')}</div></header>`+
  ({dashboard,roadmap,planner,projects,notes,practice,quizzes,resources,interview,job})[page]()
+ if(page==='notes' && S.notes.length)renderNoteTiles($('#note-list'))
  document.title=nav[page][0]+' • PyPath'
  document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(m=>m.content=document.title)
 }
@@ -683,12 +684,29 @@ function project(i){
  const [id,name,desc,steps]=builds[i]
  modal(name,`<p>${desc}</p>${steps.map((t,j)=>row(milestone(i,j),t)).join('')}`+form('repo:'+i,field('Project or GitHub URL',input('url',S.links[builds[i][0]]||'','type="url" pattern="https?://.+" placeholder="https://github.com/…" maxlength="500"'))+(/^https?:\/\//.test(S.links[builds[i][0]])?`<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(S.links[builds[i][0]])}">Visit project</a>`:''),'Save link'))
 }
+function renderNoteTiles(list){
+ const fragment=document.createDocumentFragment()
+ for(const n of S.notes){
+  const tile=document.createElement('button')
+  tile.className='card pad noteTile'
+  tile.dataset.act='note:'+n.id
+  const info=document.createElement('small'),title=document.createElement('h2'),body=document.createElement('p')
+  info.textContent=(P[n.i]?.title||'General')+' · '+fmt(n.date)
+  title.textContent=n.title
+  body.textContent=n.text
+  tile.append(info,title,body)
+  fragment.append(tile)
+ }
+ list.replaceChildren(fragment)
+}
 function notes(){
- return `<div class="between wrap"><input class="search" type="search" id="search" placeholder="Search your notes" aria-label="Search notes">${btn('note:new','New note','primary','plus')}</div>`+(!S.notes.length?`<section class="card pad empty"><span class="art blue">${ic('note',26)}</span><h2>Your notebook</h2><p>Summarize a concept in your own words or save a code example.</p>${btn('note:new','Write your first note','light')}</section>`:cards(S.notes.map(n=>`<button class="card pad noteTile" data-act="note:${n.id}"><small>${esc(P[n.i]?.title||'General')} · ${fmt(n.date)}</small><h2>${esc(n.title)}</h2><p>${esc(n.text)}</p></button>`).join(''))+`<p id="noResults" hidden>No matching notes.</p>`)
+ return `<div class="between wrap"><input class="search" type="search" id="search" placeholder="Search your notes" aria-label="Search notes">${btn('note:new','New note','primary','plus')}</div>`+(!S.notes.length?`<section class="card pad empty"><span class="art blue">${ic('note',26)}</span><h2>Your notebook</h2><p>Summarize a concept in your own words or save a code example.</p>${btn('note:new','Write your first note','light')}</section>`:'<div class="tiles" id="note-list"></div>'+`<p id="noResults" hidden>No matching notes.</p>`)
 }
 function note(id,i,j){
  let n=S.notes.find(a=>a.id===id)||{title:P[i]?.topics[j]?.[0]||'',i:i??-1,text:''}
- modal(id==='new'?'New note':'Edit note',form('note:'+id,field('Title',input('title',n.title,'required maxlength="120"'))+field('Phase',select('phase',[[-1,'General'],...P.map((p,k)=>[k,p.title])],n.i))+field('Notes',area('text',n.text,'required maxlength="20000" rows="9" placeholder="What did you learn? Include examples or questions."')),'Save note',id==='new'?'':`remove:note:${id}`),'wide')
+ modal(id==='new'?'New note':'Edit note',form('note:'+id,field('Title',input('title','','required maxlength="120"'))+field('Phase',select('phase',[[-1,'General'],...P.map((p,k)=>[k,p.title])],n.i))+field('Notes',area('text','','required maxlength="20000" rows="9" placeholder="What did you learn? Include examples or questions."')),'Save note',id==='new'?'':`remove:note:${id}`),'wide')
+ dialog.querySelector('[name=title]').value=n.title
+ dialog.querySelector('[name=text]').value=n.text
 }
 function practice(){
  return `<p class="muted">Solve these exercises in your editor. Save your answer here and compare it with the sample solution.</p>`+cards(P.map((p,i)=>tile(i,p.exercise[0],`<p>${esc(p.exercise[1])}</p>`,btn(`exercise:${i}`,'Open exercise','light')+(S.done[`e${i}`]?badge('Complete','green'):S.answers[i]?badge('Draft'):' '),'code')).join(''))
