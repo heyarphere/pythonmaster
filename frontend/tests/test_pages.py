@@ -192,6 +192,9 @@ with sync_playwright() as w:
     p.click('#language')
     p.click('#notebook summary')
     p.fill('#memo','<b>literal text</b>')
+    reports=p.locator('#lesson-dialog .report-note a')
+    assert reports.count()>0
+    assert reports.evaluate_all("links=>links.every(a=>!decodeURIComponent(a.href.replaceAll('+',' ')).includes('literal text'))")
     p.click('#bookmark')
     p.click('#card-add')
     p.click('#mark')
@@ -206,6 +209,9 @@ with sync_playwright() as w:
     p.wait_for_function("document.querySelector('#python').value==='print(987)'")
     assert p.input_value('#python')=='print(987)'
     p.keyboard.press('Control+k')
+    p.fill('#lookup-input','<em>literal query</em>')
+    assert p.locator('#matches em').count()==0
+    assert p.inner_text('#matches')=='No matches.'
     p.fill('#lookup-input','Redis')
     assert 'Redis caching' in p.inner_text('#matches')
     p.keyboard.press('Escape')
@@ -215,7 +221,10 @@ with sync_playwright() as w:
     p.wait_for_function("document.querySelector('#xp').textContent==='0 XP'")
     p.wait_for_function("document.querySelector('#saved').innerText.includes('<b>literal text</b>')")
     assert '<b>literal text</b>' in p.inner_text('#saved')
+    assert p.locator('#saved p b').count()==0
     assert p.locator('#due details').count()==1
+    assert p.locator('#due details p').evaluate("e=>e.childElementCount===0")
+    assert 'literal text' not in p.text_content('#due')
     p.click('#send')
     assert '200' in p.inner_text('#response')
     p.click('#claim')
@@ -250,6 +259,28 @@ with sync_playwright() as w:
         p.wait_for_timeout(120)
         assert p.evaluate('document.documentElement.scrollWidth<=360'),route
         assert p.title()==p.get_attribute('meta[property="og:title"]','content')==p.get_attribute('meta[name="twitter:title"]','content')
+        if route=='notes':
+            title='HTML <em>example</em> & "quotes"'
+            body='Use <strong>text</strong>\nUnicode · नमस्ते'
+            p.locator('[data-act="note:new"]').first.click()
+            p.fill('dialog [name=title]',title)
+            p.fill('dialog [name=text]',body)
+            p.click('dialog button[type=submit]')
+            p.locator('.noteTile').first.wait_for()
+            p.reload()
+            tile=p.locator('.noteTile').first
+            assert tile.locator('h2').text_content()==title
+            assert tile.locator('p').text_content()==body
+            assert tile.locator('em,strong').count()==0
+            p.fill('#search','<strong>')
+            assert tile.is_visible()
+            p.fill('#search','missing notebook phrase')
+            assert tile.is_hidden() and p.is_visible('#noResults')
+            p.fill('#search','')
+            tile.click()
+            assert p.input_value('dialog [name=title]')==title
+            assert p.input_value('dialog [name=text]')==body
+            p.keyboard.press('Escape')
         if route=='resources':
             assert p.locator('#main a.resource[href^="resources/"]').count()==20
     for path in ['repos/','repos/fastapi-fastapi.html','projects/','resources/corey-schafer.html','lessons/variables-and-data-types.html']:
