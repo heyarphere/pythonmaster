@@ -1,3 +1,10 @@
+# Launch control 10
+
+- **Changed** - Planner note tiles use textContent and dataset. The editor assigns title and body through form values. Added offline browser checks for literal markup, Unicode, reload, search, reopening, lesson notes, flashcards and public report links.
+- **Already OK** - Previous planner templates escaped note text. Lesson notes and cards use text rendering, search has a plain empty state and mistake reports use public catalog fields. No confirmed exploit is claimed.
+- **Still open** - Review the preview in guest mode with sample notes. No dashboard action or migration required.
+- **Risks** - Rendering and reopening existing notes are the affected paths. Storage, IDs, routing and synchronization formats stay unchanged. Offline tests do not certify every HTML template or hosted sync.
+
 # Launch controls 08–09
 
 - **Changed** - Optional database rollout in backend/supabase/migrations/certificate-verification.sql after upgrade20. Run once as schema owner on an isolated staging project first. No certificate rows are rewritten. The browser explains unavailable results and throttling.
