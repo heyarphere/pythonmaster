@@ -18,7 +18,11 @@ export function createClient(){
  const emit=e=>callbacks.forEach(f=>f(e,session));
  return {
    from:()=>({select(){return this},order(){return this},eq(){return this},range:async()=>({data:[]})}),
-   rpc:async name=>({data:name==='pypath_results'?{
+   rpc:async name=>name==='pypath_verify'
+     ? (window.certMode==='quota'?{error:{code:'PT429'}}:{data:window.certMode==='private'?null:'2026-01-01'})
+     : name==='pypath_basis'
+     ? (window.certMode==='basis-limit'?{error:{code:'PT429'}}:{data:'assessed'})
+     : ({data:name==='pypath_results'?{
      passed:[],legacy:[],certificates:[{id:'00000000-0000-4000-8000-000000000001',recipient:'Test Learner',basis:'legacy self-reported',issued:'2025-01-01'}]
    }:false}),
    auth:{
@@ -350,6 +354,15 @@ with sync_playwright() as playwright:
         assert 'updated' in page.inner_text('#recovery-result')
         assert page.evaluate("window.updates===1 && !sessionStorage.getItem('pypath.reset.incomplete')")
         assert not page.is_visible('#recovery-form')
+    go('#account')
+    page.locator('#verification summary').click()
+    page.fill('#verify [name=serial]', '11111111-2222-4333-8444-555555555555')
+    page.fill('#verify [name=holder]', 'Example Learner')
+    for mode, expected in [('private','private or unavailable'),('quota','next minute'),
+                           ('basis-limit','next minute'),('shared','Verified · assessed')]:
+        page.evaluate('mode=>window.certMode=mode',mode)
+        page.click('#verify button')
+        page.wait_for_function("s=>document.querySelector('#verified').textContent.includes(s)",arg=expected)
     assert not errors,errors
     print('Synthetic authentication and callback checks passed.')
     browser.close()
