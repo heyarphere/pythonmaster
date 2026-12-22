@@ -1,3 +1,10 @@
+# Launch controls 08–09
+
+- **Changed** - Optional database rollout in backend/supabase/migrations/certificate-verification.sql after upgrade20. Run once as schema owner on an isolated staging project first. No certificate rows are rewritten. The browser explains unavailable results and throttling.
+- **Already OK** - Public profiles require sharing. The existing name check returns only date and credit type. Certificate IDs and issuance stay unchanged.
+- **Still open** - Owner must review staging before scheduling the same database change separately. A Pages deployment cannot apply SQL. Verify the gateway supplies trustworthy client addresses and uses POST for these RPCs. Check anonymous, owner and second-account behavior and quota recovery with synthetic data.
+- **Risks** - Visitors lose name-and-ID verification for unshared records including legacy awards. Only the preferred certificate can be published through existing controls. Owner lookup still works. Verification RPCs now write counters and require POST. A successful form lookup uses two of 30 calls per fixed minute. Profile views use one. A signed-in account or guest address maps to a bounded slot. Collisions, shared networks or missing headers can group callers. Untrusted headers can impair limits. The counter table stores only slot, minute and call count. For rollback restore prior function definitions from the reviewed baseline and reload the API schema. Rolling back the frontend alone leaves database behavior in place.
+
 # Launch controls 06–07
 
 - **Changed** - Offline Chrome tests now check Google, signup and reset destinations with both clean and index.html roots, ignoring page query and fragment. Verify local logout scope, no update on mismatch, one update on success and recovery UI cleanup.
