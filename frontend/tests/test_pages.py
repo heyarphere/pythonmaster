@@ -91,6 +91,17 @@ with sync_playwright() as w:
     static=browser.new_page(java_script_enabled=False,reduced_motion="reduce",viewport={'width':360,'height':800})
     static.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     static.goto('http://127.0.0.1:8791/')
+    assert static.locator('#account a[href="privacy.html"]').count()==1
+    assert static.locator('footer a[href="privacy.html"]').count()==1
+    static.locator('footer a[href="privacy.html"]').click()
+    assert static.inner_text('h1')=='Privacy notice'
+    assert '@' in static.inner_text('#contact')
+    assert 'verifying account ownership' in static.inner_text('#contact')
+    assert static.locator('script,form,iframe').count()==0
+    assert static.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    for section in ('storage','ai','sharing','choices','contact'):
+        assert static.locator('#'+section).is_visible()
+    static.locator('header a').first.click()
     assert static.locator('#phases a').count()==74
     for message in ('Reset link unavailable', 'Keep this page open'):
         assert message not in static.content()

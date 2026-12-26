@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy notice · PyPath</title>
+<meta name="description" content="Where PyPath saves your learning data, what AI providers receive and how to manage your notes and certificate sharing.">
+<meta property="og:title" content="Privacy notice · PyPath">
+<meta property="og:description" content="Your account, learning data, AI choices and certificate sharing.">
+<meta property="og:type" content="website">
+<meta name="twitter:title" content="Privacy notice · PyPath">
+<meta name="twitter:description" content="Your account, learning data, AI choices and certificate sharing.">
+<link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:dark light;--bg:#101116;--ink:#eff1f7;--accent:#6ce2c4;--line:#373944;--panel:#1b1d27}
+@media(prefers-color-scheme:light){:root{--bg:#fafbfc;--ink:#192233;--accent:#006453;--line:#cbd5dc;--panel:#eaf3f1}}
+*{box-sizing:border-box}body{margin:auto;padding:0 5vw 4rem;max-width:54rem;background:var(--bg);color:var(--ink);font:1.06rem/1.65 system-ui,sans-serif}
+strong{overflow-wrap:anywhere}header,nav{display:flex;gap:1rem;flex-wrap:wrap}header{justify-content:space-between;padding:1.4rem 0;border-bottom:1px solid var(--line)}
+a{color:var(--accent);text-underline-offset:.22em}a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+h1,h2{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(2.1rem,6vw,3.5rem);margin:2rem 0 1rem}
+section{margin-top:2rem;padding-top:.5rem;border-top:1px solid var(--line)}aside{background:var(--panel);padding:1rem;border-radius:1rem}
+</style>
+</head>
+<body id="top">
+<header><a href="./"><strong>PyPath</strong></a><a href="index.html#account">Your account</a></header>
+<main>
+<h1>Privacy notice</h1>
+<aside><strong>Aditya Raj, operator of PyPath</strong><br>Last updated 26 December 2026 · <a href="#contact">Contact for privacy requests</a></aside>
+<p>You can study as a guest. Signing in lets PyPath save learning records across devices. Sharing a certificate and asking a cloud AI provider for help are separate choices.</p>
+<nav aria-label="Privacy topics"><a href="#storage">Saved data</a><a href="#ai">Ask AI</a><a href="#sharing">Sharing</a><a href="#choices">Your choices</a><a href="#contact">Contact</a></nav>
+<section id="storage">
+<h2>Where your work goes</h2>
+<p><strong>On this device.</strong> PyPath uses browser storage for preferences, session information, offline pages, drafts and guest progress. Some practice and review marks stay on this device even when you sign in. Other people using the same browser profile may see local data.</p>
+<p><strong>When you sign in.</strong> Supabase handles email and password authentication or sign-in through Google. PyPath stores your account ID, name, email, account creation and sign-in times. Authorized administrators can view the student roster. An email delivery service processes your address to send confirmation and recovery messages.</p>
+<p><strong>When you study.</strong> Account sync can store notes, bookmarks, review dates, lesson progress, goals, time logs, project tasks, attempts and change history in Supabase. For assessed work, PyPath submits quiz choices or exercise results for grading and stores passes and awards. Keep sensitive information out of notes and exercises.</p>
+</section>
+<section id="ai">
+<h2>What Ask AI sends</h2>
+<p>Study hints use course content. Device AI uses a supported browser model. Neither option sends your question to PyPath’s cloud tutor.</p>
+<p>When you choose <strong>Ask Cloud AI</strong>, PyPath checks your account with Supabase and sends your question and topic to the model provider. You can preview and include a study excerpt for one question. The option starts off. Anything you type into the question is included, so leave out passwords, contact details and private code.</p>
+<p>Cloudflare Workers AI handles cloud answers. For selected adult accounts, Google Gemini may answer first, with Cloudflare as a fallback. Both may process the same request. The tutor uses account and network identifiers for short-term limits. Its shared usage counter stores dates, totals and limits. The application does not log questions or replies. Providers may process requests under their own policies.</p>
+</section>
+<section id="sharing">
+<h2>What other people can see</h2>
+<p><strong>Certificates.</strong> Publishing a profile makes your certificate name, ID, issue date and credit type available to anyone with the link. Choose <strong>Disable sharing</strong> in your account to withdraw the public profile. Copies others have saved remain outside your control. Treat your verification ID as private. Depending on the database version, someone with your ID and matching name may still confirm the date and credit type separately.</p>
+<p><strong>Report a mistake.</strong> PyPath opens a GitHub issue draft with public course information. Submitting it publishes your GitHub identity and anything you add. Never use it for account help or privacy requests.</p>
+<p><strong>Service providers.</strong> Cloudflare serves the site. Hosting, authentication, email and asset providers may receive technical details such as your IP address, browser and requested URLs. Providers may process data outside your country. External sites such as YouTube apply their own policies when you visit them.</p>
+</section>
+<section id="choices">
+<h2>Manage your data</h2>
+<p>Use <strong>Study settings → Export data</strong> to download a planner backup. It covers the planner only. Protect downloaded files. You can edit or delete planner notes in the notebook.</p>
+<p>Signing out can leave local copies behind. Before clearing site data, save or export any work you need. Clearing browser storage can permanently remove unsynced work. It does not delete account records.</p>
+<p>Cloud records can remain after you stop using the site. Earlier versions may also remain in change history and backups. PyPath currently keeps inactive accounts unless they are deleted. Support requests have no fixed deletion schedule. PyPath has not set a backup retention period. How long copies remain available depends on the services and backup settings in use.</p>
+</section>
+<section id="contact">
+<h2>Privacy requests</h2>
+<p>For help accessing, correcting, exporting or deleting account data, email <strong>adityarajpathak08@gmail.com</strong>. Describe your request without including sensitive information. Aditya Raj handles deletion requests manually after verifying account ownership.</p>
+<p>Do not send passwords, sign-in links or verification codes. Use email for privacy requests and keep personal details out of public GitHub issues.</p>
+<p>If you are a minor, ask a parent or guardian for help before creating an account or using cloud features.</p>
+</section>
+</main>
+<a href="#top">Back to top ↑</a>
+</body>
+</html>

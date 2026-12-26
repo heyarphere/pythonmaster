@@ -1,3 +1,10 @@
+# Launch control 14
+
+- **Changed** - Added a student privacy notice linked from the account section and footer. Covers browser storage, Supabase sync, assessed work, optional AI context, public sharing, planner exports and manual privacy requests. Added JavaScript-disabled mobile navigation checks.
+- **Already OK** - The planner supports local export and students can disable public profile sharing. No changes to how data is processed.
+- **Still open** - Confirm Supabase backup availability, oldest and newest restore points, separate file backups and provider log retention. Decide retention for inactive accounts, support correspondence, archives, exports and deleted records after restores. Document ownership verification, treatment of awards and any exceptions. Confirm actual provider configuration and review obligations for younger learners before launch.
+- **Risks** - The approved contact address is public. A manual process requires inbox monitoring. An export covers the planner only. Hosted backup periods and certificate migration status cannot be inferred from the repository.
+
 # Launch control 13
 
 - **Changed** - Add weekly npm and pip version checks in /.github/ci to the existing GitHub Actions schedule. Allow three open version PRs per ecosystem. No automatic merges or dependency upgrades.
