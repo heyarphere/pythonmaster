@@ -37,7 +37,8 @@ async function fixtures(name, count) {
 try {
   await db.exec(read('.github/ci/mock-auth.sql'));
   for (const name of ['schema','quizzes','hub','awards','google-profile','public-profile',
-                      'resource-links','learning-events','compact']) await apply(name);
+                      'resource-links','learning-events']) await apply(name);
+  if (suite !== 'awards') await apply('compact');
   // hub.sql assigns random IDs to added lessons. Align only these empty local
   // fixture rows with the snapshot before the assessment foreign keys exist.
   stage = 'fixture-ids';
@@ -56,7 +57,21 @@ try {
       await fixtures(name, count);
   }
   if (suite === 'awards') {
-    await apply('certificate-verification');
+    stage = 'prior-records';
+    await db.exec("set pypath.synthetic_drill = 'disposable'");
+    await db.exec(read('backend/tests/prior_records.sql'));
+    for (const name of ['compact','certificate-verification']) {
+      await apply(name);
+      stage = 'preserve-' + name;
+      const diff = await db.query(`
+        (select * from prior_records except all select * from current_records)
+        union all
+        (select * from current_records except all select * from prior_records)
+        limit 1`);
+      assert.equal(diff.rows.length, 0);
+      assert.equal((await db.query('select 1 from public.learning_events_archive limit 1')).rows.length, 0);
+      console.log(name, 'preserved synthetic records');
+    }
     stage = 'certificate-privacy';
     await db.exec(read('backend/tests/test_certificate_privacy.sql'));
   }

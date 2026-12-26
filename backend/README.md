@@ -38,6 +38,12 @@ Never commit or log private fixtures, service credentials, passwords, signing ma
 
 ## SQL regression tests
 
+The CI awards suite uses an isolated in-memory PGlite database. Its internal fixture `tests/prior_records.sql` commits synthetic rows for subsequent comparisons. Never run this fixture manually or on a hosted database. After upgrade20, the suite installs compact.sql and then certificate-verification.sql, checking complete progress, award, lesson, profile, planner and event rows after each step. Installing the archive must leave it empty. Running compaction is a separate operation.
+
+Before rollout, compare the target migration history and custom functions with the tested baseline, verify a restorable backup and rehearse on matching staging. Check that existing certificate links retain their IDs and sharing behavior and that saved progress and notes survive a reload.
+
+### Manual rollback tests
+
 Run psql from this directory with a preconfigured connection to an isolated, disposable Supabase database. Verify the target and fixture privileges first. Use a separate database state for each row. The scripts wrap their changes in rollback transactions.
 
 | Command | Required state |
