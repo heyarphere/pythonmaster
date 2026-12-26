@@ -6,8 +6,10 @@ tutor.id='study-tutor';
 tutor.setAttribute('aria-labelledby','tutor-title');
 tutor.innerHTML=`<form method="dialog"><button class="secondary">Close ×</button></form>
 <h2 id="tutor-title">✦ Ask AI</h2><p id="tutor-topic"></p>
-<p>Cloud AI answers in English only. It shares your question and study excerpt with Cloudflare. Approved adult accounts may use Google Gemini first, with Cloudflare as backup. Sign in to use it. Device AI and study hints stay local. Leave out personal details and secrets. AI can make mistakes.</p>
+<p>Cloud AI answers in English only. It sends your question and topic to Cloudflare. Include the study excerpt only if you want to. Approved adult accounts may use Google Gemini first, with Cloudflare as backup. Sign in to use it. Device AI and study hints stay local. Leave out personal details and secrets. AI can make mistakes.</p>
 <form id="ask-form"><label>Your question<textarea id="tutor-question" rows="3" maxlength="700" required placeholder="What should I try first?"></textarea></label>
+<label><input type="checkbox" id="share-excerpt" style="width:auto"> Include study excerpt with this cloud question</label>
+<details><summary>Preview study excerpt</summary><p id="excerpt-preview" style="white-space:pre-wrap;overflow-wrap:anywhere"></p></details>
 <div class="actions"><button class="primary" type="button" id="cloud-ask">Ask Cloud AI</button><button class="secondary" type="submit">Device AI</button><button type="button" class="secondary" id="study-hint">Study hint</button></div></form>
 <p id="tutor-status" role="status"></p><a class="inline" hidden id="tutor-login">Sign in for Cloud AI →</a><p id="tutor-answer" aria-live="polite"></p><div id="tutor-links"></div>`;
 document.body.append(tutor);
@@ -51,6 +53,9 @@ document.addEventListener('click',event=>{
  if(!button)return;
  [topic,material,hint]=context(button);
  get('tutor-topic').textContent=topic;
+ get('share-excerpt').checked=false;
+ get('excerpt-preview').textContent=(material||'').slice(0,1600);
+ get('excerpt-preview').parentElement.open=false;
  status.textContent='Choose Cloud AI, Device AI or a study hint.';
  tutor.showModal();input.focus();
 });
@@ -89,7 +94,9 @@ cloud.onclick=async()=>{
  ask.disabled=cloud.disabled=true;
  status.textContent='Asking Cloud AI…';answer.textContent='';get('tutor-links').replaceChildren();
  try{
-   const result=await askCloud({question,topic:(topic||'PyPath').slice(0,140),material:(material||'').slice(0,1600)},request.signal);
+   const includeMaterial=get('share-excerpt').checked;
+   get('share-excerpt').checked=false;
+   const result=await askCloud({question,includeMaterial,topic:(topic||'PyPath').slice(0,140),material:includeMaterial?get('excerpt-preview').textContent:''},request.signal);
    if(id!==serial)return;
    if(result.status===200){
      answer.textContent=result.answer;
@@ -99,6 +106,8 @@ cloud.onclick=async()=>{
      login.hidden=false;
    }else if(result.status===422){
      status.textContent='The tutor declined this request. Try a different programming question.';
+   }else if(result.reason==='budget'){
+     status.textContent=result.status===429?'Cloud AI allowance reached. Use Device AI or a study hint.':'Cloud AI budget unavailable. Use Device AI or a study hint.';
    }else if(result.status===429){
      status.textContent='Too many questions. Try again in a minute or use a study hint.';
    }else{

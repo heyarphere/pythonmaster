@@ -1,3 +1,12 @@
+# Launch controls 11–12
+
+- **Browser regression** - Scope the 36 project milestone checks to project fieldsets. Verify Ask AI consent remains off after a saved milestone is reloaded.
+
+- **Changed** - D1 daily and monthly cloud attempt limits, including retries and provider fallbacks. The tutor previews optional study context and resets consent after each submission. The server omits excerpt content without explicit opt-in.
+- **Already OK** - Confirmed accounts, local burst limits, bounded inputs and answers, plain text output and local study hints.
+- **Still open** - Owner must provision separate D1 bindings as described in backend/README.md, review caps and check preview behavior. No dashboards changed.
+- **Risks** - Missing storage stops cloud replies. Attempt quotas do not cap actual charges. D1 writes add latency and can incur usage charges. Shared exhaustion affects all learners.
+
 # Launch control 10
 
 - **Changed** - Planner note tiles use textContent and dataset. The editor assigns title and body through form values. Added offline browser checks for literal markup, Unicode, reload, search, reopening, lesson notes, flashcards and public report links.

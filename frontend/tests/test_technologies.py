@@ -187,7 +187,11 @@ with sync_playwright() as pw:
     # Exercise the opt-in Cloud AI UI without sending data off this test origin.
     p.route(BASE+'supabase-client.js',lambda r:r.fulfill(content_type='application/javascript',
         body="export async function getClient(){return {auth:{getSession:async()=>({data:{session:{access_token:'fixture'}}})}}}"))
-    p.route(BASE+'api/tutor',lambda r:r.fulfill(json={'answer':'Cloud test reply','provider':'Gemini'}))
+    requests=[]
+    def mock_cloud(route):
+        requests.append(route.request.post_data_json)
+        route.fulfill(json={'answer':'Cloud test reply','provider':'Gemini'})
+    p.route(BASE+'api/tutor',mock_cloud)
     p.goto(BASE+'technologies/backend/')
     p.click('.tutor-float')
     assert 'English only' in p.inner_text('#study-tutor')
@@ -195,6 +199,14 @@ with sync_playwright() as pw:
     p.click('#cloud-ask')
     p.wait_for_function("document.querySelector('#tutor-answer').textContent==='Cloud test reply'")
     assert 'Gemini' in p.inner_text('#tutor-status')
+    assert requests[-1]['material']=='' and requests[-1]['includeMaterial'] is False
+    p.check('#share-excerpt')
+    preview=p.text_content('#excerpt-preview')
+    assert preview
+    p.click('#cloud-ask')
+    p.wait_for_function("document.querySelector('#tutor-answer').textContent==='Cloud test reply'")
+    assert len(requests)==2 and requests[-1]['material']==preview
+    assert requests[-1]['includeMaterial'] is True and not p.is_checked('#share-excerpt')
     assert p.evaluate('document.querySelector("#study-tutor").scrollWidth<=360')
     assert not errors, len(errors)
     for width, motion in [(1440, 'no-preference'), (360, 'reduce')]:

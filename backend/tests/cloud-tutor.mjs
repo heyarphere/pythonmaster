@@ -2,6 +2,13 @@
 import assert from 'node:assert/strict';
 import {onRequest} from '../../functions/api/tutor.js';
 
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+const ledger=new DatabaseSync(':memory:');
+ledger.exec(readFileSync(new URL('../tutor-budget.sql',import.meta.url),'utf8'));
+const budget={prepare:sql=>({run:async()=>({success:true,meta:ledger.prepare(sql).run()})})};
+const totals=()=>ledger.prepare('SELECT * FROM tutor_budget').get();
+let sent;
 let checks=0, calls=0, account=null;
 globalThis.fetch=async (url,options)=>{
   checks++;
@@ -17,6 +24,7 @@ const env={AI:{async run(model,input){
   assert.ok(model.startsWith('@cf/'));
   assert.equal(input.max_tokens,512);
   const payload=JSON.parse(input.messages[1].content);
+  sent=payload;
   assert.deepEqual(Object.keys(payload).sort(),['material','question','topic']);
   return {choices:[{message:{content:'A queue holds pending work.'}}]};
 }}};
@@ -25,7 +33,7 @@ const body=JSON.stringify({question:'What is a queue?',topic:'Backend',material:
 const headers={origin,'content-type':'application/json',authorization:'Bearer fixture'};
 function run(expected,overrides={},bindings=env){
   const request=new Request(origin+'/api/tutor',{method:'POST',body,headers,...overrides});
-  return onRequest({request,env:bindings}).then(async response=>{
+  return onRequest({request,env:{TUTOR_BUDGET:budget,...bindings}}).then(async response=>{
     assert.equal(response.status,expected);
     assert.match(response.headers.get('cache-control'),/no-store/);
     return response.json();
@@ -75,7 +83,7 @@ assert.equal(new URL(url).search,'');
 assert.equal(options.redirect,'manual');
 assert.deepEqual(Object.keys(options.headers).sort(),['Content-Type','x-goog-api-key']);
 assert.deepEqual(JSON.parse(JSON.parse(options.body).contents[0].parts[0].text),
-  {question:'What is a queue?',topic:'Backend',material:'Tasks'});
+  {question:'What is a queue?',topic:'Backend',material:''});
 const before=calls;
 response=()=>Response.json({promptFeedback:{blockReason:'SAFETY'}});
 await run(422,{},eligible);
@@ -126,4 +134,27 @@ globalThis.fetch=async(url,opts)=>new URL(url).pathname==='/auth/v1/user'
   ? authFetch(url,opts)
   : Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'Yeh ek example hai.'}]}}]});
 assert.equal((await run(200,mixed,{...eligible,GEMINI_ADULT_USER_IDS:account.id})).provider,'Cloudflare');
+// No provider call on missing storage or exhausted daily/monthly allowance.
+account.id='budget-test';
+const beforeBudget=calls;
+assert.equal((await run(503,mixed,{...env,TUTOR_BUDGET:undefined})).reason,'budget');
+ledger.exec("UPDATE tutor_budget SET day_limit=1,daily=1,monthly=1");
+assert.equal((await run(429,mixed)).reason,'budget');
+assert.equal(calls,beforeBudget);
+ledger.exec("UPDATE tutor_budget SET day=date('now','-1 day'),month_limit=2");
+await run(200,mixed);
+assert.equal(totals().daily,1);
+assert.equal(sent.material,'');
+ledger.exec("UPDATE tutor_budget SET day_limit=10,monthly=month_limit");
+await run(429,mixed);
+ledger.exec("UPDATE tutor_budget SET day='2000-01-01'");
+await run(200,{...mixed,body:JSON.stringify({...JSON.parse(body),includeMaterial:true})});
+assert.equal(sent.material,'Tasks');
+assert.equal(totals().monthly,1);
+account.id='quota-retry';
+attempts=0;
+await run(429,mixed,drift);
+assert.equal(attempts,1);
+assert.equal(totals().monthly,2);
+ledger.close();
 console.log('Cloud tutor offline checks passed');

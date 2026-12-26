@@ -287,10 +287,14 @@ with sync_playwright() as w:
         go(path)
         assert p.title()==p.get_attribute('meta[property="og:title"]','content')==p.get_attribute('meta[name="twitter:title"]','content'),path
         if path=='projects/':
-            assert p.locator('input[type=checkbox]').count()==36
-            p.locator('input[type=checkbox]').first.check()
+            # Other dialogs (including Ask AI) have independent checkboxes.
+            milestones=p.locator('article.project fieldset input[type=checkbox][data-key]')
+            assert milestones.count()==36
+            assert not p.locator('#share-excerpt').is_checked()
+            milestones.first.check()
             p.reload()
-            assert p.locator('input[type=checkbox]').first.is_checked()
+            assert milestones.first.is_checked()
+            assert not p.locator('#share-excerpt').is_checked()
     go()
     assert p.locator('#topbar').bounding_box()['height']<160
     for name in ('HTML','CSS','JavaScript','SQL','Backend','Python'):

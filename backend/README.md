@@ -53,9 +53,17 @@ The migration rehearsals include the SQL under test with relative psql includes.
 
 Cloudflare discovers functions/api/tutor.js at the repository root. The static build and dist directory stay unchanged. The function needs a Workers AI binding named AI. No model API credential belongs in browser source. Use the Cloudflare Pages project settings, Bindings, Add binding, Workers AI. Select the intended environment, name it AI and redeploy. Leave previews unbound unless deliberately testing them. No database migration is required.
 
-The function checks the session against Supabase Auth and accepts only confirmed accounts. It sends the model only the question, topic and a short study excerpt. The application does not log prompts or model responses. Cloudflare and Supabase process requests under their own policies. No model actions or tools are enabled. Responses are displayed as plain text.
+The function checks the session against Supabase Auth and accepts only confirmed accounts. It sends the model only the question, topic and an optional study excerpt. The application does not log prompts or model responses. Cloudflare and Supabase process requests under their own policies. No model actions or tools are enabled. Responses are displayed as plain text.
 
 Each running isolate permits up to five attempts per verified user and thirty per IP per minute. These are burst limits, not a global budget. Review Workers AI usage and plan before enabling. On a paid plan add account-level controls before wider rollout. Set TUTOR_DISABLED to 1 and redeploy to disable cloud requests, or remove the binding. Device AI and study hints remain independent.
+
+### Shared allowance required before rollout
+
+1. In Cloudflare → Storage & databases → D1, create a dedicated preview database. In its Console run the two statements in backend/tutor-budget.sql in order. Choose caps before inserting the row. The suggested 100/day and 2,000/month count provider attempts, including errors and retries. They do not guarantee a particular cost.
+2. Workers & Pages → PyPath → Settings → Bindings → Preview → Add → D1 database. Use TUTOR_BUDGET and the preview database. Save and redeploy. Use isolated test accounts and a separate preview AI binding only for approved connected tests.
+3. Before enabling production, repeat with a separate production database and Production binding. Never share the two counters. If unavailable, cloud requests stop. Local hints and Device AI remain available.
+4. In the D1 console inspect SELECT * FROM tutor_budget. Change day_limit and month_limit on id 1 to adjust caps. Zero pauses calls. UTC counters reset on the first accepted attempt in a new period. Re-running setup does not overwrite an existing row. Configure provider billing alerts independently.
+5. The counter stores only the date, counts, limits and a constant row ID. No learner identifiers or question text. Questions and topics go to the selected cloud provider, with an excerpt only on explicit per-question opt-in. Do not paste personal information.
 
 ### Optional Google Gemini routing
 
