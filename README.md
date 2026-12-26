@@ -10,6 +10,7 @@ Learn Python backend development through 74 lessons across eight phases. Practic
 - [Backend](backend/README.md) — Supabase schema, permissions, assessment migrations and SQL tests
 - [docs](docs/) — audits and change history
 - [Contributor guide](AGENTS.md) — workflow, build order and release checks
+- [Operator access review](docs/OPERATOR_ACCESS.md) — account MFA, recovery and privileged roles
 
 ## Quick start
 
