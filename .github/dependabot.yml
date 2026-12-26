@@ -5,3 +5,15 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+  # Browser runtimes and the disposable database used by CI.
+  - package-ecosystem: npm
+    directory: "/.github/ci"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  # Playwright for the offline browser suites.
+  - package-ecosystem: pip
+    directory: "/.github/ci"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
