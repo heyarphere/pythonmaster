@@ -1,3 +1,10 @@
+# Native recovery rehearsal
+
+- **Fixed** The isolated encrypted restore drill now compares two synthetic learners, progress, notes, events, lessons, awards including certificate IDs and the first assessment batch before and after restore and both upgrades.
+- **Already OK** Session exclusion, truncated archive rejection and partial output cleanup remain covered.
+- **Still open** Hosted roles, grants, provider services, Windows task operation and real backup readiness require separate verification. Run from a complete checkout.
+- **Risks** Synthetic auth and same-cluster roles cannot certify hosted recovery. No scheduled backups or real data access are enabled.
+
 # Migration preservation rehearsal
 
 - **Changed** The disposable awards suite checks existing learner records after archive installation and certificate verification upgrades.
