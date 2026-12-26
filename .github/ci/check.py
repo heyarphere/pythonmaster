@@ -23,10 +23,10 @@ def run(args):
     result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if result.returncode:
         out = result.stdout
-        frames = re.findall(rb'(test_[a-z_]+\.py|[a-z_-]+\.mjs)["\x27]?,? (?:line )?(\d+)', out)
+        frames = re.findall(rb'(test_[a-z_]+\.py|drill\.py|backup\.py|[a-z_-]+\.mjs)["\x27]?,? (?:line )?(\d+)', out)
         for name, line in frames[-5:]:
             print(name.decode(), 'line', int(line))
-        for label in ('TimeoutError', 'AssertionError', 'ModuleNotFoundError', 'PermissionError',
+        for label in ('FileNotFoundError', 'CalledProcessError', 'TimeoutError', 'AssertionError', 'ModuleNotFoundError', 'PermissionError',
                       'intercepts pointer events', 'not visible', 'ERR_CONNECTION_REFUSED',
                       'ERR_NAME_NOT_RESOLVED', 'Executable doesn\'t exist', 'Address already in use'):
             if label.encode() in out:

@@ -87,6 +87,11 @@ jobs:
       - name: Test arena
         if: ${{ !cancelled() && matrix.group == 'learning' && steps.preview.outcome == 'success' }}
         run: bash .github/ci/offline.sh serve python frontend/tests/test_arena.py
+      - name: Restore encrypted synthetic backup in isolated PostgreSQL
+        if: matrix.group == 'database'
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          bash .github/ci/offline.sh python backend/backup/drill.py
       - name: SQL compact
         if: ${{ !cancelled() && matrix.group == 'database' && steps.runtime.outcome == 'success' }}
         run: bash .github/ci/offline.sh node .github/ci/sql.mjs compact

@@ -26,3 +26,12 @@ test-results/
 Thumbs.db
 .idea/
 /provider-review.html
+# Local backup material never belongs in Git
+*.cms
+*.partial
+*.dump
+*.pgpass
+pgpass.conf
+pg_service.conf
+recovery.key
+private-inventory.txt
