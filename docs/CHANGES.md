@@ -1,3 +1,10 @@
+# Launch control 13
+
+- **Changed** - Add weekly npm and pip version checks in /.github/ci to the existing GitHub Actions schedule. Allow three open version PRs per ecosystem. No automatic merges or dependency upgrades.
+- **Already OK** - Actions monitoring is configured. CI installs both tracked manifests and the root package declares scripts only.
+- **Still open** - Owner to check Settings → Advanced Security → Dependency graph, Dependabot alerts and Dependabot security updates. After merge check Insights → Dependency graph → Dependabot for update jobs and Security for advisories. Review browser runtime changes against deployed CDN versions separately.
+- **Risks** - Updating CI packages alone does not update browser CDN references or vendored copies. Review compatibility and tests before merging bot PRs.
+
 # Launch controls 11–12
 
 - **Browser regression** - Scope the 36 project milestone checks to project fieldsets. Verify Ask AI consent remains off after a saved milestone is reloaded.
