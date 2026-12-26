@@ -54,7 +54,27 @@ with tempfile.TemporaryDirectory() as tmp:
         if not plain.startswith(b'PGDMP'):
             raise RuntimeError('Archive format')
         run('createdb', 'restored')
-        run('pg_restore','--exit-on-error','--single-transaction','-d','restored',data=plain)
+        # Match the recovery guide: read a verified, seekable archive. A schema
+        # selected explicitly by pg_dump can include CREATE SCHEMA public.
+        dump = root / 'synthetic.dump'
+        dump.write_bytes(plain)
+        inventory = run('pg_restore', '--list', dump).stdout.splitlines()
+        if any(b' SCHEMA - public ' in line for line in inventory):
+            # Only the newly created, empty local drill database. No CASCADE.
+            run('psql', '-X', '-d', 'restored', '-v', 'ON_ERROR_STOP=1',
+                '-c', 'DROP SCHEMA public RESTRICT')
+        restore = sp.run(['pg_restore','--exit-on-error','--single-transaction',
+                          '--no-owner','--no-privileges','-d','restored',dump],
+                         env=env, capture_output=True, timeout=90)
+        if restore.returncode:
+            # Keep SQL, paths, row data and credentials out of CI output.
+            if b'already exists' in restore.stderr:
+                raise RuntimeError('Object conflict')
+            if b'does not exist' in restore.stderr:
+                raise RuntimeError('Missing prerequisite')
+            if b'permission denied' in restore.stderr:
+                raise PermissionError('Restore access')
+            raise RuntimeError('Restore failed')
         result = run('psql','-XAt','-d','restored','-c',"""
           select body,example.id,(select count(*) from auth.sessions)
           from public.notes join auth.users on owner_id=users.id
