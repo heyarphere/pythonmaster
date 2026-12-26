@@ -1,5 +1,7 @@
 # Launch controls 11–12
 
+- **Browser regression** - Scope the 36 project milestone checks to project fieldsets. Verify Ask AI consent remains off after a saved milestone is reloaded.
+
 - **Changed** - D1 daily and monthly cloud attempt limits, including retries and provider fallbacks. The tutor previews optional study context and resets consent after each submission. The server omits excerpt content without explicit opt-in.
 - **Already OK** - Confirmed accounts, local burst limits, bounded inputs and answers, plain text output and local study hints.
 - **Still open** - Owner must provision separate D1 bindings as described in backend/README.md, review caps and check preview behavior. No dashboards changed.
