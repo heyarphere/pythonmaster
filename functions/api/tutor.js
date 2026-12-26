@@ -2,6 +2,26 @@
 import {SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from '../../frontend/src/config.js';
 
 const model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+// One atomic D1 write per provider attempt, including failures and retries.
+// SQLite's UTC clock avoids different workers disagreeing about rollover.
+async function reserve(db) {
+  try {
+    const result=await db.prepare(`
+      UPDATE tutor_budget
+      SET daily=CASE WHEN day=date('now') THEN daily+1 ELSE 1 END,
+          monthly=CASE WHEN substr(day,1,7)=strftime('%Y-%m','now') THEN monthly+1 ELSE 1 END,
+          day=date('now')
+      WHERE id=1 AND day<=date('now')
+        AND day_limit>0 AND month_limit>0
+        AND (day<date('now') OR daily<day_limit)
+        AND (substr(day,1,7)<strftime('%Y-%m','now') OR monthly<month_limit)
+    `).run();
+    if (result.success && result.meta?.changes===1) return 0;
+    if (result.success && result.meta?.changes===0) return 429;
+  } catch { /* Never log provider or database details. */ }
+  return 503;
+}
+
 const system = [
   'You are the PyPath programming tutor. Teach Python, backend, SQL and web development.',
   'Always answer in English only. Understand questions in any language, but never switch languages or repeat the original question.',
@@ -61,7 +81,7 @@ async function readInput(request) {
   if (!input || typeof input.question!=='string' || !input.question.trim() ||
       input.question.length>700 || typeof input.topic!=='string' || input.topic.length>140 ||
       typeof input.material!=='string' || input.material.length>1600) return null;
-  return {topic:input.topic,material:input.material,question:input.question.trim()};
+  return {topic:input.topic,material:input.includeMaterial===true?input.material:'',question:input.question.trim()};
 }
 
 // Use string URLs and an explicit timer for older Pages compatibility dates.
@@ -133,6 +153,8 @@ export async function onRequest({request, env}) {
     if (!user.id || !user.email_confirmed_at || user.is_anonymous) return fail(401);
     if (!allow('student:'+user.id,5)) return fail(429);
     if (env.GEMINI_API_KEY && env.GEMINI_ADULT_USER_IDS?.split(',').map(s=>s.trim()).includes(user.id)) {
+      const denied=await reserve(env.TUTOR_BUDGET);
+      if (denied) return fail(denied,'budget');
       stage='gemini';
       const result=await gemini(input,env.GEMINI_API_KEY);
       if (result?.blocked) return fail(422);
@@ -142,6 +164,8 @@ export async function onRequest({request, env}) {
     stage='model';
     for (let attempt=0;attempt<2;attempt++) {
       const instruction=attempt ? system+' Rewrite from scratch in English only. Use simple English words.' : system;
+      const denied=await reserve(env.TUTOR_BUDGET);
+      if (denied) return fail(denied,'budget');
       const result=await env.AI.run(model,{
         messages:[{role:'system',content:instruction},{role:'user',content:JSON.stringify(input)}],
         max_tokens:512,temperature:attempt?0:0.2
