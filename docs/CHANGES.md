@@ -1,3 +1,10 @@
+# Migration preservation rehearsal
+
+- **Changed** The disposable awards suite checks existing learner records after archive installation and certificate verification upgrades.
+- **Already OK** Both migrations passed the synthetic rehearsal unchanged.
+- **Still open** Verify hosted schema differences and a restorable backup before rollout.
+- **Risks** Mock auth and synthetic rows cannot reproduce every hosted customization. No production migration runs in this test.
+
 # Launch control 15
 
 - **Changed** - Optional operator-run Windows backup tool, daily task registration script, encrypted recovery guide and disposable PostgreSQL drill. See backend/backup/README.md.
