@@ -1,3 +1,10 @@
+# Launch control 15
+
+- **Changed** - Optional operator-run Windows backup tool, daily task registration script, encrypted recovery guide and disposable PostgreSQL drill. See backend/backup/README.md.
+- **Already OK** - Existing synthetic grading and learner isolation checks require no production credentials. The planner export remains a separate student feature.
+- **Still open** - Confirm CI drill and a representative staging restore, approve storage and retention, verify access and test desktop notifications. No real exports, automatic deletion, cloud uploads, production access or scheduled tasks were activated.
+- **Risks** - Sensitive archives require protected recovery keys and storage. Offline PCs can miss runs. Managed schemas may need a tailored recovery process. Storage files and Cloudflare D1 are outside the database export.
+
 # Launch control 14
 
 - **Changed** - Added a student privacy notice linked from the account section and footer. Covers browser storage, Supabase sync, assessed work, optional AI context, public sharing, planner exports and manual privacy requests. Added JavaScript-disabled mobile navigation checks.
