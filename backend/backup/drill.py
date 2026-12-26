@@ -1,5 +1,7 @@
 """Run as an ordinary user. Uses only generated keys and a disposable loopback cluster."""
 from pathlib import Path
+import json
+import re
 import os
 import socket
 import subprocess as sp
@@ -34,18 +36,66 @@ with tempfile.TemporaryDirectory() as tmp:
     run('pg_ctl', '-D', db, '-l', root / 'server.log', '-o',
         f'-h 127.0.0.1 -p {port}{sockets}', '-w', 'start')
     try:
-        run('psql', '-X', '-v', 'ON_ERROR_STOP=1', '-c', """
-          create schema auth;
-          create schema pypath_private;
-          create table auth.users(id int primary key);
-          create table auth.sessions(id int);
-          create table public.notes(owner_id int references auth.users, body text);
-          create table pypath_private.example(id int);
-          insert into auth.users values (1);
-          insert into auth.sessions values (1);
-          insert into public.notes values (1,'synthetic note');
-          insert into pypath_private.example values (2);
+        repo = Path(__file__).resolve().parents[2]
+        backend = repo / 'backend'
+
+        def sql(database, statement):
+            return run('psql', '-XAtq', '-v', 'ON_ERROR_STOP=1', '-d', database,
+                       data=statement.encode('utf-8')).stdout
+
+        def migration(name):
+            return (backend / 'supabase/migrations' / (name + '.sql')).read_text(encoding='utf-8')
+
+        mock = (repo / '.github/ci/mock-auth.sql').read_text(encoding='utf-8')
+        sql('postgres', mock)
+        for name in ('schema', 'quizzes', 'hub', 'awards', 'google-profile',
+                     'public-profile', 'resource-links', 'learning-events'):
+            sql('postgres', migration(name))
+
+        # Align only empty fixture lessons, before creating assessment keys.
+        course = json.loads((repo / 'frontend/content/course.json').read_text(encoding='utf-8'))
+        lessons = [{k: row[k] for k in ('id', 'parent_id', 'title')}
+                   for row in course if row['kind'] == 'lesson']
+        payload = json.dumps(lessons).replace("'", "''")
+        sql('postgres', f"""
+            update public.lessons l set id=c.id
+            from jsonb_to_recordset('{payload}'::jsonb) as c(id uuid,parent_id uuid,title text)
+            where l.kind='lesson' and l.title=c.title and l.parent_id=c.parent_id and l.id<>c.id;
         """)
+        sql('postgres', migration('assessed-awards'))
+        for name, count in [('batch1', 14), ('batch2', 14), ('batch3', 14),
+                            ('batch4', 12), ('upgrade20', 20)]:
+            script = migration(name)
+            block = script if name == 'batch1' else script.split('where (r->>0)::uuid in (')[1].split(');')[0]
+            ids = re.findall("'([a-f0-9-]{36})'", block)
+            if len(ids) != count or len(set(ids)) != count:
+                raise RuntimeError('Unexpected synthetic assessment count')
+            rows = json.dumps([[uid, [0, 1, 2, 0, 1], [1, 2, 3, 4],
+                                ['demo1', 'demo2', 'demo3', 'demo4']] for uid in ids])
+            if name == 'batch1':
+                sql('postgres', script)
+                sql('postgres', f"""
+                    insert into pypath_private.batch1 select (r->>0)::uuid,r->1,r->2,r->3
+                    from jsonb_array_elements('{rows}'::jsonb) r;
+                """)
+            else:
+                sql('postgres', f"begin; set local pypath.{name}_seed = '{rows}';\n" + script + "\ncommit;")
+
+        fixture = (backend / 'tests/prior_records.sql').read_text(encoding='utf-8')
+        sql('postgres', "set pypath.synthetic_drill = 'disposable';\n" + fixture)
+        sql('postgres', 'create table auth.sessions(id int); insert into auth.sessions values (1);')
+
+        def records(database):
+            # Use fixed table names. Keep complete rows in memory and out of logs.
+            tables = ['auth.users', 'public.profiles', 'public.lessons', 'public.user_progress',
+                      'public.pypath_awards', 'public.study_fields', 'public.learning_events',
+                      'pypath_private.batch1']
+            return [sql(database, f'select to_jsonb(t)::text from {table} t order by 1;')
+                    for table in tables]
+
+        expected = records('postgres')
+        if not all(expected):
+            raise RuntimeError('Empty recovery fixture')
         archive = backup(vault, cert, 'postgres', env)
         decrypt = ['openssl','cms','-decrypt','-binary','-inform','DER',
                    '-recip',cert,'-inkey',key]
@@ -75,13 +125,15 @@ with tempfile.TemporaryDirectory() as tmp:
             if b'permission denied' in restore.stderr:
                 raise PermissionError('Restore access')
             raise RuntimeError('Restore failed')
-        result = run('psql','-XAt','-d','restored','-c',"""
-          select body,example.id,(select count(*) from auth.sessions)
-          from public.notes join auth.users on owner_id=users.id
-          cross join pypath_private.example;
-        """)
-        if result.stdout.strip() != b'synthetic note|2|0':
-            raise RuntimeError('Restored records')
+        if sql('restored', 'select count(*) from auth.sessions;').strip() != b'0':
+            raise RuntimeError('Transient sessions restored')
+        if records('restored') != expected:
+            raise RuntimeError('Restored records differ')
+        for name in ('compact', 'certificate-verification'):
+            sql('restored', migration(name))
+            if records('restored') != expected:
+                raise RuntimeError('Records changed after ' + name)
+            print(name, 'preserved restored learner and award records')
         if run(*decrypt, data=ciphertext[:-10], check=False).returncode == 0:
             raise RuntimeError('Truncated archive accepted')
         try:
