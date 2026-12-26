@@ -8,192 +8,496 @@
       "steps": [
         {
           "title": "Document structure",
-          "goal": "Create index.html with a doctype, language, UTF-8 charset, viewport, title and body. Open it locally and compare the tab title with the visible heading."
+          "goal": "Create index.html with a doctype, language, UTF-8 charset, viewport, title and body. Open it locally and compare the tab title with the visible heading.",
+          "concept": "The head describes a document. The browser tab uses title, while readers see the body.",
+          "example": "<!doctype html><html lang=\"en\"><head><title>Book club</title></head><body><h1>Meet on Friday</h1></body></html>",
+          "start": "<!doctype html><html lang=\"en\"><head><title>My club</title></head><body>Welcome</body></html>",
+          "challenge": "Make Welcome the main heading inside the body.",
+          "check": "h1",
+          "hint": "A title labels the tab. Wrap the visible words in h1 instead."
         },
         {
           "title": "Headings and paragraphs",
-          "goal": "Outline a community workshop with one main heading and sections for schedule, speakers and registration. Read only the headings to check the order."
+          "goal": "Outline a community workshop with one main heading and sections for schedule, speakers and registration. Read only the headings to check the order.",
+          "concept": "An h1 names the page. Use h2 for a section and p for its supporting text.",
+          "example": "<h1>Orders</h1><h2>Dispatch</h2><p>Ready to ship</p>",
+          "start": "<h1>Workshop</h1><p>We start at nine.</p>",
+          "challenge": "Add a Schedule section heading before the paragraph.",
+          "check": "h1 + h2 + p",
+          "hint": "A paragraph is supporting copy. Place an h2 between h1 and p."
         },
         {
           "title": "Lists and emphasis",
-          "goal": "Use a numbered list for registration steps and bullets for equipment. Mark the closing date with strong emphasis rather than a larger heading."
+          "goal": "Use a numbered list for registration steps and bullets for equipment. Mark the closing date with strong emphasis rather than a larger heading.",
+          "concept": "An ordered list tells readers that sequence matters. Each step is an li.",
+          "example": "<ol><li>Wash</li><li>Slice</li></ol>",
+          "start": "<ol><li>Register</li></ol>",
+          "challenge": "Add a second registration step in the list.",
+          "check": "ol > li:nth-child(2)",
+          "hint": "Two lines of text still form one step until you give the second its own li."
         },
         {
           "title": "Links and navigation",
-          "goal": "Give each section a unique ID. Link to it from a navigation list and check that each destination works after a reload."
+          "goal": "Give each section a unique ID. Link to it from a navigation list and check that each destination works after a reload.",
+          "concept": "A fragment link connects an href beginning with # to a matching id.",
+          "example": "<a href=\"#food\">Menu</a><h2 id=\"food\">Lunch</h2>",
+          "start": "<a>Ingredients</a><h2 id=\"items\">Ingredients</h2>",
+          "challenge": "Link Ingredients to the items heading.",
+          "check": "a[href=\"#items\"]",
+          "hint": "An anchor needs href. Include # before items for an in-page target."
         }
       ],
       "project": "Build a recipe with a linked ingredient list and ordered instructions.",
       "question": "Why use an ordered list?",
-      "answer": "Changing the order would change the result. The numbering communicates that relationship."
+      "answer": "Changing the order would change the result. The numbering communicates that relationship.",
+      "build": [
+        "Recipe notebook",
+        "<h1>Tomato soup</h1>",
+        [
+          "Link to ingredients",
+          "List ingredients",
+          "Order the steps"
+        ],
+        [
+          "a[href=\"#ingredients\"]",
+          "ul#ingredients",
+          "ol li"
+        ]
+      ]
     },
     {
       "stage": "Paths and page navigation",
       "steps": [
         {
           "title": "Relative paths",
-          "goal": "Link from events/index.html to ../about.html. Move the file and fix the path."
+          "goal": "Link from events/index.html to ../about.html. Move the file and fix the path.",
+          "concept": "A relative path starts from the current document folder. Two dots go up one folder.",
+          "example": "<a href=\"../index.html\">Home</a>",
+          "start": "<a>Schedule</a>",
+          "challenge": "Link to schedule.html in the same folder.",
+          "check": "a[href=\"schedule.html\"]",
+          "hint": "A leading slash starts at the site root. Use just the file name."
         },
         {
           "title": "Fragment targets",
-          "goal": "Give each session a unique id and link to it with a hash. Test a bookmarked section."
+          "goal": "Give each session a unique id and link to it with a hash. Test a bookmarked section.",
+          "concept": "A fragment must match one unique target on the page.",
+          "example": "<a href=\"#map\">Map</a><section id=\"map\">North gate</section>",
+          "start": "<a href=\"#time\">Times</a><h2>10 AM</h2>",
+          "challenge": "Give the heading the target ID used by Times.",
+          "check": "h2[id=\"time\"]",
+          "hint": "The hash belongs in href. The id value is time."
         },
         {
           "title": "Navigation groups",
-          "goal": "Add a nav for the main pages and label a second nav for the schedule."
+          "goal": "Add a nav for the main pages and label a second nav for the schedule.",
+          "concept": "The nav landmark groups links that help people move around a site.",
+          "example": "<nav><a href=\"index.html\">Home</a></nav>",
+          "start": "<a href=\"event.html\">Event</a><a href=\"map.html\">Map</a>",
+          "challenge": "Group both links in one navigation landmark.",
+          "check": "nav > a + a",
+          "hint": "Two sibling links need a shared nav parent."
         },
         {
           "title": "Link purpose",
-          "goal": "Replace three identical Read more links with descriptive session names. Read them out of context."
+          "goal": "Replace three identical Read more links with descriptive session names. Read them out of context.",
+          "concept": "Useful link text describes the destination even outside the sentence.",
+          "example": "<a href=\"map.html\">Campus map</a>",
+          "start": "<a href=\"schedule.html\">Click here</a>",
+          "challenge": "Replace Click here with a description containing schedule.",
+          "check": "a[href=\"schedule.html\"]",
+          "hint": "The destination is in href. Put the word schedule between the tags."
         }
       ],
       "project": "Build a two-page event site with a schedule and working return links.",
       "question": "When does a relative URL change meaning?",
-      "answer": "The browser resolves it against the document base URL, so moving a file can change its destination."
+      "answer": "The browser resolves it against the document base URL, so moving a file can change its destination.",
+      "build": [
+        "Event planner",
+        "<h1>Open day</h1>",
+        [
+          "Create a navigation area",
+          "Link to schedule.html",
+          "Add a return link to index.html"
+        ],
+        [
+          "nav",
+          "a[href=\"schedule.html\"]",
+          "a[href=\"index.html\"]"
+        ]
+      ]
     },
     {
       "stage": "Give content meaning",
       "steps": [
         {
           "title": "Page landmarks",
-          "goal": "Separate the site header, navigation, main content and footer. Move related reading into an aside so it stays distinct from the workshop details."
+          "goal": "Separate the site header, navigation, main content and footer. Move related reading into an aside so it stays distinct from the workshop details.",
+          "concept": "Main marks the unique content. Keep repeated navigation outside it.",
+          "example": "<header>News</header><main><h1>Today</h1></main>",
+          "start": "<header>Daily</header><h1>City news</h1>",
+          "challenge": "Wrap the headline in a main landmark after the header.",
+          "check": "header + main > h1",
+          "hint": "A heading names the page but does not create a main region."
         },
         {
           "title": "Articles and dates",
-          "goal": "Turn each speaker profile into a self-contained article. Pair the displayed event date with a machine-readable datetime on a time element."
+          "goal": "Turn each speaker profile into a self-contained article. Pair the displayed event date with a machine-readable datetime on a time element.",
+          "concept": "An article can stand alone. A time element pairs a readable date with a machine-readable value.",
+          "example": "<article><time datetime=\"2026-05-01\">1 May</time></article>",
+          "start": "<article><h2>Launch</h2>3 June 2026</article>",
+          "challenge": "Mark up the date with the ISO value 2026-06-03.",
+          "check": "article time[datetime=\"2026-06-03\"]",
+          "hint": "Use year-month-day in datetime and keep the visible date between the tags."
         },
         {
           "title": "Images and alternatives",
-          "goal": "Give the venue map an equivalent text description and include directions in nearby text. Leave the alt attribute empty for decorative dividers."
+          "goal": "Give the venue map an equivalent text description and include directions in nearby text. Leave the alt attribute empty for decorative dividers.",
+          "concept": "An informative image needs a short alternative describing what matters here.",
+          "example": "<img src=\"hall.jpg\" alt=\"Entrance beside the library\">",
+          "start": "<img src=\"gate.jpg\">",
+          "challenge": "Add a nonempty alt description for the north gate.",
+          "check": "img[alt]",
+          "hint": "A filename is not a description. Add alt inside the opening tag."
         },
         {
           "title": "Responsive media",
-          "goal": "Provide two widths of the same photo with srcset and sizes. Set width and height and inspect which image loads at two viewport sizes."
+          "goal": "Provide two widths of the same photo with srcset and sizes. Set width and height and inspect which image loads at two viewport sizes.",
+          "concept": "A figure groups media with its visible caption. The caption can explain the context beyond alt.",
+          "example": "<figure><img alt=\"Lake\"><figcaption>Winter fieldwork</figcaption></figure>",
+          "start": "<figure><img alt=\"City skyline\"></figure>",
+          "challenge": "Add a caption inside the figure after the image.",
+          "check": "figure > img + figcaption",
+          "hint": "Use figcaption as a sibling of img inside figure."
         }
       ],
       "project": "Create a news article with a dated byline, figure and related stories.",
       "question": "When is an empty alt appropriate?",
-      "answer": "Use it when an image is decorative and adds no information beyond nearby text."
+      "answer": "Use it when an image is decorative and adds no information beyond nearby text.",
+      "build": [
+        "Local newsroom",
+        "<main><article><h1>Weekend news</h1></article></main>",
+        [
+          "Mark the publication date",
+          "Caption an image",
+          "Add a related story link"
+        ],
+        [
+          "article time[datetime]",
+          "figure figcaption",
+          "aside a[href]"
+        ]
+      ]
     },
     {
       "stage": "Collect information",
       "steps": [
         {
           "title": "Accessible tables",
-          "goal": "Build a timetable with a caption and scoped row and column headings. Check that each start time can be associated with a session."
+          "goal": "Build a timetable with a caption and scoped row and column headings. Check that each start time can be associated with a session.",
+          "concept": "A column header identifies what the cells below it mean.",
+          "example": "<table><tr><th scope=\"col\">Room</th></tr><tr><td>A</td></tr></table>",
+          "start": "<table><tr><td>Time</td></tr><tr><td>9 AM</td></tr></table>",
+          "challenge": "Make Time a column header.",
+          "check": "th[scope=\"col\"]",
+          "hint": "Bold text alone does not associate a header with its column. Use th with scope."
         },
         {
           "title": "Forms and names",
-          "goal": "Connect each label to its input. Submit a local demo form with fictional data and inspect how each name appears in a GET query."
+          "goal": "Connect each label to its input. Submit a local demo form with fictional data and inspect how each name appears in a GET query.",
+          "concept": "The label names a control for readers. The name attribute supplies its submitted key.",
+          "example": "<label for=\"city\">City</label><input id=\"city\" name=\"city\" value=\"Delhi\">",
+          "start": "<label for=\"city\">City</label><input id=\"city\" value=\"Delhi\">",
+          "challenge": "Submit the value Delhi under the key city.",
+          "check": "input[id=\"city\"][name=\"city\"]",
+          "hint": "Delhi is the value. The submitted key comes from name, not id."
         },
         {
           "title": "Grouped controls",
-          "goal": "Group session choices inside a fieldset with a legend. Share a radio name for one choice and use checkboxes for independent preferences."
+          "goal": "Group session choices inside a fieldset with a legend. Share a radio name for one choice and use checkboxes for independent preferences.",
+          "concept": "A fieldset groups related controls. Its first legend names the group.",
+          "example": "<fieldset><legend>Meal</legend><label><input type=\"checkbox\">Vegan</label></fieldset>",
+          "start": "<fieldset><label><input type=\"checkbox\">Tea</label></fieldset>",
+          "challenge": "Name the group Drinks with a legend.",
+          "check": "fieldset > legend:first-child",
+          "hint": "A label describes one input. Put legend first to describe the whole group."
         },
         {
           "title": "Native validation",
-          "goal": "Try an empty required field, an invalid email and a valid entry. Explain why the server must validate submissions again."
+          "goal": "Try an empty required field, an invalid email and a valid entry. Explain why the server must validate submissions again.",
+          "concept": "Required prevents empty input. The email type also checks its basic format.",
+          "example": "<input type=\"email\" required>",
+          "start": "<label>Email <input type=\"email\"></label>",
+          "challenge": "Make this email field mandatory.",
+          "check": "input[type=\"email\"][required]",
+          "hint": "A placeholder would only suggest a value. Add the required attribute."
         }
       ],
       "project": "Build a workshop application with a timetable, named fields and dietary preferences.",
       "question": "Why can a form field appear on screen but be missing from submission?",
-      "answer": "A control without a name does not contribute a named value. Disabled controls are also excluded."
+      "answer": "A control without a name does not contribute a named value. Disabled controls are also excluded.",
+      "build": [
+        "Workshop signup",
+        "<h1>Register</h1><form></form>",
+        [
+          "Add a timetable header",
+          "Label a named input",
+          "Group preferences"
+        ],
+        [
+          "table th",
+          "form label input[name]",
+          "fieldset legend"
+        ]
+      ]
     },
     {
       "stage": "Forms beyond the basics",
       "steps": [
         {
           "title": "Methods and actions",
-          "goal": "Build a GET search form with a q field. Inspect how spaces are encoded in its URL."
+          "goal": "Build a GET search form with a q field. Inspect how spaces are encoded in its URL.",
+          "concept": "A GET form puts named search terms in the URL. The action specifies the destination.",
+          "example": "<form method=\"get\" action=\"/find\"><input name=\"q\"></form>",
+          "start": "<form action=\"/courses\"><input name=\"q\"></form>",
+          "challenge": "Set an explicit GET method for the course search.",
+          "check": "form[action=\"/courses\"][method=\"get\" i] input[name=\"q\"]",
+          "hint": "The method belongs on form. GET is appropriate for a read-only search."
         },
         {
           "title": "Autocomplete",
-          "goal": "Add name and email autocomplete tokens to a registration form. Compare them with input types."
+          "goal": "Add name and email autocomplete tokens to a registration form. Compare them with input types.",
+          "concept": "Autocomplete tokens tell browsers what information a field expects.",
+          "example": "<input name=\"contact\" autocomplete=\"email\">",
+          "start": "<label>Given name <input name=\"first\"></label>",
+          "challenge": "Add the standard given-name autocomplete token.",
+          "check": "input[autocomplete=\"given-name\"]",
+          "hint": "The name key is chosen by the site. Autocomplete uses a standard token."
         },
         {
           "title": "Submission buttons",
-          "goal": "Place a help button inside a form. Set type to button and confirm it no longer submits."
+          "goal": "Place a help button inside a form. Set type to button and confirm it no longer submits.",
+          "concept": "Buttons in forms can submit by default. Specify the type for actions that only open help.",
+          "example": "<button type=\"button\">Help</button>",
+          "start": "<form><button>Show tips</button></form>",
+          "challenge": "Prevent Show tips from submitting the form.",
+          "check": "form button[type=\"button\"]",
+          "hint": "Use type=\"button\". Reset would erase edits."
         },
         {
           "title": "Error descriptions",
-          "goal": "Connect a visible date-format hint with aria-describedby. Check the accessible description."
+          "goal": "Connect a visible date-format hint with aria-describedby. Check the accessible description.",
+          "concept": "A description links extra guidance to an input by its ID.",
+          "example": "<input aria-describedby=\"tip\"><p id=\"tip\">Five digits</p>",
+          "start": "<input name=\"query\"><p id=\"error\">Enter a topic</p>",
+          "challenge": "Associate the message with the input.",
+          "check": "input[aria-describedby=\"error\"]",
+          "hint": "Use aria-describedby with the message ID, without a hash."
         }
       ],
       "project": "Build a searchable course catalog and inspect the submitted query.",
       "question": "Why validate again on the server?",
-      "answer": "A client can send a request without using your form."
+      "answer": "A client can send a request without using your form.",
+      "build": [
+        "Course finder",
+        "<h1>Courses</h1>",
+        [
+          "Build a GET form",
+          "Add a named query field",
+          "Add a submit button"
+        ],
+        [
+          "form[method=\"get\" i]",
+          "form input[name=\"q\"]",
+          "form button[type=\"submit\"]"
+        ]
+      ]
     },
     {
       "stage": "Media and language",
       "steps": [
         {
           "title": "Art direction",
-          "goal": "Use picture with a narrow crop below 600px. Resize and inspect the current image source."
+          "goal": "Use picture with a narrow crop below 600px. Resize and inspect the current image source.",
+          "concept": "Picture lets a browser choose a different crop for a narrow screen. The final img is the fallback.",
+          "example": "<picture><source media=\"(max-width: 600px)\" srcset=\"small.jpg\"><img alt=\"Trail\" src=\"trail.jpg\"></picture>",
+          "start": "<picture><img src=\"hall.jpg\" alt=\"Hall\"></picture>",
+          "challenge": "Add a source with a media condition and srcset before img.",
+          "check": "picture > source[media][srcset] + img",
+          "hint": "Place source before the fallback image so the browser can consider it first."
         },
         {
           "title": "Image density",
-          "goal": "Give one image 1x and 2x candidates. Compare the selected asset on two simulated displays."
+          "goal": "Give one image 1x and 2x candidates. Compare the selected asset on two simulated displays.",
+          "concept": "Density descriptors tell the browser which image is designed for higher pixel density.",
+          "example": "<img src=\"map.png\" srcset=\"map-hd.png 2x\" alt=\"Map\">",
+          "start": "<img src=\"tour.png\" alt=\"Tour map\">",
+          "challenge": "Add tour-hd.png as the 2x candidate.",
+          "check": "img[srcset=\"tour-hd.png 2x\"]",
+          "hint": "Keep src for fallback and put the file and density together in srcset."
         },
         {
           "title": "Language changes",
-          "goal": "Set the page language and mark a Japanese phrase with lang. Check pronunciation with a reader."
+          "goal": "Set the page language and mark a Japanese phrase with lang. Check pronunciation with a reader.",
+          "concept": "Lang helps screen readers switch pronunciation for a phrase in another language.",
+          "example": "<p>Welcome <span lang=\"fr\">Bonjour</span></p>",
+          "start": "<p>Hello <span>Hola</span></p>",
+          "challenge": "Identify Hola as Spanish using es.",
+          "check": "span[lang=\"es\"]",
+          "hint": "Mark only the Spanish phrase, leaving the surrounding language unchanged."
         },
         {
           "title": "Text direction",
-          "goal": "Wrap an unknown-direction username in bdi. Test Arabic and English names beside a score."
+          "goal": "Wrap an unknown-direction username in bdi. Test Arabic and English names beside a score.",
+          "concept": "Direction and language are separate. Use dir for the reading direction of a passage.",
+          "example": "<p lang=\"ar\" dir=\"rtl\">مرحبا</p>",
+          "start": "<p lang=\"ar\">أهلا</p>",
+          "challenge": "Give the paragraph right-to-left direction.",
+          "check": "p[dir=\"rtl\"]",
+          "hint": "Language alone does not set layout direction. Add dir=\"rtl\"."
         }
       ],
       "project": "Publish a bilingual tour page with captions and art-directed images.",
       "question": "How does picture differ from a plain img?",
-      "answer": "Source elements let the browser choose an alternative resource while img supplies the fallback and text alternative."
+      "answer": "Source elements let the browser choose an alternative resource while img supplies the fallback and text alternative.",
+      "build": [
+        "Bilingual tour",
+        "<h1>City tour</h1>",
+        [
+          "Mark a language change",
+          "Add responsive art",
+          "Caption the scene"
+        ],
+        [
+          "span[lang]",
+          "picture source[media]",
+          "figure figcaption"
+        ]
+      ]
     },
     {
       "stage": "Native interaction and auditing",
       "steps": [
         {
           "title": "Disclosure controls",
-          "goal": "Make a details element with a descriptive summary. Toggle it with the keyboard."
+          "goal": "Make a details element with a descriptive summary. Toggle it with the keyboard.",
+          "concept": "Details provides a built-in disclosure. Summary gives it a keyboard-accessible name.",
+          "example": "<details><summary>Cost?</summary>Free</details>",
+          "start": "<details>Doors open at nine.</details>",
+          "challenge": "Add a question as the first summary and try opening it.",
+          "check": "details > summary:first-child",
+          "hint": "The summary needs to be inside details before the answer."
         },
         {
           "title": "Dialog behavior",
-          "goal": "Open a dialog with showModal(). Test Escape and focus return to the triggering button."
+          "goal": "Open a dialog with showModal(). Test Escape and focus return to the triggering button.",
+          "concept": "A dialog needs a name. The open attribute displays a nonmodal example, unlike showModal().",
+          "example": "<dialog open aria-label=\"Help\">Choose a date</dialog>",
+          "start": "<dialog open>Ask at reception</dialog>",
+          "challenge": "Give the dialog the accessible name Help.",
+          "check": "dialog[open][aria-label=\"Help\"]",
+          "hint": "Visible body copy does not automatically provide the accessible name."
         },
         {
           "title": "Focus order",
-          "goal": "Navigate an entire page using Tab. Fix misplaced controls by changing DOM order instead of positive tabindex."
+          "goal": "Navigate an entire page using Tab. Fix misplaced controls by changing DOM order instead of positive tabindex.",
+          "concept": "Keyboard focus normally follows document order. Native links and buttons already participate.",
+          "example": "<a href=\"#info\">Info</a><button>Help</button>",
+          "start": "<button tabindex=\"3\">Start</button><button>Next</button>",
+          "challenge": "Remove the positive tabindex and test Tab order.",
+          "check": "button:first-child:not([tabindex]) + button",
+          "hint": "Positive tabindex jumps ahead of normal navigation. Remove that attribute."
         },
         {
           "title": "Accessibility tree",
-          "goal": "Inspect headings and control names in browser tools. Repair two missing names and repeat the check."
+          "goal": "Inspect headings and control names in browser tools. Repair two missing names and repeat the check.",
+          "concept": "An icon alone may have no meaningful name in the accessibility tree.",
+          "example": "<button aria-label=\"Search\">⌕</button>",
+          "start": "<button>×</button>",
+          "challenge": "Give the icon button the accessible name Close.",
+          "check": "button[aria-label=\"Close\" i]",
+          "hint": "Use aria-label on the control to explain what the symbol does."
         }
       ],
       "project": "Create a keyboard-friendly FAQ with a help dialog and verify the reading order.",
       "question": "Why prefer a real button over a styled div?",
-      "answer": "A button supplies focus, semantics and keyboard activation by default."
+      "answer": "A button supplies focus, semantics and keyboard activation by default.",
+      "build": [
+        "Help centre",
+        "<h1>Frequently asked questions</h1>",
+        [
+          "Add a disclosure",
+          "Name a help dialog",
+          "Add a native help button"
+        ],
+        [
+          "details summary",
+          "dialog[aria-label]",
+          "button[type=\"button\"]"
+        ]
+      ]
     },
     {
       "stage": "Publish a workshop guide",
       "steps": [
         {
           "title": "Keyboard interaction",
-          "goal": "Use anchors for navigation and buttons for actions. Add a skip link to main and walk the entire page with Tab, Enter and Space."
+          "goal": "Use anchors for navigation and buttons for actions. Add a skip link to main and walk the entire page with Tab, Enter and Space.",
+          "concept": "A native button supports Enter and Space without custom keyboard handlers.",
+          "example": "<button type=\"button\">Show map</button>",
+          "start": "<div>Enroll</div>",
+          "challenge": "Replace the div with a non-submitting button.",
+          "check": "button[type=\"button\"]",
+          "hint": "A div with button styling still lacks native keyboard behavior."
         },
         {
           "title": "Audio and video",
-          "goal": "Add controls, a caption track and a transcript for a short local introduction. Check that the transcript covers meaningful sounds."
+          "goal": "Add controls, a caption track and a transcript for a short local introduction. Check that the transcript covers meaningful sounds.",
+          "concept": "Captions describe speech and meaningful sounds. A track points to a timed text file.",
+          "example": "<video controls><track kind=\"captions\" src=\"talk.vtt\" srclang=\"en\"></video>",
+          "start": "<video controls></video>",
+          "challenge": "Add an English captions track with a source file.",
+          "check": "video[controls] track[kind=\"captions\"][srclang=\"en\"][src]",
+          "hint": "Controls handle playback. Add a nested track with kind, src and srclang."
         },
         {
           "title": "Page quality",
-          "goal": "Inspect duplicate IDs, broken paths and missing labels. Disable styles and images and confirm the event information still makes sense."
+          "goal": "Inspect duplicate IDs, broken paths and missing labels. Disable styles and images and confirm the event information still makes sense.",
+          "concept": "A skip link helps keyboard users bypass repeated navigation.",
+          "example": "<a href=\"#content\">Skip to content</a><main id=\"content\">Guide</main>",
+          "start": "<nav>Workshops</nav><main id=\"guide\">Today</main>",
+          "challenge": "Add a skip link before nav pointing to the guide.",
+          "check": "a[href=\"#guide\"] + nav",
+          "hint": "The first link must point to #guide so users can skip navigation."
         },
         {
           "title": "Workshop microsite",
-          "goal": "Join the schedule, speaker profiles and registration form into two linked pages. Test a direct section link and an invalid registration without a mouse."
+          "goal": "Join the schedule, speaker profiles and registration form into two linked pages. Test a direct section link and an invalid registration without a mouse.",
+          "concept": "Connect a form to a clear heading and collect only what the workshop needs.",
+          "example": "<main><h1>Join</h1><form><label>Name <input name=\"name\"></label></form></main>",
+          "start": "<main><h1>Workshop</h1><form><button>Join</button></form></main>",
+          "challenge": "Add a labelled required email field named email in the form.",
+          "check": "main form label input[name=\"email\"][type=\"email\"][required]",
+          "hint": "Nest an email input inside its label. Give it both name and required."
         }
       ],
       "project": "Deliver a workshop microsite with enrollment, captions and a keyboard-tested confirmation flow.",
       "question": "How do you test a page without its visual styling?",
-      "answer": "Disable styles, read the content in order and check whether headings, labels and navigation remain clear."
+      "answer": "Disable styles, read the content in order and check whether headings, labels and navigation remain clear.",
+      "build": [
+        "Workshop microsite",
+        "<main><h1>Open studio</h1></main>",
+        [
+          "Add a labelled enrollment field",
+          "Add a captions track",
+          "Include a confirmation message"
+        ],
+        [
+          "form label input[required]",
+          "video track[kind=\"captions\"]",
+          "output"
+        ]
+      ]
     }
   ],
   "youtube": [
@@ -207,6 +511,22 @@
     "whatwg"
   ],
   "practice": {
-    "starter": true
-  }
+    "workspace": "html"
+  },
+  "courses": [
+    [
+      "kUMe1FH4CHE",
+      "Learn HTML – Full Tutorial for Beginners",
+      "freeCodeCamp.org",
+      "Start with page structure, links and forms.",
+      "01–04"
+    ],
+    [
+      "G3e-cpL7ofc",
+      "HTML & CSS Full Course – Beginner to Pro",
+      "SuperSimpleDev",
+      "Practise HTML while building a page alongside the instructor.",
+      "01–03"
+    ]
+  ]
 }

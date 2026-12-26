@@ -310,11 +310,13 @@ with sync_playwright() as w:
     assert p.locator('#topbar').bounding_box()['height']<160
     for name in ('HTML','CSS','JavaScript','SQL','Backend','Python'):
         p.click(f'[data-subject="{name}"]')
+        if name=='HTML':
+            p.wait_for_selector('.html-hub')
+            assert p.locator('.stop').count()==8
+            go()
+            continue
         assert p.inner_text('#trackName')==name
         assert p.evaluate('document.documentElement.scrollWidth<=360')
-        if name=='HTML':
-            p.locator('#miniOptions button').first.click()
-            assert p.inner_text('#doneCount')=='1'
         if name=='SQL':
             assert p.get_attribute('#practiceNow','href').endswith('track=SQL')
     p.click('#ui-language')

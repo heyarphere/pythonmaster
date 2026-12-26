@@ -1,5 +1,9 @@
 # Lesson audit
 
+## HTML practice
+
+Eight stops keep their existing phase and step keys. Each of the 32 review items now includes an explanation, example, editable challenge, structural check and hint. Eight project briefs have separate workspaces. These device-only reviews do not grant assessed course credit.
+
 ## Original 20 assessment upgrade
 
 **74 of 74 lessons have individual assessments.** Rows 1–20 retain their lesson IDs, slugs, examples and original question. Each now includes four more questions, explanations for all five, a scenario, a code-reading prompt, three hints and a unique exercise. The current totals are 370 questions, 74 exercises and 222 hints. The Baseline column describes historical status.

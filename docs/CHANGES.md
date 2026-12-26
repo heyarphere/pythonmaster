@@ -1,3 +1,10 @@
+# HTML learning platform
+
+- **Fixed** HTML opens its own five-tab page. Eight roadmap stops lead to 32 lesson editors and eight project workspaces. Two course links replace the HTML video search prompts. The HTML starter is retired and its heading, link and form practice is part of the lessons.
+- **Already OK** Keep existing HTML review keys, lesson order, phase briefs, external certificate links and reporting identities. No authentication, XP or award changes.
+- **Still open** Review the HTML preview before considering changes to the other subjects or home page. The simplified result view omits scripts, requests, submissions and real media. Drafts are in memory only.
+- **Risks** Structural checks are formative and cannot judge a finished website. Check old bookmarks and keyboard focus on the preview.
+
 # Migration preservation rehearsal
 
 - **Changed** The disposable awards suite checks existing learner records after archive installation and certificate verification upgrades.
