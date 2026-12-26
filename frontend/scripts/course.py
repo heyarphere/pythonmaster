@@ -48,7 +48,7 @@ from roadmap import roadmap
 roadmap()
 
 # Keep hand-authored shells aligned with generated pages and preview builds.
-for file in ('index.html','admin.html','profile.html','PyPath.html','lessons/login.html'):
+for file in ('index.html','admin.html','profile.html','privacy.html','PyPath.html','lessons/login.html'):
     path=Path(file)
     head,body=path.read_text('utf8').split('</head>',1)
     head=re.sub(r'<(?:link rel="canonical"|meta (?:name|property)="(?:og|twitter):(?:url|image)")[^>]*>','',head)
