@@ -1,3 +1,10 @@
+# Launch control 16
+
+- **Changed** - Added an owner checklist for provider account MFA, recovery, invitations, role review and private evidence. Linked it from the repository README.
+- **Already OK** - The admin interface uses a server-side access check. No runtime, authentication, database or deployment changes.
+- **Still open** - Each operator must confirm enrollment and review roles privately. Provider settings and in-app administrator MFA remain unverified.
+- **Risks** - Removing the last usable recovery method or a required integration can lock out the owner or interrupt deployments. Verify access before changing grants.
+
 # Launch control 15
 
 - **Changed** - Optional operator-run Windows backup tool, daily task registration script, encrypted recovery guide and disposable PostgreSQL drill. See backend/backup/README.md.
