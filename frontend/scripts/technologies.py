@@ -111,7 +111,7 @@ def web_path(track, home=False):
         for j, step in enumerate(stage['steps'], 1):
             key = f'{i}-{j}'
             report = trust.report('lesson',step['title'],f'technologies/{ns}/',ns+'-'+key)
-            items.append(f"""<div class="py-step"><details class="py-note">
+            items.append(f"""<div class="py-step"><details class="py-note" id="{ns}-lesson-{i}-{j}">
 <summary>{e(step['title'])}</summary><p>{e(step['goal'])}</p>{report}</details>
 <label><input type="checkbox" data-read="{key}"> Reviewed</label></div>""")
         cards.append(f"""<details class="py-stage glass" data-band="{level}">
@@ -150,7 +150,7 @@ def web_path(track, home=False):
 <p>Commit a working version after each phase. In the README, include a screenshot, steps to run the project and one edge case you tested.</p></details>
 <details class="glass py-extra" id="{ns}-interview"><summary>{subject} interview preparation</summary>{''.join(interviews)}</details>
 <details class="glass py-extra" id="{ns}-videos"><summary>{subject} YouTube study guide</summary>
-<p>Use these search suggestions, then practise without the video. Check your work against the phase project.</p><ol>{''.join(videos)}</ol>
+<p>Use the channel directory below, then practise without the video. Check your work against the phase project.</p><ol>{''.join(videos)}</ol>
 <a href="{base}#youtube">Channel directory</a></details></div>"""
 
 
@@ -162,12 +162,13 @@ def build(page, write):
     providers = read('providers')
     styles = '<link rel="stylesheet" href="../../technologies.css">'
     directory, search, certs = [], [], []
+    subjects = []
     for slug in TRACKS:
         track = read('technologies/' + slug)
         name = track['name']
         if name.lower() != slug:
             raise ValueError(slug)
-        path = web_path(track) if track['topics'] else roadmap(track)
+        path = '' if slug == 'html' else (web_path(track) if track['topics'] else roadmap(track))
         if slug in ('python','sql'):
             extra_lessons = '<h3>Related database lessons</h3>'+path if slug == 'sql' else ''
             path = python_path.render('../../',name)+extra_lessons
@@ -192,16 +193,34 @@ def build(page, write):
         intro = e(track['intro'])
         directory.append(f'<a class="glass tech-card" href="{slug}/"><strong>{name} →</strong><span>{intro}</span></a>')
         search.append(f'<a class="secondary" href="technologies/{slug}/">{name} hub</a>')
-        body = ('<div class="tech"><a href="../">← All technologies</a>'
-                '<nav class="tech-options" aria-label="Explore this technology">' + ''.join(cards) +
-                '</nav><section id="practice"><h2>Practice on PyPath</h2><div class="actions">' +
-                practice(track) + '</div></section>' + ''.join(panels) + '<a href="#main">Back to top ↑</a></div>')
-        extra = ''
-        if slug in TRACKS:
-            extra = '<link rel="stylesheet" href="../../python-path.css"><script type="module" src="../../python-path.js"></script><script type="module" src="../../technology-art.js"></script>'
-            if slug in ('python','sql','backend'):
-                body += python_path.dialogs('../../')
-        page(f'technologies/{slug}/index.html', name + ' hub', track['intro'], body, styles+extra)
+        subjects.append(f'<a href="technologies/{slug}/" class="home-card glass" data-hub="{slug}">'
+                        f'<strong>{name} ↗</strong><span>{intro}</span></a>')
+        for i, stage in enumerate(track['topics'], 1):
+            for j, step in enumerate(stage['steps'], 1):
+                anchor = f'lesson-{i}-{j}' if slug == 'html' else f'{slug}-lesson-{i}-{j}'
+                search.append(f'<a class="secondary" data-topic href="technologies/{slug}/#{anchor}">'
+                              f'{e(step["title"])} · {name} · Lesson</a>')
+            if slug == 'html':
+                search.append(f'<a class="secondary" data-topic href="technologies/html/#build-{i}">'
+                              f'{e(stage["build"][0])} · HTML · Project</a>')
+        if slug == 'html':
+            import html_hub
+            extra = ('<link rel="stylesheet" href="../../html-hub.css">'
+                     '<script defer src="../../html-hub.js"></script>'
+                     '<script type="module" src="../../technology-art.js"></script>')
+            page('technologies/html/index.html', 'HTML learning platform', track['intro'],
+                 html_hub.render(track, sections), styles+extra)
+            continue
+        import subject_hub
+        body = subject_hub.render(slug, track, sections, practice(track))
+        extra = ('<link rel="stylesheet" href="../../python-path.css">'
+                 '<link rel="stylesheet" href="../../subject-hub.css">'
+                 '<script defer src="../../subject-hub.js"></script>'
+                 '<script type="module" src="../../python-path.js"></script>'
+                 '<script type="module" src="../../technology-art.js"></script>')
+        if slug in ('python','sql','backend'):
+            body += python_path.dialogs('../../')
+        page(f'technologies/{slug}/index.html', name + ' learning platform', track['intro'], body, styles+extra)
     page('technologies/index.html', 'Technologies', 'Choose a subject to find study materials and practice.',
          '<div class="tech"><div class="tech-grid">' + ''.join(directory) +
          '</div><a class="secondary" href="certificates/">Browse external certificates →</a></div>',
@@ -211,8 +230,9 @@ def build(page, write):
          '<div class="tech"><a href="../">← All technologies</a>' + ''.join(certs) + '</div>', styles)
     search.append('<a class="secondary" href="technologies/certificates/">External certificates</a>')
     home = Path('index.html').read_text('utf8')
-    paths = []
-    for slug in ('html','css','javascript'):
+    home = home.replace('<!-- subject cards -->', ''.join(subjects))
+    paths = ['<section id="html-study" hidden><a href="technologies/html/">HTML learning platform</a></section>']
+    for slug in ('css','javascript'):
         track = read('technologies/' + slug)
         stages = web_path(track, home=True)
         paths.append(f'<section class="wrap band subject-path" id="{slug}-study" hidden>'

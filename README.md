@@ -1,8 +1,29 @@
-[Live website — PyPath](https://pypath-9ue.pages.dev/)
-
 # PyPath
 
-Learn Python backend development through 74 lessons across eight phases. Practice Python and SQL in the browser, build guided projects and track study time.
+[Start learning](https://pypath-9ue.pages.dev/) · [Explore all subjects](https://pypath-9ue.pages.dev/technologies/) · [Guided projects](https://pypath-9ue.pages.dev/projects/)
+
+**How does a click turn into a saved record?** Follow the same feature from a browser form to a Python service and a database. Pick one small change, predict the result and try it.
+
+## Choose a starting point
+
+| Subject | First experiment |
+| --- | --- |
+| [HTML](https://pypath-9ue.pages.dev/technologies/html/) | Change a page title and a heading. Which one appears in the browser tab? |
+| [CSS](https://pypath-9ue.pages.dev/technologies/css/) | Make the same card readable on a narrow phone and a laptop. |
+| [JavaScript](https://pypath-9ue.pages.dev/technologies/javascript/) | Show an error when someone submits an empty field. |
+| [Python](https://pypath-9ue.pages.dev/technologies/python/) | Count duplicate book titles with a dictionary. |
+| [SQL](https://pypath-9ue.pages.dev/technologies/sql/) | Join books to readers. What happens to readers without a book? |
+| [Backend](https://pypath-9ue.pages.dev/technologies/backend/) | Trace one request from validation to a database write. |
+
+The assessed backend course has 74 lessons in eight phases. A roadmap review mark is a study reminder and earns no certificate credit.
+
+## Contributing
+
+Start with the [contributor guide](AGENTS.md). For a content issue, include the public lesson title, the step that needs attention and the expected result. Keep personal data, account details and private code out of public reports.
+
+## Study arcade
+
+Six practice games live in [frontend/src/games](frontend/src/games/). See the [game contributor guide](docs/GAMES.md) for the file map and local checks. Games award no certificate credit.
 
 ## Repository map
 

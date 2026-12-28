@@ -746,7 +746,7 @@ cancelRecovery.onclick = async () => {
   concealRecovery();
   sessionStorage.removeItem(resetPending);
   recoveryDialog.close();
-  $('#account').scrollIntoView();
+  showAccountPanel();
 };
 recoveryDialog.addEventListener('cancel', event => { event.preventDefault(); cancelRecovery.click(); });
 recoveryForm.onsubmit = async event => {
@@ -778,7 +778,7 @@ recoveryForm.onsubmit = async event => {
     // Supabase already established the session when it verified the recovery link.
     await sleep(1300);
     recoveryDialog.close();
-    $('#account').scrollIntoView();
+    showAccountPanel();
   } catch (error) {
     if ([401,403].includes(error?.status) || /session_not_found|bad_jwt|otp_expired/.test(error?.code || ''))
       return showRecovery(null);
@@ -816,6 +816,14 @@ function recoveryFailure(error) {
 // One startup promise per document. A retry always starts a fresh request.
 const verificationProgress = $('#verification-progress');
 const restartReset = $('#restart-reset');
+function showAccountPanel(){
+  // Returning from a recovery dialog can land on the bare home route.
+  if(document.body.classList.contains('home-view')){
+    history.replaceState(history.state,'',location.pathname+'#account');
+    document.body.classList.remove('home-view');
+  }
+  $('#account').scrollIntoView();
+}
 let recoveryTask;
 function watchRecovery() {
   return recoveryTask ??= initializeRecovery();
@@ -850,7 +858,7 @@ async function initializeRecovery() {
     const message = recoveryFailure({code:errorCode});
     if (type === 'recovery') return recoveryProblem(message);
     status('#auth-status',message,true);
-    $('#account').scrollIntoView();
+    showAccountPanel();
     return;
   }
   if (!type && (fragment.has('provider_token') || (!code && recentGoogle &&
@@ -1075,10 +1083,13 @@ function loadEngine(){
 function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
   const note=make('small','Browser Python · 60s limit · no server or interactive input. Run only trusted code. Ctrl + M releases Tab.','fine');
   output.after(note);
-  let cm, worker, timer, tabMoves=false;
+  let cm, worker, timer, pendingCheck, tabMoves=false;
   const busy=value=>output.setAttribute('aria-busy',String(value));
   let original=input.value;
-  function stop(){
+  function stop(reason='Check stopped. Select Check solution to retry.'){
+    const interrupted=pendingCheck;
+    pendingCheck=null;
+    interrupted?.(reason);
     busy(false);clearTimeout(timer);
     worker?.terminate();
     worker=null;
@@ -1089,10 +1100,14 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
     input.value=code;
     if(cm){cm.setValue(code);cm.clearHistory();}
   }
-  function execute(extra,onResult){
-    if(worker){stop();output.textContent='Stopped.';return;}
+  function execute(extra,onResult,onFailure){
+    if(worker){
+      stop();
+      if(!onFailure){output.textContent='Stopped.';return;}
+    }
+    pendingCheck=onFailure;
     busy(true);output.textContent='Loading Python...';
-    const finish=text=>{output.textContent=text;stop();};
+    const finish=(text,reason)=>{output.textContent=text;stop(reason);};
     try {
       const task=new Worker('./python-worker.js?v=assessed');
       worker=task;
@@ -1100,14 +1115,19 @@ function createWorkspace(dialog, input, run, output, reset, clear, cursor) {
       task.onmessage=event=>{
         if(task!==worker)return;
         const {done,text}=event.data;
-        if(done){finish(text);if(typeof onResult==='function'&&event.data.result!==undefined)onResult(event.data.result);}
+        if(done){
+          const returned=event.data.result!==undefined;
+          if(returned)pendingCheck=null;
+          finish(text,'No check result. Review the Python output, then select Check solution to retry.');
+          if(returned&&typeof onResult==='function')onResult(event.data.result);
+        }
         else output.textContent=text;
         output.scrollTop=output.scrollHeight;
       };
-      task.onerror=()=>{if(task===worker)finish('Python could not load. Please retry.');};
-      timer=setTimeout(()=>finish('Execution timed out.'),60000);
+      task.onerror=()=>{if(task===worker)finish('Python could not load. Please retry.','Python could not load. Reconnect and select Check solution to retry.');};
+      timer=setTimeout(()=>{if(task===worker)finish('Execution timed out.','Checks timed out after 60 seconds. Check your connection or code, then select Check solution to retry.')},60000);
       task.postMessage(value()+(typeof extra==='string'?extra:''));
-    }catch{finish('Could not start Python. Please retry.');}
+    }catch{finish('Could not start Python. Please retry.','Python could not start. Select Check solution to retry.');}
   }
   async function mount(){
     if(!cm){
@@ -1210,6 +1230,7 @@ function setupBatch(lesson){
       }catch{score.textContent='Cannot load checks. Reconnect and retry.';return;}
     }
     if(epoch!==userEpoch||activeLesson?.id!==lesson.id)return;
+    practice.stop();
     score.textContent='Running checks…';
     // Data is encoded twice so quotes and escapes cannot change the Python program.
     practice.execute(`
@@ -1228,6 +1249,8 @@ json.dumps(_batch_results,allow_nan=False)
         }
         grade(lesson.id,'exercise',values,false,epoch);
       }catch{score.textContent='Return a JSON-compatible value from solve(n).';}
+    },message=>{
+      if(epoch===userEpoch&&activeLesson?.id===lesson.id)score.textContent=message;
     });
   };
   $('#quiz').hidden=false;
@@ -1487,11 +1510,15 @@ function results(){
   const box=$('#matches'),term=normalize(search.value);
   box.replaceChildren();
   for(const hub of document.querySelectorAll('#technology-search a')){
-    if(normalize(hub.textContent).includes(term))box.append(hub.cloneNode(true));
+    if((term||!hub.dataset.topic)&&normalize(hub.textContent).includes(term))box.append(hub.cloneNode(true));
   }
   for(const x of [...catalog,...directory]){
     if(!normalize([x.title,x.description,x.body,x.category].join(' ')).includes(term))continue;
     const link=x.kind==='lesson'?lessonLink(x):x.kind==='phase'?make('button',x.title,'secondary'):resourceLink(x);
+    if(x.kind==='lesson'||x.kind==='phase'){
+      const type=x.kind==='phase'?'Phase':'Lesson';
+      link.append(make('small',' · Backend · '+type,'search-kind'));
+    }
     if(x.kind==='phase')link.onclick=()=>{
       lookup.close();viewer.close();$('#find-topic').value=x.title;$('#levels button').click();location.hash='roadmap';
     };
@@ -1510,6 +1537,7 @@ function results(){
     const jump=make('button',label,'secondary');
     jump.onclick=()=>{
       lookup.close(); viewer.close(); studio.close();
+      if(document.body.classList.contains('home-view'))location.hash=entry.closest('section[id]')?.id||'guide';
       if(entry.matches('details'))entry.open=true;
       entry.scrollIntoView({block:'center'});entry.querySelector('summary,button')?.focus({preventScroll:true});
     };

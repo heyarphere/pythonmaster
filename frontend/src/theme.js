@@ -80,13 +80,13 @@
   }
   function set(on){
     enabled=on;
-    localStorage.setItem(key(),on?'hi':'en');
+    try{localStorage.setItem(key(),on?'hi':'en')}catch{}
     paint();
     window.dispatchEvent(new CustomEvent('languagechange-pypath',{detail:on}));
   }
   function account(id){
     owner=id||'guest';
-    enabled=(localStorage.getItem(key())??(owner==='guest'&&localStorage.getItem('pypath.hi')==='1'?'hi':'en'))==='hi';
+    try{enabled=(localStorage.getItem(key())??(owner==='guest'&&localStorage.getItem('pypath.hi')==='1'?'hi':'en'))==='hi';}catch{enabled=false}
     paint();
   }
   window.pyLanguage={refresh:paint,account,set,get active(){return enabled}};

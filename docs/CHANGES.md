@@ -1,3 +1,22 @@
+## Learning platforms and practice arcade
+
+- Changed six subject pages, home navigation, HTML lesson practice, search and arcade activities. Page tests restrict requests to the local test origin.
+- Already working features retained include the existing grading rules, lesson URLs and certificate requirements.
+- Still open for verification are browser compatibility and production deployment. Arcade results are local practice only. Backend demos simulate requests.
+
+# Arcade review branch
+
+- Fixed — each subject has a practice link. Night Train uses browser form controls and a simulated booking service.
+- Already OK — no changes to login, saved progress, grading or AI.
+- Still open — accessibility review and release approval. No certificate credit.
+
+# HTML learning platform
+
+- **Fixed** HTML opens its own five-tab page. Eight roadmap stops lead to 32 lesson editors and eight project workspaces. Two course links replace the HTML video search prompts. The HTML starter is retired and its heading, link and form practice is part of the lessons.
+- **Already OK** Keep existing HTML review keys, lesson order, phase briefs, external certificate links and reporting identities. No authentication, XP or award changes.
+- **Still open** Review the HTML preview before considering changes to the other subjects or home page. The simplified result view omits scripts, requests, submissions and real media. Drafts are in memory only.
+- **Risks** Structural checks are formative and cannot judge a finished website. Check old bookmarks and keyboard focus on the preview.
+
 # Migration preservation rehearsal
 
 - **Changed** The disposable awards suite checks existing learner records after archive installation and certificate verification upgrades.

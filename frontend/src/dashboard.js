@@ -6,10 +6,6 @@ const tracks={
  Backend:['Trace an HTTP request from the browser to the server and build reliable APIs.','anatomy-of-an-http-request']
 };
 const starters={
- HTML:[
- ['Page structure','A heading identifies the main subject of a page. Paragraphs contain supporting text.','<h1>Orders</h1>\n<p>Ready to ship</p>','Which text is the main heading?',['Orders','Ready to ship'],0],
- ['Links','An anchor uses the href attribute to specify its destination.','<a href="/orders">View orders</a>','Where does this link go?',['/view','/orders'],1],
- ['Forms','A named input supplies a key for form submission.','<input name="city" value="Delhi">','Which key is submitted?',['Delhi','city'],1]],
  CSS:[
  ['Selectors','A dot targets an element by class. A hash targets a unique ID.','.notice { color: teal; }','What does .notice select?',['An ID','A class'],1],
  ['Spacing','Padding creates space inside the border. Margin separates the element from its neighbours.','article { padding: 12px; margin: 8px; }','How much inner spacing is applied?',['12px','8px'],0],
@@ -94,7 +90,17 @@ function selectTab(name,changed){
   strip.scrollBy({left:box.left-bounds.left+(box.width-bounds.width)/2,behavior:changed&&!reduced.matches?'smooth':'instant'});
  }
 }
+function openHTML(replace=false){
+ const hash=location.hash;
+ const fragment=hash.startsWith('#html-')?hash:
+  ['#starter','#miniAsk','#practice'].includes(hash)?'#lesson-1-1':
+  ['#youtube','#documentation','#certificates','#projects'].includes(hash)?hash:'';
+ const target='technologies/html/'+fragment;
+ if(replace)location.replace(target);
+ else location.assign(target);
+}
 function choose(name){
+ if(name==='HTML'){openHTML(true);return}
  const changed=ready&&chosen!==name;
  stopMotion();
  selectTab(name,changed);
@@ -121,8 +127,9 @@ function linkedSubject(){
  return subjects.find(name=>pathId(name)===id||id.startsWith(name.toLowerCase()+'-'));
 }
 document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.subject==='HTML'){openHTML();return}
  const url=new URL(location.href);
- if(linkedSubject())url.hash='';
+ if(linkedSubject())url.hash='dashboard';
  url.searchParams.delete('track');
  history.replaceState(history.state,'',url);
  choose(b.dataset.subject);
@@ -139,10 +146,31 @@ const menus=[...document.querySelectorAll('#topbar details')];
 function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
 document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+// Keep old workspace deep links and auth callbacks in the existing document.
+function selectView(){
+ const query=new URLSearchParams(location.search);
+ const home=(!location.hash||location.hash==='#main')&&
+   !['track','editor','lesson','type','code','error','error_code'].some(k=>query.has(k))&&
+   !location.pathname.includes('/lessons/');
+ const wasHome=document.body.classList.contains('home-view');
+ get('home-hubs').hidden=!home;
+ document.body.classList.toggle('home-view',home);
+ if(wasHome&&!home&&location.hash)get(location.hash.slice(1))?.scrollIntoView();
+ if(home)trackSubject('');
+ else trackSubject(chosen);
+}
+window.addEventListener('hashchange',selectView);
+window.addEventListener('pageshow',selectView);
 let ready=false;
 const initial=linkedSubject()||new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
-choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
+const explicitHTML=linkedSubject()==='HTML'||(initial==='HTML'&&
+ (!location.hash||['#starter','#miniAsk','#roadmap','#practice','#youtube','#documentation','#certificates','#projects'].includes(location.hash))&&
+ new URLSearchParams(location.search).get('track')==='HTML'&&
+ !new URLSearchParams(location.search).has('code'));
+if(explicitHTML)openHTML(true);
+else choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
 ready=true;
+selectView();
 welcome();
 window.addEventListener('pageshow',update);
 window.addEventListener('storage',update);
