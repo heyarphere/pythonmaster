@@ -187,6 +187,7 @@ with sync_playwright() as w:
         p.locator('.lesson-row[href$="'+link+'"]').evaluate('el=>el.click()')
         assert p.inner_text('#lesson-title')==lesson['title']
         assert p.url.endswith('/'+link)
+        assert p.locator('#reading a[href^="https://www.youtube.com/watch?v="]').count()==1,lesson['title']
         assert not p.locator('#lesson-dialog a[href^="http"]:not(#reading a):not(.report-note a[href^="https://github.com/heyarphere/pythonmaster/issues/new?"])').count()
         assert p.input_value('#python')==lesson['starter_code']
         assert lesson['correct_answer'] in lesson['quiz_options']

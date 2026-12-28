@@ -44,6 +44,7 @@
    anchor[where](box);
    mounted.set(anchor,box);
    draw(box,row);
+   return box;
  };
  window.PyPathExplorer=(map,items)=>{
    const rows=topics();

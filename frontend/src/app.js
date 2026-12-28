@@ -310,7 +310,7 @@ function openLesson(lesson) {
   $('#lesson-title').textContent = lesson.title;
   const published=baseline.find(row=>row.id===lesson.id && row.slug);
   renderBuildMap(published);
-  window.PyPathGuide?.($('#lesson-body'),published?.title,'before');
+  const exampleBox=window.PyPathGuide?.($('#lesson-body'),published?.title,'before');
   report($('#lesson-body'),'lesson',published?.slug||'custom',published?.title||'Additional lesson',published?'lessons/'+published.slug+'.html':'');
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
   if(lesson.assessment){
@@ -326,6 +326,12 @@ function openLesson(lesson) {
     link.target='_blank';
     link.rel='noopener noreferrer';
     reading.append(make('h3','Optional further learning'),link);
+  }
+  const video=exampleBox?.querySelector('a.tech-link');
+  if(video){
+    if(!reading.children.length)reading.append(make('h3','Optional further learning'));
+    video.className='inline';
+    reading.append(document.createTextNode(' '),video);
   }
   reading.hidden=!reading.children.length;
   $('#lesson-code').hidden = Boolean(lesson.assessment)||!lesson.code_sample;
