@@ -151,7 +151,7 @@ def landing_checks(p):
         assert not p.locator('#resources:visible, #roadmap:visible, .subject-path:visible').count()
     assert p.locator('[data-island]').count()==6
     p.emulate_media(reduced_motion='no-preference')
-    p.locator('.tide').hover()
+    p.locator('.launch-deck').hover(position={'x':850,'y':140})
     p.wait_for_selector('.launch-deck[data-waves="active"]')
     assert p.locator('.water').evaluate("""c=>{
         const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data
@@ -160,9 +160,10 @@ def landing_checks(p):
     p.wait_for_selector('.launch-deck[data-waves]',state='detached',timeout=5000)
     p.locator('[data-hub="python"]').focus()
     assert p.locator('[data-island="python"].lit').count()==1
+    p.mouse.move(1,1)
     p.emulate_media(reduced_motion='reduce')
     p.wait_for_selector('.water',state='hidden')
-    p.locator('.tide').hover()
+    p.locator('.launch-deck').hover(position={'x':850,'y':140})
     assert not p.locator('.launch-deck[data-waves]').count()
     p.emulate_media(reduced_motion='no-preference')
     for name in TRACKS:
@@ -358,6 +359,15 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda _: errors.append('script error'))
     code_checks(browser)
     skyline_checks(browser)
+    phone=browser.new_page(viewport={'width':390,'height':844},has_touch=True,service_workers='block')
+    phone.route('**/*',serve)
+    phone.goto(BASE)
+    phone.wait_for_function("document.querySelector('.water').clientHeight>0 && document.querySelector('[data-island]').dataset.x")
+    phone.locator('.launch-deck').tap(position={'x':150,'y':360})
+    phone.wait_for_selector('.launch-deck[data-waves="active"]')
+    phone.locator('.flight-link').tap()
+    phone.wait_for_url(BASE+'games/code/')
+    phone.close()
     landing_checks(p)
     recovery_checks(browser)
     for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:
