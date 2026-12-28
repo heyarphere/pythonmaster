@@ -76,8 +76,38 @@ def code_checks(browser):
             page.locator('details:has(#measure) summary').click()
             page.click('#measure')
             assert 'reduced motion' in page.inner_text('#measurement')
+            page.click('#timing')
+            assert 'reduced motion' in page.inner_text('#timing-result')
+            assert page.evaluate("""async()=>{
+                const {summarize}=await import('./timing.js')
+                const stats=summarize([0,16,32,72])
+                return stats.p95===40 && stats.long===1 && Math.round(stats.rate)===42 && !summarize([])
+            }""")
+            page.emulate_media(reduced_motion='no-preference')
+            page.click('#timing')
+            page.wait_for_function("document.querySelector('#timing-result').textContent.includes('callbacks/s')",timeout=17000)
+            page.select_option('#duration','60')
+            page.click('#timing')
+            page.get_by_role('button',name='Stop sample').press('Enter')
+            assert 'stopped' in page.inner_text('#timing-result')
+            assert page.locator('#measure').is_enabled()
+            page.emulate_media(reduced_motion='reduce')
+            page.locator('#device-check summary').click()
         for i in range(count):
             page.select_option('#levels',str(i))
+            if i==0:
+                starter=page.input_value('#editor')
+                page.locator('#versions summary').press('Enter')
+                assert page.locator('#swap').is_disabled()
+                page.click('#pin')
+                page.fill('#editor','draft text')
+                assert 'draft text' in page.inner_text('#changes')
+                page.click('#swap')
+                assert page.input_value('#editor')==starter
+                assert 'draft text' in page.inner_text('#changes')
+                page.locator('#versions summary').press('Enter')
+            else:
+                assert page.locator('#swap').is_disabled()
             for width in (320,820,1366):
                 page.set_viewport_size({'width':width,'height':800})
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

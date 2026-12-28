@@ -98,7 +98,12 @@ with sync_playwright() as pw:
     # Real SQLite worker, synthetic records, no access outside the isolated runner.
     page.goto(root+'games/code/#sql')
     page.fill('#editor','SELECT COUNT(*) AS total FROM suspects')
-    page.click('#explore')
+    page.locator('#versions summary').click()
+    page.click('#pin')
+    page.fill('#editor','SELECT 1')
+    page.click('#swap')
+    assert 'COUNT' in page.input_value('#editor')
+    page.locator('#editor').press('Control+Shift+Enter')
     page.wait_for_function("document.querySelector('#feedback').textContent.includes('Practice result')")
     assert '3' in page.inner_text('#output')
     assert 'SCAN suspects' in page.inner_text('#output')

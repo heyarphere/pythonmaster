@@ -56,11 +56,14 @@ void main(){
    float distanceToRing=abs(length(world.xz)-5.6*wave);
    float edge=1.-smoothstep(.02,.15,distanceToRing);
    float halo=1.-smoothstep(.0,.82,distanceToRing);
+   float tail=1.-smoothstep(.0,.09,abs(length(world.xz)-5.6*wave+.7));
+   colour+=vec3(.38,.23,.86)*tail*(1.-wave);
    colour+=vec3(.22,1.,.78)*(.58*edge+.24*halo)*(1.-smoothstep(.64,1.,wave));
  }
  gl_FragColor=vec4(colour,1.);
 }`;
 let pulseStart=-Infinity;
+const uniforms={};
 function init(){
  gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
  if(!gl)throw Error('No WebGL');
@@ -72,6 +75,7 @@ function init(){
  }
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Link unavailable');
+ for(const name of ['lens','view','wave'])uniforms[name]=gl.getUniformLocation(program,name);
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
  buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
  ['point','paint','normal'].forEach((name,i)=>{
@@ -89,8 +93,9 @@ function init(){
  new ResizeObserver(schedule).observe(canvas);
 }
 const ink=[.08,.1,.24],cyan=[.28,1,.96],gold=[1,.76,.23],red=[1,.16,.35];
-function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+function schedule(){if(frame==null)frame=requestAnimationFrame(draw)}
 function draw(now){
+ frame=null;
  try{paintFrame(now)}catch{failed=true;canvas.remove()}
 }
 function paintFrame(now){
@@ -100,11 +105,12 @@ function paintFrame(now){
  const t=reduced.matches?1:Math.max(0,Math.min(1,(now-started)/duration));
  const win=canvas.parentElement.classList.contains('win');
  zoom=reduced.matches?1:zoom+((win?1.09:1)-zoom)*.16;
- const scale=Math.min(devicePixelRatio||1,1.6);
+ // Limit fill work on high-density displays to about 1.5 megapixels.
+ const scale=Math.min(devicePixelRatio||1,1.6,Math.sqrt(1500000/(canvas.clientWidth*canvas.clientHeight)));
  const width=Math.floor(canvas.clientWidth*scale),height=Math.floor(canvas.clientHeight*scale);
  if(width!==canvas.width||height!==canvas.height){canvas.width=width;canvas.height=height}
  gl.viewport(0,0,width,height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const nextKey=[serial,t,win,width,height].join(':');
+ const nextKey=[serial,(current.id||previous!==pos)?t:1,win].join(':');
  if(meshKey!==nextKey){
  const data=[];
  function box(x,y,z,w,h,d,color){
@@ -152,11 +158,14 @@ function paintFrame(now){
  vertices=data.length/9;meshKey=nextKey;
  }
  const k=(current.id ? .212 : .207)*zoom*Math.min(width,height);
- gl.uniform2f(gl.getUniformLocation(program,'lens'),k/width,k/height);
+ gl.uniform2f(uniforms.lens,k/width,k/height);
  const look=current.id&&current.id!=='css';
- gl.uniform4f(gl.getUniformLocation(program,'view'),look?angle*.55:angle,look?tilt*.54:tilt,angle*4,win?1:0);
+
  const wave=win&&!reduced.matches&&!benchmark?Math.min(1,Math.max(0,(now-pulseStart)/1100)):1;
- gl.uniform1f(gl.getUniformLocation(program,'wave'),wave);
+ // Ease into a short orbit, returning to the student's exact view.
+ const arc=wave===1?0:Math.sin(Math.PI*wave)**2;
+ gl.uniform4f(uniforms.view,(look?angle*.55:angle)+arc*.18,(look?tilt*.54:tilt)+arc*.065,angle*4+arc*2,win?1:0);
+ gl.uniform1f(uniforms.wave,wave);
  gl.drawArrays(gl.TRIANGLES,0,vertices);
  if(benchmark)benchmark(now);
  canvas.dataset.ready='true';canvas.dataset.world=current.id||'python';
