@@ -1,3 +1,9 @@
+# Arcade review branch
+
+- Fixed — each subject has a practice link. Night Train uses browser form controls and a simulated booking service.
+- Already OK — no changes to login, saved progress, grading or AI.
+- Still open — accessibility review and release approval. No certificate credit.
+
 # HTML learning platform
 
 - **Fixed** HTML opens its own five-tab page. Eight roadmap stops lead to 32 lesson editors and eight project workspaces. Two course links replace the HTML video search prompts. The HTML starter is retired and its heading, link and form practice is part of the lessons.

@@ -49,6 +49,7 @@ def render(track, sections):
       <div class="hub-nav"><a href="../">← All subjects</a><a href="../../#account">Account &amp; course progress</a></div>
       <nav class="tech-options" aria-label="HTML learning">{nav}</nav>
       <section id="roadmap">
+        <a class="secondary" href="../../games/?play=html">Play Orbit Fest and Night Train</a>
         <div class="hub-nav"><h2>Learning path</h2><strong id="review-count" role="status">0 / {total} reviewed</strong></div>
         <progress id="review-bar" aria-label="HTML review progress" max="{total}" value="0"></progress>
         <p>Review marks stay on this device for guests and signed-in learners. They earn no XP or certificate credit.

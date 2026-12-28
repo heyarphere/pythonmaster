@@ -1,0 +1,37 @@
+name: Arcade isolated review
+on:
+  push:
+    branches: [review/arcade-lab]
+permissions:
+  contents: read
+jobs:
+  arcade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare browser tools on disposable runner
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arcade"
+          "$RUNNER_TEMP/arcade/bin/pip" install --disable-pip-version-check playwright==1.55.0
+          command -v google-chrome
+      - name: Check arcade only in an isolated network namespace
+        run: |
+          mkdir -p "$RUNNER_TEMP/game-home" captures
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs env -i PATH="$PATH" HOME="$RUNNER_TEMP/game-home" LANG=C.UTF-8 VENV="$RUNNER_TEMP/arcade" bash -euc '
+            "$VENV/bin/python" -I frontend/scripts/arcade_review.py PyPath-Arcade-v2.html
+            node frontend/tests/arcade.mjs
+            node frontend/tests/arcade-controls.mjs PyPath-Arcade-v2.html
+            cd captures
+            "$VENV/bin/python" -I ../frontend/tests/arcade_isolated.py ../PyPath-Arcade-v2.html
+          '
+      - name: Save synthetic game screens
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arcade-screens
+          path: captures/*.png
+          retention-days: 3
+          if-no-files-found: warn

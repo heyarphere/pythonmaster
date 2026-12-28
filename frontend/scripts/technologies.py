@@ -203,6 +203,7 @@ def build(page, write):
         body = ('<div class="tech"><a href="../">← All technologies</a>'
                 '<nav class="tech-options" aria-label="Explore this technology">' + ''.join(cards) +
                 '</nav><section id="practice"><h2>Practice on PyPath</h2><div class="actions">' +
+                f'<a class="secondary" href="../../games/?play={slug}">Play the {name} game</a>' +
                 practice(track) + '</div></section>' + ''.join(panels) + '<a href="#main">Back to top ↑</a></div>')
         extra = ''
         if slug in TRACKS:

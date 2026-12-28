@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study arcade · PyPath</title><link rel="stylesheet" href="arcade.css">
+<script defer src="engine.js"></script>
+<script defer src="html.js"></script>
+<script defer src="css.js"></script>
+<script defer src="javascript.js"></script>
+<script defer src="python.js"></script>
+<script defer src="sql.js"></script>
+<script defer src="backend.js"></script>
+<script defer src="play.js"></script>
+<link rel="stylesheet" href="night-train.css"><script defer src="night-train.js"></script>
+</head><body><main>
+<header><a id="home" href="../technologies/">← Learning hubs</a><b>PyPath / Arcade</b></header>
+<section id="menu"><small>THE PRACTICE ROOM</small>
+<h1>Try a move.<br>See why it works.</h1>
+<p>Choose a mission. No timer, no lost lives. Retry only what you found tricky.</p>
+<details class="night" id="night">
+<summary><small>HTML · Live repair</small>　The Night Train</summary>
+<div class="line"><small id="route-number"></small>
+<svg aria-hidden="true" viewBox="0 0 360 52" width="360" height="52">
+<path d="M5 45H355" stroke="#92c3e6" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M0 39L95 7L164 35L238 14L360 40" fill="#364160"/>
+<circle cx="305" cy="12" r="9" fill="#ffe9b8"/>
+<g class="train"><path d="M5 39V17Q5 13 10 13H74Q91 13 102 35L100 39Z" fill="#86f6d8"/>
+<path d="M12 21H68M77 21H89" stroke="#172134" stroke-width="7" stroke-dasharray="10 4"/>
+<circle cx="22" cy="40" r="5" fill="#c5c5ff"/><circle cx="80" cy="40" r="5" fill="#c5c5ff"/></g></svg>
+<strong id="destination"></strong></div>
+<p id="ticket-brief"></p>
+<p>Try the broken form first. Click the Seat label to test focus. Watch the data change as you edit the HTML attributes. Bookings are simulated.</p>
+<div class="bench">
+<div class="code">
+<label>label for=<select id="label-for"><option value="unlinked">unlinked</option><option>place</option><option>seat</option><option>berth</option></select></label>
+<div>input id="<b id="input-id"></b>"</div>
+<label>input name=<select id="field-name"><option value="">(missing)</option><option>seat_code</option><option>reservation</option><option>seat</option></select></label>
+<label>button type=<select id="button-type"><option>submit</option><option>button</option></select></label>
+</div>
+<form id="ticket" autocomplete="off">
+<div class="ticket-id">NIGHT LINE <span id="pass-seat"></span></div>
+<label id="seat-label" for="unlinked">Seat</label>
+<input id="seat" aria-label="Seat" maxlength="4" spellcheck="false">
+<button id="preview-pass" type="submit">Preview</button>
+<pre id="payload"></pre>
+</form></div>
+<p>Only fields with a name appear in the data above. The ID connects the label, even when the name is different.</p>
+<button id="test-trip" type="button">Test my ticket</button>
+<p id="ticket-status" role="status"></p><ol id="checks"></ol>
+<button id="next-trip" type="button" hidden>Next station →</button>
+</details>
+<nav aria-label="Choose your game">
+<a id="html" href="?play=html"><small>01 / HTML</small>Orbit Fest</a>
+<a id="css" href="?play=css"><small>02 / CSS</small>Design Detective</a>
+<a id="javascript" href="?play=javascript"><small>03 / JavaScript</small>Event Loop Simulator</a>
+<a id="python" href="?play=python"><small>04 / Python</small>Code Quest</a>
+<a id="sql" href="?play=sql"><small>05 / SQL</small>Database Detective</a>
+<a id="backend" href="?play=backend"><small>06 / Backend</small>Server Commander</a>
+</nav></section>
+<section id="play" hidden>
+<div class="intro"><div><small id="subject"></small><h1 id="title"></h1></div>
+<div class="cube" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<p id="count"></p><div id="rail" aria-hidden="true"></div>
+<article id="card">
+<h2 id="topic" tabindex="-1"></h2><p id="goal"></p>
+<pre id="example"></pre><div id="choices"></div>
+<p id="feedback" role="status" aria-atomic="true"></p>
+<div id="walk" hidden><h3>Follow the steps</h3><ol id="steps"></ol>
+<button id="advance">Show next step</button><p id="live-step" role="status"></p></div>
+<button id="next" hidden>Next mission →</button>
+</article>
+<article id="finish" hidden><small>SESSION BADGE</small>
+<h2 tabindex="-1" id="badge"></h2><p id="recap"></p>
+<button id="revise">Practise missed topics</button>
+<h3>Build it for your portfolio</h3><p id="brief"></p>
+<a id="project">Open a related guided project →</a>
+<h3>Share a win</h3><p id="shareText"></p>
+<button id="copy">Copy achievement text</button><p role="status" id="copied"></p>
+<button id="again">Play again</button></article>
+<p><a href="index.html" id="choose">Choose another game</a></p></section>
+<footer>Simulated challenges. No student code runs here. Revision lasts until you leave or reload. No XP or certificate credit. Sharing is optional.</footer>
+<noscript>These games require JavaScript. The subject lessons remain available from Learning hubs.</noscript>
+</main></body></html>
