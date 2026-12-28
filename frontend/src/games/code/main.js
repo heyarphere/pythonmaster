@@ -1,3 +1,4 @@
+import {setupTiming} from './timing.js';
 import {selectDraft} from './workbench.js';
 import {exportKit} from './export.js';
 import {finishFlight,orbitBoard} from './depth.js';
@@ -194,6 +195,7 @@ fetch('levels.json').then(r=>r.json()).then(data=>{library=data;addEventListener
 
 
 deviceCheck();
+setupTiming();
 $('practice').ontoggle=()=>{if(game&&$('practice').open)refreshExport()};
 $('editor').addEventListener('input',()=>{$('practice').open=false});
 $('prepare').onclick=()=>{

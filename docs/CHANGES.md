@@ -1,3 +1,9 @@
+## Arcade device checks
+
+- Fixed the lack of a lightweight timing option on CSS-only devices. Added a manual phone and screen-reader checklist, plus optional 10 or 60 second animation callback samples.
+- Already OK — WebGL submission timing remains separate. No data collection, dependencies or scoring changes.
+- Still open — measure on physical devices. The callback sample measures a small moving light only.
+
 ## Arcade draft comparison and camera pass
 
 - Fixed the lack of a reversible experiment across the six games. A tab can hold one checkpoint per mission until reload. Added run shortcuts and a brief victory orbit with a violet afterglow.

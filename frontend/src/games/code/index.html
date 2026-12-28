@@ -22,4 +22,15 @@
 <details id="tips"><summary>Show hint</summary><p id="hint"></p></details><details id="answer"><summary>Show solution</summary><pre id="solution"></pre></details>
 </section><section id="world" aria-label="Game world"><div class="row"><small id="combo"></small><span id="clock"></span><button id="tilt" hidden>Enable tilt</button><button id="drawer" aria-controls="stage output preview" aria-expanded="true">Hide stage</button></div><div id="stage"></div><div id="output" role="region" aria-label="Game result and text map" tabindex="0"></div><div id="preview"></div><label id="resize">Editor width <input type="range" min="38" max="60" value="50"></label></section></div>
 <p id="review"></p><button id="share">Share progress</button> <a id="hub">Study this topic ↗</a><p id="badge"></p></section>
-<details><summary>Check this device</summary><p>Try a mission with the keyboard open, rotate the screen, and check that the goal, Run Code and feedback remain reachable. With a screen reader, verify the editor label and listen for the result after running.</p><button id="measure">Measure WebGL · 10 seconds</button><p id="measurement" role="status"></p></details><footer>Arcade XP stays on this device. Each mission earns 100 XP once. No certificate credit. Sharing is optional.</footer></main></body></html>
+<details id="device-check"><summary>Check this device</summary><p>Try a mission with the keyboard open, rotate the screen, and check that the goal, Run Code and feedback remain reachable. With a screen reader, verify the editor label and listen for the result after running.</p><fieldset id="manual-checks"><legend>Manual checks · this tab only</legend>
+<label><input type="checkbox"> I could edit, run and read the result in portrait and landscape.</label>
+<label><input type="checkbox"> TalkBack or VoiceOver read the mission goal and the editor label.</label>
+<label><input type="checkbox"> I heard the feedback once and could navigate to the text map.</label>
+<label><input type="checkbox"> I could hide and restore the stage without losing my code.</label>
+</fieldset>
+<button id="measure">Measure WebGL · 10 seconds</button><p id="measurement" role="status"></p><h3>Animation timing · all devices</h3>
+<p>This moves a sample light along the track. It measures browser animation callbacks only. It cannot verify displayed frames or game performance. Results stay here.</p>
+<div id="timing-track" aria-hidden="true"><span></span></div>
+<label>Sample length <select id="duration"><option value="10">10 seconds</option><option value="60">60 seconds</option></select></label>
+<button id="timing">Start sample</button><p id="timing-result" role="status"></p>
+</details><footer>Arcade XP stays on this device. Each mission earns 100 XP once. No certificate credit. Sharing is optional.</footer></main></body></html>

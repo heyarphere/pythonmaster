@@ -76,6 +76,23 @@ def code_checks(browser):
             page.locator('details:has(#measure) summary').click()
             page.click('#measure')
             assert 'reduced motion' in page.inner_text('#measurement')
+            page.click('#timing')
+            assert 'reduced motion' in page.inner_text('#timing-result')
+            assert page.evaluate("""async()=>{
+                const {summarize}=await import('./timing.js')
+                const stats=summarize([0,16,32,72])
+                return stats.p95===40 && stats.long===1 && Math.round(stats.rate)===42 && !summarize([])
+            }""")
+            page.emulate_media(reduced_motion='no-preference')
+            page.click('#timing')
+            page.wait_for_function("document.querySelector('#timing-result').textContent.includes('callbacks/s')",timeout=17000)
+            page.select_option('#duration','60')
+            page.click('#timing')
+            page.get_by_role('button',name='Stop sample').press('Enter')
+            assert 'stopped' in page.inner_text('#timing-result')
+            assert page.locator('#measure').is_enabled()
+            page.emulate_media(reduced_motion='reduce')
+            page.locator('#device-check summary').click()
         for i in range(count):
             page.select_option('#levels',str(i))
             if i==0:

@@ -76,3 +76,10 @@ textarea{width:100%;display:block;padding:1rem;background:#080e1c;color:#aaf9e7;
 #changes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:14rem;overflow:auto;background:#0a1021;padding:.65rem;color:#b5fbee}
 #versions button:disabled{opacity:.6}
 #versions summary{color:#a2fcea;cursor:pointer}
+
+#manual-checks{min-width:0;border:1px solid var(--line);border-radius:14px;margin:1rem 0}
+#manual-checks label{display:flex;align-items:center;min-height:48px;gap:.8rem}
+#manual-checks input{flex:none;width:1.2rem;height:1.2rem;accent-color:var(--ice)}
+#timing-track{height:2rem;margin:1rem 0;border-radius:2rem;background:linear-gradient(95deg,#23305a,#372550);padding:.35rem;overflow:hidden}
+#timing-track span{display:block;background:var(--ice);width:10%;height:100%;border-radius:2rem;box-shadow:0 0 14px var(--ice)}
+#device-check select{max-width:100%}
