@@ -72,7 +72,10 @@ def main():
                             page.screenshot(path=f'{key}-{width}.png',full_page=True)
                         def answer(i):
                             text=r['choices'][i][0]
-                            page.get_by_role('button',name=re.compile(r'^[ABC]\s*·\s*'+re.escape(text)+'$')).first.press('Enter')
+                            buttons=page.locator('#choices button')
+                            labels=[x.partition('·')[2].strip() for x in buttons.all_text_contents()]
+                            assert labels.count(text)==1
+                            buttons.nth(labels.index(text)).press('Enter')
                         if not review:
                             answer((r['correct']+1)%3)
                             assert page.locator('#next').is_hidden()
