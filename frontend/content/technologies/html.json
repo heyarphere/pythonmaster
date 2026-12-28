@@ -14,7 +14,23 @@
           "start": "<!doctype html><html lang=\"en\"><head><title>My club</title></head><body>Welcome</body></html>",
           "challenge": "Make Welcome the main heading inside the body.",
           "check": "h1",
-          "hint": "A title labels the tab. Wrap the visible words in h1 instead."
+          "hint": "A title labels the tab. Wrap the visible words in h1 instead.",
+          "why": "Use a document skeleton so the browser can separate page identity from visible content.",
+          "trace": [
+            [
+              "<title>",
+              "Label the tab “Book club”"
+            ],
+            [
+              "<body>",
+              "Start the page canvas"
+            ],
+            [
+              "<h1>",
+              "Display “Meet on Friday” as the main heading"
+            ]
+          ],
+          "firstHint": "Look in the body for the words that visitors should see."
         },
         {
           "title": "Headings and paragraphs",
@@ -24,7 +40,23 @@
           "start": "<h1>Workshop</h1><p>We start at nine.</p>",
           "challenge": "Add a Schedule section heading before the paragraph.",
           "check": "h1 + h2 + p",
-          "hint": "A paragraph is supporting copy. Place an h2 between h1 and p."
+          "hint": "A paragraph is supporting copy. Place an h2 between h1 and p.",
+          "why": "Use headings when readers need to scan sections without reading the whole page.",
+          "trace": [
+            [
+              "h1",
+              "Identify Orders"
+            ],
+            [
+              "h2",
+              "Open a Dispatch section"
+            ],
+            [
+              "p",
+              "Describe its state"
+            ]
+          ],
+          "firstHint": "Which heading rank comes directly below the page title?"
         },
         {
           "title": "Lists and emphasis",
@@ -34,7 +66,23 @@
           "start": "<ol><li>Register</li></ol>",
           "challenge": "Add a second registration step in the list.",
           "check": "ol > li:nth-child(2)",
-          "hint": "Two lines of text still form one step until you give the second its own li."
+          "hint": "Two lines of text still form one step until you give the second its own li.",
+          "why": "Use numbered steps for instructions where order changes the outcome.",
+          "trace": [
+            [
+              "ol",
+              "Begin a sequence"
+            ],
+            [
+              "li",
+              "Number Wash as step 1"
+            ],
+            [
+              "li",
+              "Number Slice as step 2"
+            ]
+          ],
+          "firstHint": "Count list items rather than line breaks."
         },
         {
           "title": "Links and navigation",
@@ -44,7 +92,23 @@
           "start": "<a>Ingredients</a><h2 id=\"items\">Ingredients</h2>",
           "challenge": "Link Ingredients to the items heading.",
           "check": "a[href=\"#items\"]",
-          "hint": "An anchor needs href. Include # before items for an in-page target."
+          "hint": "An anchor needs href. Include # before items for an in-page target.",
+          "why": "Use a fragment to jump within a long document without reloading it.",
+          "trace": [
+            [
+              "Menu",
+              "Activate the link"
+            ],
+            [
+              "#food",
+              "Find the matching ID"
+            ],
+            [
+              "Lunch",
+              "Move to that heading"
+            ]
+          ],
+          "firstHint": "Match the heading ID exactly, including case."
         }
       ],
       "project": "Build a recipe with a linked ingredient list and ordered instructions.",
@@ -76,7 +140,23 @@
           "start": "<a>Schedule</a>",
           "challenge": "Link to schedule.html in the same folder.",
           "check": "a[href=\"schedule.html\"]",
-          "hint": "A leading slash starts at the site root. Use just the file name."
+          "hint": "A leading slash starts at the site root. Use just the file name.",
+          "why": "Use a relative URL to keep a small site portable across deployment folders.",
+          "trace": [
+            [
+              "/club/maps/",
+              "Start in the page folder"
+            ],
+            [
+              "../",
+              "Go up to /club/"
+            ],
+            [
+              "index.html",
+              "Resolve /club/index.html"
+            ]
+          ],
+          "firstHint": "Decide whether you actually need to leave this folder."
         },
         {
           "title": "Fragment targets",
@@ -86,7 +166,23 @@
           "start": "<a href=\"#time\">Times</a><h2>10 AM</h2>",
           "challenge": "Give the heading the target ID used by Times.",
           "check": "h2[id=\"time\"]",
-          "hint": "The hash belongs in href. The id value is time."
+          "hint": "The hash belongs in href. The id value is time.",
+          "why": "Use IDs when people need a bookmark for a specific part of a page.",
+          "trace": [
+            [
+              "Map",
+              "Follow the link"
+            ],
+            [
+              "#map",
+              "Find exactly one target"
+            ],
+            [
+              "section",
+              "Reveal North gate"
+            ]
+          ],
+          "firstHint": "Compare the characters on both sides of the link."
         },
         {
           "title": "Navigation groups",
@@ -96,7 +192,23 @@
           "start": "<a href=\"event.html\">Event</a><a href=\"map.html\">Map</a>",
           "challenge": "Group both links in one navigation landmark.",
           "check": "nav > a + a",
-          "hint": "Two sibling links need a shared nav parent."
+          "hint": "Two sibling links need a shared nav parent.",
+          "why": "Use nav for the major routes a visitor needs repeatedly.",
+          "trace": [
+            [
+              "nav",
+              "Identify a navigation region"
+            ],
+            [
+              "Home",
+              "Choose a destination"
+            ],
+            [
+              "index.html",
+              "Resolve its URL"
+            ]
+          ],
+          "firstHint": "Which element can group both anchors?"
         },
         {
           "title": "Link purpose",
@@ -106,7 +218,23 @@
           "start": "<a href=\"schedule.html\">Click here</a>",
           "challenge": "Replace Click here with a description containing schedule.",
           "check": "a[href=\"schedule.html\"]",
-          "hint": "The destination is in href. Put the word schedule between the tags."
+          "hint": "The destination is in href. Put the word schedule between the tags.",
+          "why": "Choose link text that still works in a screen reader’s list of links.",
+          "trace": [
+            [
+              "Campus map",
+              "Read the destination"
+            ],
+            [
+              "href",
+              "Locate the resource"
+            ],
+            [
+              "map.html",
+              "Open the map"
+            ]
+          ],
+          "firstHint": "Imagine reading the link without the surrounding paragraph."
         }
       ],
       "project": "Build a two-page event site with a schedule and working return links.",
@@ -138,7 +266,23 @@
           "start": "<header>Daily</header><h1>City news</h1>",
           "challenge": "Wrap the headline in a main landmark after the header.",
           "check": "header + main > h1",
-          "hint": "A heading names the page but does not create a main region."
+          "hint": "A heading names the page but does not create a main region.",
+          "why": "A landmark lets readers jump past repeated headers to the unique story.",
+          "trace": [
+            [
+              "header",
+              "Read the site name"
+            ],
+            [
+              "main",
+              "Enter unique content"
+            ],
+            [
+              "h1",
+              "Identify today’s story"
+            ]
+          ],
+          "firstHint": "Separate the site name from the page headline."
         },
         {
           "title": "Articles and dates",
@@ -148,7 +292,23 @@
           "start": "<article><h2>Launch</h2>3 June 2026</article>",
           "challenge": "Mark up the date with the ISO value 2026-06-03.",
           "check": "article time[datetime=\"2026-06-03\"]",
-          "hint": "Use year-month-day in datetime and keep the visible date between the tags."
+          "hint": "Use year-month-day in datetime and keep the visible date between the tags.",
+          "why": "Publish dates for people and tools without forcing everyone to read ISO notation.",
+          "trace": [
+            [
+              "article",
+              "Establish story context"
+            ],
+            [
+              "time",
+              "Show 1 May"
+            ],
+            [
+              "datetime",
+              "Expose 2026-05-01 to software"
+            ]
+          ],
+          "firstHint": "Which attribute can hold the machine version?"
         },
         {
           "title": "Images and alternatives",
@@ -158,7 +318,23 @@
           "start": "<img src=\"gate.jpg\">",
           "challenge": "Add a nonempty alt description for the north gate.",
           "check": "img[alt]",
-          "hint": "A filename is not a description. Add alt inside the opening tag."
+          "hint": "A filename is not a description. Add alt inside the opening tag.",
+          "why": "Describe the useful information when a picture cannot be seen.",
+          "trace": [
+            [
+              "hall.jpg",
+              "Request the picture"
+            ],
+            [
+              "alt",
+              "Provide a text alternative"
+            ],
+            [
+              "Entrance",
+              "Describe where to go"
+            ]
+          ],
+          "firstHint": "Explain the entrance, not the image file."
         },
         {
           "title": "Responsive media",
@@ -168,7 +344,23 @@
           "start": "<figure><img alt=\"City skyline\"></figure>",
           "challenge": "Add a caption inside the figure after the image.",
           "check": "figure > img + figcaption",
-          "hint": "Use figcaption as a sibling of img inside figure."
+          "hint": "Use figcaption as a sibling of img inside figure.",
+          "why": "Use a figure when the picture and its explanation should move together.",
+          "trace": [
+            [
+              "figure",
+              "Group related content"
+            ],
+            [
+              "img",
+              "Name the lake"
+            ],
+            [
+              "figcaption",
+              "Explain the fieldwork"
+            ]
+          ],
+          "firstHint": "A visible caption and an alternative serve different readers."
         }
       ],
       "project": "Create a news article with a dated byline, figure and related stories.",
@@ -200,7 +392,23 @@
           "start": "<table><tr><td>Time</td></tr><tr><td>9 AM</td></tr></table>",
           "challenge": "Make Time a column header.",
           "check": "th[scope=\"col\"]",
-          "hint": "Bold text alone does not associate a header with its column. Use th with scope."
+          "hint": "Bold text alone does not associate a header with its column. Use th with scope.",
+          "why": "Column associations keep numbers meaningful when a reader moves between cells.",
+          "trace": [
+            [
+              "th",
+              "Define Room"
+            ],
+            [
+              "scope",
+              "Apply it down the column"
+            ],
+            [
+              "td",
+              "Read A as the room"
+            ]
+          ],
+          "firstHint": "Which cell describes the data below it?"
         },
         {
           "title": "Forms and names",
@@ -210,7 +418,23 @@
           "start": "<label for=\"city\">City</label><input id=\"city\" value=\"Delhi\">",
           "challenge": "Submit the value Delhi under the key city.",
           "check": "input[id=\"city\"][name=\"city\"]",
-          "hint": "Delhi is the value. The submitted key comes from name, not id."
+          "hint": "Delhi is the value. The submitted key comes from name, not id.",
+          "why": "Use a stable key to let the server understand what a submitted value means.",
+          "trace": [
+            [
+              "label",
+              "Focus the city field"
+            ],
+            [
+              "name",
+              "Set the key to city"
+            ],
+            [
+              "value",
+              "Produce city=Delhi"
+            ]
+          ],
+          "firstHint": "Ask which part belongs before the equals sign."
         },
         {
           "title": "Grouped controls",
@@ -220,7 +444,23 @@
           "start": "<fieldset><label><input type=\"checkbox\">Tea</label></fieldset>",
           "challenge": "Name the group Drinks with a legend.",
           "check": "fieldset > legend:first-child",
-          "hint": "A label describes one input. Put legend first to describe the whole group."
+          "hint": "A label describes one input. Put legend first to describe the whole group.",
+          "why": "Group controls when the same choices could mean different things under different questions.",
+          "trace": [
+            [
+              "fieldset",
+              "Group meal choices"
+            ],
+            [
+              "legend",
+              "Announce Meal"
+            ],
+            [
+              "checkbox",
+              "Offer Vegan"
+            ]
+          ],
+          "firstHint": "Give the group a question before its first option."
         },
         {
           "title": "Native validation",
@@ -230,7 +470,23 @@
           "start": "<label>Email <input type=\"email\"></label>",
           "challenge": "Make this email field mandatory.",
           "check": "input[type=\"email\"][required]",
-          "hint": "A placeholder would only suggest a value. Add the required attribute."
+          "hint": "A placeholder would only suggest a value. Add the required attribute.",
+          "why": "Use built-in constraints for early feedback and still validate input on the server.",
+          "trace": [
+            [
+              "Empty",
+              "Check required"
+            ],
+            [
+              "Invalid address",
+              "Check email syntax"
+            ],
+            [
+              "Valid format",
+              "Allow this field to pass"
+            ]
+          ],
+          "firstHint": "Which attribute makes empty input invalid?"
         }
       ],
       "project": "Build a workshop application with a timetable, named fields and dietary preferences.",
@@ -262,7 +518,23 @@
           "start": "<form action=\"/courses\"><input name=\"q\"></form>",
           "challenge": "Set an explicit GET method for the course search.",
           "check": "form[action=\"/courses\"][method=\"get\" i] input[name=\"q\"]",
-          "hint": "The method belongs on form. GET is appropriate for a read-only search."
+          "hint": "The method belongs on form. GET is appropriate for a read-only search.",
+          "why": "Use GET for a search people may want to bookmark. Never put sensitive values in it.",
+          "trace": [
+            [
+              "Search",
+              "Enter a word such as tea"
+            ],
+            [
+              "GET",
+              "Encode the named field"
+            ],
+            [
+              "/find?q=tea",
+              "Request a shareable URL"
+            ]
+          ],
+          "firstHint": "Separate where the request goes from how it travels."
         },
         {
           "title": "Autocomplete",
@@ -272,7 +544,23 @@
           "start": "<label>Given name <input name=\"first\"></label>",
           "challenge": "Add the standard given-name autocomplete token.",
           "check": "input[autocomplete=\"given-name\"]",
-          "hint": "The name key is chosen by the site. Autocomplete uses a standard token."
+          "hint": "The name key is chosen by the site. Autocomplete uses a standard token.",
+          "why": "Use autocomplete to reduce typing and avoid confusing a field with a similar one.",
+          "trace": [
+            [
+              "Contact",
+              "Find the input"
+            ],
+            [
+              "email",
+              "Identify its purpose"
+            ],
+            [
+              "Suggestion",
+              "Browser may offer saved email"
+            ]
+          ],
+          "firstHint": "Look for the standard token for a first name."
         },
         {
           "title": "Submission buttons",
@@ -282,7 +570,23 @@
           "start": "<form><button>Show tips</button></form>",
           "challenge": "Prevent Show tips from submitting the form.",
           "check": "form button[type=\"button\"]",
-          "hint": "Use type=\"button\". Reset would erase edits."
+          "hint": "Use type=\"button\". Reset would erase edits.",
+          "why": "Choose a button type explicitly when a form mixes submitting and local actions.",
+          "trace": [
+            [
+              "Help",
+              "Activate the control"
+            ],
+            [
+              "button",
+              "Choose local behaviour"
+            ],
+            [
+              "Form",
+              "Stay on the page"
+            ]
+          ],
+          "firstHint": "Decide whether this click should send anything."
         },
         {
           "title": "Error descriptions",
@@ -292,7 +596,23 @@
           "start": "<input name=\"query\"><p id=\"error\">Enter a topic</p>",
           "challenge": "Associate the message with the input.",
           "check": "input[aria-describedby=\"error\"]",
-          "hint": "Use aria-describedby with the message ID, without a hash."
+          "hint": "Use aria-describedby with the message ID, without a hash.",
+          "why": "Connect instructions to an input so they are available at the point of entry.",
+          "trace": [
+            [
+              "Input",
+              "Move focus here"
+            ],
+            [
+              "tip",
+              "Follow the description ID"
+            ],
+            [
+              "Five digits",
+              "Read the instruction"
+            ]
+          ],
+          "firstHint": "Use the ID of the explanatory paragraph, without a URL prefix."
         }
       ],
       "project": "Build a searchable course catalog and inspect the submitted query.",
@@ -324,7 +644,23 @@
           "start": "<picture><img src=\"hall.jpg\" alt=\"Hall\"></picture>",
           "challenge": "Add a source with a media condition and srcset before img.",
           "check": "picture > source[media][srcset] + img",
-          "hint": "Place source before the fallback image so the browser can consider it first."
+          "hint": "Place source before the fallback image so the browser can consider it first.",
+          "why": "Choose art direction when a smaller screen needs a different composition.",
+          "trace": [
+            [
+              "picture",
+              "Inspect sources in order"
+            ],
+            [
+              "600px",
+              "Test the media condition"
+            ],
+            [
+              "Image",
+              "Use the small crop or fallback"
+            ]
+          ],
+          "firstHint": "Put the first candidate before the fallback."
         },
         {
           "title": "Image density",
@@ -334,7 +670,23 @@
           "start": "<img src=\"tour.png\" alt=\"Tour map\">",
           "challenge": "Add tour-hd.png as the 2x candidate.",
           "check": "img[srcset=\"tour-hd.png 2x\"]",
-          "hint": "Keep src for fallback and put the file and density together in srcset."
+          "hint": "Keep src for fallback and put the file and density together in srcset.",
+          "why": "Supply a sharper image when the same layout is viewed on a denser screen.",
+          "trace": [
+            [
+              "src",
+              "Provide a base image"
+            ],
+            [
+              "2x",
+              "Offer a higher density"
+            ],
+            [
+              "Browser",
+              "Choose a suitable candidate"
+            ]
+          ],
+          "firstHint": "The file and its descriptor form a single candidate."
         },
         {
           "title": "Language changes",
@@ -344,7 +696,23 @@
           "start": "<p>Hello <span>Hola</span></p>",
           "challenge": "Identify Hola as Spanish using es.",
           "check": "span[lang=\"es\"]",
-          "hint": "Mark only the Spanish phrase, leaving the surrounding language unchanged."
+          "hint": "Mark only the Spanish phrase, leaving the surrounding language unchanged.",
+          "why": "Mark short language changes so pronunciation can switch without changing the whole page.",
+          "trace": [
+            [
+              "English",
+              "Read the introduction"
+            ],
+            [
+              "lang=fr",
+              "Switch pronunciation"
+            ],
+            [
+              "Bonjour",
+              "Read the French greeting"
+            ]
+          ],
+          "firstHint": "Which span contains the language change?"
         },
         {
           "title": "Text direction",
@@ -354,7 +722,23 @@
           "start": "<p lang=\"ar\">أهلا</p>",
           "challenge": "Give the paragraph right-to-left direction.",
           "check": "p[dir=\"rtl\"]",
-          "hint": "Language alone does not set layout direction. Add dir=\"rtl\"."
+          "hint": "Language alone does not set layout direction. Add dir=\"rtl\".",
+          "why": "Set direction when mixing scripts with different reading orders.",
+          "trace": [
+            [
+              "Paragraph",
+              "Start a new text block"
+            ],
+            [
+              "rtl",
+              "Set the base direction"
+            ],
+            [
+              "Arabic",
+              "Lay out text from the right"
+            ]
+          ],
+          "firstHint": "Look for a direction attribute rather than alignment."
         }
       ],
       "project": "Publish a bilingual tour page with captions and art-directed images.",
@@ -386,7 +770,23 @@
           "start": "<details>Doors open at nine.</details>",
           "challenge": "Add a question as the first summary and try opening it.",
           "check": "details > summary:first-child",
-          "hint": "The summary needs to be inside details before the answer."
+          "hint": "The summary needs to be inside details before the answer.",
+          "why": "Let people scan questions and reveal just the answers they need.",
+          "trace": [
+            [
+              "summary",
+              "Expose the question"
+            ],
+            [
+              "Enter",
+              "Toggle the disclosure"
+            ],
+            [
+              "details",
+              "Show or hide the answer"
+            ]
+          ],
+          "firstHint": "Give the disclosure a visible name."
         },
         {
           "title": "Dialog behavior",
@@ -396,7 +796,23 @@
           "start": "<dialog open>Ask at reception</dialog>",
           "challenge": "Give the dialog the accessible name Help.",
           "check": "dialog[open][aria-label=\"Help\"]",
-          "hint": "Visible body copy does not automatically provide the accessible name."
+          "hint": "Visible body copy does not automatically provide the accessible name.",
+          "why": "Give pop-up content a name so users understand the new context.",
+          "trace": [
+            [
+              "open",
+              "Display a nonmodal dialog"
+            ],
+            [
+              "aria-label",
+              "Name it Help"
+            ],
+            [
+              "Content",
+              "Read Choose a date"
+            ]
+          ],
+          "firstHint": "Use the name requested by the challenge."
         },
         {
           "title": "Focus order",
@@ -406,7 +822,23 @@
           "start": "<button tabindex=\"3\">Start</button><button>Next</button>",
           "challenge": "Remove the positive tabindex and test Tab order.",
           "check": "button:first-child:not([tabindex]) + button",
-          "hint": "Positive tabindex jumps ahead of normal navigation. Remove that attribute."
+          "hint": "Positive tabindex jumps ahead of normal navigation. Remove that attribute.",
+          "why": "Keep keyboard navigation predictable as a page grows.",
+          "trace": [
+            [
+              "Tab",
+              "Focus the first link"
+            ],
+            [
+              "Tab again",
+              "Reach the button"
+            ],
+            [
+              "Shift + Tab",
+              "Return to the link"
+            ]
+          ],
+          "firstHint": "Check whether an attribute overrides source order."
         },
         {
           "title": "Accessibility tree",
@@ -416,7 +848,23 @@
           "start": "<button>×</button>",
           "challenge": "Give the icon button the accessible name Close.",
           "check": "button[aria-label=\"Close\" i]",
-          "hint": "Use aria-label on the control to explain what the symbol does."
+          "hint": "Use aria-label on the control to explain what the symbol does.",
+          "why": "Give an icon an action name when the shape alone may be ambiguous.",
+          "trace": [
+            [
+              "Symbol",
+              "Display a search icon"
+            ],
+            [
+              "aria-label",
+              "Provide a name"
+            ],
+            [
+              "Button",
+              "Announce Search to assistive technology"
+            ]
+          ],
+          "firstHint": "Name the action rather than the shape of the icon."
         }
       ],
       "project": "Create a keyboard-friendly FAQ with a help dialog and verify the reading order.",
@@ -448,7 +896,23 @@
           "start": "<div>Enroll</div>",
           "challenge": "Replace the div with a non-submitting button.",
           "check": "button[type=\"button\"]",
-          "hint": "A div with button styling still lacks native keyboard behavior."
+          "hint": "A div with button styling still lacks native keyboard behavior.",
+          "why": "Choose a native control so keyboard and pointer users can trigger the same action.",
+          "trace": [
+            [
+              "Tab",
+              "Focus Show map"
+            ],
+            [
+              "Enter or Space",
+              "Activate the button"
+            ],
+            [
+              "Click",
+              "Deliver the native event"
+            ]
+          ],
+          "firstHint": "Choose a control that works without adding a key handler."
         },
         {
           "title": "Audio and video",
@@ -458,7 +922,23 @@
           "start": "<video controls></video>",
           "challenge": "Add an English captions track with a source file.",
           "check": "video[controls] track[kind=\"captions\"][srclang=\"en\"][src]",
-          "hint": "Controls handle playback. Add a nested track with kind, src and srclang."
+          "hint": "Controls handle playback. Add a nested track with kind, src and srclang.",
+          "why": "Provide captions so spoken content can also be understood without sound.",
+          "trace": [
+            [
+              "video",
+              "Expose playback controls"
+            ],
+            [
+              "track",
+              "Identify English captions"
+            ],
+            [
+              "VTT",
+              "Supply timed cues"
+            ]
+          ],
+          "firstHint": "Which child holds text rather than video?"
         },
         {
           "title": "Page quality",
@@ -468,7 +948,23 @@
           "start": "<nav>Workshops</nav><main id=\"guide\">Today</main>",
           "challenge": "Add a skip link before nav pointing to the guide.",
           "check": "a[href=\"#guide\"] + nav",
-          "hint": "The first link must point to #guide so users can skip navigation."
+          "hint": "The first link must point to #guide so users can skip navigation.",
+          "why": "Put a skip route first when repeated menus slow down keyboard navigation.",
+          "trace": [
+            [
+              "First Tab",
+              "Reach Skip to content"
+            ],
+            [
+              "Enter",
+              "Follow the fragment"
+            ],
+            [
+              "main",
+              "Move past navigation"
+            ]
+          ],
+          "firstHint": "Check the order of the link and the menu."
         },
         {
           "title": "Workshop microsite",
@@ -478,7 +974,23 @@
           "start": "<main><h1>Workshop</h1><form><button>Join</button></form></main>",
           "challenge": "Add a labelled required email field named email in the form.",
           "check": "main form label input[name=\"email\"][type=\"email\"][required]",
-          "hint": "Nest an email input inside its label. Give it both name and required."
+          "hint": "Nest an email input inside its label. Give it both name and required.",
+          "why": "Combine structure and constraints to make registration understandable and concise.",
+          "trace": [
+            [
+              "main",
+              "Identify the workshop"
+            ],
+            [
+              "label",
+              "Name the field"
+            ],
+            [
+              "input",
+              "Collect one named value"
+            ]
+          ],
+          "firstHint": "Keep the field inside its visible label."
         }
       ],
       "project": "Deliver a workshop microsite with enrollment, captions and a keyboard-tested confirmation flow.",

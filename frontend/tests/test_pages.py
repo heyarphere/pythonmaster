@@ -11,6 +11,16 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'frontend' / 'scripts'))
 os.chdir(REPO / '.preview')  # Generated file routes, never the source checkout.
 
+def local_origin(url):
+    try:
+        parts=urlsplit(url)
+        return parts.scheme=='http' and parts.netloc=='127.0.0.1:8791'
+    except ValueError:
+        return False
+
+def continue_local(route):
+    return route.continue_() if local_origin(route.request.url) else route.abort()
+
 counts=json.loads(Path('content-counts.json').read_text('utf8'))
 assert counts['drills']==counts['patterns']*counts['variations']==6800
 assert counts['challenges']==sum(counts['tracks'].values())==156
@@ -64,8 +74,8 @@ with sync_playwright() as w:
     # Hold the course response across reload. The XP placeholder already
     # matches before the guest shelf has rendered.
     probe=browser.new_page(service_workers='block')
-    probe.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
-    probe.goto('http://127.0.0.1:8791/')
+    probe.route('**/*',continue_local)
+    probe.goto('http://127.0.0.1:8791/#dashboard')
     probe.wait_for_selector('.lesson-row',state='attached')
     probe.click('[data-subject=Backend]')
     probe.locator('.phase summary').first.click()
@@ -77,19 +87,19 @@ with sync_playwright() as w:
     stored=probe.evaluate("localStorage.getItem('pypath.shelf.guest')")
     assert 'synthetic shelf check' in stored
     held=[]
-    probe.route('**/course.json*',lambda route:held.append(route))
+    probe.route('**/course.json*',lambda route:held.append(route) if local_origin(route.request.url) else route.abort())
     probe.goto('http://127.0.0.1:8791/',wait_until='commit')
     probe.wait_for_function("document.querySelector('#xp')?.textContent==='0 XP'")
     assert 'synthetic shelf check' not in probe.inner_text('#saved')
     assert probe.evaluate("localStorage.getItem('pypath.shelf.guest')")==stored
     probe.wait_for_function("document.querySelector('#saved')!==null")
     probe.unroute('**/course.json*')
-    for route in held: route.continue_()
+    for route in held: continue_local(route)
     probe.wait_for_function("document.querySelector('#saved').innerText.includes('synthetic shelf check')")
     print('Delayed shelf restored with unchanged guest storage',flush=True)
     probe.close()
     static=browser.new_page(java_script_enabled=False,reduced_motion="reduce",viewport={'width':360,'height':800})
-    static.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    static.route('**/*',continue_local)
     static.goto('http://127.0.0.1:8791/')
     assert static.locator('#account a[href="privacy.html"]').count()==1
     assert static.locator('footer a[href="privacy.html"]').count()==1
@@ -122,7 +132,7 @@ with sync_playwright() as w:
     # Third-party requests are intentionally blocked in this offline regression run.
     p.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' and 'net::ERR_FAILED' not in msg.text and 'net::ERR_NETWORK_ACCESS_DENIED' not in msg.text else None)
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    p.route('**/*',continue_local)
     def go(path=''):
         p.goto('http://127.0.0.1:8791/'+path)
         p.wait_for_timeout(250)
@@ -141,7 +151,7 @@ with sync_playwright() as w:
         assert 'privacy-check' not in href and '%23local' not in href
         assert link.get_attribute('rel')=='noopener noreferrer'
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    go()
+    go('#dashboard')
     # Cover the responsive dashboard in both themes before opening a lesson.
     for width in (1440, 1024, 360):
         p.set_viewport_size({'width':width, 'height':800})
@@ -306,14 +316,14 @@ with sync_playwright() as w:
             p.reload()
             assert milestones.first.is_checked()
             assert not p.locator('#share-excerpt').is_checked()
-    go()
+    go('#dashboard')
     assert p.locator('#topbar').bounding_box()['height']<160
     for name in ('HTML','CSS','JavaScript','SQL','Backend','Python'):
         p.click(f'[data-subject="{name}"]')
         if name=='HTML':
             p.wait_for_selector('.html-hub')
             assert p.locator('.stop').count()==8
-            go()
+            go('#dashboard')
             continue
         assert p.inner_text('#trackName')==name
         assert p.evaluate('document.documentElement.scrollWidth<=360')
@@ -428,7 +438,7 @@ with sync_playwright() as w:
     p.fill('#lookup-input','trekhleb')
     assert p.locator('#matches a[href*="learn-trekhleb"]').count()==1
     mismatch=browser.new_page(service_workers='block',viewport={'width':360,'height':800})
-    mismatch.route('**/*',lambda r:r.fulfill(content_type='text/html',body='<html><body><dialog id="lesson-dialog"></dialog></body></html>') if 'index.html?v=' in r.request.url else r.continue_() if '127.0.0.1:8791' in r.request.url else r.abort())
+    mismatch.route('**/*',lambda r:r.fulfill(content_type='text/html',body='<html><body><dialog id="lesson-dialog"></dialog></body></html>') if local_origin(r.request.url) and 'index.html?v=' in r.request.url else continue_local(r))
     mismatch.goto('http://127.0.0.1:8791/lessons/variables-and-data-types.html')
     assert mismatch.inner_text('h1')=='Variables and data types'
     mismatch.close()

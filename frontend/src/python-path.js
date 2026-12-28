@@ -103,7 +103,7 @@ for(const box of document.querySelectorAll('.py-window')){
 document.addEventListener('click',event=>{
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  const button=event.target.closest('[data-example]');
- if(button)return launch('practice',button.closest('.py-path').dataset.study,button.parentElement.querySelector('pre').textContent,button.parentElement.querySelector('p').textContent);
+ if(button)return launch('practice',button.closest('[data-study]').dataset.study,button.parentElement.querySelector('pre').textContent,button.parentElement.querySelector('p').textContent);
  const a=event.target.closest('a[href]');
  if(!a||a.target==='_blank'||a.origin!==location.origin)return;
  const url=new URL(a.href),route=url.pathname.slice(root.pathname.length);

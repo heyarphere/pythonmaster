@@ -1,3 +1,9 @@
+## Learning platforms and practice arcade
+
+- Changed six subject pages, home navigation, HTML lesson practice, search and arcade activities. Page tests restrict requests to the local test origin.
+- Already working features retained include the existing grading rules, lesson URLs and certificate requirements.
+- Still open for verification are browser compatibility and production deployment. Arcade results are local practice only. Backend demos simulate requests.
+
 # Arcade review branch
 
 - Fixed — each subject has a practice link. Night Train uses browser form controls and a simulated booking service.

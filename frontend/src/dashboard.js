@@ -129,7 +129,7 @@ function linkedSubject(){
 document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{
  if(b.dataset.subject==='HTML'){openHTML();return}
  const url=new URL(location.href);
- if(linkedSubject())url.hash='';
+ if(linkedSubject())url.hash='dashboard';
  url.searchParams.delete('track');
  history.replaceState(history.state,'',url);
  choose(b.dataset.subject);
@@ -146,6 +146,21 @@ const menus=[...document.querySelectorAll('#topbar details')];
 function closeMenus(except){for(const m of menus)if(m!==except)m.open=false}
 document.addEventListener('click',e=>{closeMenus(e.target.closest('summary')?.parentElement);if(e.target.closest('a[href="#verification"]'))get('verification').open=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+// Keep old workspace deep links and auth callbacks in the existing document.
+function selectView(){
+ const query=new URLSearchParams(location.search);
+ const home=(!location.hash||location.hash==='#main')&&
+   !['track','editor','lesson','type','code','error','error_code'].some(k=>query.has(k))&&
+   !location.pathname.includes('/lessons/');
+ const wasHome=document.body.classList.contains('home-view');
+ get('home-hubs').hidden=!home;
+ document.body.classList.toggle('home-view',home);
+ if(wasHome&&!home&&location.hash)get(location.hash.slice(1))?.scrollIntoView();
+ if(home)trackSubject('');
+ else trackSubject(chosen);
+}
+window.addEventListener('hashchange',selectView);
+window.addEventListener('pageshow',selectView);
 let ready=false;
 const initial=linkedSubject()||new URLSearchParams(location.search).get('track')||readLocal('pypath.dashboard.track','Python');
 const explicitHTML=linkedSubject()==='HTML'||(initial==='HTML'&&
@@ -155,6 +170,7 @@ const explicitHTML=linkedSubject()==='HTML'||(initial==='HTML'&&
 if(explicitHTML)openHTML(true);
 else choose(Object.hasOwn(tracks,initial)||Object.hasOwn(starters,initial)?initial:'Python');
 ready=true;
+selectView();
 welcome();
 window.addEventListener('pageshow',update);
 window.addEventListener('storage',update);

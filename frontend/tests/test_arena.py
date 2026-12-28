@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     page.context.route('**/*',route)
     page.goto(root+'technologies/sql/')
     page.fill('#sql-search','Keyset pagination')
-    page.click('[data-example]:visible')
+    page.click('.py-stage [data-example]:visible')
     page.wait_for_function("document.querySelector('#source').value.includes('WHERE id>2')")
     page.fill('#source','SELECT 100 AS demo;')
     page.click('#restore')

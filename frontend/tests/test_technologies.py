@@ -34,6 +34,83 @@ def serve(route):
                          else mimetypes.guess_type(f)[0] or 'application/octet-stream')
 
 
+def landing_checks(p):
+    p.goto(BASE)
+    p.wait_for_selector('.home-card')
+    for width in [320, 360, 474, 768, 1366]:
+        p.set_viewport_size({'width':width,'height':800})
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+        assert p.locator('#main > section:visible').count()==1
+        assert p.locator('.home-card:visible').count()==6
+        assert not p.locator('#resources:visible, #roadmap:visible, .subject-path:visible').count()
+    for name in TRACKS:
+        path='technologies/'+name.lower()+'/'
+        p.locator('[data-hub="'+name.lower()+'"]').press('Enter')
+        p.wait_for_url(BASE+path)
+        assert p.locator('h1').inner_text().startswith(name)
+        p.locator('header .brand').click()
+        p.wait_for_selector('.home-card')
+    for query,context in [('variables','Backend · Lesson'),('DOM rendering','JavaScript · Lesson'),
+                          ('Document structure','HTML · Lesson')]:
+        p.click('#search-all')
+        p.fill('#lookup-input',query)
+        assert context in p.inner_text('#matches'),query
+        if query=='Document structure':
+            p.locator('#matches a[href$="#lesson-1-1"]').click()
+            p.wait_for_selector('#markup')
+            assert p.inner_text('#work-title')==query
+        else:
+            p.keyboard.press('Escape')
+    p.goto(BASE+'#dashboard')
+
+
+def recovery_checks(browser):
+    page=browser.new_page(service_workers='block')
+    page.route('**/*',serve)
+    page.goto(BASE+'lessons/transactions.html')
+    page.click('#challenge summary')
+    untouched=page.input_value('#python')
+    for _ in range(2):
+        page.click('#grade')
+        page.wait_for_function("document.querySelector('#score').textContent.includes('retry')",timeout=7000)
+        assert page.input_value('#python')==untouched
+    # A deliberately idle local worker and a controlled clock simulate a stalled runtime.
+    page.route('**/python-worker.js*',lambda r:r.fulfill(content_type='application/javascript',body='self.onmessage=()=>{}'))
+    page.clock.install()
+    page.click('#grade')
+    assert 'Running checks' in page.inner_text('#score')
+    page.clock.fast_forward(61000)
+    assert 'timed out' in page.inner_text('#score')
+    assert page.input_value('#python')==untouched
+    page.close()
+
+
+def embedded_checks(browser):
+    p=browser.new_page(service_workers='block')
+    p.route('**/*',serve)
+    p.route(BASE+'embedded',lambda r:r.fulfill(content_type='text/html',
+        body='<iframe width="450" height="760" sandbox="allow-scripts" src="/technologies/html/"></iframe>'))
+    p.goto(BASE+'embedded')
+    f=p.frame_locator('iframe')
+    f.locator('#stop-1 summary').click()
+    f.locator('#lesson-1-1').click()
+    f.locator('#markup').wait_for(state='visible',timeout=5000)
+    assert f.locator('#work-title').inner_text()=='Document structure'
+    f.locator('#tab-html-projects').click()
+    f.locator('#build-1').click()
+    f.locator('#markup').wait_for(state='visible',timeout=5000)
+    assert f.locator('#work-title').inner_text()=='Recipe notebook'
+    p.close()
+    p=browser.new_page(java_script_enabled=False,service_workers='block')
+    p.route('**/*',serve)
+    p.goto(BASE+'technologies/html/')
+    p.click('#stop-1 summary')
+    p.click('#lesson-1-1')
+    assert p.locator('.fallback:visible').count()==1
+    assert 'Welcome' in p.inner_text('.fallback:visible')
+    p.close()
+
+
 def html_checks(p):
     url = BASE + 'technologies/html/'
     p.wait_for_url(url + '**')
@@ -72,6 +149,14 @@ def html_checks(p):
     p.locator('#lesson-1-1').press('Enter')
     p.wait_for_selector('#markup')
     assert 'Welcome' in p.input_value('#markup')
+    assert p.locator('#trace li').count()==3
+    p.locator('#trace-next').press('Enter')
+    assert 'Step 2' in p.inner_text('#trace-status')
+    assert 'Meet on Friday' in p.inner_text('#example-result h1')
+    p.fill('#markup','<p>Welcome</p>')
+    p.click('#check-html')
+    assert 'paragraph' in p.inner_text('#feedback')
+    p.fill('#markup','<h2>Welcome</h2>')
     p.click('#check-html')
     assert 'Try again' in p.inner_text('#feedback')
     p.fill('#markup','<h1>Welcome</h1>')
@@ -86,10 +171,17 @@ def html_checks(p):
     assert not p.locator('#result script,#result iframe,#result img').count()
     assert not p.evaluate('window.bad')
     assert p.locator('.tutor-float').evaluate("b=>getComputedStyle(b).position==='static'")
+    p.click('#tab-html-projects')
+    p.locator('#build-1').press('Enter')
+    assert p.is_visible('#markup')
+    p.fill('#markup','<a href="#ingredients">Jump</a><ul id="ingredients"><li>Tea</li></ul><ol><li>Boil</li></ol>')
+    p.click('#check-html')
+    assert p.locator('#milestones [data-done=true]').count()==3
     for i in range(1,9):
         for j in range(1,5):
             p.goto(url+f'#lesson-{i}-{j}')
             p.wait_for_selector('#markup')
+            assert p.locator('#trace li').count()==3
             assert p.inner_text('#concept') and p.inner_text('#challenge')
             assert p.locator('#lesson-report a').count()==1
             p.click('#reset-html')
@@ -97,6 +189,7 @@ def html_checks(p):
             assert 'Try again' in p.inner_text('#feedback'), (i,j)
         p.goto(url+f'#build-{i}')
         assert p.inner_text('#assignment')=='Project milestones'
+        p.click('#reset-html')
         p.click('#check-html')
         assert 'milestones' in p.inner_text('#feedback')
     p.goto(BASE+'?track=HTML#starter')
@@ -105,7 +198,7 @@ def html_checks(p):
     p.wait_for_url(url+'#html-videos')
     assert p.locator('#youtube').is_visible()
     p.set_viewport_size({'width':360,'height':800})
-    p.goto(BASE)
+    p.goto(BASE+'#dashboard')
 
 
 with sync_playwright() as pw:
@@ -115,7 +208,9 @@ with sync_playwright() as pw:
     p.set_default_timeout(6000)
     errors = []
     p.on('pageerror', lambda _: errors.append('script error'))
-    p.goto(BASE)
+    landing_checks(p)
+    recovery_checks(browser)
+    embedded_checks(browser)
     for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:
         p.click(f'[data-subject="{track}"]')
         if track == 'HTML':
@@ -153,16 +248,25 @@ with sync_playwright() as pw:
             return c.getContext('2d').getImageData(240,152,1,1).data[3]>0
         }""")
         options = p.locator('.tech-options a')
-        assert options.count() == (5 if name=='HTML' else 4)
+        assert options.count()==5
+        assert p.inner_text('h1') == name+' learning platform'
         for card in options.all():
             target = card.get_attribute('href')
             card.focus()
             p.keyboard.press('Enter')
             p.wait_for_url('**/' + target)
-            if name=='HTML':
-                assert p.locator(target).is_visible()
-            else:
-                assert p.locator(target + ' :is(a, div.tech-link)').first.is_visible()
+            assert p.locator(target).is_visible()
+            assert p.locator('.tech [role=tabpanel]:visible').count()==1
+        options.first.click()
+        if name in ('CSS','JavaScript','Backend'):
+            p.fill('#demo-value',{'CSS':'2','JavaScript':'10','Backend':'9'}[name])
+            p.click('#demo-run')
+            assert {'CSS':'3 rows','JavaScript':'90.00','Backend':'404'}[name] in p.inner_text('#demo-result')
+        if name!='HTML':
+            options.first.press('ArrowRight')
+            assert p.locator('#youtube').is_visible()
+            options.first.click()
+            assert p.locator('#practice a[href*="games/"]').count()==1
         if name in TRACKS[4:]:
             stages=p.locator('.web-path .py-stage')
             assert stages.count()==8
@@ -190,14 +294,14 @@ with sync_playwright() as pw:
             p.locator('#practice a').first.click()
             p.wait_for_selector('#starter:visible')
             assert name in p.inner_text('#miniTitle')
-        p.goto(BASE)
+        p.goto(BASE+'#dashboard')
     p.click('[data-subject="Python"]')
     assert p.locator('#python-study .py-stage:visible').count()==8
     p.fill('#py-search','closures')
     assert p.locator('.py-stage:visible').count()==1
     p.click('[data-example]:visible')
     p.wait_for_function("document.querySelector('#source').value.includes('def scale')")
-    assert p.url==BASE
+    assert p.url==BASE+'#dashboard'
     assert p.locator('#sandbox[open]').is_visible()
     assert p.evaluate('document.querySelector("#py-practice").scrollWidth<=360')
     p.keyboard.press('Escape')
@@ -299,6 +403,8 @@ with sync_playwright() as pw:
         page.route('**/*', serve)
         page.set_default_timeout(6000)
         page.goto(BASE)
+        page.wait_for_selector('.home-card')
+        page.goto(BASE+'#dashboard')
         assert page.evaluate("sessionStorage.getItem('pypath.welcome')") == ('1' if width == 1440 else None)
         assert page.locator('#summaryCard svg.summit').is_visible()
         assert page.locator('#summaryCard canvas').count() == 0

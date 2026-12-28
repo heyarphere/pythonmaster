@@ -22,6 +22,9 @@ def render(track, sections):
             lessons.append(f"""<div class="lesson-line">
               <a href="#lesson-{key}" id="lesson-{key}" data-open="{key}">{e(row['title'])}</a>
               <label><input type="checkbox" data-read="{key}" aria-label="Reviewed · {e(row['title'])}"> Reviewed</label>
+              <div class="fallback"><p>{e(row['concept'])}</p><pre>{e(row['example'])}</pre>
+              <p>{e(row['challenge'])}</p><pre>{e(row['start'])}</pre>
+              <a href="./#lesson-{key}" target="_blank" rel="noopener noreferrer">Open lesson in its own tab</a></div>
               <template id="report-{key}">{report}</template></div>""")
         name, _, goals, _ = stage['build']
         steps.append(f"""<details class="stop glass" data-level="{level}" id="stop-{i}">
@@ -30,7 +33,9 @@ def render(track, sections):
         checks = ''.join(f'<li>{e(goal)}</li>' for goal in goals)
         projects.append(f"""<article class="glass"><small>{level} · Stop {i:02}</small>
             <h3>{e(name)}</h3><p>{e(stage['project'])}</p><ol>{checks}</ol>
-            <a href="#build-{i}" id="build-{i}">Open project workspace →</a></article>""")
+            <a href="#build-{i}" id="build-{i}">Open project workspace →</a>
+            <div class="fallback"><pre>{e(stage['build'][1])}</pre>
+            <a href="./#build-{i}" target="_blank" rel="noopener noreferrer">Open project in its own tab</a></div></article>""")
         interviews.append(f'<details><summary>{e(stage["question"])}</summary><p>{e(stage["answer"])}</p>'
                           + trust.report('interview', stage['question'], 'technologies/html/') + '</details>')
     videos = []
@@ -46,7 +51,8 @@ def render(track, sections):
                       for i, label in enumerate(('All phases', 'Beginner', 'Intermediate', 'Advanced')))
     return f"""
     <div class="tech html-hub">
-      <div class="hub-nav"><a href="../">← All subjects</a><a href="../../#account">Account &amp; course progress</a></div>
+      <div class="hub-nav"><a href="../../">← Home</a><a href="../">All subjects</a><a href="../../#account">Account &amp; course progress</a></div>
+      <p class="runtime-note">If the editor does not start, open this page in a full browser with scripts enabled. Starter code is still available below.</p>
       <nav class="tech-options" aria-label="HTML learning">{nav}</nav>
       <section id="roadmap">
         <a class="secondary" href="../../games/#signal">Write HTML · Last train to Delhi</a>
@@ -73,17 +79,28 @@ def render(track, sections):
       <div class="work glass" id="practice" hidden>
         <a id="return-path" href="#roadmap">← Back to path</a>
         <h2 id="work-title" tabindex="-1"></h2><p id="concept"></p>
-        <div id="worked"><h3>Worked example</h3><pre id="sample"></pre><button id="try-example">Preview example</button></div>
+        <div id="worked">
+          <p id="why"></p><a href="#markup" id="jump-code">Go to editor ↓</a>
+          <h3>Follow the example</h3><pre id="sample"></pre>
+          <ol id="trace" aria-label="Example walkthrough"></ol>
+          <div class="controls"><button id="trace-back">Previous step</button><button id="trace-next">Next step</button></div>
+          <p id="trace-status" role="status"></p>
+          <h3>Example result</h3><div id="example-result" role="region" aria-label="Worked example result"></div>
+          <details><summary>Common mistake</summary><p id="misconception"></p></details>
+        </div>
+        <ol id="milestones" aria-label="Project milestones"></ol>
+        <a id="related-build" hidden></a>
         <h3 id="assignment"></h3><p id="challenge"></p>
-        <details id="hint"><summary>Show hint</summary><p></p></details>
+        <details id="hint"><summary>Hint 1 · What to look for</summary><p></p>
+          <details id="hint-more"><summary>Hint 2 · How to change it</summary><p></p></details></details>
         <div class="workspace">
           <div><label for="markup">HTML editor</label><textarea id="markup" rows="10" maxlength="16000" spellcheck="false"></textarea></div>
           <div><strong>Result</strong><div id="result" role="region" aria-label="HTML result"></div></div>
         </div>
-        <p class="limits">Safe preview · Text, structure and basic controls only. Scripts, file loads, navigation and submissions are off. Drafts last until you reload.</p>
+        <p class="limits">Safe preview · Text, structure and basic controls only. Scripts, file loads, navigation and submissions are off. Drafts last until you reload. Use sample data only.</p>
         <div class="controls"><button id="run-html">Run</button><button id="check-html">Check work</button><button id="reset-html">Reset starter</button></div>
         <p id="feedback" role="status"></p>
-        <div id="extension"><h3>Take it further</h3><p></p></div>
+        <label id="work-review"><input type="checkbox"> Reviewed on this device</label><div id="extension"><h3>Take it further</h3><p></p></div>
         <div class="hub-nav" id="next-links"></div><div id="lesson-report"></div>
       </div>
     </div>"""
