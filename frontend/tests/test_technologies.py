@@ -34,6 +34,34 @@ def serve(route):
                          else mimetypes.guess_type(f)[0] or 'application/octet-stream')
 
 
+def skyline_checks(browser):
+    page=browser.new_page(service_workers='block',reduced_motion='reduce')
+    page.route('**/*',serve)
+    page.goto(BASE+'games/skyline.html')
+    for width in (320,390,768,1366):
+        page.set_viewport_size({'width':width,'height':850})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    for code,reason in [('west()','grid'),('south()','tower'),('print(1)','Line 1')]:
+        page.fill('#code',code)
+        page.click('#run')
+        assert reason in page.inner_text('#status')
+    page.reload()
+    assert 'First delivery' in page.inner_text('#revision')
+    for index,path in enumerate(['ee','eess','eseseses','sseeeenn','eeeewwsssseewwww']):
+        page.select_option('#sector',str(index))
+        moves={'e':'east()', 's':'south()', 'w':'west()', 'n':'north()'}
+        code='\n'.join(moves[c] for c in path)
+        if index==2:
+            code='for i in range(4):\n    east()\n    south()'
+        page.fill('#code',code)
+        page.locator('#run').press('Enter')
+        assert 'Delivered!' in page.inner_text('#status')
+        assert page.locator('#trace li').count()==len(path)
+    page.reload()
+    assert '5 / 5' in page.inner_text('#revision')
+    page.close()
+
+
 def landing_checks(p):
     p.goto(BASE)
     p.wait_for_selector('.home-card')
@@ -231,6 +259,7 @@ with sync_playwright() as pw:
     p.set_default_timeout(6000)
     errors = []
     p.on('pageerror', lambda _: errors.append('script error'))
+    skyline_checks(browser)
     landing_checks(p)
     recovery_checks(browser)
     for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:

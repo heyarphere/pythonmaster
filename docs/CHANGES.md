@@ -1,3 +1,9 @@
+## Skyline Rescue
+
+- Fixed the lack of a playable loop-writing challenge on the home page. Added five isometric routes with line feedback, device revision and opt-in text sharing.
+- Already OK — existing arcade, account and certificate rules remain separate.
+- Still open — real hardware, assistive technology and install checks. The flight interpreter supports only directional calls and bounded loops.
+
 ## Learning platforms and practice arcade
 
 - Changed six subject pages, home navigation, HTML lesson practice, search and arcade activities. Page tests restrict requests to the local test origin.
