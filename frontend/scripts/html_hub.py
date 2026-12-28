@@ -7,7 +7,7 @@ from roadmap import rows
 
 def render(track, sections):
     tabs = [('roadmap', 'Roadmap'), ('youtube', 'Videos'), ('html-projects', 'Projects'),
-            ('documentation', 'Documentation'), ('certificates', 'Certificates')]
+            ('games', 'Games'), ('documentation', 'Documentation'), ('certificates', 'Certificates')]
     nav = ''.join(f'<a id="tab-{key}" href="#{key}">{label}</a>' for key, label in tabs)
     steps, projects, interviews = [], [], []
     total = sum(len(stage['steps']) for stage in track['topics'])
@@ -70,6 +70,9 @@ def render(track, sections):
         <div class="tech-grid">{''.join(projects)}</div>
         <details id="html-repos"><summary>Repository guide</summary>Use one folder per project with an index.html file.
         Keep relative paths intact. Commit each milestone with a screenshot and testing notes in the README.</details></section>
+      <section id="games"><h2>HTML games</h2><p>Build the fortress with semantic tags or practise forms with a train ticket. Game XP stays on this device.</p>
+      <a class="primary" href="../../games/code/#html">Web Fortress Builder</a>
+      <a class="secondary" href="../../games/#signal">Last train to Delhi</a></section>
       <section id="documentation"><h2>HTML reference</h2><p>Look up the element, its allowed children and its attributes. Try one change in the lesson editor.</p>
         {sections['documentation']}</section>
       <section id="certificates"><h2>Certificates</h2><p>HTML review and practice are ungraded. Sign in to track assessed backend lessons.

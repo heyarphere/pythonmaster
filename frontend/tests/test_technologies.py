@@ -202,7 +202,7 @@ def html_checks(p):
     p.wait_for_selector('[role="tab"]')
     assert p.inner_text('h1') == 'HTML learning platform'
     assert p.locator('[role="tab"]').all_text_contents() == [
-        'Roadmap', 'Videos', 'Projects', 'Documentation', 'Certificates']
+        'Roadmap', 'Videos', 'Projects', 'Games', 'Documentation', 'Certificates']
     assert not p.locator('#starter').count()
     assert 'Search YouTube for' not in p.text_content('main')
     for tab in p.locator('[role="tab"]').all():
@@ -335,7 +335,8 @@ with sync_playwright() as pw:
             return c.getContext('2d').getImageData(240,152,1,1).data[3]>0
         }""")
         options = p.locator('.tech-options a')
-        assert options.count()==5
+        assert options.count()==6
+        assert p.locator('#games a[href="../../games/code/#'+slug+'"]').count()==1
         assert p.inner_text('h1') == name+' learning platform'
         for card in options.all():
             target = card.get_attribute('href')

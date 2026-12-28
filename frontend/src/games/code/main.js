@@ -22,7 +22,7 @@ const art=[
 function cards(){
  $('cards').replaceChildren();
  library.forEach((g,i)=>{
-  const link=document.createElement('a');link.className='card';link.href='#'+g.id;
+  const link=document.createElement('a');link.className='card';link.id=g.id;link.href='#'+g.id;
   link.innerHTML='<small></small><svg class="art" aria-hidden="true" viewBox="0 0 180 150" fill="none" stroke="currentColor" style="color:var(--tone)" stroke-width="4" stroke-linejoin="round"><path opacity=".25" d="M8 104 90 64 172 104 90 144Z"/>'+art[i]+'</svg><strong></strong><p></p><b></b>';
   link.querySelector('small').textContent='0'+(i+1)+' / '+g.subject;
   link.querySelector('strong').textContent=g.title;
@@ -107,7 +107,7 @@ $('editor').oninput=()=>{
 for(const key of ['Tab','()','{}',':','""']){
  const b=document.createElement('button');b.textContent=key;b.onclick=()=>{
   const e=$('editor');e.setRangeText(key==='Tab'?'    ':key,e.selectionStart,e.selectionEnd,'end');
-  if(key.length===2)e.selectionEnd=--e.selectionStart;e.focus();e.oninput();
+  if(key.length===2)e.setSelectionRange(e.selectionStart-1,e.selectionStart-1);e.focus();e.oninput();
  };$('tools').append(b);
 }
 $('share').onclick=async()=>{
