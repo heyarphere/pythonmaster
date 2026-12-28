@@ -1,3 +1,9 @@
+## Arcade draft comparison and camera pass
+
+- Fixed the lack of a reversible experiment across the six games. A tab can hold one checkpoint per mission until reload. Added run shortcuts and a brief victory orbit with a violet afterglow.
+- Already OK — keep existing execution restrictions, scoring and motion preferences. WebGL now coalesces frame requests, caches uniform locations and limits the drawing buffer to about 1.5 MP.
+- Still open — physical GPU measurements, screen-reader speech and general-purpose runtimes. High-density stages may appear softer.
+
 ## Arcade query plans and completion lighting
 
 - Fixed missing feedback about how SQLite executes practice queries. Explore SQL now includes the planner's first 24 steps and reading cues. A short light wave travels across solved WebGL boards.

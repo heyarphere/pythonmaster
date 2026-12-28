@@ -1,3 +1,4 @@
+import {selectDraft} from './workbench.js';
 import {exportKit} from './export.js';
 import {finishFlight,orbitBoard} from './depth.js';
 import {deviceCheck} from './practice.js';
@@ -54,7 +55,7 @@ function stop(){
  controller?.abort();$('explore').disabled=false;$('run').disabled=false;$('demo').disabled=false;
 }
 function openLevel(i){
- stop();index=i;level=game.levels[i];$('practice').open=false;$('script').value='';$('levels').value=String(i);
+ stop();selectDraft(game.id+'-'+i);index=i;level=game.levels[i];$('practice').open=false;$('script').value='';$('levels').value=String(i);
  $('step').textContent='Choose a step above for guidance.';$('clock').textContent='';
  $('goal').textContent=level.goal;$('hint').textContent=level.hint;$('solution').textContent=level.solution;
  $('editor').value=level.starter;$('feedback').textContent='Edit the starter, then run your code.';$('feedback').className='';

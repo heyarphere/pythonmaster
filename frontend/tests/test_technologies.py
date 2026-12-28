@@ -78,6 +78,19 @@ def code_checks(browser):
             assert 'reduced motion' in page.inner_text('#measurement')
         for i in range(count):
             page.select_option('#levels',str(i))
+            if i==0:
+                starter=page.input_value('#editor')
+                page.locator('#versions summary').press('Enter')
+                assert page.locator('#swap').is_disabled()
+                page.click('#pin')
+                page.fill('#editor','draft text')
+                assert 'draft text' in page.inner_text('#changes')
+                page.click('#swap')
+                assert page.input_value('#editor')==starter
+                assert 'draft text' in page.inner_text('#changes')
+                page.locator('#versions summary').press('Enter')
+            else:
+                assert page.locator('#swap').is_disabled()
             for width in (320,820,1366):
                 page.set_viewport_size({'width':width,'height':800})
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

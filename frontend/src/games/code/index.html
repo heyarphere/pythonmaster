@@ -8,7 +8,12 @@
 <details id="lesson" open><summary>How to play</summary><p id="guide"></p><div class="flow"><b id="concept"></b><button id="learn">1 · Learn</button><button id="try">2 · Try</button><button id="inspect">3 · Check</button></div><p id="step" aria-live="polite"></p><button id="demo">Watch example</button></details>
 <label for="editor">Your code</label><div id="tools"></div>
 <textarea id="editor" aria-describedby="goal" rows="7" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
-<div class="row"><button id="run">▶ Run Code</button><button id="explore" hidden>Explore SQL + plan</button><button id="reset">Reset</button><button id="next" hidden>Next →</button></div>
+<div class="row"><button id="run" aria-keyshortcuts="Control+Enter Meta+Enter">▶ Run Code</button><button id="explore" hidden>Explore SQL + plan</button><button id="reset">Reset</button><button id="next" hidden>Next →</button></div>
+<details id="versions"><summary>Code lab · compare drafts</summary>
+<p>Keep one checkpoint per mission until you reload this tab. Try a change, then swap back without losing the new version.</p>
+<div class="row"><button id="pin">Save checkpoint</button><button id="swap" disabled>Swap drafts</button></div>
+<p id="draft-status" role="status"></p><pre id="changes" tabindex="0" aria-label="Changed lines"></pre>
+<small>Ctrl or ⌘ + Enter runs your code. Add Shift to explore SQL without scoring.</small></details>
 <p id="feedback" role="status" aria-atomic="true"></p><details id="practice" hidden><summary>Free practice · export your project</summary>
 <p id="instructions"></p><p>Only run code you understand and trust. Exports include your current editor text. Free practice does not earn XP.</p>
 <label for="script">Mission program</label><textarea id="script" rows="6" readonly></textarea>

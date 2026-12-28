@@ -71,3 +71,8 @@ textarea{width:100%;display:block;padding:1rem;background:#080e1c;color:#aaf9e7;
 #retries{display:flex;gap:.7rem;flex-wrap:wrap}
 #retry-plan{padding:1rem;border-radius:18px;border:1px solid #55688c;background:linear-gradient(120deg,#142d3b,#231f44)}
 #retries button{text-align:left;color:var(--ice)}
+
+#versions{border:1px solid #48527d;border-radius:14px;padding:.8rem;background:linear-gradient(125deg,#13223c,#221d3b)}
+#changes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:14rem;overflow:auto;background:#0a1021;padding:.65rem;color:#b5fbee}
+#versions button:disabled{opacity:.6}
+#versions summary{color:#a2fcea;cursor:pointer}
