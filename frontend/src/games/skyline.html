@@ -3,9 +3,9 @@
 <link rel="manifest" href="../manifest.webmanifest"><title>Skyline Rescue · PyPath</title><link rel="stylesheet" href="arcade.css"><link rel="stylesheet" href="skyline.css">
 <script defer src="skyline.js"></script></head><body><main>
 <header><a href="./">← All games</a><strong>PyPath / Flight school</strong><a href="../">Home</a></header>
-<small>CODE LAB  /  DELHI AFTER DARK</small><h1>Skyline Rescue</h1>
+<small>PYTHON · BEGINNER / FUNCTIONS &amp; LOOPS</small><h1>Skyline Rescue</h1>
 <p>Fly a medical drone across the rooftops. Collect every gold parcel before landing on the mint cross. Red towers block your flight.</p>
-<div class="flight"><section><label for="sector">Mission </label><select id="sector"></select>
+<details open><summary>How to play · Mission 1</summary><p>Start at A1. Use <code>east()</code> twice to collect the parcel at B1 and land at C1. Each call moves one tile. Press Launch drone and check the flight log.</p><p>↘ east() · ↙ south() · ↖ west() · ↗ north()</p><p>Try the same route with a loop. Only these four commands and simple range loops are supported.</p><a href="code/#python">Play Python Dungeon Escape →</a></details><div class="flight"><section><label for="sector">Mission </label><select id="sector"></select>
 <canvas width="900" height="670" aria-label="Isometric city. Text map below." role="img"></canvas>
 <details><summary>Text map and flight directions</summary><p id="map"></p></details>
 <p id="status" role="status"></p><ol id="trace" aria-label="Flight log"></ol></section>

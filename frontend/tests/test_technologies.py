@@ -34,6 +34,37 @@ def serve(route):
                          else mimetypes.guess_type(f)[0] or 'application/octet-stream')
 
 
+def code_checks(browser):
+    page=browser.new_page(service_workers='block',reduced_motion='reduce')
+    page.route('**/*',serve)
+    page.goto(BASE+'games/code/')
+    page.wait_for_selector('.card')
+    assert page.locator('.card').count()==6
+    for width in (320,390,768,1024,1440):
+        page.set_viewport_size({'width':width,'height':850})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    for subject,count in [('python',3),('html',3),('css',3),('javascript',3),('backend',4)]:
+        page.locator('a[href="#'+subject+'"]').press('Enter')
+        page.wait_for_selector('#editor')
+        for i in range(count):
+            page.select_option('#levels',str(i))
+            for width in (320,820,1366):
+                page.set_viewport_size({'width':width,'height':800})
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.fill('#editor','wrong')
+            page.click('#run')
+            page.wait_for_selector('#feedback.bad',timeout=3000)
+            page.fill('#editor',page.text_content('#solution'))
+            page.click('#run')
+            if subject=='javascript' and i==2:
+                page.click('#lock')
+            page.wait_for_selector('#feedback.good',timeout=3000)
+        page.click('#menu')
+        page.wait_for_selector('.card')
+    assert page.inner_text('#xp')=='1600 XP'
+    page.close()
+
+
 def skyline_checks(browser):
     page=browser.new_page(service_workers='block',reduced_motion='reduce')
     page.route('**/*',serve)
@@ -262,6 +293,7 @@ with sync_playwright() as pw:
     p.set_default_timeout(6000)
     errors = []
     p.on('pageerror', lambda _: errors.append('script error'))
+    code_checks(browser)
     skyline_checks(browser)
     landing_checks(p)
     recovery_checks(browser)

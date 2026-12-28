@@ -59,7 +59,7 @@ def render(slug, track, sections, practice):
     body = f"""<div class="tech learning-hub" data-track="{slug}"><a href="../../">← Home</a> · <a href="../">All subjects</a>
     <nav class="tech-options" aria-label="{name} learning">{nav}</nav>
     <section id="roadmap"><div id="practice"><div class="actions">{practice}
-    <a class="secondary" href="../../games/?play={slug}">Play the {name} game</a></div></div>
+    <a class="secondary" href="../../games/code/#{slug}">Games · {name} Code Arcade</a></div></div>
     {lab}{sections['roadmap']}</section>
     <section id="youtube"><h2>Video guides</h2><p>Choose a channel, follow one worked example and rebuild it with different data.</p><div class="tech-list">{sections['youtube']}</div></section>
     <section id="projects">{projects}</section>

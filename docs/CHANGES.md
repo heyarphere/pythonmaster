@@ -1,3 +1,9 @@
+## Code Arcade
+
+- Fixed subject discoverability and added 19 missions across six subjects, local arcade XP, hints and responsive stage layouts.
+- Already OK — keeps the original arcade and Skyline, graded progress, login and certificate records separate.
+- Still open — hardware performance and accessibility review. Python, JavaScript and REST use limited interpreters. SQL needs the SQLite runtime. Arcade progress stays local.
+
 ## Standalone web app and lesson builds
 
 The 74 existing lesson exercises now link to phase projects through expandable build briefs. No assessment or curriculum records changed.

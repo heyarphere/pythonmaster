@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':360,'height':800})
     def route(r):
         url=r.request.url
-        if url in (root+'resources/sql-check.js',root+'sql-worker.js'):
+        if url in (root+'resources/sql-check.js',root+'sql-worker.js',root+'games/code/sql.js'):
             src=Path(url.removeprefix(root)).read_text('utf8')
             r.fulfill(content_type='application/javascript',body=src.replace(src.split("'")[1],root+'sqlite/'))
         elif url.startswith(root+'sqlite/'):
@@ -95,6 +95,17 @@ with sync_playwright() as pw:
         elif url.startswith(root): r.continue_()
         else: r.abort()
     page.context.route('**/*',route)
+    # Real SQLite worker, synthetic records, no access outside the isolated runner.
+    page.goto(root+'games/code/#sql')
+    page.wait_for_selector('#levels option',state='attached')
+    for i in range(3):
+        page.select_option('#levels',str(i))
+        page.fill('#editor','SELECT 0')
+        page.click('#run')
+        page.wait_for_selector('#feedback.bad')
+        page.fill('#editor',page.text_content('#solution'))
+        page.click('#run')
+        page.wait_for_selector('#feedback.good')
     page.goto(root+'technologies/sql/')
     page.fill('#sql-search','Keyset pagination')
     page.click('.py-stage [data-example]:visible')

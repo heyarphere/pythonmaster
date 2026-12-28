@@ -55,7 +55,7 @@ def render(track, sections):
       <p class="runtime-note">If the editor does not start, open this page in a full browser with scripts enabled. Starter code is still available below.</p>
       <nav class="tech-options" aria-label="HTML learning">{nav}</nav>
       <section id="roadmap">
-        <a class="secondary" href="../../games/#signal">Write HTML · Last train to Delhi</a>
+        <a class="secondary" href="../../games/code/#html">Games · Web Fortress Builder</a> <a class="secondary" href="../../games/#signal">Write HTML · Last train to Delhi</a>
         <div class="hub-nav"><h2>Learning path</h2><strong id="review-count" role="status">0 / {total} reviewed</strong></div>
         <progress id="review-bar" aria-label="HTML review progress" max="{total}" value="0"></progress>
         <p>Review marks stay on this device for guests and signed-in learners. They earn no XP or certificate credit.
