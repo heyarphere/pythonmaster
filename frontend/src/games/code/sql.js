@@ -9,7 +9,10 @@ onmessage=async({data})=>{
  if(!/^select\s/i.test(query)||/;|--|\/\*|\b(?:load_extension|randomblob|zeroblob|printf|format|repeat|recursive)\b/i.test(query))throw Error('Use one SELECT statement without comments.');
  function read(q){return db.exec('SELECT * FROM ('+q.trim().replace(/;$/,'')+') LIMIT 12')[0]||{columns:[],values:[]}}
  const rows=read(query);
- if(data.rule==='explore'){db.close();postMessage({rows,ok:true});return}
+ if(data.rule==='explore'){
+   const plan=db.exec('EXPLAIN QUERY PLAN '+query)[0].values.slice(0,24).map(row=>row[3]);
+   db.close();postMessage({rows,plan,ok:true});return
+ }
  const expected=read(data.solution);
  const same=()=>JSON.stringify(rows.values.slice().sort())===JSON.stringify(expected.values.slice().sort());
  const pattern=data.rule==='where'?/\bwhere\b/i.test(query):data.rule==='join'?/\bjoin\b/i.test(query):true;

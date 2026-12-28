@@ -101,6 +101,12 @@ with sync_playwright() as pw:
     page.click('#explore')
     page.wait_for_function("document.querySelector('#feedback').textContent.includes('Practice result')")
     assert '3' in page.inner_text('#output')
+    assert 'SCAN suspects' in page.inner_text('#output')
+    assert 'Walk through a table or index' in page.inner_text('#output')
+    page.fill('#editor','SELECT name FROM suspects ORDER BY name')
+    page.click('#explore')
+    page.wait_for_function("document.querySelector('#output').textContent.includes('TEMP B-TREE')")
+    assert 'Build temporary storage' in page.inner_text('#output')
     assert page.inner_text('#xp')=='0 XP'
     page.wait_for_selector('#levels option',state='attached')
     for i in range(3):

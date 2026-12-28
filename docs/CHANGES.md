@@ -1,3 +1,9 @@
+## Arcade query plans and completion lighting
+
+- Fixed missing feedback about how SQLite executes practice queries. Explore SQL now includes the planner's first 24 steps and reading cues. A short light wave travels across solved WebGL boards.
+- Already OK — read-only exercises, worker cancellation, motion preferences, fallback stages and XP rules remain intact.
+- Still open — device-specific GPU timing, real screen readers and unrestricted runtimes. Plans describe a strategy, not measured query speed.
+
 ## Arcade device readiness
 
 - Fixed repeated mesh uploads during camera movement and repeated live announcements while typing. Added rim lighting, focus management, labelled stage controls and game output.
