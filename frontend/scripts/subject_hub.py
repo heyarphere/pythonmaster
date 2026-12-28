@@ -1,4 +1,5 @@
 """Small, ungraded entry experiments alongside the original learning paths."""
+import visual_guides
 from html import escape as e
 
 LABS = {
@@ -61,7 +62,7 @@ def render(slug, track, sections, practice):
     <section id="roadmap"><div id="practice"><div class="actions">{practice}
     <a class="secondary" href="../../games/code/#{slug}">Games · {name} Code Arcade</a></div></div>
     {lab}{sections['roadmap']}</section>
-    <section id="youtube"><h2>Video guides</h2><p>Choose a channel, follow one worked example and rebuild it with different data.</p><div class="tech-list">{sections['youtube']}</div></section>
+    <section id="youtube"><h2>Video guides</h2>{visual_guides.cards(slug)}<p>Choose a channel, follow one worked example and rebuild it with different data.</p><div class="tech-list">{sections['youtube']}</div></section>
     <section id="projects">{projects}</section>
     <section id="games"><h2>{name} games</h2><p>Learn the controls, run a starter, then solve the mission. Game XP stays on this device.</p>
     <a class="primary" href="../../games/code/#{slug}">Play {name} Code Arcade</a>

@@ -1,4 +1,5 @@
 import trust
+import visual_guides
 """Offline hub pages. External destinations are curated separately from course data."""
 import json
 from datetime import date
@@ -122,7 +123,8 @@ def web_path(track, home=False):
                           +trust.report('interview',stage['question'],f'technologies/{ns}/')+'</details>')
         channel = channels[(i-1)%len(channels)]
         topic = stage['steps'][0]['title']
-        videos.append(f'<li><strong>{i:02} · {title}</strong><p>Search YouTube for “{e(channel)} {subject} {e(topic)}”.</p></li>')
+        destination = f'technologies/{ns}/#youtube' if home else '#youtube'
+        videos.append(f'<li><strong>{i:02} · {title}</strong><p><a href="{destination}">Open {subject} video guides →</a></p></li>')
     count = sum(len(stage['steps']) for stage in stages)
     filters = ''.join(f'<button type="button" data-band-filter="{x}" aria-pressed="{str(i==0).lower()}">{x}</button>'
                       for i,x in enumerate(['All phases','Beginner','Intermediate','Advanced']))
@@ -209,10 +211,10 @@ def build(page, write):
                      '<script defer src="../../html-hub.js"></script>'
                      '<script type="module" src="../../technology-art.js"></script>')
             page('technologies/html/index.html', 'HTML learning platform', track['intro'],
-                 html_hub.render(track, sections), styles+'<link rel="stylesheet" href="../../motion.css"><script defer src="../../topic-map.js"></script>'+extra)
+                 html_hub.render(track, sections) + visual_guides.template(slug), styles+'<link rel="stylesheet" href="../../motion.css"><script defer src="../../visual-guide.js"></script><script defer src="../../topic-map.js"></script>'+extra)
             continue
         import subject_hub
-        body = subject_hub.render(slug, track, sections, practice(track))
+        body = subject_hub.render(slug, track, sections, practice(track)) + visual_guides.template(slug)
         extra = ('<link rel="stylesheet" href="../../python-path.css">'
                  '<link rel="stylesheet" href="../../subject-hub.css">'
                  '<script defer src="../../subject-hub.js"></script>'
@@ -220,7 +222,7 @@ def build(page, write):
                  '<script type="module" src="../../technology-art.js"></script>')
         if slug in ('python','sql','backend'):
             body += python_path.dialogs('../../')
-        page(f'technologies/{slug}/index.html', name + ' learning platform', track['intro'], body, styles+'<link rel="stylesheet" href="../../motion.css"><script defer src="../../topic-map.js"></script>'+extra)
+        page(f'technologies/{slug}/index.html', name + ' learning platform', track['intro'], body, styles+'<link rel="stylesheet" href="../../motion.css"><script defer src="../../visual-guide.js"></script><script defer src="../../topic-map.js"></script>'+extra)
     page('technologies/index.html', 'Technologies', 'Choose a subject to find study materials and practice.',
          '<div class="tech"><div class="tech-grid">' + ''.join(directory) +
          '</div><a class="secondary" href="certificates/">Browse external certificates →</a></div>',
@@ -231,6 +233,7 @@ def build(page, write):
     search.append('<a class="secondary" href="technologies/certificates/">External certificates</a>')
     home = Path('index.html').read_text('utf8')
     home = home.replace('<!-- subject cards -->', ''.join(subjects))
+    home = home.replace('</body>', visual_guides.template("backend") + "</body>")
     paths = ['<section id="html-study" hidden><a href="technologies/html/">HTML learning platform</a></section>']
     for slug in ('css','javascript'):
         track = read('technologies/' + slug)

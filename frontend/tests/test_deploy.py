@@ -29,7 +29,9 @@ class Pages(BaseHTTPRequestHandler):
             return self.send_error(404)
         data=f.read_bytes()
         if f.name=='sw.js':
-            data=data.replace(b"prefix+'v18",b"prefix+'"+self.release.encode()+b"-v18")
+            marker = b"const version=prefix+'"
+            assert data.count(marker) == 1
+            data = data.replace(marker, marker + self.release.encode() + b"-")
         if f.name=='index.html':
             data=data.replace(b'<body>',b'<body data-build="'+self.release.encode()+b'">')
         self.send_response(200)
@@ -107,6 +109,7 @@ with sync_playwright() as w:
         p.evaluate('''async()=>{await navigator.serviceWorker.ready;
             if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}))}''')
         print('cloudflare','worker active')
+        p.wait_for_function("async()=>Boolean((await navigator.serviceWorker.getRegistration())?.active)", timeout=30000)
         assert p.evaluate('navigator.serviceWorker.ready.then(r=>r.scope)')==base
         assert p.get_attribute('body','data-build')=='first'
         assert p.get_attribute('link[rel=canonical]','href')==origin+server.prefix

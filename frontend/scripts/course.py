@@ -37,7 +37,7 @@ for row in rows:
 <meta name="twitter:title" content="{title} · PyPath"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{root}assets/server-studio.jpg"><meta property="og:description" content="{desc}"><meta property="og:type" content="article">
 <meta name="twitter:url" content="{public_url(name)}"><meta property="og:url" content="{public_url(name)}"><meta property="og:image" content="{root}assets/server-studio.jpg">
 <script src="../theme.js"></script><link rel="stylesheet" href="../style.css?v=upgrade20">
-<script type="module" src="../reader.js?v=upgrade20"></script></head>
+<link rel="stylesheet" href="../motion.css"><script defer src="../visual-guide.js"></script><script type="module" src="../reader.js?v=upgrade20"></script></head>
 <body><main class="wrap"><a href="../#roadmap">Home › {phase}</a><h1>{title}</h1>
 {objectives}<p class="batch-body">{esc(row['body'])}</p><pre>{esc(row['starter_code'])}</pre>{hints}<p>{esc(row['practice'])}</p>
 {quiz}{trust.report('lesson',row['title'],name,row['slug'])}<details><summary>Hinglish</summary>{esc(row['hinglish'])}</details>{related}{links('lesson',row['slug'])}{trust.resource(row.get('doc_url'),'Documentation')}</main></body></html>

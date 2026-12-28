@@ -4,6 +4,12 @@
 - Already OK — reduced motion and CSS fallbacks remain available. The new opt-in 10-second camera sample counts WebGL submissions and reports frame intervals locally.
 - Still open — physical phone tests, real screen-reader speech, sustained display FPS and arbitrary-code isolation. No hardware result is inferred from CI.
 
+## Topic maps and course guides
+
+- Fixed hidden discovery by expanding each map with a selectable three-step example, replay and related YouTube link. Five hubs gain course cards alongside HTML.
+- Already OK · Existing roadmap destinations, certificates and progress rules remain in place.
+- Still open · Course metadata and chapter references do not guarantee playback or exact coverage. Check physical devices and assistive technology separately.
+
 ## Guided study and revision
 
 - Fixed the gap between the roadmap and individual lessons with navigable maps for all six subjects. Guided projects now show the next unchecked milestone and export a Markdown README draft.

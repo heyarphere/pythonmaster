@@ -1,0 +1,2450 @@
+{
+  "videos": {
+    "p": "rfscVS0vtbw",
+    "i": "HGOBQPFzWKo",
+    "s": "HXV3zeQKqGY",
+    "q": "SSKVgrwhzus",
+    "c": "OXGznpKZ_sA",
+    "g": "t6CBKf8K_Ac",
+    "j": "EerdGm-ehJQ",
+    "f": "Zi-Q0t4gMC8",
+    "b": "0sOvCWFmrtA",
+    "a": "8TMQcRcBnW8",
+    "h": "mJgBOIoGihA",
+    "y": "t5Bo1Je9EmE",
+    "d": "F5mRW0jo-U4",
+    "l": "Z1RJmh_OqeA",
+    "r": "Hbt56gFj998",
+    "v": "RGOj5yH7evk",
+    "k": "fqMOX6JJhGo"
+  },
+  "courses": {
+    "python": [
+      [
+        "p",
+        "Python fundamentals",
+        "Beginner",
+        "Build a small program using variables, decisions and loops."
+      ],
+      [
+        "i",
+        "Intermediate Python",
+        "Intermediate",
+        "Trace a generator and compare it with a list."
+      ]
+    ],
+    "sql": [
+      [
+        "s",
+        "SQL and database foundations",
+        "Beginner",
+        "Explore tables and joins in MySQL. Syntax may differ in SQLite."
+      ],
+      [
+        "q",
+        "SQL for analytics",
+        "Advanced",
+        "Compare ranking and running totals using window functions.",
+        "Data with Baraa"
+      ]
+    ],
+    "javascript": [
+      [
+        "f",
+        "JavaScript foundations",
+        "Beginner",
+        "Practise decisions, functions and collections."
+      ],
+      [
+        "j",
+        "JavaScript from beginner to pro",
+        "Intermediate",
+        "Wire a page to data and test the result.",
+        "SuperSimpleDev"
+      ]
+    ],
+    "css": [
+      [
+        "c",
+        "CSS foundations",
+        "Beginner",
+        "Style a card and adapt its layout for a phone."
+      ],
+      [
+        "g",
+        "CSS Grid",
+        "Intermediate",
+        "Arrange a gallery using rows and columns."
+      ]
+    ],
+    "backend": [
+      [
+        "a",
+        "FastAPI crash course",
+        "Beginner",
+        "Start with a route and inspect its response.",
+        "Traversy Media"
+      ],
+      [
+        "b",
+        "Python API development",
+        "Intermediate",
+        "Follow a request from validation to storage and testing."
+      ]
+    ]
+  },
+  "topics": {
+    "python": [
+      {
+        "title": "Variables and data types",
+        "steps": [
+          "price = 8",
+          "price * 2",
+          "16 as an integer"
+        ],
+        "key": "p",
+        "time": "15:06"
+      },
+      {
+        "title": "Printing and formatting",
+        "steps": [
+          "fare = 9.5",
+          "f\"{fare:.2f}\"",
+          "9.50 as text"
+        ],
+        "key": "p",
+        "time": "27:03"
+      },
+      {
+        "title": "Strings and slicing",
+        "steps": [
+          "word = \"Delhi\"",
+          "word[1:4]",
+          "elh · stop before 4"
+        ],
+        "key": "p",
+        "time": "27:03"
+      },
+      {
+        "title": "Conditions and comparisons",
+        "steps": [
+          "score = 82",
+          "score >= 80",
+          "True · take the pass branch"
+        ],
+        "key": "p",
+        "time": "1:54:07"
+      },
+      {
+        "title": "Loops and iteration",
+        "steps": [
+          "[2, 5, 1]",
+          "Add each to total",
+          "2 → 7 → 8"
+        ],
+        "key": "p",
+        "time": "2:32:44"
+      },
+      {
+        "title": "Ranges and enumeration",
+        "steps": [
+          "enumerate([\"A\",\"B\"], 1)",
+          "Pair index with value",
+          "(1,A), (2,B)"
+        ],
+        "key": "p",
+        "time": "2:32:44"
+      },
+      {
+        "title": "Functions and scope",
+        "steps": [
+          "double(4)",
+          "Local parameter x = 4",
+          "Return x * 2 → 8"
+        ],
+        "key": "p",
+        "time": "1:24:15"
+      },
+      {
+        "title": "Arguments and defaults",
+        "steps": [
+          "greet(name=\"Sam\")",
+          "Call greet()",
+          "Use the default Sam"
+        ],
+        "key": "i",
+        "time": "4:53:26"
+      },
+      {
+        "title": "Lists, dictionaries and sets",
+        "steps": [
+          "[\"a\",\"a\",\"b\"]",
+          "Convert to a set",
+          "Two unique values"
+        ],
+        "key": "i",
+        "time": "29:49"
+      },
+      {
+        "title": "Tuples and unpacking",
+        "steps": [
+          "point = (3, 5)",
+          "x, y = point",
+          "x = 3 and y = 5"
+        ],
+        "key": "i",
+        "time": "16:30"
+      },
+      {
+        "title": "Comprehensions",
+        "steps": [
+          "[1, 2, 3]",
+          "[n*n for n in nums]",
+          "[1, 4, 9]"
+        ],
+        "key": "p",
+        "time": "1:03:10"
+      },
+      {
+        "title": "Sorting and frequency tables",
+        "steps": [
+          "red, blue, red",
+          "Count then rank",
+          "red 2 · blue 1"
+        ],
+        "key": "i",
+        "time": "1:22:50"
+      },
+      {
+        "title": "Errors and debugging",
+        "steps": [
+          "int(\"free\")",
+          "Catch ValueError",
+          "Ask for a number"
+        ],
+        "key": "i",
+        "time": "2:04:03"
+      },
+      {
+        "title": "Files and JSON",
+        "steps": [
+          "JSON {\"id\":7}",
+          "json.loads(text)",
+          "Read data[\"id\"] → 7"
+        ],
+        "key": "i",
+        "time": "2:42:20"
+      },
+      {
+        "title": "CSV and context managers",
+        "steps": [
+          "Open CSV with with",
+          "Read header and records",
+          "File closes on exit"
+        ],
+        "key": "i",
+        "time": "5:40:07"
+      },
+      {
+        "title": "Dates and regular expressions",
+        "steps": [
+          "2026-01-31",
+          "Check shape then parse",
+          "Valid January date"
+        ],
+        "key": "i",
+        "time": ""
+      },
+      {
+        "title": "Classes and type hints",
+        "steps": [
+          "class Ticket",
+          "Annotate price: int",
+          "Type checker can flag text"
+        ],
+        "key": "p",
+        "time": ""
+      },
+      {
+        "title": "Dataclasses and composition",
+        "steps": [
+          "Order contains Address",
+          "Create two instances",
+          "Read order.address.city"
+        ],
+        "key": "p",
+        "time": ""
+      },
+      {
+        "title": "Modules and packages",
+        "steps": [
+          "pricing.py defines tax",
+          "from pricing import tax",
+          "Call tax(100)"
+        ],
+        "key": "p",
+        "time": ""
+      },
+      {
+        "title": "Clean code and type hints",
+        "steps": [
+          "Long invoice function",
+          "Extract total(items) → int",
+          "Test the total independently"
+        ],
+        "key": "p",
+        "time": ""
+      },
+      {
+        "title": "Virtual environments and pip",
+        "steps": [
+          "Create a venv",
+          "Install through its Python",
+          "Dependencies stay local"
+        ],
+        "key": "b",
+        "time": "22:11"
+      },
+      {
+        "title": "Unit tests with pytest",
+        "steps": [
+          "total([2,3])",
+          "assert result == 5",
+          "pytest reports a pass"
+        ],
+        "key": "b",
+        "time": "15:17:31"
+      },
+      {
+        "title": "Boundary tests",
+        "steps": [
+          "Minimum age 18",
+          "Try 17, 18 and 19",
+          "Reject only 17"
+        ],
+        "key": "b",
+        "time": "15:17:31"
+      },
+      {
+        "title": "Debugging with logging",
+        "steps": [
+          "Unexpected empty cart",
+          "Log count before filtering",
+          "Compare the count after"
+        ],
+        "key": "i",
+        "time": "2:20:10"
+      },
+      {
+        "title": "Generators and yield",
+        "steps": [
+          "Generator reaches yield 5",
+          "Caller receives 5",
+          "Next call resumes after yield"
+        ],
+        "key": "i",
+        "time": "3:35:32"
+      },
+      {
+        "title": "Iterators and lazy pipelines",
+        "steps": [
+          "Stream 1, 2, 3",
+          "Double lazily",
+          "next() returns 2 first"
+        ],
+        "key": "i",
+        "time": "1:36:43"
+      },
+      {
+        "title": "Closures and callbacks",
+        "steps": [
+          "scale(3) returns a function",
+          "It remembers factor 3",
+          "Call with 4 → 12"
+        ],
+        "key": "i",
+        "time": "1:51:50"
+      },
+      {
+        "title": "Decorators",
+        "steps": [
+          "@timer wraps a function",
+          "Record start and call it",
+          "Return its result and duration"
+        ],
+        "key": "i",
+        "time": "3:14:23"
+      },
+      {
+        "title": "Complexity and data structures",
+        "steps": [
+          "Find an ID in a list",
+          "Build a set for repeated lookups",
+          "Average constant lookup time"
+        ],
+        "key": "i",
+        "time": "1:22:50"
+      },
+      {
+        "title": "Recursion and memoization",
+        "steps": [
+          "Compute fib(6)",
+          "Cache repeated subproblems",
+          "Reuse fib(4) → result 8"
+        ],
+        "key": "p",
+        "time": ""
+      },
+      {
+        "title": "Asyncio event loop",
+        "steps": [
+          "Task A awaits I/O",
+          "Loop runs ready task B",
+          "A resumes when ready"
+        ],
+        "key": "y",
+        "time": ""
+      },
+      {
+        "title": "Async Python",
+        "steps": [
+          "Two independent requests",
+          "await gather(a(), b())",
+          "Results retain input order"
+        ],
+        "key": "y",
+        "time": ""
+      }
+    ],
+    "sql": [
+      {
+        "title": "Tables and keys",
+        "steps": [
+          "Two books named Moon",
+          "Assign IDs 1 and 2",
+          "Each row stays distinct"
+        ],
+        "key": "s",
+        "time": "23:10"
+      },
+      {
+        "title": "Projection and aliases",
+        "steps": [
+          "SELECT title AS book",
+          "Keep only title",
+          "Output column book"
+        ],
+        "key": "q",
+        "time": "34:01"
+      },
+      {
+        "title": "Distinct values",
+        "steps": [
+          "A, A, B",
+          "SELECT DISTINCT category",
+          "A and B once each"
+        ],
+        "key": "q",
+        "time": "34:01"
+      },
+      {
+        "title": "Sorting and limits",
+        "steps": [
+          "Scores 8, 3, 9",
+          "ORDER BY score DESC LIMIT 2",
+          "9 and 8"
+        ],
+        "key": "s",
+        "time": "1:56:11"
+      },
+      {
+        "title": "Predicates and ranges",
+        "steps": [
+          "Price 20",
+          "BETWEEN 10 AND 20",
+          "Included at the upper bound"
+        ],
+        "key": "q",
+        "time": "2:08:03"
+      },
+      {
+        "title": "NULL and defaults",
+        "steps": [
+          "Missing nickname",
+          "COALESCE(nick, 'Guest')",
+          "Display Guest"
+        ],
+        "key": "q",
+        "time": "6:59:06"
+      },
+      {
+        "title": "Text and conversion",
+        "steps": [
+          "Text '42'",
+          "CAST(value AS INTEGER)",
+          "42 can be added to 1"
+        ],
+        "key": "q",
+        "time": "4:52:58"
+      },
+      {
+        "title": "Conditional labels",
+        "steps": [
+          "Score 70",
+          "CASE WHEN score >= 60",
+          "Label Pass"
+        ],
+        "key": "q",
+        "time": "8:07:50"
+      },
+      {
+        "title": "Counting rows",
+        "steps": [
+          "Three rows, one missing email",
+          "COUNT(*) vs COUNT(email)",
+          "3 rows and 2 addresses"
+        ],
+        "key": "q",
+        "time": "8:43:36"
+      },
+      {
+        "title": "Totals and averages",
+        "steps": [
+          "Prices 10 and 30",
+          "SUM and AVG",
+          "40 total, 20 average"
+        ],
+        "key": "q",
+        "time": "8:43:36"
+      },
+      {
+        "title": "Grouping",
+        "steps": [
+          "A, B, A",
+          "GROUP BY category",
+          "A has 2, B has 1"
+        ],
+        "key": "q",
+        "time": "8:43:36"
+      },
+      {
+        "title": "Filtering groups",
+        "steps": [
+          "A has 2, B has 1",
+          "HAVING COUNT(*) > 1",
+          "Only group A remains"
+        ],
+        "key": "q",
+        "time": "8:43:36"
+      },
+      {
+        "title": "Inner joins",
+        "steps": [
+          "Two riders, one ticket",
+          "Match on rider ID",
+          "Only the ticket holder"
+        ],
+        "key": "q",
+        "time": "2:47:57"
+      },
+      {
+        "title": "Left joins",
+        "steps": [
+          "Two riders, one ticket",
+          "Keep every rider on the left",
+          "Unmatched ticket is NULL"
+        ],
+        "key": "s",
+        "time": "3:01:36"
+      },
+      {
+        "title": "Self joins",
+        "steps": [
+          "Employee links to manager",
+          "Join staff as e and m",
+          "Two names on one row"
+        ],
+        "key": "q",
+        "time": "3:27:29"
+      },
+      {
+        "title": "Anti joins",
+        "steps": [
+          "Customers and orders",
+          "NOT EXISTS matching order",
+          "Customers with no purchases"
+        ],
+        "key": "q",
+        "time": "3:27:29"
+      },
+      {
+        "title": "Scalar subqueries",
+        "steps": [
+          "Scores 10 and 30",
+          "Compare to SELECT AVG(score)",
+          "30 exceeds 20"
+        ],
+        "key": "q",
+        "time": "12:58:04"
+      },
+      {
+        "title": "Common table expressions",
+        "steps": [
+          "WITH totals AS (…) ",
+          "Name each customer's sum",
+          "Filter totals in outer query"
+        ],
+        "key": "q",
+        "time": "14:18:08"
+      },
+      {
+        "title": "Set operations",
+        "steps": [
+          "A,B and B,C",
+          "UNION removes duplicates",
+          "A, B, C"
+        ],
+        "key": "q",
+        "time": "4:02:09"
+      },
+      {
+        "title": "Recursive queries",
+        "steps": [
+          "Start at a root",
+          "Join children repeatedly",
+          "Every reachable descendant"
+        ],
+        "key": "q",
+        "time": "14:18:08"
+      },
+      {
+        "title": "Constraints",
+        "steps": [
+          "Inventory quantity −1",
+          "CHECK(qty >= 0)",
+          "Reject the invalid row"
+        ],
+        "key": "s",
+        "time": "1:38:17"
+      },
+      {
+        "title": "Foreign keys",
+        "steps": [
+          "Order refers to customer 7",
+          "Enforced foreign key checks ID",
+          "Missing parent prevents insert"
+        ],
+        "key": "s",
+        "time": "23:10"
+      },
+      {
+        "title": "Updates and deletes",
+        "steps": [
+          "Select the target ID",
+          "Update only that row",
+          "Verify before committing"
+        ],
+        "key": "s",
+        "time": "1:48:11"
+      },
+      {
+        "title": "Transactions",
+        "steps": [
+          "Begin a transfer",
+          "Debit succeeds, credit fails",
+          "Rollback restores balances"
+        ],
+        "key": "s",
+        "time": ""
+      },
+      {
+        "title": "Ranking and ties",
+        "steps": [
+          "Scores 9,9,8",
+          "RANK descending",
+          "1, 1, 3"
+        ],
+        "key": "q",
+        "time": "10:53:09"
+      },
+      {
+        "title": "Running totals",
+        "steps": [
+          "Daily sales 2,3,4",
+          "SUM over ordered rows",
+          "2, 5, 9"
+        ],
+        "key": "q",
+        "time": "9:47:00"
+      },
+      {
+        "title": "Previous values",
+        "steps": [
+          "Sales 20 then 23",
+          "LAG returns 20",
+          "Difference is 3"
+        ],
+        "key": "q",
+        "time": "11:56:05"
+      },
+      {
+        "title": "Calendar arithmetic",
+        "steps": [
+          "2026-01-31",
+          "Add one day",
+          "2026-02-01"
+        ],
+        "key": "q",
+        "time": "5:22:48"
+      },
+      {
+        "title": "Query plans",
+        "steps": [
+          "Query by customer ID",
+          "Read EXPLAIN output",
+          "Compare scan and index search"
+        ],
+        "key": "q",
+        "time": ""
+      },
+      {
+        "title": "Composite indexes",
+        "steps": [
+          "Index on (city, date)",
+          "Filter city, then date range",
+          "Use the leading column first"
+        ],
+        "key": "q",
+        "time": ""
+      },
+      {
+        "title": "Views and reporting",
+        "steps": [
+          "Saved SELECT in a view",
+          "Query the view by month",
+          "Reuse one report definition"
+        ],
+        "key": "q",
+        "time": "15:35:02"
+      },
+      {
+        "title": "Keyset pagination",
+        "steps": [
+          "Last ID on page = 50",
+          "WHERE id > 50 ORDER BY id",
+          "Next page starts after 50"
+        ],
+        "key": "s",
+        "time": "1:56:11"
+      }
+    ],
+    "backend": [
+      {
+        "title": "Variables and data types",
+        "steps": [
+          "price = 8",
+          "price * 2",
+          "16 as an integer"
+        ],
+        "key": "p",
+        "time": "15:06"
+      },
+      {
+        "title": "Conditions and comparisons",
+        "steps": [
+          "score = 82",
+          "score >= 80",
+          "True · take the pass branch"
+        ],
+        "key": "p",
+        "time": "1:54:07"
+      },
+      {
+        "title": "Loops and iteration",
+        "steps": [
+          "[2, 5, 1]",
+          "Add each to total",
+          "2 → 7 → 8"
+        ],
+        "key": "p",
+        "time": "2:32:44"
+      },
+      {
+        "title": "Lists, dictionaries and sets",
+        "steps": [
+          "[\"a\",\"a\",\"b\"]",
+          "Convert to a set",
+          "Two unique values"
+        ],
+        "key": "i",
+        "time": "29:49"
+      },
+      {
+        "title": "Functions and scope",
+        "steps": [
+          "double(4)",
+          "Local parameter x = 4",
+          "Return x * 2 → 8"
+        ],
+        "key": "p",
+        "time": "1:24:15"
+      },
+      {
+        "title": "Errors and debugging",
+        "steps": [
+          "int(\"free\")",
+          "Catch ValueError",
+          "Ask for a number"
+        ],
+        "key": "i",
+        "time": "2:04:03"
+      },
+      {
+        "title": "Modules and packages",
+        "steps": [
+          "pricing.py defines tax",
+          "from pricing import tax",
+          "Call tax(100)"
+        ],
+        "key": "p",
+        "time": ""
+      },
+      {
+        "title": "Virtual environments and pip",
+        "steps": [
+          "Create a venv",
+          "Install through its Python",
+          "Dependencies stay local"
+        ],
+        "key": "b",
+        "time": "22:11"
+      },
+      {
+        "title": "Files and JSON",
+        "steps": [
+          "JSON {\"id\":7}",
+          "json.loads(text)",
+          "Read data[\"id\"] → 7"
+        ],
+        "key": "i",
+        "time": "2:42:20"
+      },
+      {
+        "title": "Classes and type hints",
+        "steps": [
+          "class Ticket",
+          "Annotate price: int",
+          "Type checker can flag text"
+        ],
+        "key": "p",
+        "time": ""
+      },
+      {
+        "title": "Decorators",
+        "steps": [
+          "@timer wraps a function",
+          "Record start and call it",
+          "Return its result and duration"
+        ],
+        "key": "i",
+        "time": "3:14:23"
+      },
+      {
+        "title": "Generators and yield",
+        "steps": [
+          "Generator reaches yield 5",
+          "Caller receives 5",
+          "Next call resumes after yield"
+        ],
+        "key": "i",
+        "time": "3:35:32"
+      },
+      {
+        "title": "Clean code and type hints",
+        "steps": [
+          "Long invoice function",
+          "Extract total(items) → int",
+          "Test the total independently"
+        ],
+        "key": "p",
+        "time": ""
+      },
+      {
+        "title": "Clients, servers and databases",
+        "steps": [
+          "Browser requests books",
+          "API queries database",
+          "Browser receives JSON"
+        ],
+        "key": "b",
+        "time": "57:34"
+      },
+      {
+        "title": "URLs, DNS and HTTPS",
+        "steps": [
+          "Read the URL host",
+          "DNS resolves an address",
+          "TLS protects the HTTP exchange"
+        ],
+        "key": "b",
+        "time": "13:15:19"
+      },
+      {
+        "title": "Anatomy of an HTTP request",
+        "steps": [
+          "GET /books/7",
+          "Read method, path and headers",
+          "Dispatch to the book handler"
+        ],
+        "key": "b",
+        "time": "57:34"
+      },
+      {
+        "title": "REST and CRUD operations",
+        "steps": [
+          "Create a book",
+          "POST to /books",
+          "Return 201 and resource ID"
+        ],
+        "key": "b",
+        "time": "1:22:45"
+      },
+      {
+        "title": "Status codes and errors",
+        "steps": [
+          "Request unknown ID",
+          "Service finds no record",
+          "Return 404 and a useful detail"
+        ],
+        "key": "b",
+        "time": "1:52:46"
+      },
+      {
+        "title": "Pagination and filtering",
+        "steps": [
+          "Filter available books",
+          "Sort by stable ID",
+          "Return the next page"
+        ],
+        "key": "b",
+        "time": "8:38:32"
+      },
+      {
+        "title": "REST vs GraphQL",
+        "steps": [
+          "Client wants two fields",
+          "Compare resource URL and field query",
+          "Choose a response contract"
+        ],
+        "key": "b",
+        "time": "1:22:45"
+      },
+      {
+        "title": "CORS and origins",
+        "steps": [
+          "Frontend uses another origin",
+          "Browser checks CORS response",
+          "Read response only when allowed"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Your first FastAPI route",
+        "steps": [
+          "Define GET /menu",
+          "Handler returns a dictionary",
+          "FastAPI serializes JSON"
+        ],
+        "key": "b",
+        "time": "39:23"
+      },
+      {
+        "title": "Path and query parameters",
+        "steps": [
+          "/books/7?lang=en",
+          "Read ID from path",
+          "Use lang to select text"
+        ],
+        "key": "b",
+        "time": "8:38:32"
+      },
+      {
+        "title": "Request models and validation",
+        "steps": [
+          "Quantity must be positive",
+          "Validate request model",
+          "Reject zero before processing"
+        ],
+        "key": "b",
+        "time": "1:07:29"
+      },
+      {
+        "title": "Response models and errors",
+        "steps": [
+          "Stored user has private fields",
+          "Apply public response model",
+          "Return only public fields"
+        ],
+        "key": "b",
+        "time": "5:38:57"
+      },
+      {
+        "title": "Routers and dependencies",
+        "steps": [
+          "Request reaches router",
+          "Resolve required dependency",
+          "Call handler with result"
+        ],
+        "key": "b",
+        "time": "6:27:34"
+      },
+      {
+        "title": "OpenAPI and API contracts",
+        "steps": [
+          "Declare route and schema",
+          "Generate OpenAPI document",
+          "Client sees inputs and outputs"
+        ],
+        "key": "a",
+        "time": ""
+      },
+      {
+        "title": "Django views and URLs",
+        "steps": [
+          "Django matches URL pattern",
+          "Call the selected view",
+          "Return HttpResponse"
+        ],
+        "key": "d",
+        "time": ""
+      },
+      {
+        "title": "Flask routing",
+        "steps": [
+          "Flask receives GET /",
+          "Match decorated function",
+          "Return page content"
+        ],
+        "key": "l",
+        "time": ""
+      },
+      {
+        "title": "Middleware",
+        "steps": [
+          "Request enters middleware",
+          "Call next handler",
+          "Attach timing to response"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Tables and keys",
+        "steps": [
+          "Two orders for one customer",
+          "Reference customer ID",
+          "Join without copying name"
+        ],
+        "key": "s",
+        "time": "23:10"
+      },
+      {
+        "title": "SQL queries and updates",
+        "steps": [
+          "Select a matching ID",
+          "Update its quantity",
+          "Read back the changed row"
+        ],
+        "key": "s",
+        "time": "1:48:11"
+      },
+      {
+        "title": "Joins and aggregates",
+        "steps": [
+          "Customer has two orders",
+          "Join and group by customer",
+          "Compute one total"
+        ],
+        "key": "s",
+        "time": "3:01:36"
+      },
+      {
+        "title": "Transactions",
+        "steps": [
+          "Debit and credit belong together",
+          "One operation fails",
+          "Roll back both changes"
+        ],
+        "key": "s",
+        "time": ""
+      },
+      {
+        "title": "Indexes and query plans",
+        "steps": [
+          "Frequent lookup by ID",
+          "Compare plans before and after index",
+          "Check rows visited"
+        ],
+        "key": "q",
+        "time": ""
+      },
+      {
+        "title": "SQLAlchemy and migrations",
+        "steps": [
+          "Change a mapped model",
+          "Review generated migration",
+          "Apply to a disposable copy"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Caching and invalidation",
+        "steps": [
+          "Cached price is 50",
+          "Change source price to 60",
+          "Invalidate stale price"
+        ],
+        "key": "r",
+        "time": ""
+      },
+      {
+        "title": "PostgreSQL and MySQL",
+        "steps": [
+          "Choose a database",
+          "Check dialect and type support",
+          "Test the query on that engine"
+        ],
+        "key": "s",
+        "time": ""
+      },
+      {
+        "title": "Alembic schema migrations",
+        "steps": [
+          "New column required",
+          "Generate and review revision",
+          "Verify upgrade and rollback"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Redis caching",
+        "steps": [
+          "Request misses Redis",
+          "Fetch and cache with expiry",
+          "Next request reads cached value"
+        ],
+        "key": "r",
+        "time": ""
+      },
+      {
+        "title": "Identity and permissions",
+        "steps": [
+          "Signed-in user requests a note",
+          "Check ownership and permission",
+          "Allow only authorized access"
+        ],
+        "key": "b",
+        "time": "7:38:13"
+      },
+      {
+        "title": "Password verification",
+        "steps": [
+          "Receive login attempt",
+          "Use library verification",
+          "Return a generic result"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Sessions and tokens",
+        "steps": [
+          "Sign in successfully",
+          "Issue a session identifier",
+          "Check expiration on each request"
+        ],
+        "key": "b",
+        "time": "16:14:40"
+      },
+      {
+        "title": "JWT claims and expiry",
+        "steps": [
+          "Receive a signed token",
+          "Validate signature, audience and expiry",
+          "Reject expired claims"
+        ],
+        "key": "b",
+        "time": "16:14:40"
+      },
+      {
+        "title": "OAuth2 scopes",
+        "steps": [
+          "Route needs write access",
+          "Compare granted scopes",
+          "Deny if write is absent"
+        ],
+        "key": "b",
+        "time": "7:38:13"
+      },
+      {
+        "title": "Bcrypt password hashing",
+        "steps": [
+          "Password submitted",
+          "Use library salt and work factor",
+          "Store encoded hash only"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Rate limiting",
+        "steps": [
+          "Requests arrive per account",
+          "Count within a time window",
+          "Return 429 over budget"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "SQL injection and XSS prevention",
+        "steps": [
+          "Untrusted text",
+          "Use query parameters and output encoding",
+          "Keep data separate from code"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Async Python",
+        "steps": [
+          "Two network calls",
+          "Await both concurrently",
+          "Combine their results"
+        ],
+        "key": "y",
+        "time": ""
+      },
+      {
+        "title": "Queues and background jobs",
+        "steps": [
+          "Report takes time",
+          "Enqueue work and return a job ID",
+          "Poll for completion"
+        ],
+        "key": "y",
+        "time": ""
+      },
+      {
+        "title": "Asyncio event loop",
+        "steps": [
+          "Task waits for a socket",
+          "Run another ready task",
+          "Resume after I/O"
+        ],
+        "key": "y",
+        "time": ""
+      },
+      {
+        "title": "Celery and RabbitMQ",
+        "steps": [
+          "Producer sends a task",
+          "RabbitMQ holds the message",
+          "Celery worker processes it"
+        ],
+        "key": "y",
+        "time": ""
+      },
+      {
+        "title": "WebSockets",
+        "steps": [
+          "Client connects",
+          "Exchange messages both ways",
+          "Clean up on disconnect"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Git commits and branches",
+        "steps": [
+          "Create a feature branch",
+          "Commit a focused change",
+          "Compare against main"
+        ],
+        "key": "v",
+        "time": ""
+      },
+      {
+        "title": "GitHub and pull requests",
+        "steps": [
+          "Open a pull request",
+          "Review diff and CI",
+          "Merge the approved revision"
+        ],
+        "key": "v",
+        "time": ""
+      },
+      {
+        "title": "Configuration and secrets",
+        "steps": [
+          "Service starts",
+          "Read private configuration at runtime",
+          "Fail safely if missing"
+        ],
+        "key": "k",
+        "time": ""
+      },
+      {
+        "title": "Containers and images",
+        "steps": [
+          "Build a versioned image",
+          "Start a container",
+          "Check application health"
+        ],
+        "key": "k",
+        "time": ""
+      },
+      {
+        "title": "Continuous integration",
+        "steps": [
+          "Push a change",
+          "Run automated checks",
+          "Block broken releases"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Hosting an API",
+        "steps": [
+          "Configure a web service",
+          "Start the application",
+          "Check a public health route"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Backups and rollback",
+        "steps": [
+          "Create a backup",
+          "Restore into an isolated copy",
+          "Verify record counts and IDs"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Linux basics",
+        "steps": [
+          "Locate a service process",
+          "Inspect status and logs",
+          "Confirm expected port"
+        ],
+        "key": "k",
+        "time": ""
+      },
+      {
+        "title": "Docker Compose",
+        "steps": [
+          "Define API and database",
+          "Start the service network",
+          "Connect by service name"
+        ],
+        "key": "k",
+        "time": ""
+      },
+      {
+        "title": "Nginx reverse proxy",
+        "steps": [
+          "Client contacts proxy",
+          "Forward to upstream API",
+          "Return the upstream response"
+        ],
+        "key": "b",
+        "time": "13:15:19"
+      },
+      {
+        "title": "GitHub Actions CI/CD",
+        "steps": [
+          "Workflow receives an event",
+          "Run checks with minimal permissions",
+          "Publish only approved builds"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "AWS and Render deployment",
+        "steps": [
+          "Choose a hosting target",
+          "Configure runtime and environment",
+          "Verify deployment health"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Unit tests with pytest",
+        "steps": [
+          "Choose a small function",
+          "Assert output for fixed input",
+          "Catch regressions early"
+        ],
+        "key": "b",
+        "time": "15:17:31"
+      },
+      {
+        "title": "API integration tests",
+        "steps": [
+          "Send a synthetic request",
+          "Exercise handler and test database",
+          "Verify status and stored result"
+        ],
+        "key": "b",
+        "time": "16:14:40"
+      },
+      {
+        "title": "Fixtures and dependency overrides",
+        "steps": [
+          "Create a test fixture",
+          "Override the real dependency",
+          "Reset it after the test"
+        ],
+        "key": "b",
+        "time": "15:17:31"
+      },
+      {
+        "title": "Logs and monitoring",
+        "steps": [
+          "Record request duration",
+          "Aggregate latency metrics",
+          "Investigate slow routes"
+        ],
+        "key": "i",
+        "time": "2:20:10"
+      },
+      {
+        "title": "Complexity and data structures",
+        "steps": [
+          "Repeated membership checks",
+          "Compare list scan and set lookup",
+          "Trade memory for faster access"
+        ],
+        "key": "i",
+        "time": "1:22:50"
+      },
+      {
+        "title": "Reliability and scaling",
+        "steps": [
+          "Traffic grows",
+          "Measure bottlenecks",
+          "Scale the constrained service"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "System design walkthrough",
+        "steps": [
+          "Define user journey",
+          "Sketch service and data flow",
+          "Identify failure points"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Load balancing",
+        "steps": [
+          "Two healthy servers",
+          "Distribute incoming requests",
+          "Skip an unhealthy instance"
+        ],
+        "key": "b",
+        "time": ""
+      },
+      {
+        "title": "Monolith vs microservices",
+        "steps": [
+          "One deployable application",
+          "Compare independent service boundaries",
+          "Weigh isolation against operational cost"
+        ],
+        "key": "b",
+        "time": ""
+      }
+    ],
+    "javascript": [
+      {
+        "title": "Variables and types",
+        "steps": [
+          "Input value \"3\"",
+          "Convert with Number",
+          "3 + 2 gives 5"
+        ],
+        "key": "j",
+        "time": "1:51:06"
+      },
+      {
+        "title": "Decisions and validation",
+        "steps": [
+          "Empty field",
+          "Trim and test length",
+          "Show an error before saving"
+        ],
+        "key": "j",
+        "time": "2:32:55"
+      },
+      {
+        "title": "Loops and arrays",
+        "steps": [
+          "[4, 6]",
+          "Add each entry",
+          "Running total 4 → 10"
+        ],
+        "key": "j",
+        "time": "7:42:28"
+      },
+      {
+        "title": "Functions and scope",
+        "steps": [
+          "double(3)",
+          "Local parameter n",
+          "Return 6"
+        ],
+        "key": "j",
+        "time": "3:34:12"
+      },
+      {
+        "title": "Normalize input",
+        "steps": [
+          "\"  DELHI  \"",
+          "trim().toLowerCase()",
+          "delhi"
+        ],
+        "key": "j",
+        "time": "43:26"
+      },
+      {
+        "title": "Template strings",
+        "steps": [
+          "name = \"Asha\"",
+          "Insert into a template",
+          "Hello Asha"
+        ],
+        "key": "j",
+        "time": "43:26"
+      },
+      {
+        "title": "Sets",
+        "steps": [
+          "A, A, B",
+          "new Set(values)",
+          "Two unique entries"
+        ],
+        "key": "j",
+        "time": ""
+      },
+      {
+        "title": "Maps",
+        "steps": [
+          "Set key id to 7",
+          "map.get(\"id\")",
+          "Read 7"
+        ],
+        "key": "j",
+        "time": ""
+      },
+      {
+        "title": "Objects and identity",
+        "steps": [
+          "a and b share one object",
+          "b.done = true",
+          "a.done is also true"
+        ],
+        "key": "j",
+        "time": "4:15:45"
+      },
+      {
+        "title": "Array transformations",
+        "steps": [
+          "[1, 2, 3]",
+          "Filter even, then double",
+          "[4]"
+        ],
+        "key": "j",
+        "time": "7:42:28"
+      },
+      {
+        "title": "Modules and errors",
+        "steps": [
+          "Import a parser",
+          "Catch invalid input",
+          "Display a useful message"
+        ],
+        "key": "j",
+        "time": "12:28:00"
+      },
+      {
+        "title": "Tests and debugging",
+        "steps": [
+          "Expect total 5",
+          "Run total([2,3])",
+          "Compare expected and actual"
+        ],
+        "key": "j",
+        "time": "15:34:37"
+      },
+      {
+        "title": "Closures",
+        "steps": [
+          "Counter created with 0",
+          "Closure increments count",
+          "Calls return 1 then 2"
+        ],
+        "key": "j",
+        "time": "9:28:26"
+      },
+      {
+        "title": "Callbacks",
+        "steps": [
+          "Pass onDone to a function",
+          "Operation finishes",
+          "Call onDone(result)"
+        ],
+        "key": "j",
+        "time": "9:28:26"
+      },
+      {
+        "title": "Method context",
+        "steps": [
+          "cart.total()",
+          "this refers to cart",
+          "Read this.items"
+        ],
+        "key": "j",
+        "time": "4:15:45"
+      },
+      {
+        "title": "Timer cleanup",
+        "steps": [
+          "Start an interval",
+          "Leave the view",
+          "clearInterval stops updates"
+        ],
+        "key": "j",
+        "time": "9:28:26"
+      },
+      {
+        "title": "DOM rendering",
+        "steps": [
+          "Study task data",
+          "Create an li with textContent",
+          "Append a visible list item"
+        ],
+        "key": "j",
+        "time": "5:25:46"
+      },
+      {
+        "title": "Events and forms",
+        "steps": [
+          "Submit form",
+          "Prevent reload and validate",
+          "Save the valid entry"
+        ],
+        "key": "j",
+        "time": "6:38:51"
+      },
+      {
+        "title": "Delegation and state",
+        "steps": [
+          "Click a child button",
+          "Parent checks closest button",
+          "Update the matching task"
+        ],
+        "key": "j",
+        "time": "5:25:46"
+      },
+      {
+        "title": "Local persistence",
+        "steps": [
+          "Save a preference",
+          "Serialize to localStorage",
+          "Read and parse after reload"
+        ],
+        "key": "j",
+        "time": ""
+      },
+      {
+        "title": "Single source of truth",
+        "steps": [
+          "One tasks array",
+          "Derive completed count",
+          "Render list and count together"
+        ],
+        "key": "j",
+        "time": "4:15:45"
+      },
+      {
+        "title": "URL parameters",
+        "steps": [
+          "?track=sql",
+          "URLSearchParams.get(\"track\")",
+          "sql"
+        ],
+        "key": "j",
+        "time": ""
+      },
+      {
+        "title": "Back and forward",
+        "steps": [
+          "Push a history entry",
+          "User presses Back",
+          "popstate restores the view"
+        ],
+        "key": "j",
+        "time": ""
+      },
+      {
+        "title": "Defensive parsing",
+        "steps": [
+          "Malformed JSON",
+          "Catch parse error",
+          "Fall back to safe defaults"
+        ],
+        "key": "j",
+        "time": "4:15:45"
+      },
+      {
+        "title": "Promises and scheduling",
+        "steps": [
+          "Queue a Promise callback",
+          "Finish synchronous code",
+          "Run the microtask"
+        ],
+        "key": "j",
+        "time": "19:32:59"
+      },
+      {
+        "title": "Fetch and response checks",
+        "steps": [
+          "Fetch a URL",
+          "Check response.ok",
+          "Parse only on success"
+        ],
+        "key": "j",
+        "time": "19:32:59"
+      },
+      {
+        "title": "Cancellation and feedback",
+        "steps": [
+          "New search replaces old",
+          "Abort the old request",
+          "Keep the new results"
+        ],
+        "key": "j",
+        "time": "19:32:59"
+      },
+      {
+        "title": "Study log application",
+        "steps": [
+          "Log 20 study minutes",
+          "Append session and sum",
+          "Update the dashboard"
+        ],
+        "key": "j",
+        "time": "6:38:51"
+      },
+      {
+        "title": "Debouncing",
+        "steps": [
+          "Three quick keystrokes",
+          "Restart the delay",
+          "Send one final search"
+        ],
+        "key": "j",
+        "time": "9:28:26"
+      },
+      {
+        "title": "Concurrent results",
+        "steps": [
+          "Two independent promises",
+          "Promise.all waits for both",
+          "Results retain original order"
+        ],
+        "key": "j",
+        "time": "19:32:59"
+      },
+      {
+        "title": "Cache expiry",
+        "steps": [
+          "Store value with expiry",
+          "Compare clock to deadline",
+          "Refresh only if stale"
+        ],
+        "key": "j",
+        "time": ""
+      },
+      {
+        "title": "Race testing",
+        "steps": [
+          "Slow A and fast B",
+          "B finishes first",
+          "Ignore stale A when it returns"
+        ],
+        "key": "j",
+        "time": "15:34:37"
+      }
+    ],
+    "html": [
+      {
+        "title": "Document structure",
+        "steps": [
+          "<title> · Label the tab “Book club”",
+          "<body> · Start the page canvas",
+          "<h1> · Display “Meet on Friday” as the main heading"
+        ],
+        "key": "h",
+        "time": "19:58"
+      },
+      {
+        "title": "Headings and paragraphs",
+        "steps": [
+          "h1 · Identify Orders",
+          "h2 · Open a Dispatch section",
+          "p · Describe its state"
+        ],
+        "key": "h",
+        "time": "28:48"
+      },
+      {
+        "title": "Lists and emphasis",
+        "steps": [
+          "ol · Begin a sequence",
+          "li · Number Wash as step 1",
+          "li · Number Slice as step 2"
+        ],
+        "key": "h",
+        "time": "49:31"
+      },
+      {
+        "title": "Links and navigation",
+        "steps": [
+          "Menu · Activate the link",
+          "#food · Find the matching ID",
+          "Lunch · Move to that heading"
+        ],
+        "key": "h",
+        "time": "59:40"
+      },
+      {
+        "title": "Relative paths",
+        "steps": [
+          "/club/maps/ · Start in the page folder",
+          "../ · Go up to /club/",
+          "index.html · Resolve /club/index.html"
+        ],
+        "key": "h",
+        "time": "59:40"
+      },
+      {
+        "title": "Fragment targets",
+        "steps": [
+          "Map · Follow the link",
+          "#map · Find exactly one target",
+          "section · Reveal North gate"
+        ],
+        "key": "h",
+        "time": "59:40"
+      },
+      {
+        "title": "Navigation groups",
+        "steps": [
+          "nav · Identify a navigation region",
+          "Home · Choose a destination",
+          "index.html · Resolve its URL"
+        ],
+        "key": "h",
+        "time": "2:00:43"
+      },
+      {
+        "title": "Link purpose",
+        "steps": [
+          "Campus map · Read the destination",
+          "href · Locate the resource",
+          "map.html · Open the map"
+        ],
+        "key": "h",
+        "time": "59:40"
+      },
+      {
+        "title": "Page landmarks",
+        "steps": [
+          "header · Read the site name",
+          "main · Enter unique content",
+          "h1 · Identify today’s story"
+        ],
+        "key": "h",
+        "time": "2:00:43"
+      },
+      {
+        "title": "Articles and dates",
+        "steps": [
+          "article · Establish story context",
+          "time · Show 1 May",
+          "datetime · Expose 2026-05-01 to software"
+        ],
+        "key": "h",
+        "time": "2:00:43"
+      },
+      {
+        "title": "Images and alternatives",
+        "steps": [
+          "hall.jpg · Request the picture",
+          "alt · Provide a text alternative",
+          "Entrance · Describe where to go"
+        ],
+        "key": "h",
+        "time": "1:30:24"
+      },
+      {
+        "title": "Responsive media",
+        "steps": [
+          "figure · Group related content",
+          "img · Name the lake",
+          "figcaption · Explain the fieldwork"
+        ],
+        "key": "h",
+        "time": "1:30:24"
+      },
+      {
+        "title": "Accessible tables",
+        "steps": [
+          "th · Define Room",
+          "scope · Apply it down the column",
+          "td · Read A as the room"
+        ],
+        "key": "h",
+        "time": "2:24:39"
+      },
+      {
+        "title": "Forms and names",
+        "steps": [
+          "label · Focus the city field",
+          "name · Set the key to city",
+          "value · Produce city=Delhi"
+        ],
+        "key": "h",
+        "time": "2:40:27"
+      },
+      {
+        "title": "Grouped controls",
+        "steps": [
+          "fieldset · Group meal choices",
+          "legend · Announce Meal",
+          "checkbox · Offer Vegan"
+        ],
+        "key": "h",
+        "time": "2:40:27"
+      },
+      {
+        "title": "Native validation",
+        "steps": [
+          "Empty · Check required",
+          "Invalid address · Check email syntax",
+          "Valid format · Allow this field to pass"
+        ],
+        "key": "h",
+        "time": "2:40:27"
+      },
+      {
+        "title": "Methods and actions",
+        "steps": [
+          "Search · Enter a word such as tea",
+          "GET · Encode the named field",
+          "/find?q=tea · Request a shareable URL"
+        ],
+        "key": "h",
+        "time": "2:40:27"
+      },
+      {
+        "title": "Autocomplete",
+        "steps": [
+          "Contact · Find the input",
+          "email · Identify its purpose",
+          "Suggestion · Browser may offer saved email"
+        ],
+        "key": "h",
+        "time": "2:40:27"
+      },
+      {
+        "title": "Submission buttons",
+        "steps": [
+          "Help · Activate the control",
+          "button · Choose local behaviour",
+          "Form · Stay on the page"
+        ],
+        "key": "h",
+        "time": "2:40:27"
+      },
+      {
+        "title": "Error descriptions",
+        "steps": [
+          "Input · Move focus here",
+          "tip · Follow the description ID",
+          "Five digits · Read the instruction"
+        ],
+        "key": "h",
+        "time": "2:40:27"
+      },
+      {
+        "title": "Art direction",
+        "steps": [
+          "picture · Inspect sources in order",
+          "600px · Test the media condition",
+          "Image · Use the small crop or fallback"
+        ],
+        "key": "h",
+        "time": "1:30:24"
+      },
+      {
+        "title": "Image density",
+        "steps": [
+          "src · Provide a base image",
+          "2x · Offer a higher density",
+          "Browser · Choose a suitable candidate"
+        ],
+        "key": "h",
+        "time": "1:30:24"
+      },
+      {
+        "title": "Language changes",
+        "steps": [
+          "English · Read the introduction",
+          "lang=fr · Switch pronunciation",
+          "Bonjour · Read the French greeting"
+        ],
+        "key": "h",
+        "time": ""
+      },
+      {
+        "title": "Text direction",
+        "steps": [
+          "Paragraph · Start a new text block",
+          "rtl · Set the base direction",
+          "Arabic · Lay out text from the right"
+        ],
+        "key": "h",
+        "time": ""
+      },
+      {
+        "title": "Disclosure controls",
+        "steps": [
+          "summary · Expose the question",
+          "Enter · Toggle the disclosure",
+          "details · Show or hide the answer"
+        ],
+        "key": "h",
+        "time": ""
+      },
+      {
+        "title": "Dialog behavior",
+        "steps": [
+          "open · Display a nonmodal dialog",
+          "aria-label · Name it Help",
+          "Content · Read Choose a date"
+        ],
+        "key": "h",
+        "time": ""
+      },
+      {
+        "title": "Focus order",
+        "steps": [
+          "Tab · Focus the first link",
+          "Tab again · Reach the button",
+          "Shift + Tab · Return to the link"
+        ],
+        "key": "h",
+        "time": ""
+      },
+      {
+        "title": "Accessibility tree",
+        "steps": [
+          "Symbol · Display a search icon",
+          "aria-label · Provide a name",
+          "Button · Announce Search to assistive technology"
+        ],
+        "key": "h",
+        "time": ""
+      },
+      {
+        "title": "Keyboard interaction",
+        "steps": [
+          "Tab · Focus Show map",
+          "Enter or Space · Activate the button",
+          "Click · Deliver the native event"
+        ],
+        "key": "h",
+        "time": ""
+      },
+      {
+        "title": "Audio and video",
+        "steps": [
+          "video · Expose playback controls",
+          "track · Identify English captions",
+          "VTT · Supply timed cues"
+        ],
+        "key": "h",
+        "time": ""
+      },
+      {
+        "title": "Page quality",
+        "steps": [
+          "First Tab · Reach Skip to content",
+          "Enter · Follow the fragment",
+          "main · Move past navigation"
+        ],
+        "key": "h",
+        "time": "3:25:01"
+      },
+      {
+        "title": "Workshop microsite",
+        "steps": [
+          "main · Identify the workshop",
+          "label · Name the field",
+          "input · Collect one named value"
+        ],
+        "key": "h",
+        "time": "3:25:01"
+      }
+    ],
+    "css": [
+      {
+        "title": "Selectors and states",
+        "steps": [
+          "Button receives focus",
+          "Match :focus-visible",
+          "Show a clear outline"
+        ],
+        "key": "c",
+        "time": "14:50"
+      },
+      {
+        "title": "Cascade and inheritance",
+        "steps": [
+          "Parent sets color",
+          "Child has no color rule",
+          "Child inherits the color"
+        ],
+        "key": "c",
+        "time": "14:50"
+      },
+      {
+        "title": "The box model",
+        "steps": [
+          "200px content + 20px padding per side",
+          "Add two 1px borders",
+          "242px outer width"
+        ],
+        "key": "c",
+        "time": "1:11:56"
+      },
+      {
+        "title": "Units and type",
+        "steps": [
+          "Root font 16px",
+          "Set 1.5rem",
+          "Text becomes 24px"
+        ],
+        "key": "c",
+        "time": "51:13"
+      },
+      {
+        "title": "Readable measures",
+        "steps": [
+          "Wide paragraph",
+          "Limit measure to 65ch",
+          "Lines stay easier to scan"
+        ],
+        "key": "c",
+        "time": "1:37:08"
+      },
+      {
+        "title": "Line spacing",
+        "steps": [
+          "16px type",
+          "Unitless line-height 1.5",
+          "24px line box"
+        ],
+        "key": "c",
+        "time": "1:37:08"
+      },
+      {
+        "title": "Logical spacing",
+        "steps": [
+          "Change writing direction",
+          "Use padding-inline-start",
+          "Spacing follows text direction"
+        ],
+        "key": "c",
+        "time": "1:11:56"
+      },
+      {
+        "title": "Color and focus",
+        "steps": [
+          "Tab into a form",
+          "Apply contrasting focus ring",
+          "Keyboard location stays visible"
+        ],
+        "key": "c",
+        "time": "34:41"
+      },
+      {
+        "title": "Normal flow",
+        "steps": [
+          "Two block elements",
+          "Let normal flow place them",
+          "Second block starts below"
+        ],
+        "key": "c",
+        "time": "2:45:04"
+      },
+      {
+        "title": "Flexbox",
+        "steps": [
+          "Three cards in a row",
+          "justify-content: space-between",
+          "Even gaps between cards"
+        ],
+        "key": "c",
+        "time": "3:57:53"
+      },
+      {
+        "title": "Grid",
+        "steps": [
+          "Six items",
+          "repeat(3, 1fr)",
+          "Two rows of three"
+        ],
+        "key": "c",
+        "time": "4:21:39"
+      },
+      {
+        "title": "Position and stacking",
+        "steps": [
+          "Two overlapping panels",
+          "Compare their stacking contexts",
+          "Paint the higher layer last"
+        ],
+        "key": "c",
+        "time": "3:34:30"
+      },
+      {
+        "title": "Responsive breakpoints",
+        "steps": [
+          "Available width shrinks",
+          "Apply a media query",
+          "Three columns become one"
+        ],
+        "key": "c",
+        "time": "5:32:40"
+      },
+      {
+        "title": "Images and proportions",
+        "steps": [
+          "Wide photo in narrow card",
+          "max-width: 100%, height: auto",
+          "Ratio stays intact"
+        ],
+        "key": "c",
+        "time": "4:46:33"
+      },
+      {
+        "title": "Custom properties",
+        "steps": [
+          "Set --space: 1rem",
+          "Use var(--space) for gaps",
+          "One value controls spacing"
+        ],
+        "key": "c",
+        "time": "6:52:56"
+      },
+      {
+        "title": "Accessible controls",
+        "steps": [
+          "Small icon button",
+          "Increase padding and focus contrast",
+          "Easier tap and keyboard use"
+        ],
+        "key": "c",
+        "time": "6:33:21"
+      },
+      {
+        "title": "Intrinsic sizing",
+        "steps": [
+          "Short and long text",
+          "Compare min-content and max-content",
+          "Choose a flexible size"
+        ],
+        "key": "c",
+        "time": "51:13"
+      },
+      {
+        "title": "Overflow control",
+        "steps": [
+          "Long URL",
+          "overflow-wrap: anywhere",
+          "Avoid sideways scrolling"
+        ],
+        "key": "c",
+        "time": "1:11:56"
+      },
+      {
+        "title": "Flexible tracks",
+        "steps": [
+          "Room for a new tile",
+          "auto-fit with minmax",
+          "Tracks adjust to available space"
+        ],
+        "key": "g",
+        "time": ""
+      },
+      {
+        "title": "Sticky boundaries",
+        "steps": [
+          "Heading in a scroll area",
+          "position: sticky and top: 0",
+          "Stops at parent boundary"
+        ],
+        "key": "c",
+        "time": "3:34:30"
+      },
+      {
+        "title": "Token hierarchy",
+        "steps": [
+          "Base color token",
+          "Map to semantic action token",
+          "Button shares the theme"
+        ],
+        "key": "c",
+        "time": "6:52:56"
+      },
+      {
+        "title": "Cascade layers",
+        "steps": [
+          "Two normal author layers",
+          "Declare layer order",
+          "Later layer takes priority"
+        ],
+        "key": "c",
+        "time": ""
+      },
+      {
+        "title": "Low specificity",
+        "steps": [
+          "Use :where(.card)",
+          "Zero selector specificity",
+          "Local component can override"
+        ],
+        "key": "c",
+        "time": "14:50"
+      },
+      {
+        "title": "State styling",
+        "steps": [
+          "Button is disabled",
+          "Match :disabled",
+          "Show unavailable state"
+        ],
+        "key": "c",
+        "time": "6:33:21"
+      },
+      {
+        "title": "Containment",
+        "steps": [
+          "Independent panel",
+          "Apply layout containment",
+          "Limit layout interaction"
+        ],
+        "key": "c",
+        "time": ""
+      },
+      {
+        "title": "Fluid scales",
+        "steps": [
+          "Small to large viewport",
+          "clamp(1rem, 2vw, 2rem)",
+          "Type grows within bounds"
+        ],
+        "key": "c",
+        "time": "7:20:28"
+      },
+      {
+        "title": "Subgrid",
+        "steps": [
+          "Parent defines columns",
+          "Nested grid uses subgrid",
+          "Children align with parent tracks"
+        ],
+        "key": "g",
+        "time": ""
+      },
+      {
+        "title": "Rendering cost",
+        "steps": [
+          "Move a card",
+          "Animate transform instead of width",
+          "Avoid repeated page layout"
+        ],
+        "key": "c",
+        "time": "7:50:05"
+      },
+      {
+        "title": "Container queries",
+        "steps": [
+          "Card in narrow sidebar",
+          "Query container width",
+          "Adapt to its own space"
+        ],
+        "key": "c",
+        "time": "5:32:40"
+      },
+      {
+        "title": "Motion preferences",
+        "steps": [
+          "Reduced motion enabled",
+          "Remove decorative movement",
+          "Keep instant state changes"
+        ],
+        "key": "c",
+        "time": "7:50:05"
+      },
+      {
+        "title": "Debug layout",
+        "steps": [
+          "Unexpected overflow",
+          "Inspect computed box sizes",
+          "Find the oversized child"
+        ],
+        "key": "g",
+        "time": ""
+      },
+      {
+        "title": "Progress dashboard",
+        "steps": [
+          "Completed 3 of 4 tasks",
+          "Set progress value to 3",
+          "Show 75% with a text label"
+        ],
+        "key": "c",
+        "time": "5:58:59"
+      }
+    ]
+  }
+}
