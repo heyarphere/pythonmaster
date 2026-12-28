@@ -155,8 +155,11 @@ def embedded_checks(browser):
     p=browser.new_page(java_script_enabled=False,service_workers='block')
     p.route('**/*',serve)
     p.goto(BASE+'technologies/html/')
-    p.click('#stop-1 summary')
-    p.click('#lesson-1-1')
+    # Exercise native details and link navigation without script-dependent pointer timing.
+    p.locator('#stop-1 summary').press('Enter')
+    p.locator('#stop-1[open] #lesson-1-1').wait_for(state='visible')
+    p.locator('#lesson-1-1').press('Enter')
+    p.wait_for_url(BASE+'technologies/html/#lesson-1-1')
     assert p.locator('.fallback:visible').count()==1
     assert 'Welcome' in p.inner_text('.fallback:visible')
     p.close()
