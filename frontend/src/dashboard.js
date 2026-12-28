@@ -109,6 +109,11 @@ function choose(name){
  try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
  if(changed)reveal(get(pathId(name)));
  get('trackName').textContent=name;
+ const dash=get('dashboard');
+ dash.dataset.track=name;
+ if(changed&&!reduced.matches&&dash.offsetWidth){
+   get('trackName').animate?.([{opacity:.45,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'ease-out'});
+ }
  get('openHub').href='technologies/'+name.toLowerCase()+'/';
  get('openHub').textContent=name+' hub';
  const course=tracks[name];
@@ -155,6 +160,7 @@ function selectView(){
  const wasHome=document.body.classList.contains('home-view');
  get('home-hubs').hidden=!home;
  document.body.classList.toggle('home-view',home);
+ delete document.documentElement.dataset.initialHome;
  if(wasHome&&!home&&location.hash)get(location.hash.slice(1))?.scrollIntoView();
  if(home)trackSubject('');
  else trackSubject(chosen);

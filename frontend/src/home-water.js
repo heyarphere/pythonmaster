@@ -7,7 +7,13 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 if (ctx && window.ResizeObserver && window.IntersectionObserver) {
   let w, h, previous, current, pixels, frame, until, last = 0, visible = false;
-  let lastPoint;
+  let lastPoint, introduced=false;
+  const wide=matchMedia('(min-width: 761px)');
+  function introduce(){
+    if(introduced||!visible||!wide.matches||reduce.matches||!current||document.hidden)return;
+    introduced=true;
+    splash(w*.77,h*.46,2.8);
+  }
   const drops = [...deck.querySelectorAll('[data-island]')];
   const cards = [...home.querySelectorAll('.home-card')];
 
@@ -36,10 +42,11 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     current = new Float32Array(w * h);
     previous = new Float32Array(w * h);
     pixels = ctx.createImageData(w, h);
+    introduce();
   }
   function splash(x, y, force) {
     if (!visible || document.hidden || reduce.matches || !current) return;
-    const radius = Math.max(4, Math.round(w / 48));
+    const radius = Math.max(4, Math.round(w / (wide.matches?34:48)));
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
         const u = Math.round(x) + i, v = Math.round(y) + j;
@@ -71,7 +78,7 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
         data[offset] = crest ? 106 : 116;
         data[offset+1] = crest ? 254 : 133;
         data[offset+2] = 255;
-        data[offset+3] = Math.min(185, Math.abs(slope)*205) * fade;
+        data[offset+3] = Math.min(205, Math.abs(slope)*(wide.matches?345:205)) * fade;
       }
     }
     [current, previous] = [previous, current];
@@ -91,8 +98,11 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     const press = event.type === 'pointerdown';
     if (!press && lastPoint && Math.hypot(lastPoint.x-x,lastPoint.y-y) < 2) return;
     lastPoint = {x,y};
-    splash(x, y, press ? 2.8 : .95);
+    splash(x, y, press ? 2.8 : wide.matches ? 1.85 : .95);
   }
+  deck.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse')disturb(e);
+  },{passive:true});
   deck.addEventListener('pointermove', e => {
     if (e.pointerType !== 'touch') disturb(e);
   }, {passive:true});
@@ -119,6 +129,7 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     visible = entry.isIntersecting;
     if (!visible) clear();
     else if (!current) resize();
+    else introduce();
   }).observe(deck);
   document.addEventListener('visibilitychange',clear);
   reduce.addEventListener('change',clear);
