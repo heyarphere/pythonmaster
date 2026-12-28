@@ -86,13 +86,16 @@ def recovery_checks(browser):
 
 
 def embedded_checks(browser):
-    p=browser.new_page(service_workers='block')
+    p=browser.new_page(service_workers='block',viewport={'width':520,'height':900},reduced_motion='reduce')
+    p.set_default_timeout(8000)
     p.route('**/*',serve)
     p.route(BASE+'embedded',lambda r:r.fulfill(content_type='text/html',
         body='<iframe width="450" height="760" sandbox="allow-scripts" src="/technologies/html/"></iframe>'))
     p.goto(BASE+'embedded')
     f=p.frame_locator('iframe')
-    f.locator('#stop-1 summary').click()
+    f.locator('.html-hub[data-ready=true]').wait_for()
+    f.locator('#stop-1 summary').press('Enter')
+    f.locator('#stop-1[open]').wait_for()
     f.locator('#lesson-1-1').click()
     f.locator('#markup').wait_for(state='visible',timeout=5000)
     assert f.locator('#work-title').inner_text()=='Document structure'
