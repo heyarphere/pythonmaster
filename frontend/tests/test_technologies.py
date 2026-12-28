@@ -94,13 +94,18 @@ def embedded_checks(browser):
     p.goto(BASE+'embedded')
     f=p.frame_locator('iframe')
     f.locator('.html-hub[data-ready=true]').wait_for()
-    f.locator('#stop-1 summary').press('Enter')
+    def embedded_click(selector):
+        item=f.locator(selector)
+        item.evaluate("el=>el.scrollIntoView({behavior:'instant',block:'center'})")
+        item.click()
+    embedded_click('#stop-1 summary')
     f.locator('#stop-1[open]').wait_for()
-    f.locator('#lesson-1-1').click()
+    embedded_click('#lesson-1-1')
+    assert f.locator('#practice').is_visible()
     f.locator('#markup').wait_for(state='visible',timeout=5000)
     assert f.locator('#work-title').inner_text()=='Document structure'
-    f.locator('#tab-html-projects').click()
-    f.locator('#build-1').click()
+    embedded_click('#tab-html-projects')
+    embedded_click('#build-1')
     f.locator('#markup').wait_for(state='visible',timeout=5000)
     assert f.locator('#work-title').inner_text()=='Recipe notebook'
     p.close()

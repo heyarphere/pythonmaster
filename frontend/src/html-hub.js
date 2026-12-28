@@ -261,8 +261,7 @@ function openWork(key,project){
 
 const aliases={videos:'youtube','html-videos':'youtube',projects:'html-projects',
  'html-study':'roadmap',starter:'lesson-1-1',practice:'lesson-1-1',miniAsk:'lesson-1-1'};
-function route(focus=false){
- const raw=location.hash.slice(1);
+function route(focus=false,raw=location.hash.slice(1)){
  const id=Object.hasOwn(aliases,raw)?aliases[raw]:raw;
  const lesson=id.startsWith('lesson-')&&names.includes(id.slice(7));
  const project=/^build-[1-8]$/.test(id);
@@ -321,9 +320,9 @@ hub.addEventListener('click',event=>{
  event.preventDefault();
  if(a.hash!==location.hash){
   try{history.pushState(null,'',a.hash)}
-  catch{location.hash=a.hash;return}
+  catch{try{location.hash=a.hash}catch{/* Opaque frames can forbid navigation. */}}
  }
- route(true);
+ route(true,a.hash.slice(1));
 });
 window.addEventListener('popstate',()=>route(true));
 window.addEventListener('hashchange',()=>route(true));
