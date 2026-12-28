@@ -178,13 +178,25 @@ def landing_checks(p):
         path='technologies/'+name.lower()+'/'
         p.locator('[data-hub="'+name.lower()+'"]').press('Enter')
         p.wait_for_url(BASE+path)
-        p.locator('.topic-map > summary').press('Enter')
+        p.wait_for_selector('.topic-map[open] .trace-box select')
+        assert p.locator('#youtube a.course').count()==2,name
+        assert p.locator('.topic-map select').evaluate("""el=>{
+            const map=el.closest('details')
+            return Array.from(el.options).every((o,i)=>{
+                el.selectedIndex=i
+                el.dispatchEvent(new Event('change'))
+                const steps=map.querySelectorAll('.trace-steps li span')
+                return steps.length===3 && [...steps].every(s=>s.textContent.trim()) &&
+                    map.querySelector('a.tech-link').href.startsWith('https://www.youtube.com/watch?v=')
+            })
+        }"""),name
         roots=p.locator('.map-roots button')
         assert roots.count()==8
         total=0
         for root in roots.all():
             root.press('Enter')
             total+=p.locator('.topic-leaves button').count()
+        assert p.locator(".topic-map option").count()==total
         assert total==(74 if name=='Backend' else 32)
         if name=='CSS':
             p.locator('.topic-leaves button').first.press('Enter')

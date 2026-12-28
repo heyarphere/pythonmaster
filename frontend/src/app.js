@@ -310,6 +310,7 @@ function openLesson(lesson) {
   $('#lesson-title').textContent = lesson.title;
   const published=baseline.find(row=>row.id===lesson.id && row.slug);
   renderBuildMap(published);
+  window.PyPathGuide?.($('#lesson-body'),published?.title,'before');
   report($('#lesson-body'),'lesson',published?.slug||'custom',published?.title||'Additional lesson',published?'lessons/'+published.slug+'.html':'');
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
   if(lesson.assessment){

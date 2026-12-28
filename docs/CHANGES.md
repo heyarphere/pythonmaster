@@ -1,3 +1,9 @@
+## Topic maps and course guides
+
+- Fixed hidden discovery by expanding each map with a selectable three-step example, replay and related YouTube link. Five hubs gain course cards alongside HTML.
+- Already OK · Existing roadmap destinations, certificates and progress rules remain in place.
+- Still open · Course metadata and chapter references do not guarantee playback or exact coverage. Check physical devices and assistive technology separately.
+
 ## Guided study and revision
 
 - Fixed the gap between the roadmap and individual lessons with navigable maps for all six subjects. Guided projects now show the next unchecked milestone and export a Markdown README draft.

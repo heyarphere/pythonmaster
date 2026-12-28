@@ -214,6 +214,7 @@ function openWork(key,project){
  build=project?stage.build:null;
  task=project?null:stage.steps[j-1];
  get('work-title').textContent=project?build[0]:task.title;
+ window.PyPathGuide?.(get('work-title'),project?null:task.title,'after');
  get('concept').textContent=project?stage.project:task.concept;
  get('worked').hidden=project;
  get('work-review').hidden=project;
