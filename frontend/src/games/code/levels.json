@@ -1,0 +1,302 @@
+[
+  {
+    "id": "python",
+    "subject": "Python",
+    "title": "Dungeon Escape",
+    "skill": "Loops & decisions",
+    "guide": "Directional commands and indented Python blocks. The hero starts at A1. Columns increase right, rows increase down. Avoid spikes and stone.",
+    "levels": [
+      {
+        "name": "Cross the bridge",
+        "goal": "Reach D1, then call open().",
+        "starter": "move_right()\nopen()",
+        "hint": "A1 to D1 takes three steps. Each call moves one tile.",
+        "solution": "move_right()\nmove_right()\nmove_right()\nopen()",
+        "rule": {
+          "exit": 3,
+          "walls": [
+            6,
+            7,
+            9,
+            16,
+            21,
+            22,
+            28,
+            33
+          ],
+          "spikes": [
+            4,
+            14,
+            24,
+            31
+          ]
+        }
+      },
+      {
+        "name": "The sunken key",
+        "goal": "Collect the key at A4 and reach D4 using a loop.",
+        "starter": "for i in range(2):\n    move_down()",
+        "hint": "Repeat down three times. Start a second loop outside the first one to travel right.",
+        "solution": "for i in range(3):\n    move_down()\nfor i in range(3):\n    move_right()\nopen()",
+        "rule": {
+          "exit": 21,
+          "key": 18,
+          "walls": [
+            1,
+            8,
+            13,
+            15,
+            22,
+            27,
+            30
+          ],
+          "spikes": [
+            7,
+            14,
+            24,
+            29
+          ]
+        }
+      },
+      {
+        "name": "The conditional gate",
+        "goal": "Get C1, avoid the spikes and open C5 inside if at_door():.",
+        "starter": "move_right()\nif at_door():\n    open()",
+        "hint": "First reach column C. Then repeat the downward move four times before checking the door.",
+        "solution": "for i in range(2):\n    move_right()\nfor i in range(4):\n    move_down()\nif at_door():\n    open()",
+        "rule": {
+          "exit": 26,
+          "key": 2,
+          "walls": [
+            4,
+            9,
+            13,
+            16,
+            17,
+            22,
+            31,
+            33
+          ],
+          "spikes": [
+            6,
+            15,
+            19,
+            27,
+            32
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "html",
+    "subject": "HTML",
+    "title": "Web Fortress Builder",
+    "skill": "Semantic structure",
+    "guide": "Use paired tags and readable labels. Preview supports header, nav, button, form and password input only. Never enter a real password.",
+    "levels": [
+      {
+        "name": "Raise the roof",
+        "goal": "Create a header containing the name of your fortress.",
+        "starter": "<header></header>",
+        "hint": "The header needs visible text between its tags.",
+        "solution": "<header>Moonkeep</header>",
+        "rule": "header"
+      },
+      {
+        "name": "Guard the gate",
+        "goal": "Place a labelled button inside a nav.",
+        "starter": "<nav>Open</nav>",
+        "hint": "Text alone cannot be activated like a button. Nest the control inside nav.",
+        "solution": "<nav><button>Open gate</button></nav>",
+        "rule": "nav button"
+      },
+      {
+        "name": "Secure the tower",
+        "goal": "Put a password input and a labelled button inside a form.",
+        "starter": "<form><input type=\"text\"></form>",
+        "hint": "Change the type to password and add a submit button before closing the form.",
+        "solution": "<form><input type=\"password\"><button>Enter</button></form>",
+        "rule": "form input[type=password]"
+      }
+    ]
+  },
+  {
+    "id": "css",
+    "subject": "CSS",
+    "title": "Flexbox Defense",
+    "skill": "Layout axes",
+    "guide": "Aim three turrets at the red targets. justify-content distributes horizontal space. align-items positions the row vertically.",
+    "levels": [
+      {
+        "name": "Center squad",
+        "goal": "Use flex to group all three turrets in the center.",
+        "starter": "display: flex;\njustify-content: flex-start;",
+        "hint": "Center the group along the main axis.",
+        "solution": "display: flex;\njustify-content: center;",
+        "rule": [
+          "center",
+          "flex-start"
+        ]
+      },
+      {
+        "name": "Flank attack",
+        "goal": "Place the outside turrets against the two edges.",
+        "starter": "display: flex;\njustify-content: center;",
+        "hint": "Put all the free space between the turrets.",
+        "solution": "display: flex;\njustify-content: space-between;",
+        "rule": [
+          "space-between",
+          "flex-start"
+        ]
+      },
+      {
+        "name": "Last line",
+        "goal": "Give each turret space on both sides and move them to the bottom.",
+        "starter": "display: flex;\njustify-content: center;\nalign-items: center;",
+        "hint": "Use space-around horizontally and flex-end vertically.",
+        "solution": "display: flex;\njustify-content: space-around;\nalign-items: flex-end;",
+        "rule": [
+          "space-around",
+          "flex-end"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "javascript",
+    "subject": "JavaScript",
+    "title": "Cyber Hack Terminal",
+    "skill": "DOM & events",
+    "guide": "A fictional vault. This lab interprets only the shown JavaScript patterns against its own controls. The clock counts up without a deadline.",
+    "levels": [
+      {
+        "name": "Power the switch",
+        "goal": "Enable the disabled #lock button.",
+        "starter": "document.querySelector(\"#lock\").disabled = true;",
+        "hint": "A disabled property of true prevents clicks. Assign its opposite.",
+        "solution": "document.querySelector(\"#lock\").disabled = false;",
+        "rule": "unlock"
+      },
+      {
+        "name": "Find the signal",
+        "goal": "Filter [2, 7, 4, 9] to retain only values greater than 5.",
+        "starter": "codes.filter(n => n > 0)",
+        "hint": "The arrow function returns true for each value you want to keep.",
+        "solution": "codes.filter(n => n > 5)",
+        "rule": "filter"
+      },
+      {
+        "name": "Wire the switch",
+        "goal": "Register unlock on a click, then press the switch in the vault.",
+        "starter": "document.querySelector(\"#lock\").addEventListener(\"input\", unlock);",
+        "hint": "The event must match a button activation. Pass unlock without calling it.",
+        "solution": "document.querySelector(\"#lock\").addEventListener(\"click\", unlock);",
+        "rule": "event"
+      }
+    ]
+  },
+  {
+    "id": "sql",
+    "subject": "SQL",
+    "title": "Detective Mystery",
+    "skill": "SQLite queries",
+    "guide": "A fictional museum theft. suspects(id,name) · crime_reports(suspect_id,room) · alibis(suspect_id,verified). Examine the tables before drawing conclusions.",
+    "levels": [
+      {
+        "name": "The guest list",
+        "goal": "Select only the name column from suspects.",
+        "starter": "SELECT * FROM suspects;",
+        "hint": "Replace the star with the single column you need.",
+        "solution": "SELECT name FROM suspects;",
+        "rule": "select"
+      },
+      {
+        "name": "Gallery camera",
+        "goal": "Use WHERE to list suspect_id from crime_reports for the Gallery.",
+        "starter": "SELECT suspect_id FROM crime_reports;",
+        "hint": "Compare room to a single-quoted string.",
+        "solution": "SELECT suspect_id FROM crime_reports WHERE room = 'Gallery';",
+        "rule": "where"
+      },
+      {
+        "name": "Check the alibis",
+        "goal": "Join all three tables. Return the name of the Gallery visitor whose alibi has verified = 0.",
+        "starter": "SELECT s.name FROM suspects s;",
+        "hint": "Join both suspect_id columns to s.id. Filter on room and verified together.",
+        "solution": "SELECT s.name FROM suspects s\nJOIN crime_reports c ON c.suspect_id=s.id\nJOIN alibis a ON a.suspect_id=s.id\nWHERE c.room='Gallery' AND a.verified=0;",
+        "rule": "join"
+      }
+    ]
+  },
+  {
+    "id": "backend",
+    "subject": "Backend · FastAPI",
+    "title": "API Pizza Express",
+    "skill": "Routes & responses",
+    "guide": "Simulated FastAPI handlers. No server or real orders. Edit the route, status_code and JSON-compatible response. Use double quotes in the return object.",
+    "levels": [
+      {
+        "name": "Take a menu request",
+        "goal": "GET /menu → 200 with {\"pizza\":\"Margherita\"}.",
+        "starter": "@app.get(\"/menu\", status_code=200)\ndef menu():\n    return {}",
+        "hint": "A successful read returns the requested pizza name.",
+        "solution": "@app.get(\"/menu\", status_code=200)\ndef menu():\n    return {\"pizza\":\"Margherita\"}",
+        "rule": [
+          "get",
+          "/menu",
+          200,
+          {
+            "pizza": "Margherita"
+          }
+        ]
+      },
+      {
+        "name": "Send an order",
+        "goal": "POST /order → 201 with {\"order\":7}.",
+        "starter": "@app.get(\"/order\", status_code=200)\ndef order():\n    return {\"order\":7}",
+        "hint": "Use POST for creation and 201 for a newly created resource.",
+        "solution": "@app.post(\"/order\", status_code=201)\ndef order():\n    return {\"order\":7}",
+        "rule": [
+          "post",
+          "/order",
+          201,
+          {
+            "order": 7
+          }
+        ]
+      },
+      {
+        "name": "Missing ingredient",
+        "goal": "POST /order without cheese → 400 with {\"detail\":\"Missing cheese\"}.",
+        "starter": "@app.post(\"/order\", status_code=201)\ndef order():\n    return {}",
+        "hint": "This example handles only the invalid request. Explain what is missing.",
+        "solution": "@app.post(\"/order\", status_code=400)\ndef order():\n    return {\"detail\":\"Missing cheese\"}",
+        "rule": [
+          "post",
+          "/order",
+          400,
+          {
+            "detail": "Missing cheese"
+          }
+        ]
+      },
+      {
+        "name": "Lost ticket",
+        "goal": "GET /order/99 → 404 with {\"detail\":\"Not found\"}.",
+        "starter": "@app.get(\"/order/99\", status_code=200)\ndef lookup():\n    return {}",
+        "hint": "A valid route can still refer to a resource that does not exist.",
+        "solution": "@app.get(\"/order/99\", status_code=404)\ndef lookup():\n    return {\"detail\":\"Not found\"}",
+        "rule": [
+          "get",
+          "/order/99",
+          404,
+          {
+            "detail": "Not found"
+          }
+        ]
+      }
+    ]
+  }
+]
+

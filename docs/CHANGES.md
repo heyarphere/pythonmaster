@@ -1,3 +1,23 @@
+## Code Arcade
+
+- Fixed subject discoverability and added 19 missions across six subjects, local arcade XP, hints and responsive stage layouts.
+- Already OK — keeps the original arcade and Skyline, graded progress, login and certificate records separate.
+- Still open — hardware performance and accessibility review. Python, JavaScript and REST use limited interpreters. SQL needs the SQLite runtime. Arcade progress stays local.
+
+## Standalone web app and lesson builds
+
+The 74 existing lesson exercises now link to phase projects through expandable build briefs. No assessment or curriculum records changed.
+
+- Fixed missing PNG launcher sizes and added offline access to the public flight game after the home service worker installs.
+- Already OK — the manifest keeps its original scope and start URL. Private responses remain outside the asset list.
+- Still open — physical Android installation and launcher review.
+
+## Skyline Rescue
+
+- Fixed the lack of a playable loop-writing challenge on the home page. Added five isometric routes with line feedback, device revision and opt-in text sharing.
+- Already OK — existing arcade, account and certificate rules remain separate.
+- Still open — real hardware, assistive technology and install checks. The flight interpreter supports only directional calls and bounded loops.
+
 ## Learning platforms and practice arcade
 
 - Changed six subject pages, home navigation, HTML lesson practice, search and arcade activities. Page tests restrict requests to the local test origin.

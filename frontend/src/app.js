@@ -244,6 +244,37 @@ function markLabel() {
   $('#mark').disabled = marking || Boolean(sessionUser && (!cloudCatalog || !progressReady || !published.has(activeLesson?.id)));
   $('#mark').textContent=reads.has(activeLesson?.id)?'Mark unread':'Mark as read';
 }
+function renderBuildMap(lesson) {
+  const container=$('#build-map'), steps=$('#build-steps');
+  container.open=false;
+  steps.replaceChildren();
+  const phase=baseline.find(row=>row.id===lesson?.parent_id && row.kind==='phase');
+  container.hidden=!phase?.project||!lesson?.practice;
+  if(container.hidden)return;
+  const branches=[
+    ['Feature',lesson.practice],
+    ['Test', 'Use the editor below. Predict the result for one normal input and one boundary case. Run the example and explain any difference.'],
+    ['Portfolio','Save the working function and two tests in your project. Add a README example showing how the feature supports the project. Use fictional data.']
+  ];
+  steps.append(make('h3',phase.project));
+  for(const [label,description] of branches){
+    const node=document.createElement('details');
+    node.append(make('summary',label),make('p',description));
+    steps.append(node);
+  }
+  const download=make('button','Save build brief (.txt)','secondary');
+  download.type='button';
+  download.onclick=()=>{
+    const result=[phase.project,lesson.title,...branches.map(([label,text])=>label+' — '+text)].join('\\n\\n');
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([result],{type:'text/plain'}));
+    link.download='pypath-'+lesson.slug+'.txt';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  };
+  steps.append(download,make('p','Optional portfolio practice. No certificate credit.'));
+}
+
 function openLesson(lesson) {
   const phaseName=catalog.find(p=>p.id===lesson.parent_id)?.title;
   lessonTime(phaseName);
@@ -278,6 +309,7 @@ function openLesson(lesson) {
   $('#lesson-phase').textContent = catalog.find(p => p.id === lesson.parent_id)?.title || '';
   $('#lesson-title').textContent = lesson.title;
   const published=baseline.find(row=>row.id===lesson.id && row.slug);
+  renderBuildMap(published);
   report($('#lesson-body'),'lesson',published?.slug||'custom',published?.title||'Additional lesson',published?'lessons/'+published.slug+'.html':'');
   $('#lesson-body').textContent = [lesson.easy_explanation,lesson.body].filter(Boolean).join('\n\n');
   if(lesson.assessment){

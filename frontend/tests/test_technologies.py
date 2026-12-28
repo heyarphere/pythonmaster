@@ -34,6 +34,65 @@ def serve(route):
                          else mimetypes.guess_type(f)[0] or 'application/octet-stream')
 
 
+def code_checks(browser):
+    page=browser.new_page(service_workers='block',reduced_motion='reduce')
+    page.route('**/*',serve)
+    page.goto(BASE+'games/code/')
+    page.wait_for_selector('.card')
+    assert page.locator('.card').count()==6
+    for width in (320,390,768,1024,1440):
+        page.set_viewport_size({'width':width,'height':850})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    for subject,count in [('python',3),('html',3),('css',3),('javascript',3),('backend',4)]:
+        page.locator('a[href="#'+subject+'"]').press('Enter')
+        page.wait_for_selector('#editor')
+        for i in range(count):
+            page.select_option('#levels',str(i))
+            for width in (320,820,1366):
+                page.set_viewport_size({'width':width,'height':800})
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.fill('#editor','wrong')
+            page.click('#run')
+            page.wait_for_selector('#feedback.bad',timeout=3000)
+            page.fill('#editor',page.text_content('#solution'))
+            page.click('#run')
+            if subject=='javascript' and i==2:
+                page.click('#lock')
+            page.wait_for_selector('#feedback.good',timeout=3000)
+        page.click('#menu')
+        page.wait_for_selector('.card')
+    assert page.inner_text('#xp')=='1600 XP'
+    page.close()
+
+
+def skyline_checks(browser):
+    page=browser.new_page(service_workers='block',reduced_motion='reduce')
+    page.route('**/*',serve)
+    page.goto(BASE+'games/skyline.html')
+    for width in (320,390,768,1366):
+        page.set_viewport_size({'width':width,'height':850})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    for code,reason in [('west()','grid'),('south()','tower'),('print(1)','Line 1')]:
+        page.fill('#code',code)
+        page.click('#run')
+        assert reason in page.inner_text('#status')
+    page.reload()
+    assert 'First delivery' in page.inner_text('#revision')
+    for index,path in enumerate(['ee','eess','eseseses','sseeeenn','eeeewwsssseewwww']):
+        page.select_option('#sector',str(index))
+        moves={'e':'east()', 's':'south()', 'w':'west()', 'n':'north()'}
+        code='\n'.join(moves[c] for c in path)
+        if index==2:
+            code='for i in range(4):\n    east()\n    south()'
+        page.fill('#code',code)
+        page.locator('#run').press('Enter')
+        assert 'Delivered!' in page.inner_text('#status')
+        assert page.locator('#trace li').count()==len(path)
+    page.reload()
+    assert '5 / 5' in page.inner_text('#revision')
+    page.close()
+
+
 def landing_checks(p):
     p.goto(BASE)
     p.wait_for_selector('.home-card')
@@ -127,8 +186,11 @@ def embedded_checks(browser):
     p=browser.new_page(java_script_enabled=False,service_workers='block')
     p.route('**/*',serve)
     p.goto(BASE+'technologies/html/')
-    p.click('#stop-1 summary')
-    p.click('#lesson-1-1')
+    # Exercise native details and link navigation without script-dependent pointer timing.
+    p.locator('#stop-1 summary').press('Enter')
+    p.locator('#stop-1[open] #lesson-1-1').wait_for(state='visible')
+    p.locator('#lesson-1-1').press('Enter')
+    p.wait_for_url(BASE+'technologies/html/#lesson-1-1')
     assert p.locator('.fallback:visible').count()==1
     assert 'Welcome' in p.inner_text('.fallback:visible')
     p.close()
@@ -140,7 +202,7 @@ def html_checks(p):
     p.wait_for_selector('[role="tab"]')
     assert p.inner_text('h1') == 'HTML learning platform'
     assert p.locator('[role="tab"]').all_text_contents() == [
-        'Roadmap', 'Videos', 'Projects', 'Documentation', 'Certificates']
+        'Roadmap', 'Videos', 'Projects', 'Games', 'Documentation', 'Certificates']
     assert not p.locator('#starter').count()
     assert 'Search YouTube for' not in p.text_content('main')
     for tab in p.locator('[role="tab"]').all():
@@ -231,6 +293,8 @@ with sync_playwright() as pw:
     p.set_default_timeout(6000)
     errors = []
     p.on('pageerror', lambda _: errors.append('script error'))
+    code_checks(browser)
+    skyline_checks(browser)
     landing_checks(p)
     recovery_checks(browser)
     for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:
@@ -271,7 +335,8 @@ with sync_playwright() as pw:
             return c.getContext('2d').getImageData(240,152,1,1).data[3]>0
         }""")
         options = p.locator('.tech-options a')
-        assert options.count()==5
+        assert options.count()==6
+        assert p.locator('#games a[href="../../games/code/#'+slug+'"]').count()==1
         assert p.inner_text('h1') == name+' learning platform'
         for card in options.all():
             target = card.get_attribute('href')

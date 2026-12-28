@@ -8,8 +8,34 @@ repo = frontend.parent
 def put(path,text):
     path.write_text(text,encoding='utf8',newline='\n')
 
+def app_icon(size):
+    """Rasterize the two strokes of icon.svg for standalone launchers."""
+    import struct
+    import zlib
+    def chunk(kind, data):
+        return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
+    data=bytearray()
+    for row in range(size):
+        data.append(0)
+        y=(row+.5)*128/size
+        for col in range(size):
+            x=(col+.5)*128/size
+            t=max(0,min(1,((x-28)*30+(29-abs(y-64))*29)/1741))
+            if (x-28-30*t)**2+(abs(y-64)-29+29*t)**2<=42.25:
+                data.extend((56,189,248))
+            elif (x-max(68,min(102,x)))**2+(y-93)**2<=42.25:
+                data.extend((16,185,129))
+            else:
+                data.extend((9,13,22))
+    header=struct.pack('>IIBBBBB',size,size,8,2,0,0,0)
+    return (bytes.fromhex('89504e470d0a1a0a')+chunk(b'IHDR',header)
+            +chunk(b'IDAT',zlib.compress(data))+chunk(b'IEND',b''))
+
+
 def stage(dest):
     """Render into an empty directory. Never overwrite the input templates."""
+    for size in (192,512):
+        (dest/f'icon-{size}.png').write_bytes(app_icon(size))
     src = frontend / 'src'
     for path in src.rglob('*'):
         if path.is_file() and path.suffix in {'.html','.js','.css','.svg','.webmanifest','.json','.jpg','.png'}:

@@ -54,15 +54,19 @@ def render(slug, track, sections, practice):
     if not track['topics']:
         ns='py' if slug=='python' else slug
         projects+=f'<a href="#{ns}-projects">See all project briefs</a>'
-    tabs = [('roadmap','Roadmap'),('youtube','Videos'),('projects','Projects'),('documentation','Documentation'),('certificates','Certificates')]
+    tabs = [('roadmap','Roadmap'),('youtube','Videos'),('projects','Projects'),('games','Games'),('documentation','Documentation'),('certificates','Certificates')]
     nav = ''.join(f'<a href="#{k}" id="tab-{k}">{v}</a>' for k,v in tabs)
     body = f"""<div class="tech learning-hub" data-track="{slug}"><a href="../../">← Home</a> · <a href="../">All subjects</a>
     <nav class="tech-options" aria-label="{name} learning">{nav}</nav>
     <section id="roadmap"><div id="practice"><div class="actions">{practice}
-    <a class="secondary" href="../../games/?play={slug}">Play the {name} game</a></div></div>
+    <a class="secondary" href="../../games/code/#{slug}">Games · {name} Code Arcade</a></div></div>
     {lab}{sections['roadmap']}</section>
     <section id="youtube"><h2>Video guides</h2><p>Choose a channel, follow one worked example and rebuild it with different data.</p><div class="tech-list">{sections['youtube']}</div></section>
     <section id="projects">{projects}</section>
+    <section id="games"><h2>{name} games</h2><p>Learn the controls, run a starter, then solve the mission. Game XP stays on this device.</p>
+    <a class="primary" href="../../games/code/#{slug}">Play {name} Code Arcade</a>
+    <a class="secondary" href="../../games/?play={slug}">Quick practice</a>
+    {'<a class="secondary" href="../../games/skyline.html">Skyline Rescue · loops</a>' if slug=='python' else ''}</section>
     <section id="documentation"><h2>Documentation</h2><div class="tech-list">{sections['documentation']}</div></section>
     <section id="certificates"><h2>Certificates</h2><p>These links describe external providers. Game results and device review marks do not earn PyPath certificate credit.</p>
     <div class="tech-list">{sections['certificates']}</div></section><a href="#main">Back to top ↑</a></div>"""
