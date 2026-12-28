@@ -154,6 +154,12 @@ function backend(src,[verb,path,status,body]){
  if(JSON.stringify(data)!==JSON.stringify(body))fail('Status matched. Compare the response field and value types.');
  return 'Simulated response delivered.';
 }
+function describePlan(detail){
+ if(detail.startsWith('SCAN '))return 'Walk through a table or index.';
+ if(detail.startsWith('SEARCH '))return 'Narrow the rows with a lookup.';
+ if(detail.includes('TEMP B-TREE'))return 'Build temporary storage for sorting, grouping or distinct values.';
+ return 'Another step chosen by SQLite.';
+}
 function sql(code,level,signal){
  return new Promise((resolve,reject)=>{
   const w=new Worker('sql.js');
@@ -165,6 +171,10 @@ function sql(code,level,signal){
    stop();if(data.error)return reject(Error(data.error));
    const {columns,values}=data.rows;
    out.textContent=[columns,...values].map(row=>row.join(' | ')).join('\n')||'No matching rows';
+   if(data.plan){
+     out.textContent+='\n\nSQLite query plan · up to 24 steps\n'+data.plan.map((step,i)=>
+       (i+1)+'. '+step+'\n'+describePlan(step)).join('\n');
+   }
    stage.querySelectorAll('b').forEach((node,i)=>node.classList.toggle('on',values.some(row=>row.includes(node.textContent)||row.includes(i+1))));
    renderWorld(stage,'sql');
    if(!data.ok)return reject(Error('Check the selected columns, filters and joins. Your query must also work when evidence changes.'));

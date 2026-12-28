@@ -29,8 +29,10 @@ const vertex=`
 attribute vec3 point, paint, normal;
 uniform vec4 view;
 uniform vec2 lens;
-varying vec3 tint;
+varying mediump vec3 world;
+varying mediump vec3 tint;
 void main(){
+  world=point;
   float c=cos(view.x),s=sin(view.x),ct=cos(view.y),st=sin(view.y);
   float x=point.x*c-point.z*s,z=point.x*s+point.z*c;
   float y=point.y*ct-z*st,d=point.y*st+z*ct;
@@ -42,11 +44,28 @@ void main(){
   float light=.48+.52*max(0.,dot(direction,normal))+.28*rim;
   tint=vec3(.33,.62,.8)*glint+vec3(.05,.12,.2)*rim+paint*(light+view.w*.15)+vec3(.025,.04,.09)*max(0.,-d*.18);
 }`;
+// One pass over the visible surface. The advancing ring follows the board in world space.
+const fragment=`
+precision mediump float;
+varying vec3 tint;
+varying vec3 world;
+uniform float wave;
+void main(){
+ vec3 colour=tint;
+ if(wave>0. && wave<1.){
+   float distanceToRing=abs(length(world.xz)-5.6*wave);
+   float edge=1.-smoothstep(.02,.15,distanceToRing);
+   float halo=1.-smoothstep(.0,.82,distanceToRing);
+   colour+=vec3(.22,1.,.78)*(.58*edge+.24*halo)*(1.-smoothstep(.64,1.,wave));
+ }
+ gl_FragColor=vec4(colour,1.);
+}`;
+let pulseStart=-Infinity;
 function init(){
  gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
  if(!gl)throw Error('No WebGL');
  program=gl.createProgram();
- for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 tint; void main(){ gl_FragColor=vec4(tint,1.); }']]){
+ for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
   const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error('Shader unavailable');
   gl.attachShader(program,shader);gl.deleteShader(shader);
@@ -136,10 +155,12 @@ function paintFrame(now){
  gl.uniform2f(gl.getUniformLocation(program,'lens'),k/width,k/height);
  const look=current.id&&current.id!=='css';
  gl.uniform4f(gl.getUniformLocation(program,'view'),look?angle*.55:angle,look?tilt*.54:tilt,angle*4,win?1:0);
+ const wave=win&&!reduced.matches&&!benchmark?Math.min(1,Math.max(0,(now-pulseStart)/1100)):1;
+ gl.uniform1f(gl.getUniformLocation(program,'wave'),wave);
  gl.drawArrays(gl.TRIANGLES,0,vertices);
  if(benchmark)benchmark(now);
  canvas.dataset.ready='true';canvas.dataset.world=current.id||'python';
- if(t<1||Math.abs(zoom-(win&&!reduced.matches?1.09:1))>.002)schedule();
+ if(wave<1||t<1||Math.abs(zoom-(win&&!reduced.matches?1.09:1))>.002)schedule();
 }
 export function renderDungeon(stage,rule,pos,key){
  if(failed||innerWidth<768||navigator.connection?.saveData||navigator.deviceMemory<4)return;
@@ -161,7 +182,7 @@ export function renderWorld(stage,id){
  }catch{failed=true;canvas.remove()}
 }
 export function finishFlight(){
- if(canvas.isConnected){serial++;if(current.id)started=performance.now();schedule()}
+ if(canvas.isConnected){serial++;pulseStart=performance.now();if(current.id)started=pulseStart;schedule()}
 }
 export function orbitBoard(degrees){
  if(!reduced.matches&&canvas.isConnected){angle=degrees*Math.PI/180;schedule()}
