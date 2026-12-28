@@ -44,3 +44,8 @@
 .airspace b{background:#76ffe6;color:#00555d;font:3rem/5rem system-ui;text-align:center;box-shadow:8px 8px #209da0,18px 18px #246480,0 0 50px #78ffeaa1}
 @media(prefers-reduced-motion:no-preference){.airspace b{animation:airlift 2.2s ease-in-out 2 alternate}@keyframes airlift{to{top:40%}}}
 @media(max-width:760px){.launch-deck{grid-template-columns:1fr}.airspace{min-height:9rem;transform:scale(.75);margin:-.5rem 0}.launch-deck>div{min-width:0}}
+
+#build-steps{padding:1rem;border-radius:18px;background:var(--wash)}
+#build-steps details{margin-left:.75rem;padding:.65rem 1rem;border-left:2px solid var(--cyan);overflow-wrap:anywhere}
+#build-steps summary{cursor:pointer;min-height:44px;font-weight:700}
+#build-steps button{margin:1rem 0;white-space:normal}

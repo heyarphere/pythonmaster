@@ -1,3 +1,11 @@
+## Standalone web app and lesson builds
+
+The 74 existing lesson exercises now link to phase projects through expandable build briefs. No assessment or curriculum records changed.
+
+- Fixed missing PNG launcher sizes and added offline access to the public flight game after the home service worker installs.
+- Already OK — the manifest keeps its original scope and start URL. Private responses remain outside the asset list.
+- Still open — physical Android installation and launcher review.
+
 ## Skyline Rescue
 
 - Fixed the lack of a playable loop-writing challenge on the home page. Added five isometric routes with line feedback, device revision and opt-in text sharing.

@@ -261,6 +261,16 @@ with sync_playwright() as w:
     p.wait_for_selector('#lesson-dialog[open]')
     assert p.inner_text('#lesson-title')=='Variables and data types', (p.url,p.inner_text('#lesson-title'))
     assert p.locator('.lesson-row').count()==74
+    p.locator('#build-map > summary').click()
+    assert p.locator('#build-steps details').count()==3
+    p.locator('#build-steps summary').first.click()
+    assert p.locator('#build-steps p').first.is_visible()
+    go('games/skyline.html')
+    p.wait_for_selector('#sector option', state='attached')
+    assert p.locator('#sector option').count()==5
+    p.fill('#code','east()\neast()')
+    p.click('#run')
+    p.wait_for_function("document.querySelector('#status').textContent.includes('Delivered!')")
     p.context.set_offline(False)
     # Include the student flag to render the hosted login control on localhost.
     go('PyPath.html?guest=1&student=1')
