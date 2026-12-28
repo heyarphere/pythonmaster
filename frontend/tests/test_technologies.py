@@ -51,6 +51,17 @@ def code_checks(browser):
             for width in (320,820,1366):
                 page.set_viewport_size({'width':width,'height':800})
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            if subject=='python':
+                page.locator('#practice summary').click()
+                page.click('#prepare')
+                assert 'def at_door()' in page.input_value('#script')
+                assert page.input_value('#editor') in page.input_value('#script')
+                with page.expect_download() as export:
+                    page.click('#save')
+                import ast
+                ast.parse(export.value.path().read_text('utf8'))
+                page.locator('#practice summary').click()
+                page.wait_for_function("document.querySelector('#stage .board') && (!document.querySelector('.dungeon-view') || document.querySelector('.dungeon-view[data-ready]'))")
             page.fill('#editor','wrong')
             page.click('#run')
             page.wait_for_selector('#feedback.bad',timeout=3000)

@@ -1,3 +1,5 @@
+import {finishFlight} from './depth.js';
+import {program,deviceCheck} from './practice.js';
 import {scene,execute,fortress} from './runners.js';
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +38,7 @@ function stop(){
  controller?.abort();$('run').disabled=false;$('demo').disabled=false;
 }
 function openLevel(i){
- stop();index=i;level=game.levels[i];$('levels').value=String(i);
+ stop();index=i;level=game.levels[i];$('practice').open=false;$('script').value='';$('levels').value=String(i);
  $('step').textContent='Choose a step above for guidance.';$('clock').textContent='';
  $('goal').textContent=level.goal;$('hint').textContent=level.hint;$('solution').textContent=level.solution;
  $('editor').value=level.starter;$('feedback').textContent='Edit the starter, then run your code.';$('feedback').className='';
@@ -47,6 +49,7 @@ function route(){
  stop();game=library.find(g=>g.id===location.hash.slice(1));$('room').hidden=!game;$('lobby').hidden=!!game;
  window.scrollTo(0,0);document.body.classList.remove('compact');
  if(!game){cards();return}
+ $('practice').hidden=game.id!=='python';
  $('track').textContent=game.subject+' / '+game.skill;$('title').textContent=game.title;
  $('concept').textContent=game.skill;$('guide').textContent=game.guide;
  $('hub').href='../../technologies/'+game.id+'/';
@@ -93,7 +96,7 @@ async function run(demo){
  try{
   if(demo){$('answer').open=true;$('feedback').textContent='Example only · your code stays unchanged.';await wait(400)}
   const result=await execute(game.id,demo?level.solution:$('editor').value,level,signal,wait);
-  signal.throwIfAborted();$('stage').className='win';
+  signal.throwIfAborted();$('stage').className='win';finishFlight();
   if(demo){$('feedback').textContent='Demo complete. Edit your starter to try it yourself.';return}
   const first=score[key]!=='won';
   if(first)streak++;
@@ -156,3 +159,17 @@ $('tilt').onclick=async()=>{
 };
 fetch('levels.json').then(r=>r.json()).then(data=>{library=data;addEventListener('hashchange',route);route()}).catch(()=>{$('loading').textContent='Missions unavailable. Reload to retry.'});
 
+
+deviceCheck();
+$('practice').ontoggle=()=>{if($('practice').open&&game?.id==='python')$('script').value=program(level.rule,$('editor').value)};
+$('editor').addEventListener('input',()=>{$('practice').open=false});
+$('prepare').onclick=()=>{
+ const code=program(level.rule,$('editor').value);
+ $('script').value=code;$('script').focus();$('script').select();
+};
+$('save').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([program(level.rule,$('editor').value)],{type:'text/plain'}));
+ link.download='dungeon-'+(index+1)+'.py';link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};

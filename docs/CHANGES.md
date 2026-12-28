@@ -1,3 +1,9 @@
+## Dungeon depth and Python practice
+
+- Fixed the gap between limited dungeon commands and independent Python practice with a standalone mission export and editor handoff.
+- Already OK — mobile CSS view, score and text coordinates remain available. WebGL is optional and draws on demand.
+- Still open — physical hardware, actual GPU performance, screen readers and other game worlds. The local callback sampler does not measure rendered FPS.
+
 ## Code Arcade
 
 - Fixed subject discoverability and added 19 missions across six subjects, local arcade XP, hints and responsive stage layouts.

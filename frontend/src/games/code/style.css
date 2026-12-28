@@ -53,3 +53,7 @@ textarea{width:100%;display:block;padding:1rem;background:#080e1c;color:#aaf9e7;
 @media(max-width:767px){#desk{animation:rise .35s ease-out}.flow button{font-size:.8rem}#world{overscroll-behavior:contain}#output{font-size:.9rem}.compact #desk{animation:none}}
 @keyframes rise{from{transform:translateY(25px);opacity:.4}}
 @media(prefers-reduced-motion:reduce){.card:hover,.card:focus-visible,.card:active,.win .scene{transform:none;scale:1}}
+
+.dungeon-view{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 16px 18px #08091caa)}
+@media(min-width:768px){#stage:has(canvas[data-ready]) .board{visibility:hidden}}
+@media(max-width:767px){.dungeon-view{display:none}}

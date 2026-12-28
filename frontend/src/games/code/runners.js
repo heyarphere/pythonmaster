@@ -1,3 +1,4 @@
+import {renderDungeon} from './depth.js';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),out=$('output'),preview=$('preview');
 const fail=message=>{throw Error(message)};
@@ -11,6 +12,7 @@ function board(rule,pos,key){
   cell.className=style;cell.textContent=label;grid.append(cell);
  }
  stage.replaceChildren(grid);
+ renderDungeon(stage,rule,pos,key);
  out.textContent='Hero '+tile(pos)+' · '+(key?'Key held':rule.key?'Key '+tile(rule.key):'No key needed')+' · Door '+tile(rule.exit)+'\nWalls '+rule.walls.map(tile).join(' ')+' · Spikes '+rule.spikes.map(tile).join(' ');
 }
 async function python(src,rule,pause){
