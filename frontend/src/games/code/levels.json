@@ -4,7 +4,7 @@
     "subject": "Python",
     "title": "Dungeon Escape",
     "skill": "Loops & decisions",
-    "guide": "Directional commands and indented Python blocks. The hero starts at A1. Columns increase right, rows increase down. Avoid spikes and stone.",
+    "guide": "Directional commands and indented Python blocks. The hero starts at A1. Columns increase right, rows increase down. Avoid spikes and stone. Define a count like steps = 3, then use for i in range(steps): with four spaces before the move.",
     "levels": [
       {
         "name": "Cross the bridge",
@@ -201,7 +201,7 @@
     "subject": "SQL",
     "title": "Detective Mystery",
     "skill": "SQLite queries",
-    "guide": "A fictional museum theft. suspects(id,name) · crime_reports(suspect_id,room) · alibis(suspect_id,verified). Examine the tables before drawing conclusions.",
+    "guide": "A fictional museum theft. suspects(id,name) · crime_reports(suspect_id,room) · alibis(suspect_id,verified). Examine the tables before drawing conclusions. Explore SQL runs a single SELECT on the sample data without changing XP or recording mistakes.",
     "levels": [
       {
         "name": "The guest list",
@@ -299,4 +299,3 @@
     ]
   }
 ]
-

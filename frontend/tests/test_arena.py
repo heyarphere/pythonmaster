@@ -97,6 +97,11 @@ with sync_playwright() as pw:
     page.context.route('**/*',route)
     # Real SQLite worker, synthetic records, no access outside the isolated runner.
     page.goto(root+'games/code/#sql')
+    page.fill('#editor','SELECT COUNT(*) AS total FROM suspects')
+    page.click('#explore')
+    page.wait_for_function("document.querySelector('#feedback').textContent.includes('Practice result')")
+    assert '3' in page.inner_text('#output')
+    assert page.inner_text('#xp')=='0 XP'
     page.wait_for_selector('#levels option',state='attached')
     for i in range(3):
         page.set_viewport_size({'width':1366 if i==1 else 360,'height':800})

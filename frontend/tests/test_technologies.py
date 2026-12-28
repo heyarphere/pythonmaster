@@ -92,7 +92,15 @@ def code_checks(browser):
             page.fill('#editor','wrong')
             page.click('#run')
             page.wait_for_selector('#feedback.bad',timeout=3000)
-            page.fill('#editor',page.text_content('#solution'))
+            if subject=='python' and i==1:
+                page.click('#menu')
+                page.locator('#retries button').first.click()
+                page.wait_for_selector('#editor')
+                assert page.input_value('#levels')=='1'
+                assert page.locator('#tips').get_attribute('open') is not None
+                page.fill('#editor','steps = 3\n'+page.text_content('#solution').replace('range(3)','range(steps)'))
+            else:
+                page.fill('#editor',page.text_content('#solution'))
             page.click('#run')
             if subject=='javascript' and i==2:
                 page.click('#lock')
@@ -146,11 +154,42 @@ def landing_checks(p):
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
         assert p.locator('#main > section:visible').count()==1
         assert p.locator('.home-card:visible').count()==6
+        columns=p.locator('.home-grid').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")
+        assert columns==(3 if width>930 else 2 if width>570 else 1)
         assert not p.locator('#resources:visible, #roadmap:visible, .subject-path:visible').count()
+    assert p.locator('[data-island]').count()==6
+    p.emulate_media(reduced_motion='no-preference')
+    p.locator('.launch-deck').hover(position={'x':850,'y':140})
+    p.wait_for_selector('.launch-deck[data-waves="active"]')
+    assert p.locator('.water').evaluate("""c=>{
+        const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+        return rgba.some((v,i)=>i%4===3 && v>0)
+    }""")
+    p.wait_for_selector('.launch-deck[data-waves]',state='detached',timeout=5000)
+    p.locator('[data-hub="python"]').focus()
+    assert p.locator('[data-island="python"].lit').count()==1
+    p.mouse.move(1,1)
+    p.emulate_media(reduced_motion='reduce')
+    p.wait_for_selector('.water',state='hidden')
+    p.locator('.launch-deck').hover(position={'x':850,'y':140})
+    assert not p.locator('.launch-deck[data-waves]').count()
+    p.emulate_media(reduced_motion='no-preference')
     for name in TRACKS:
         path='technologies/'+name.lower()+'/'
         p.locator('[data-hub="'+name.lower()+'"]').press('Enter')
         p.wait_for_url(BASE+path)
+        p.locator('.topic-map > summary').press('Enter')
+        roots=p.locator('.map-roots button')
+        assert roots.count()==8
+        total=0
+        for root in roots.all():
+            root.press('Enter')
+            total+=p.locator('.topic-leaves button').count()
+        assert total==(74 if name=='Backend' else 32)
+        if name=='CSS':
+            p.locator('.topic-leaves button').first.press('Enter')
+            assert p.locator('.py-stage').last.locator('.py-note').first.get_attribute('open') is not None
+        p.locator('.topic-map > summary').press('Enter')
         assert p.locator('h1').inner_text().startswith(name)
         p.locator('header .brand').click()
         p.wait_for_selector('.home-card')
@@ -340,6 +379,15 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda _: errors.append('script error'))
     code_checks(browser)
     skyline_checks(browser)
+    phone=browser.new_page(viewport={'width':390,'height':844},has_touch=True,service_workers='block')
+    phone.route('**/*',serve)
+    phone.goto(BASE)
+    phone.wait_for_function("document.querySelector('.water').clientHeight>0 && document.querySelector('[data-island]').dataset.x")
+    phone.locator('.launch-deck').tap(position={'x':150,'y':360})
+    phone.wait_for_selector('.launch-deck[data-waves="active"]')
+    phone.locator('.flight-link').tap()
+    phone.wait_for_url(BASE+'games/code/')
+    phone.close()
     landing_checks(p)
     recovery_checks(browser)
     for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:

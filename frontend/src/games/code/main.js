@@ -22,7 +22,22 @@ const art=[
  '<circle cx="90" cy="74" r="44"/><circle cx="90" cy="74" r="29" stroke-dasharray="9 5"/><path d="M90 57v34m-17-17h34"/>',
  '<ellipse cx="90" cy="44" rx="42" ry="16"/><path d="M48 44v53c0 23 84 23 84 0V44M48 70c0 23 84 23 84 0"/>',
  '<path d="M90 113 45 46q45-29 90 0ZM54 59q36-21 72 0"/><circle cx="84" cy="69" r="5"/><circle cx="100" cy="79" r="4"/>'];
+function reviewPlan(){
+ const missed=[];
+ for(const subject of library)subject.levels.forEach((mission,i)=>{
+  const key=subject.id+i;
+  if(score[key]==='retry')missed.push({subject,mission,i,tries:Number(score['tries:'+key])||1});
+ });
+ $('retry-plan').hidden=!missed.length;$('retries').replaceChildren();
+ for(const {subject,mission,i,tries} of missed.sort((a,b)=>b.tries-a.tries)){
+  const button=document.createElement('button');
+  button.textContent=subject.subject+' · '+mission.name+' · '+tries+' missed';
+  button.onclick=()=>{location.hash=subject.id+'/'+(i+1)};
+  $('retries').append(button);
+ }
+}
 function cards(){
+ reviewPlan();
  $('cards').replaceChildren();
  library.forEach((g,i)=>{
   const link=document.createElement('a');link.className='card';link.id=g.id;link.href='#'+g.id;
@@ -36,7 +51,7 @@ function cards(){
  $('loading').textContent='';$('xp').textContent=wins()*100+' XP';$('meter').value=wins();
 }
 function stop(){
- controller?.abort();$('run').disabled=false;$('demo').disabled=false;
+ controller?.abort();$('explore').disabled=false;$('run').disabled=false;$('demo').disabled=false;
 }
 function openLevel(i){
  stop();index=i;level=game.levels[i];$('practice').open=false;$('script').value='';$('levels').value=String(i);
@@ -47,7 +62,8 @@ function openLevel(i){
  started=Date.now();scene(game.id,level.rule);stats();
 }
 function route(){
- stop();game=library.find(g=>g.id===location.hash.slice(1));$('room').hidden=!game;$('lobby').hidden=!!game;
+ stop();const [slug,retry]=location.hash.slice(1).split('/');
+ game=library.find(g=>g.id===slug);$('room').hidden=!game;$('lobby').hidden=!!game;
  window.scrollTo(0,0);document.body.classList.remove('compact');
  if(!game){cards();return}
  $('practice').hidden=false;$('python-studio').hidden=game.id!=='python';
@@ -55,7 +71,11 @@ function route(){
  $('concept').textContent=game.skill;$('guide').textContent=game.guide;
  $('hub').href='../../technologies/'+game.id+'/';
  $('levels').replaceChildren(...game.levels.map((l,i)=>new Option((i+1)+' · '+l.name,i)));
- $('lesson').open=true;openLevel(0);
+ $('explore').hidden=game.id!=='sql';
+ $('lesson').open=true;
+ const target=Number(retry)-1;
+ openLevel(Number.isInteger(target)&&game.levels[target]?target:0);
+ if(retry){$('tips').open=true;$('goal').setAttribute('tabindex','-1');$('goal').focus()}
 }
 const explain={
  python:['A loop runs its indented lines once per turn. A condition checks the current tile.','Follow the robot from A1. Count the spaces between the hero, key and exit.','The hero must reach the door before open(). Check the last tile in the log.'],
@@ -88,29 +108,31 @@ function celebrate(ok){
   bit.animate([{transform:'none'},{transform:'translate('+Math.cos(i*4)*170+'px,'+Math.sin(i*4)*170+'px) rotate(300deg)',opacity:0}],750).onfinish=()=>bit.remove();
  }
 }
-async function run(demo){
+async function run(demo,explore=false){
  stop();controller=new AbortController();const signal=controller.signal;
  const wait=async ms=>{if(!reduced.matches)await new Promise(resolve=>setTimeout(resolve,ms));signal.throwIfAborted()};
  if(useDeviceType()==='phone'){document.body.classList.remove('compact');$('editor').blur()}
- $('run').disabled=$('demo').disabled=true;$('feedback').textContent='Running…';$('feedback').className='';
+ $('explore').disabled=$('run').disabled=$('demo').disabled=true;$('feedback').textContent='Running…';$('feedback').className='';
  $('next').hidden=true;const key=game.id+index;
  try{
   if(demo){$('answer').open=true;$('feedback').textContent='Example only · your code stays unchanged.';await wait(400)}
-  const result=await execute(game.id,demo?level.solution:$('editor').value,level,signal,wait);
-  signal.throwIfAborted();$('stage').className='win';finishFlight();
+  const result=await execute(game.id,demo?level.solution:$('editor').value,explore?{...level,rule:'explore'}:level,signal,wait);
+  signal.throwIfAborted();
+  if(explore){$('feedback').textContent=result;return}
+  $('stage').className='win';finishFlight();
   if(demo){$('feedback').textContent='Demo complete. Edit your starter to try it yourself.';return}
   const first=score[key]!=='won';
   if(first)streak++;
-  score[key]='won';$('feedback').className='good';
+  score[key]='won';delete score['tries:'+key];$('feedback').className='good';
   $('feedback').textContent=result+(first?' +100 XP':' Replay complete.')+(game.id==='javascript'?' · '+Math.floor((Date.now()-started)/1000)+'s':'');
   $('next').hidden=false;celebrate(true);
  }catch(e){
   if(signal.aborted)return;
-  if(!demo){if(score[key]!=='won')score[key]='retry';streak=0}
+  if(!demo&&!explore){if(score[key]!=='won'){score[key]='retry';score['tries:'+key]=(Number(score['tries:'+key])||0)+1}streak=0}
   $('feedback').textContent=e.message;$('feedback').className='bad';celebrate(false);
  }finally{
   if(!signal.aborted){
-   stats();$('run').disabled=$('demo').disabled=false;
+   stats();$('explore').disabled=$('run').disabled=$('demo').disabled=false;
    try{localStorage.setItem('code-arcade-v1',JSON.stringify(score))}catch{$('review').textContent+=' · Session only'}
   }
  }
@@ -118,6 +140,7 @@ async function run(demo){
 $('sound').onclick=()=>{try{audio??=new AudioContext();audio.resume();sound=!sound;$('sound').textContent=sound?'Mute':'Sound off'}catch{$('sound').textContent='Sound unavailable'}};
 $('levels').onchange=e=>openLevel(+e.target.value);
 $('next').onclick=()=>{if(index+1===game.levels.length)location.hash='';else{openLevel(index+1);$('levels').focus()}};
+$('explore').onclick=()=>run(false,true);
 $('reset').onclick=()=>openLevel(index);$('run').onclick=()=>run(false);$('demo').onclick=()=>run(true);
 $('editor').oninput=()=>{
  stop();$('next').hidden=true;$('feedback').className='';$('feedback').textContent='Edited · run to check.';

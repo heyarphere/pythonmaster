@@ -16,6 +16,7 @@ function board(rule,pos,key){
  out.textContent='Hero '+tile(pos)+' · '+(key?'Key held':rule.key?'Key '+tile(rule.key):'No key needed')+' · Door '+tile(rule.exit)+'\nWalls '+rule.walls.map(tile).join(' ')+' · Spikes '+rule.spikes.map(tile).join(' ');
 }
 async function python(src,rule,pause){
+ const variables=new Map();
  const lines=src.split('\n').map((s,i)=>({text:s.trim(),indent:s.length-s.trimStart().length,no:i+1})).filter(x=>x.text&&!x.text.startsWith('#'));
  let cursor=0,pos=0,key=false,opened=false,count=0,usedLoop=false,guard=false;
  function parse(depth){
@@ -24,10 +25,17 @@ async function python(src,rule,pause){
   while(cursor<lines.length&&lines[cursor].indent>=depth*4){
    const line=lines[cursor++],msg='Line '+line.no+': ';
    if(line.indent!==depth*4)fail(msg+'indent by four spaces per block.');
-   const loop=/^for i in range\(([1-9])\):$/.exec(line.text);
+   const assignment=/^([a-z][a-z0-9_]*)\s*=\s*([1-9])$/.exec(line.text);
+   if(assignment){
+    if(depth||/^(i|open|for|if|range|has_key|at_door|move_\w+)$/.test(assignment[1]))fail(msg+'choose a top-level step count such as steps = 3.');
+    variables.set(assignment[1],Number(assignment[2]));continue;
+   }
+   const loop=/^for i in range\(([1-9]|[a-z][a-z0-9_]*)\):$/.exec(line.text);
+   const repeats=loop&&(Number(loop[1])||variables.get(loop[1]));
+   if(loop&&!repeats)fail(msg+'define '+loop[1]+' as a whole number from 1 to 9 before the loop.');
    const check=/^if (at_door|has_key)\(\):$/.exec(line.text);
    const move=/^move_(right|left|up|down)\(\)$/.exec(line.text);
-   if(loop||check)nodes.push({loop:Number(loop?.[1]||1),check:check?.[1],body:parse(depth+1),msg});
+   if(loop||check)nodes.push({loop:repeats||1,check:check?.[1],body:parse(depth+1),msg});
    else if(move||line.text==='open()')nodes.push({move:move?.[1],msg});
    else fail(msg+'use move_right(), move_down(), move_left(), move_up(), open() or a supported block.');
   }
@@ -160,7 +168,7 @@ function sql(code,level,signal){
    stage.querySelectorAll('b').forEach((node,i)=>node.classList.toggle('on',values.some(row=>row.includes(node.textContent)||row.includes(i+1))));
    renderWorld(stage,'sql');
    if(!data.ok)return reject(Error('Check the selected columns, filters and joins. Your query must also work when evidence changes.'));
-   resolve('Evidence matched on both datasets.');
+   resolve(level.rule==='explore'?'Practice result · up to 12 rows. Run Code checks the mission separately.':'Evidence matched on both datasets.');
   };
   w.postMessage({code,rule:level.rule,solution:level.solution});
  });
