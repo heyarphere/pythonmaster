@@ -209,7 +209,7 @@ def build(page, write):
                      '<script defer src="../../html-hub.js"></script>'
                      '<script type="module" src="../../technology-art.js"></script>')
             page('technologies/html/index.html', 'HTML learning platform', track['intro'],
-                 html_hub.render(track, sections), styles+extra)
+                 html_hub.render(track, sections), styles+'<link rel="stylesheet" href="../../motion.css"><script defer src="../../topic-map.js"></script>'+extra)
             continue
         import subject_hub
         body = subject_hub.render(slug, track, sections, practice(track))
@@ -220,7 +220,7 @@ def build(page, write):
                  '<script type="module" src="../../technology-art.js"></script>')
         if slug in ('python','sql','backend'):
             body += python_path.dialogs('../../')
-        page(f'technologies/{slug}/index.html', name + ' learning platform', track['intro'], body, styles+extra)
+        page(f'technologies/{slug}/index.html', name + ' learning platform', track['intro'], body, styles+'<link rel="stylesheet" href="../../motion.css"><script defer src="../../topic-map.js"></script>'+extra)
     page('technologies/index.html', 'Technologies', 'Choose a subject to find study materials and practice.',
          '<div class="tech"><div class="tech-grid">' + ''.join(directory) +
          '</div><a class="secondary" href="certificates/">Browse external certificates →</a></div>',

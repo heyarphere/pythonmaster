@@ -67,3 +67,7 @@ textarea{width:100%;display:block;padding:1rem;background:#080e1c;color:#aaf9e7;
  #stage:has(canvas[data-ready]) .belt{visibility:hidden}
  #stage:has(canvas[data-ready])>i{z-index:3}
 }
+
+#retries{display:flex;gap:.7rem;flex-wrap:wrap}
+#retry-plan{padding:1rem;border-radius:18px;border:1px solid #55688c;background:linear-gradient(120deg,#142d3b,#231f44)}
+#retries button{text-align:left;color:var(--ice)}

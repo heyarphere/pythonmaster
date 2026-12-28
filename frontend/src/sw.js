@@ -1,7 +1,7 @@
 // Cache only the public course. Never cache auth callbacks, profiles or API traffic.
 const prefix='pypath-course:'+new URL(self.registration.scope).pathname+':';
 const version=prefix+'v18';
-const files=['./','tutor.js','cloud-tutor.js','python-path.js','python-path.css','subject-hub.js','subject-hub.css','home-hubs.css','home-water.js','technologies.css','technologies/','assets/crystal.png','i18n/en.json','i18n/hinglish.json','dashboard.js','report.js','activity.js','repo-index.js','sync.js','index.html','reader.js','app.js','style.css','theme.js','guide.js','labs.js','challenges.js','course.json','library.json','hub.js','supabase-client.js','config.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','games/skyline.html','games/skyline.css','games/skyline.js','games/arcade.css'];
+const files=['./','tutor.js','cloud-tutor.js','python-path.js','python-path.css','subject-hub.js','subject-hub.css','home-hubs.css','home-water.js','motion.css','topic-map.js','technologies.css','technologies/','assets/crystal.png','i18n/en.json','i18n/hinglish.json','dashboard.js','report.js','activity.js','repo-index.js','sync.js','index.html','reader.js','app.js','style.css','theme.js','guide.js','labs.js','challenges.js','course.json','library.json','hub.js','supabase-client.js','config.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','games/skyline.html','games/skyline.css','games/skyline.js','games/arcade.css'];
 const local=path=>new URL(path,self.registration.scope).href;
 const allowed=new Set([...files.map(local),local('games/skyline')]);
 self.addEventListener('install',event=>event.waitUntil((async()=>{

@@ -323,6 +323,13 @@ with sync_playwright() as w:
             assert milestones.count()==36
             assert not p.locator('#share-excerpt').is_checked()
             milestones.first.check()
+            assert p.locator('.portfolio').count()==12
+            p.locator('.portfolio summary').first.click()
+            assert p.locator('.build-status').first.inner_text()=='1 / 3'
+            with p.expect_download() as draft:
+                p.locator('.export-brief').first.click()
+            doc=draft.value.path().read_text('utf8')
+            assert '- [x]' in doc and '## Test evidence' in doc
             p.reload()
             assert milestones.first.is_checked()
             assert not p.locator('#share-excerpt').is_checked()

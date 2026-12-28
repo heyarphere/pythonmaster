@@ -84,11 +84,16 @@ def projects():
 <small class="label">Project {i:02} / @@projects@@</small><h2>{esc(name)}</h2><p>{esc(brief)}</p>
 <fieldset><legend>Milestone checklist</legend>{steps}</fieldset>
 <h3>Rubric · 10 points</h3><ul><li>4 — {esc(test1)}</li><li>4 — {esc(test2)}</li><li>2 — Reproducible README with setup and tests</li></ul>
+<details class="portfolio"><summary>Portfolio guide · <span class="build-status">0 / 3</span></summary>
+<progress value="0" max="3" aria-label="Project milestones"></progress>
+<p class="next-build">Start with the first milestone.</p>
+<p>Document a test that failed, the change you made and the result. Use fictional examples only.</p>
+<button type="button" class="secondary export-brief">Download README draft</button></details>
 {rh.links('project',i)}{link('../repos/'+slug(repo)+'.html','Reference repo · '+repo)}</article>""")
     planner=Path('PyPath.html').read_text('utf8')
     write('PyPath.html',planner.split('/*catalog*/')[0]+'/*catalog*/'+json.dumps(manifest,ensure_ascii=False)+'/*endcatalog*/'+planner.split('/*endcatalog*/')[1])
     page('projects/index.html','@@projects@@ guided projects','Build in order or choose a standalone brief. Sign in to sync milestones. Guests save on this device.',
-         '<p id="project-count" role="status"></p><div class="toolgrid">'+''.join(cards)+'</div>','<script type="module" src="checklist.js?v=5"></script>')
+         '<p id="project-count" role="status"></p><div class="toolgrid">'+''.join(cards)+'</div>','<link rel="stylesheet" href="../motion.css"><script type="module" src="checklist.js?v=6"></script>')
     return len(manifest)
 def resources():
     library=json.loads(Path('library.json').read_text('utf8'))

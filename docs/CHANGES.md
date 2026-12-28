@@ -1,3 +1,10 @@
+## Guided study and revision
+
+- Fixed the gap between the roadmap and individual lessons with navigable maps for all six subjects. Guided projects now show the next unchecked milestone and export a Markdown README draft.
+- Added homepage, account, lesson and project movement with reduced-motion support. Arcade retry buttons rank missed missions on this device. Added optional SQL exploration and Python loop variables.
+- Already OK — existing URLs, milestone keys, grading, authentication and certificate credit are preserved.
+- Still open — physical device performance, screen-reader checks and independent production verification. Arcade interpreters retain their limits.
+
 ## Homepage water interaction
 
 - Replaced empty decorative tiles with six subject markers. The hero reacts to pointer motion and touch, then stops. Three, two and one-column grids balance the six cards.

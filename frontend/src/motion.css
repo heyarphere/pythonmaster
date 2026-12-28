@@ -1,0 +1,34 @@
+/* Motion is optional. Never hide content while waiting for a script. */
+@media (prefers-reduced-motion:no-preference) {
+ @keyframes path-enter {from{opacity:.35;transform:translateY(10px)}}
+ @keyframes path-light {from{background-position:160% 0}to{background-position:-60% 0}}
+ @keyframes path-focus {from{box-shadow:0 0 0 0 #52f4cf50}to{box-shadow:0 0 0 12px transparent}}
+ @keyframes path-pearl {0%{transform:translateY(9px) scale(.87)}60%{transform:translateY(-4px) scale(1.05)}100%{transform:none}}
+ @keyframes path-open {from{clip-path:inset(0 0 7% 0 round 18px);opacity:.45}to{clip-path:inset(0 round 18px);opacity:1}}
+ .home-view .pearl{animation:path-pearl .85s ease-out}
+ .home-view .deck-copy,.home-view .home-card,#auth-form:not([hidden]),#dashboard .numbers>div,.project:target .portfolio,.topic-leaves{animation:path-enter .38s ease-out backwards}
+ .home-view .home-card:nth-child(3n+2),#dashboard .numbers>div:nth-child(2){animation-delay:.06s}
+ .home-view .home-card:nth-child(3n),#dashboard .numbers>div:nth-child(3){animation-delay:.12s}
+ .home-view .flight-link{background:linear-gradient(108deg,#86ffdf 30%,#e3fff8 45%,#7de9fb 60%);background-size:250% 100%}
+ .flight-link:is(:hover,:focus-visible){animation:path-light .86s ease-out}
+ .home-view .home-card::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(160px circle at var(--glint-x,50%) var(--glint-y,50%),color-mix(in srgb,var(--accent,#65edcc) 18%,transparent),transparent);opacity:0;transition:opacity .3s}
+ .home-view .home-card:hover::after{opacity:1}
+ #auth-form input:focus,.project label:has(:checked) input,.map-path button[aria-pressed=true]{animation:path-focus .45s ease-out}
+ #lesson-dialog[open] #lesson-body,#lesson-dialog[open] #build-steps,.portfolio[open] p,.topic-map[open] .map-path{animation:path-open .34s ease-out}
+ .project progress{accent-color:var(--cyan,#56e0c0)}
+}
+.portfolio{margin-top:1rem;border-top:1px solid var(--line);padding-block:.8rem}
+.portfolio summary,.topic-map summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.portfolio progress{display:block;max-width:100%;width:100%;height:.62rem;margin:.75rem 0}
+.topic-map{border:1px solid var(--line);border-radius:22px;padding:.5rem 1rem;margin:1rem 0;background:var(--card);min-width:0}
+.map-path{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:2rem;padding-bottom:1rem;align-items:start}
+.map-roots,.topic-leaves{display:grid;gap:.55rem;position:relative;min-width:0}
+.map-path button{font:inherit;font-weight:600;text-align:left;padding:.75rem;border:1px solid var(--line);border-radius:14px;background:var(--wash);color:var(--text);min-height:46px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;position:relative}
+.map-path button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.map-path button[aria-pressed=true]{background:#81f9de;color:#072037}
+.topic-leaves{border-left:2px solid var(--cyan);padding-left:1rem}
+.topic-leaves button:before,.map-roots button[aria-pressed=true]:after{content:'';position:absolute;top:50%;width:1rem;height:2px;background:var(--cyan)}
+.topic-leaves button:before{right:100%}
+.map-roots button[aria-pressed=true]:after{left:100%;width:2.1rem}
+.topic-leaves strong{padding:.55rem;overflow-wrap:anywhere}
+@media(max-width:680px){.map-path{grid-template-columns:minmax(0,1fr);gap:1rem}.map-roots{grid-template-columns:repeat(2,minmax(0,1fr))}.map-roots button[aria-pressed=true]:after{display:none}.map-path button{font-size:.94rem}}

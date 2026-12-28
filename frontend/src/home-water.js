@@ -101,6 +101,12 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
   cards.forEach(card => {
     const island = drops.find(el => el.dataset.island === card.dataset.hub);
     if (!island) return;
+    card.addEventListener('pointermove', event => {
+      if (reduce.matches || event.pointerType !== 'mouse') return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--glint-x',(event.clientX-rect.left)+'px');
+      card.style.setProperty('--glint-y',(event.clientY-rect.top)+'px');
+    },{passive:true});
     function highlight() {
       island.classList.add('lit');
       splash(Number(island.dataset.x)*w, Number(island.dataset.y)*h, 1.8);

@@ -92,7 +92,15 @@ def code_checks(browser):
             page.fill('#editor','wrong')
             page.click('#run')
             page.wait_for_selector('#feedback.bad',timeout=3000)
-            page.fill('#editor',page.text_content('#solution'))
+            if subject=='python' and i==1:
+                page.click('#menu')
+                page.locator('#retries button').first.click()
+                page.wait_for_selector('#editor')
+                assert page.input_value('#levels')=='1'
+                assert page.locator('#tips').get_attribute('open') is not None
+                page.fill('#editor','steps = 3\n'+page.text_content('#solution').replace('range(3)','range(steps)'))
+            else:
+                page.fill('#editor',page.text_content('#solution'))
             page.click('#run')
             if subject=='javascript' and i==2:
                 page.click('#lock')
@@ -170,6 +178,18 @@ def landing_checks(p):
         path='technologies/'+name.lower()+'/'
         p.locator('[data-hub="'+name.lower()+'"]').press('Enter')
         p.wait_for_url(BASE+path)
+        p.locator('.topic-map > summary').press('Enter')
+        roots=p.locator('.map-roots button')
+        assert roots.count()==8
+        total=0
+        for root in roots.all():
+            root.press('Enter')
+            total+=p.locator('.topic-leaves button').count()
+        assert total==(74 if name=='Backend' else 32)
+        if name=='CSS':
+            p.locator('.topic-leaves button').first.press('Enter')
+            assert p.locator('.py-stage').last.locator('.py-note').first.get_attribute('open') is not None
+        p.locator('.topic-map > summary').press('Enter')
         assert p.locator('h1').inner_text().startswith(name)
         p.locator('header .brand').click()
         p.wait_for_selector('.home-card')
