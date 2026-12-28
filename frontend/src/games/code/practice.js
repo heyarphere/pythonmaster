@@ -59,7 +59,7 @@ export function deviceCheck(){
    if(document.hidden){output.textContent='Keep this tab visible and try again.';button.disabled=false;return}
    frames++;
    if(now-start<3000){requestAnimationFrame(sample);return}
-   const renderer=document.querySelector('#stage canvas[data-ready]')?'WebGL':'CSS';
+   const renderer=document.querySelector('#stage canvas[data-ready]')?.clientWidth?'WebGL':'CSS';
    output.textContent=renderer+' · '+innerWidth+' × '+innerHeight+' · '+Math.round(frames*1000/(now-start))+' animation callbacks/s over 3 seconds. This measures browser scheduling, not rendered game FPS.';
    button.disabled=false;
   }

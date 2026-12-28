@@ -101,6 +101,10 @@ with sync_playwright() as pw:
     for i in range(3):
         page.set_viewport_size({'width':1366 if i==1 else 360,'height':800})
         page.select_option('#levels',str(i))
+        page.locator('#practice summary').click()
+        page.click('#prepare')
+        assert 'CREATE TABLE suspects' in page.input_value('#script')
+        page.locator('#practice summary').click()
         page.fill('#editor','SELECT 0')
         page.click('#run')
         page.wait_for_selector('#feedback.bad')

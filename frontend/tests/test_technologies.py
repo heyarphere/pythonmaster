@@ -80,6 +80,15 @@ def code_checks(browser):
                 ast.parse(export.value.path().read_text('utf8'))
                 page.locator('#practice summary').click()
                 page.wait_for_function("document.querySelector('#stage .board') && (!document.querySelector('.dungeon-view') || document.querySelector('.dungeon-view[data-ready]'))")
+            else:
+                page.locator('#practice summary').click()
+                page.click('#prepare')
+                assert page.input_value('#editor') in page.input_value('#script')
+                assert page.inner_text('#save').endswith('.txt')
+                if subject=='backend':
+                    import ast
+                    ast.parse(page.input_value('#script'))
+                page.locator('#practice summary').click()
             page.fill('#editor','wrong')
             page.click('#run')
             page.wait_for_selector('#feedback.bad',timeout=3000)

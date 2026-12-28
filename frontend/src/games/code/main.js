@@ -1,5 +1,6 @@
+import {exportKit} from './export.js';
 import {finishFlight,orbitBoard} from './depth.js';
-import {program,deviceCheck} from './practice.js';
+import {deviceCheck} from './practice.js';
 import {scene,execute,fortress} from './runners.js';
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,7 +50,7 @@ function route(){
  stop();game=library.find(g=>g.id===location.hash.slice(1));$('room').hidden=!game;$('lobby').hidden=!!game;
  window.scrollTo(0,0);document.body.classList.remove('compact');
  if(!game){cards();return}
- $('practice').hidden=game.id!=='python';
+ $('practice').hidden=false;$('python-studio').hidden=game.id!=='python';
  $('track').textContent=game.subject+' / '+game.skill;$('title').textContent=game.title;
  $('concept').textContent=game.skill;$('guide').textContent=game.guide;
  $('hub').href='../../technologies/'+game.id+'/';
@@ -125,7 +126,7 @@ $('editor').oninput=()=>{
 };
 for(const key of ['Tab','()','{}',':','""']){
  const b=document.createElement('button');b.textContent=key;b.onclick=()=>{
-  const e=$('editor');e.setRangeText(key==='Tab'?'    ':key,e.selectionStart,e.selectionEnd,'end');
+  $('practice').open=false;const e=$('editor');e.setRangeText(key==='Tab'?'    ':key,e.selectionStart,e.selectionEnd,'end');
   if(key.length===2)e.setSelectionRange(e.selectionStart-1,e.selectionStart-1);e.focus();e.oninput();
  };$('tools').append(b);
 }
@@ -163,15 +164,23 @@ fetch('levels.json').then(r=>r.json()).then(data=>{library=data;addEventListener
 
 
 deviceCheck();
-$('practice').ontoggle=()=>{if($('practice').open&&game?.id==='python')$('script').value=program(level.rule,$('editor').value)};
+$('practice').ontoggle=()=>{if(game&&$('practice').open)refreshExport()};
 $('editor').addEventListener('input',()=>{$('practice').open=false});
 $('prepare').onclick=()=>{
- const code=program(level.rule,$('editor').value);
+ const [,code]=refreshExport();
  $('script').value=code;$('script').focus();$('script').select();
 };
 $('save').onclick=()=>{
+ const [name,source]=refreshExport();
  const link=document.createElement('a');
- link.href=URL.createObjectURL(new Blob([program(level.rule,$('editor').value)],{type:'text/plain'}));
- link.download='dungeon-'+(index+1)+'.py';link.click();
+ link.href=URL.createObjectURL(new Blob([source],{type:'text/plain'}));
+ link.download=name;link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };
+
+function refreshExport(){
+ const kit=exportKit(game.id,level.rule,$('editor').value);
+ $('save').textContent='Download '+kit[0];
+ $('script').value=kit[1];$('instructions').textContent=kit[2];
+ return kit;
+}

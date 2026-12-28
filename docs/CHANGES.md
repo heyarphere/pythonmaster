@@ -1,3 +1,9 @@
+## Practice exports
+
+- Fixed the lack of editable starter projects outside the restricted arcade. Each subject exports the current editor contents with its fixture or starter harness.
+- Already OK — active web content is downloaded as text for review. Nothing automatically runs on download.
+- Still open — independent execution environments and device-specific verification.
+
 ## Six arcade worlds
 
 - Fixed missing 3D stages in HTML, CSS, JavaScript, SQL and Backend. Each uses the existing gameplay state, optional WebGL and a CSS view.
