@@ -103,7 +103,16 @@ def embedded_checks(browser):
         }""")
         assert point[2]
         frame=p.locator('iframe').bounding_box()
-        p.mouse.click(frame['x']+point[0],frame['y']+point[1])
+        x,y=frame['x']+point[0],frame['y']+point[1]
+        # Wait for the out-of-process frame to commit its scroll before input.
+        for _ in range(20):
+            p.mouse.move(x-1,y)
+            p.mouse.move(x,y)
+            if item.evaluate("el=>el.matches(':hover')"):
+                break
+            p.wait_for_timeout(50)
+        assert item.evaluate("el=>el.matches(':hover')")
+        p.mouse.click(x,y)
     embedded_click('#stop-1 summary')
     f.locator('#stop-1[open]').wait_for()
     embedded_click('#lesson-1-1')
@@ -224,11 +233,11 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda _: errors.append('script error'))
     landing_checks(p)
     recovery_checks(browser)
-    embedded_checks(browser)
     for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:
         p.click(f'[data-subject="{track}"]')
         if track == 'HTML':
             html_checks(p)
+            embedded_checks(browser)
             continue
         assert p.locator('[data-subject]:visible').count()==6
         for subject in TRACKS:
