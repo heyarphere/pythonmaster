@@ -90,14 +90,20 @@ def embedded_checks(browser):
     p.set_default_timeout(8000)
     p.route('**/*',serve)
     p.route(BASE+'embedded',lambda r:r.fulfill(content_type='text/html',
-        body='<iframe width="450" height="760" sandbox="allow-scripts" src="/technologies/html/"></iframe>'))
+        body='<iframe style="position:fixed;inset:0;border:0" width="450" height="760" sandbox="allow-scripts" src="/technologies/html/"></iframe>'))
     p.goto(BASE+'embedded')
     f=p.frame_locator('iframe')
     f.locator('.html-hub[data-ready=true]').wait_for()
     def embedded_click(selector):
         item=f.locator(selector)
         item.evaluate("el=>el.scrollIntoView({behavior:'instant',block:'center'})")
-        item.click()
+        point=item.evaluate("""el=>{
+            const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+            return [x,y,el.contains(document.elementFromPoint(x,y))];
+        }""")
+        assert point[2]
+        frame=p.locator('iframe').bounding_box()
+        p.mouse.click(frame['x']+point[0],frame['y']+point[1])
     embedded_click('#stop-1 summary')
     f.locator('#stop-1[open]').wait_for()
     embedded_click('#lesson-1-1')
