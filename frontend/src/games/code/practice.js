@@ -1,3 +1,4 @@
+import {sampleWorld} from './depth.js';
 // Build a readable program for the existing Python workspace. Never autorun submitted code.
 export function program(rule,source){
  return `# PyPath | Dungeon Escape | free practice
@@ -52,18 +53,16 @@ if not opened:
 }
 export function deviceCheck(){
  const button=document.getElementById('measure'),output=document.getElementById('measurement');
- button.onclick=()=>{
+ button.onclick=async()=>{
+  const run=sampleWorld();
+  if(!run){output.textContent='Select a visible WebGL stage with motion enabled. CSS fallback and reduced motion have no WebGL frame rate to report.';return}
   button.disabled=true;
-  const start=performance.now();let frames=0;
-  function sample(now){
-   if(document.hidden){output.textContent='Keep this tab visible and try again.';button.disabled=false;return}
-   frames++;
-   if(now-start<3000){requestAnimationFrame(sample);return}
-   const renderer=document.querySelector('#stage canvas[data-ready]')?.clientWidth?'WebGL':'CSS';
-   output.textContent=renderer+' · '+innerWidth+' × '+innerHeight+' · '+Math.round(frames*1000/(now-start))+' animation callbacks/s over 3 seconds. This measures browser scheduling, not rendered game FPS.';
-   button.disabled=false;
-  }
-  output.textContent='Sampling locally. Try moving the pointer or running a level.';
-  requestAnimationFrame(sample);
+  document.getElementById('stage').scrollIntoView({block:'center'});
+  output.textContent='Sampling WebGL camera movement for 10 seconds. Keep this tab visible.';
+  const frames=await run;button.disabled=false;
+  if(!frames||frames.length<2){output.textContent='Sample interrupted. Open a visible stage and retry.';return}
+  const intervals=frames.slice(1).map((t,i)=>t-frames[i]).sort((a,b)=>a-b);
+  const fps=1000*intervals.length/(frames.at(-1)-frames[0]);
+  output.textContent='WebGL · '+fps.toFixed(1)+' draw submissions/s · 95th percentile interval '+intervals[Math.ceil(.95*intervals.length)-1].toFixed(1)+' ms · '+intervals.filter(ms=>ms>25).length+' intervals above 25 ms. This measures submitted frames, not display refresh. No results leave this device.';
  };
 }
