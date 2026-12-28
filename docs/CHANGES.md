@@ -1,3 +1,9 @@
+## Arcade device readiness
+
+- Fixed repeated mesh uploads during camera movement and repeated live announcements while typing. Added rim lighting, focus management, labelled stage controls and game output.
+- Already OK — reduced motion and CSS fallbacks remain available. The new opt-in 10-second camera sample counts WebGL submissions and reports frame intervals locally.
+- Still open — physical phone tests, real screen-reader speech, sustained display FPS and arbitrary-code isolation. No hardware result is inferred from CI.
+
 ## Guided study and revision
 
 - Fixed the gap between the roadmap and individual lessons with navigable maps for all six subjects. Guided projects now show the next unchecked milestone and export a Markdown README draft.

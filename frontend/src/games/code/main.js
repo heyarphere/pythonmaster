@@ -64,7 +64,7 @@ function openLevel(i){
 function route(){
  stop();const [slug,retry]=location.hash.slice(1).split('/');
  game=library.find(g=>g.id===slug);$('room').hidden=!game;$('lobby').hidden=!!game;
- window.scrollTo(0,0);document.body.classList.remove('compact');
+ window.scrollTo(0,0);compact(false);
  if(!game){cards();return}
  $('practice').hidden=false;$('python-studio').hidden=game.id!=='python';
  $('track').textContent=game.subject+' / '+game.skill;$('title').textContent=game.title;
@@ -75,6 +75,7 @@ function route(){
  $('lesson').open=true;
  const target=Number(retry)-1;
  openLevel(Number.isInteger(target)&&game.levels[target]?target:0);
+ if(!retry)$('title').focus({preventScroll:true});
  if(retry){$('tips').open=true;$('goal').setAttribute('tabindex','-1');$('goal').focus()}
 }
 const explain={
@@ -111,7 +112,7 @@ function celebrate(ok){
 async function run(demo,explore=false){
  stop();controller=new AbortController();const signal=controller.signal;
  const wait=async ms=>{if(!reduced.matches)await new Promise(resolve=>setTimeout(resolve,ms));signal.throwIfAborted()};
- if(useDeviceType()==='phone'){document.body.classList.remove('compact');$('editor').blur()}
+ if(useDeviceType()==='phone'){compact(false);$('editor').blur()}
  $('explore').disabled=$('run').disabled=$('demo').disabled=true;$('feedback').textContent='Running…';$('feedback').className='';
  $('next').hidden=true;const key=game.id+index;
  try{
@@ -143,12 +144,12 @@ $('next').onclick=()=>{if(index+1===game.levels.length)location.hash='';else{ope
 $('explore').onclick=()=>run(false,true);
 $('reset').onclick=()=>openLevel(index);$('run').onclick=()=>run(false);$('demo').onclick=()=>run(true);
 $('editor').oninput=()=>{
- stop();$('next').hidden=true;$('feedback').className='';$('feedback').textContent='Edited · run to check.';
+ stop();$('next').hidden=true;$('feedback').className='';if($('feedback').textContent!=='Edited · run to check.')$('feedback').textContent='Edited · run to check.';
  scene(game.id,level.rule);
  if(game.id==='html')try{fortress($('editor').value,level.rule)}catch{}
 };
 for(const key of ['Tab','()','{}',':','""']){
- const b=document.createElement('button');b.textContent=key;b.onclick=()=>{
+ const b=document.createElement('button');b.textContent=key;b.setAttribute('aria-label',key==='Tab'?'Tab · insert four spaces':'Insert '+key);b.onclick=()=>{
   $('practice').open=false;const e=$('editor');e.setRangeText(key==='Tab'?'    ':key,e.selectionStart,e.selectionEnd,'end');
   if(key.length===2)e.setSelectionRange(e.selectionStart-1,e.selectionStart-1);e.focus();e.oninput();
  };$('tools').append(b);
@@ -158,7 +159,12 @@ $('share').onclick=async()=>{
  $('badge').textContent=text;if(navigator.share)try{await navigator.share({text})}catch{}
 };
 $('resize').oninput=e=>$('split').style.setProperty('--width',e.target.value+'%');
-$('drawer').onclick=()=>document.body.classList.toggle('compact');
+function compact(hide){
+ document.body.classList.toggle('compact',hide);
+ $('drawer').setAttribute('aria-expanded',String(!hide));
+ $('drawer').textContent=hide?'Show stage':'Hide stage';
+}
+$('drawer').onclick=()=>compact(!document.body.classList.contains('compact'));
 function rotate(deg){if(!reduced.matches)$('stage').style.setProperty('--angle',deg+'deg')}
 $('stage').onpointermove=e=>{
  if(useDeviceType()==='desktop'){const r=$('stage').getBoundingClientRect();rotate(-24+((e.clientX-r.left)/r.width-.5)*24);if(!reduced.matches)$('stage').style.setProperty('--light',Math.round(100*(e.clientX-r.left)/r.width)+'%')}
@@ -173,7 +179,7 @@ $('stage').ontouchmove=e=>{
   rotate(degrees);orbitBoard(degrees);
  }
 };
-$('stage').ontouchend=e=>{if(useDeviceType()==='phone'&&origin-e.changedTouches[0].clientY>60)document.body.classList.add('compact')};
+$('stage').ontouchend=e=>{if(useDeviceType()==='phone'&&origin-e.changedTouches[0].clientY>60)compact(true)};
 $('tilt').hidden=useDeviceType()!=='phone'||reduced.matches||!window.DeviceOrientationEvent;
 $('tilt').onclick=async()=>{
  try{

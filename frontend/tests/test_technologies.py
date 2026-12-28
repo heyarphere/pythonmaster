@@ -64,6 +64,18 @@ def code_checks(browser):
     for subject,count in [('python',3),('html',3),('css',3),('javascript',3),('backend',4)]:
         page.locator('a[href="#'+subject+'"]').press('Enter')
         page.wait_for_selector('#editor')
+        assert page.get_by_role('textbox',name='Your code').get_attribute('aria-describedby')=='goal'
+        assert page.get_by_role('region',name='Game result and text map').count()==1
+        assert page.locator('#feedback').get_attribute('aria-atomic')=='true'
+        if subject=='python':
+            page.set_viewport_size({'width':390,'height':820})
+            page.get_by_role('button',name='Hide stage').press('Enter')
+            assert not page.locator('#stage').is_visible()
+            page.get_by_role('button',name='Show stage').press('Enter')
+            assert page.locator('#stage').is_visible()
+            page.locator('details:has(#measure) summary').click()
+            page.click('#measure')
+            assert 'reduced motion' in page.inner_text('#measurement')
         for i in range(count):
             page.select_option('#levels',str(i))
             for width in (320,820,1366):
