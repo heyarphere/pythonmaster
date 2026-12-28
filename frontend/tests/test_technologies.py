@@ -146,7 +146,25 @@ def landing_checks(p):
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
         assert p.locator('#main > section:visible').count()==1
         assert p.locator('.home-card:visible').count()==6
+        columns=p.locator('.home-grid').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")
+        assert columns==(3 if width>930 else 2 if width>570 else 1)
         assert not p.locator('#resources:visible, #roadmap:visible, .subject-path:visible').count()
+    assert p.locator('[data-island]').count()==6
+    p.emulate_media(reduced_motion='no-preference')
+    p.locator('.tide').hover()
+    p.wait_for_selector('.launch-deck[data-waves="active"]')
+    assert p.locator('.water').evaluate("""c=>{
+        const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+        return rgba.some((v,i)=>i%4===3 && v>0)
+    }""")
+    p.wait_for_selector('.launch-deck[data-waves]',state='detached',timeout=5000)
+    p.locator('[data-hub="python"]').focus()
+    assert p.locator('[data-island="python"].lit').count()==1
+    p.emulate_media(reduced_motion='reduce')
+    p.wait_for_selector('.water',state='hidden')
+    p.locator('.tide').hover()
+    assert not p.locator('.launch-deck[data-waves]').count()
+    p.emulate_media(reduced_motion='no-preference')
     for name in TRACKS:
         path='technologies/'+name.lower()+'/'
         p.locator('[data-hub="'+name.lower()+'"]').press('Enter')

@@ -1,3 +1,9 @@
+## Homepage water interaction
+
+- Replaced empty decorative tiles with six subject markers. The hero reacts to pointer motion and touch, then stops. Three, two and one-column grids balance the six cards.
+- Already OK — the original links, lesson IDs, dashboard and account flows are unchanged. The decorative layer does not capture clicks.
+- Still open — physical phone battery and screen-reader review. Reduced motion keeps static artwork.
+
 ## Practice exports
 
 - Fixed the lack of editable starter projects outside the restricted arcade. Each subject exports the current editor contents with its fixture or starter harness.
