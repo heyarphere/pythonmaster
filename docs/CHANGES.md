@@ -1,3 +1,9 @@
+## Arcade device readiness
+
+- Fixed repeated mesh uploads during camera movement and repeated live announcements while typing. Added rim lighting, focus management, labelled stage controls and game output.
+- Already OK — reduced motion and CSS fallbacks remain available. The new opt-in 10-second camera sample counts WebGL submissions and reports frame intervals locally.
+- Still open — physical phone tests, real screen-reader speech, sustained display FPS and arbitrary-code isolation. No hardware result is inferred from CI.
+
 ## Topic maps and course guides
 
 - Fixed hidden discovery by expanding each map with a selectable three-step example, replay and related YouTube link. Five hubs gain course cards alongside HTML.

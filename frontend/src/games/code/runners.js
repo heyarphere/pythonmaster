@@ -5,7 +5,7 @@ const fail=message=>{throw Error(message)};
 const directions={right:1,left:-1,up:-6,down:6};
 const tile=n=>'ABCDEF'[n%6]+(Math.floor(n/6)+1);
 function board(rule,pos,key){
- const grid=document.createElement('div');grid.className='scene board';
+ const grid=document.createElement('div');grid.className='scene board';grid.setAttribute('aria-hidden','true');
  for(let i=0;i<36;i++){
   const cell=document.createElement('b');
   const [style,label]=i===pos?['hero','🤖']:rule.walls.includes(i)?['wall','■']:rule.spikes.includes(i)?['danger','▲']:rule.exit===i?['','🚪']:!key&&rule.key===i?['','🔑']:['',''];
@@ -185,7 +185,7 @@ export function scene(id,rule){
  stage.innerHTML=layout[id];
  if(id==='css'){
   $('targets').style.justifyContent=rule[0];$('targets').style.alignItems=rule[1];
-  out.textContent='Red rings = targets · Mint triangles = turrets';
+  stage.querySelector('.lanes').setAttribute('aria-hidden','true');out.textContent='Targets · horizontal '+rule[0]+' · vertical '+rule[1]+'. Red rings = targets, mint triangles = turrets.';
  }
  if(id==='javascript')$('lock').disabled=rule!=='event';
  if(id==='sql')out.textContent='1 Noor · 2 Ira · 3 Leo\nReports: 1 Gallery, 2 Cafe, 3 Gallery\nVerified: 1 yes, 2 yes, 3 no';

@@ -5,7 +5,26 @@ canvas.className='dungeon-view';
 canvas.setAttribute('aria-hidden','true');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let gl,program,buffer,frame,current,angle=-.46,tilt=.84,lastPos,previous,started,zoom=1;
-let failed=false;
+let failed=false,meshKey='',vertices=0,serial=0,benchmark=null;
+export function sampleWorld(){
+ if(benchmark||!canvas.isConnected||!canvas.clientWidth||failed||reduced.matches)return null;
+ const start=performance.now(),times=[];
+ return new Promise(resolve=>{
+  function end(cancelled){
+   clearTimeout(timer);document.removeEventListener('visibilitychange',cancel);
+   benchmark=null;angle=-.46;schedule();resolve(cancelled?null:times);
+  }
+  function cancel(){if(benchmark)end(true)}
+  document.addEventListener('visibilitychange',cancel);
+  const timer=setTimeout(cancel,14000);
+  benchmark=now=>{
+   times.push(now);
+   if(now-start>=10000){end(false);return}
+   angle=-.46+Math.sin((now-start)*.002)*.35;schedule();
+  };
+  schedule();
+ });
+}
 const vertex=`
 attribute vec3 point, paint, normal;
 uniform vec4 view;
@@ -17,8 +36,11 @@ void main(){
   float y=point.y*ct-z*st,d=point.y*st+z*ct;
   gl_Position=vec4(vec2(x,y)*lens/(1.0-d*.025),-d*.09,1.);
   vec3 direction=normalize(vec3(2.0+view.z,6.0,3.0)-point);
-  float light=.54+.5*max(0.,dot(direction,normal));
-  tint=paint*(light+view.w*.15)+vec3(.025,.04,.09)*max(0.,-d*.18);
+  vec3 eye=normalize(vec3(s*ct,st,c*ct));
+  float rim=pow(max(0.,1.0-abs(dot(normal,eye))),3.);
+  float glint=pow(max(dot(normal,normalize(direction+eye)),0.),24.);
+  float light=.48+.52*max(0.,dot(direction,normal))+.28*rim;
+  tint=vec3(.33,.62,.8)*glint+vec3(.05,.12,.2)*rim+paint*(light+view.w*.15)+vec3(.025,.04,.09)*max(0.,-d*.18);
 }`;
 function init(){
  gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
@@ -63,6 +85,8 @@ function paintFrame(now){
  const width=Math.floor(canvas.clientWidth*scale),height=Math.floor(canvas.clientHeight*scale);
  if(width!==canvas.width||height!==canvas.height){canvas.width=width;canvas.height=height}
  gl.viewport(0,0,width,height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const nextKey=[serial,t,win,width,height].join(':');
+ if(meshKey!==nextKey){
  const data=[];
  function box(x,y,z,w,h,d,color){
   const size=[w,h,d],origin=[x,y,z];
@@ -106,11 +130,14 @@ function paintFrame(now){
  }
  }
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+ vertices=data.length/9;meshKey=nextKey;
+ }
  const k=(current.id ? .212 : .207)*zoom*Math.min(width,height);
  gl.uniform2f(gl.getUniformLocation(program,'lens'),k/width,k/height);
  const look=current.id&&current.id!=='css';
  gl.uniform4f(gl.getUniformLocation(program,'view'),look?angle*.55:angle,look?tilt*.54:tilt,angle*4,win?1:0);
- gl.drawArrays(gl.TRIANGLES,0,data.length/9);
+ gl.drawArrays(gl.TRIANGLES,0,vertices);
+ if(benchmark)benchmark(now);
  canvas.dataset.ready='true';canvas.dataset.world=current.id||'python';
  if(t<1||Math.abs(zoom-(win&&!reduced.matches?1.09:1))>.002)schedule();
 }
@@ -120,7 +147,7 @@ export function renderDungeon(stage,rule,pos,key){
   if(!gl)init();
   previous=current?.rule===rule&&pos!==0?lastPos:pos;
   lastPos=pos;current={rule,pos,key};started=performance.now();
-  canvas.removeAttribute('data-ready');if(!canvas.isConnected)stage.append(canvas);
+  serial++;canvas.removeAttribute('data-ready');if(!canvas.isConnected)stage.append(canvas);
   schedule();
  }catch{failed=true;canvas.remove()}
 }
@@ -128,13 +155,13 @@ export function renderWorld(stage,id){
  if(failed||innerWidth<768||navigator.connection?.saveData||navigator.deviceMemory<4)return;
  try{
   if(!gl)init();
-  current={id};started=performance.now();canvas.removeAttribute('data-ready');
+  current={id};started=performance.now();serial++;canvas.removeAttribute('data-ready');
   if(!canvas.isConnected)stage.append(canvas);
   schedule();
  }catch{failed=true;canvas.remove()}
 }
 export function finishFlight(){
- if(canvas.isConnected){if(current.id)started=performance.now();schedule()}
+ if(canvas.isConnected){serial++;if(current.id)started=performance.now();schedule()}
 }
 export function orbitBoard(degrees){
  if(!reduced.matches&&canvas.isConnected){angle=degrees*Math.PI/180;schedule()}
