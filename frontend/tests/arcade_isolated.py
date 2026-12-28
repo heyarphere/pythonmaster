@@ -40,6 +40,36 @@ def main():
                 })""")
             fits()
             page.screenshot(path=f'games-{width}.png',full_page=True)
+            page.locator('#signal summary').press('Enter')
+            editor=page.locator('#source')
+            editor.wait_for()
+            for step,(target,key,value) in enumerate([('coach','seat','B7'),('spot','berth','C4'),('place','seat_code','A9')]):
+                page.locator('#test-code').click()
+                assert not page.locator('#verdict').inner_text().startswith('3/3')
+                page.locator('#clue').click()
+                editor.fill('<input>')
+                page.locator('#test-code').click()
+                assert 'Include one label' in page.locator('#verdict').inner_text()
+                code=f'<label for="{target}">Seat</label>\n<input id="{target}" name="{key}" value="{value}">\n<button type="button">Preview</button>'
+                editor.fill(code)
+                page.locator('#test-code').click()
+                assert page.locator('#verdict').inner_text().startswith('3/3')
+                page.locator('#pass-host label').click()
+                assert page.locator('#pass-host input').evaluate('e=>e.getRootNode().activeElement===e')
+                assert value in page.locator('#packet').inner_text()
+                fits()
+                if step==0:
+                    page.screenshot(path=f'workshop-{width}.png',full_page=True,animations='disabled')
+                if step<2:
+                    page.locator('#forward').click()
+            assert page.locator('#reward').is_visible()
+            with page.expect_download() as download:
+                page.locator('#export-ticket').click()
+            content=download.value.path().read_text()
+            assert 'value="A9"' in content and '<script' not in content
+            page.locator('#repeat').click()
+            assert not page.locator('#reward').is_visible()
+            page.locator('#signal summary').press('Enter')
             page.locator('#night summary').press('Enter')
             fits()
             page.locator('#test-trip').click()

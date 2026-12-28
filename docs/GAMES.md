@@ -27,3 +27,7 @@ Start at each hub. Play with keyboard alone, try two wrong options and solve. Co
 Frontend lessons live in frontend/content. Static generation lives in frontend/scripts. Cloudflare requests live in functions/api. Supabase migrations and database tests live in backend. No backend migration is needed for this feature.
 
 Night Train uses night-train.js and night-train.css for the ticket simulator. The offline bundle is built by frontend/scripts/arcade_review.py. Run frontend/tests/arcade_isolated.py only on an approved disposable isolated Linux runner.
+
+## Last train to Delhi
+
+The code lab uses ticket-lab.js and ticket-lab.css. The browser parses markup inside an inert template and renders only reconstructed controls. Each of the three stops checks label association, FormData and button behaviour. The optional download contains passive reconstructed elements only. The hosted arcade loads the existing tutor through arcade-tutor.js. The offline packager excludes that module. The lab never sends editor content to a tutor or booking service.

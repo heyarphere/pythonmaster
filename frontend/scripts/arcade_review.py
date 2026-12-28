@@ -15,7 +15,10 @@ def build(out):
     html=(ROOT/'index.html').read_text(encoding='utf8')
     css=(ROOT/'arcade.css').read_text(encoding='utf8')
     scripts=re.findall(r'<script defer src="([a-z-]+\.js)"></script>',html)
-    assert len(scripts)==9
+    assert len(scripts)==10
+    html=html.replace('<script type="module" src="arcade-tutor.js"></script>','')
+    html=html.replace('<link rel="stylesheet" href="ticket-lab.css">','')
+    css+='\n'+(ROOT/'ticket-lab.css').read_text(encoding='utf8')
     js='\n'.join((ROOT/name).read_text(encoding='utf8') for name in scripts)
     assert '</script' not in js.lower()
     html=re.sub(r'<script defer src="[a-z-]+\.js"></script>', '',html)
@@ -24,18 +27,18 @@ def build(out):
     html=html.replace('href="index.html" id="choose"','href="#menu" id="choose"')
     html=html.replace('href="?play=','href="#')
     html=html.replace('<a id="project">','<a id="project" hidden>')
-    html=html.replace('Simulated challenges.', 'Offline edition · Project briefs only. Simulated challenges.')
+    html=html.replace('The HTML workshop previews','Offline edition · Cloud AI unavailable. The HTML workshop previews')
     html=html.replace('The subject lessons remain available from Learning hubs.', 'Use the companion reading guide if scripts are blocked.')
     css+='\n'+(ROOT/'night-train.css').read_text(encoding='utf8')
     html=html.replace('<link rel="stylesheet" href="night-train.css">','')
     html=html.replace('<link rel="stylesheet" href="arcade.css">','<style>'+css+'</style>')
     html=html.replace('</body>','<script>'+js+'</script></body>')
     policy=f"default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; style-src 'sha256-{digest(css)}'; script-src 'sha256-{digest(js)}'"
-    html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'">')
-    assert not re.search(r'https?://|url\(|@import|fetch\(|location.reload|<a [^>]*href="(?!#)',html,re.I)
+    html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'">',1)
+    assert not re.search(r'https?://|\burl\(|@import|fetch\(|location.reload|<a [^>]*href="(?!#)',html,re.I)
     out.write_bytes(html.encode())
     md=['# PyPath · Practice cards','Try each question before reading its answer. All 28 challenges are simulations.']
-    for file in scripts[1:-2]:
+    for file in scripts[1:7]:
         obj=json.loads((ROOT/file).read_text(encoding='utf8').split(' = ',1)[1].strip().rstrip(';'))
         md.append('## '+obj['name'])
         for n,r in enumerate(obj['rounds'],1):

@@ -11,11 +11,40 @@
 <script defer src="backend.js"></script>
 <script defer src="play.js"></script>
 <link rel="stylesheet" href="night-train.css"><script defer src="night-train.js"></script>
+<link rel="stylesheet" href="ticket-lab.css">
+<script defer src="ticket-lab.js"></script>
+<script type="module" src="arcade-tutor.js"></script>
 </head><body><main>
 <header><a id="home" href="../technologies/">← Learning hubs</a><b>PyPath / Arcade</b></header>
 <section id="menu"><small>THE PRACTICE ROOM</small>
-<h1>Try a move.<br>See why it works.</h1>
+<h1>Write the code.<br>See who it helps.</h1>
 <p>Choose a mission. No timer, no lost lives. Retry only what you found tricky.</p>
+<details class="signal" id="signal">
+<summary><span>01 / HTML · Write code</span><strong>Last train to Delhi</strong> <em>Open the workshop</em></summary>
+<div class="sky" aria-hidden="true">
+<div class="moon"></div><div class="range"></div><div class="range near"></div>
+<div class="station">NDLS</div><div class="lamp"></div>
+<div class="express"><i></i><i></i><i></i></div>
+</div>
+<div class="inset">
+<small id="chapter"></small><h2 tabindex="-1" id="objective"></h2>
+<p id="briefing"></p>
+<div class="split">
+<div><label for="source">Edit HTML</label>
+<textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="1800" rows="8" aria-describedby="limits"></textarea>
+<div class="tools"><button id="test-code" type="button">Run checks</button><button id="clue" type="button">Hint</button><button id="revert" type="button">Reset</button></div></div>
+<div><strong>Passenger view</strong><div class="pass" id="pass-host"></div>
+<small>Form data · simulated booking</small><pre id="packet"></pre></div>
+</div>
+<div class="signals" aria-label="Ticket checks"><span>Label → focus</span><span>Name → data</span><span>Preview → safe</span></div>
+<p role="status" id="verdict"></p>
+<button id="forward" hidden type="button">Next stop →</button>
+<div id="reward" hidden><h3>Ticket builder · 3 stops complete</h3><p id="review-list"></p>
+<p>Portfolio challenge: turn your working form into a booking page. Add a journey date, keyboard-friendly controls and a clear error for an unavailable seat. Document how you tested all three.</p>
+<div class="tools"><button type="button" id="export-ticket">Save HTML example</button><button type="button" id="share-ticket">Copy achievement</button><button id="repeat" type="button">Replay</button></div></div>
+<p id="limits">This workshop renders one label, one text input and one button. Other markup is ignored. Use sample data. No real tickets, payments or credits. Edits stay in this tab until reload.</p>
+<div id="tutor-entry" hidden><span id="trackName" hidden>HTML ticket forms: labels, field names and button types</span><button type="button" data-tutor>Ask PyPath Tutor</button><p>Your editor stays local. Cloud assistance requires a separate choice in the tutor.</p></div>
+</div></details>
 <details class="night" id="night">
 <summary><small>HTML · Live repair</small>　The Night Train</summary>
 <div class="line"><small id="route-number"></small>
@@ -77,6 +106,6 @@
 <button id="copy">Copy achievement text</button><p role="status" id="copied"></p>
 <button id="again">Play again</button></article>
 <p><a href="index.html" id="choose">Choose another game</a></p></section>
-<footer>Simulated challenges. No student code runs here. Revision lasts until you leave or reload. No XP or certificate credit. Sharing is optional.</footer>
+<footer>The HTML workshop previews permitted form controls. Other challenges use simulated examples. Revision lasts until you leave or reload. No XP or certificate credit. Sharing is optional.</footer>
 <noscript>These games require JavaScript. The subject lessons remain available from Learning hubs.</noscript>
 </main></body></html>
