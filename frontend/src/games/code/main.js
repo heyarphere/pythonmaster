@@ -1,4 +1,4 @@
-import {finishFlight} from './depth.js';
+import {finishFlight,orbitBoard} from './depth.js';
 import {program,deviceCheck} from './practice.js';
 import {scene,execute,fortress} from './runners.js';
 const $=id=>document.getElementById(id);
@@ -144,7 +144,9 @@ let origin=0;
 $('stage').ontouchstart=e=>{origin=e.touches[0].clientY};
 $('stage').ontouchmove=e=>{
  if(e.touches.length===2&&useDeviceType()==='tablet'){
-  const [a,b]=e.touches;rotate(Math.atan2(a.clientY-b.clientY,a.clientX-b.clientX)*180/Math.PI);
+  const [a,b]=e.touches;
+  const degrees=Math.atan2(a.clientY-b.clientY,a.clientX-b.clientX)*180/Math.PI;
+  rotate(degrees);orbitBoard(degrees);
  }
 };
 $('stage').ontouchend=e=>{if(useDeviceType()==='phone'&&origin-e.changedTouches[0].clientY>60)document.body.classList.add('compact')};

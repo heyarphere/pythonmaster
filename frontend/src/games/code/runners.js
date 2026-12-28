@@ -1,4 +1,4 @@
-import {renderDungeon} from './depth.js';
+import {renderDungeon,renderWorld} from './depth.js';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),out=$('output'),preview=$('preview');
 const fail=message=>{throw Error(message)};
@@ -158,6 +158,7 @@ function sql(code,level,signal){
    const {columns,values}=data.rows;
    out.textContent=[columns,...values].map(row=>row.join(' | ')).join('\n')||'No matching rows';
    stage.querySelectorAll('b').forEach((node,i)=>node.classList.toggle('on',values.some(row=>row.includes(node.textContent)||row.includes(i+1))));
+   renderWorld(stage,'sql');
    if(!data.ok)return reject(Error('Check the selected columns, filters and joins. Your query must also work when evidence changes.'));
    resolve('Evidence matched on both datasets.');
   };
@@ -180,6 +181,7 @@ export function scene(id,rule){
  }
  if(id==='javascript')$('lock').disabled=rule!=='event';
  if(id==='sql')out.textContent='1 Noor · 2 Ira · 3 Leo\nReports: 1 Gallery, 2 Cafe, 3 Gallery\nVerified: 1 yes, 2 yes, 3 no';
+ renderWorld(stage,id);
  if(id==='backend')out.textContent='Request → '+rule[0].toUpperCase()+' '+rule[1]+' → waiting';
 }
 export function execute(id,src,level,signal,pause){

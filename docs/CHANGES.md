@@ -1,3 +1,9 @@
+## Six arcade worlds
+
+- Fixed missing 3D stages in HTML, CSS, JavaScript, SQL and Backend. Each uses the existing gameplay state, optional WebGL and a CSS view.
+- Already OK — grading and local XP still use the same mission validators.
+- Still open — screen-reader and physical-device checks, sustained GPU performance and broader language environments.
+
 ## Dungeon depth and Python practice
 
 - Fixed the gap between limited dungeon commands and independent Python practice with a standalone mission export and editor handoff.

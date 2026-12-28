@@ -1,3 +1,4 @@
+import {model,snapshot} from './worlds.js';
 // A single reusable scene, driven by the exact same board state as the text view.
 const canvas=document.createElement('canvas');
 canvas.className='dungeon-view';
@@ -49,10 +50,13 @@ function init(){
 const ink=[.08,.1,.24],cyan=[.28,1,.96],gold=[1,.76,.23],red=[1,.16,.35];
 function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
 function draw(now){
+ try{paintFrame(now)}catch{failed=true;canvas.remove()}
+}
+function paintFrame(now){
  if(!canvas.isConnected||!current||!canvas.clientWidth||!canvas.clientHeight)return;
  const {rule,pos,key}=current;
- const duration=reduced.matches?1:260;
- const t=Math.max(0,Math.min(1,(now-started)/duration));
+ const duration=reduced.matches?1:current.id?790:260;
+ const t=reduced.matches?1:Math.max(0,Math.min(1,(now-started)/duration));
  const win=canvas.parentElement.classList.contains('win');
  zoom=reduced.matches?1:zoom+((win?1.09:1)-zoom)*.16;
  const scale=Math.min(devicePixelRatio||1,1.6);
@@ -71,6 +75,9 @@ function draw(now){
    }
   }
  }
+ if(current.id){
+  model(box,snapshot(canvas.parentElement,current.id),t);
+ }else{
  for(let i=0;i<36;i++){
   const x=i%6-2.5,z=Math.floor(i/6)-2.5;
   box(x,-.28,z,.93,.46,.93,ink);
@@ -97,12 +104,14 @@ function draw(now){
   box(x+dx,.77+y,z+.28,.08,.11,.04,cyan);
   box(x+dx,.1+y,z,.15,.16,.28,ink);box(x+dx*2.6,.37+y,z,.13,.32,.23,gold);
  }
+ }
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
- const k=.207*zoom*Math.min(width,height);
+ const k=(current.id ? .212 : .207)*zoom*Math.min(width,height);
  gl.uniform2f(gl.getUniformLocation(program,'lens'),k/width,k/height);
- gl.uniform4f(gl.getUniformLocation(program,'view'),angle,tilt,angle*4,win?1:0);
+ const look=current.id&&current.id!=='css';
+ gl.uniform4f(gl.getUniformLocation(program,'view'),look?angle*.55:angle,look?tilt*.54:tilt,angle*4,win?1:0);
  gl.drawArrays(gl.TRIANGLES,0,data.length/9);
- canvas.dataset.ready='true';
+ canvas.dataset.ready='true';canvas.dataset.world=current.id||'python';
  if(t<1||Math.abs(zoom-(win&&!reduced.matches?1.09:1))>.002)schedule();
 }
 export function renderDungeon(stage,rule,pos,key){
@@ -111,8 +120,22 @@ export function renderDungeon(stage,rule,pos,key){
   if(!gl)init();
   previous=current?.rule===rule&&pos!==0?lastPos:pos;
   lastPos=pos;current={rule,pos,key};started=performance.now();
+  canvas.removeAttribute('data-ready');if(!canvas.isConnected)stage.append(canvas);
+  schedule();
+ }catch{failed=true;canvas.remove()}
+}
+export function renderWorld(stage,id){
+ if(failed||innerWidth<768||navigator.connection?.saveData||navigator.deviceMemory<4)return;
+ try{
+  if(!gl)init();
+  current={id};started=performance.now();canvas.removeAttribute('data-ready');
   if(!canvas.isConnected)stage.append(canvas);
   schedule();
  }catch{failed=true;canvas.remove()}
 }
-export function finishFlight(){if(canvas.isConnected)schedule()}
+export function finishFlight(){
+ if(canvas.isConnected){if(current.id)started=performance.now();schedule()}
+}
+export function orbitBoard(degrees){
+ if(!reduced.matches&&canvas.isConnected){angle=degrees*Math.PI/180;schedule()}
+}

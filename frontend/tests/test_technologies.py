@@ -40,6 +40,24 @@ def code_checks(browser):
     page.goto(BASE+'games/code/')
     page.wait_for_selector('.card')
     assert page.locator('.card').count()==6
+    # Exercise geometry even on runners with no GPU.
+    counts=page.evaluate("""async ()=>{
+        const {model}=await import('./worlds.js')
+        const points=[[-2,0],[0,0],[2,0]]
+        return ['html','css','javascript','sql','backend'].map(id=>{
+            const states=[false,true].map(win=>{
+                const mesh=[]
+                model((x,y,z,w,h,d,color)=>{
+                    if(![x,y,z,w,h,d,...color].every(Number.isFinite)||Math.min(w,h,d)<=0)
+                        throw Error('invalid vertex')
+                    mesh.push([x,y,z,w,h,d,color])
+                },{id,win,parts:[win,win,win],guns:points,targets:points},1)
+                return JSON.stringify(mesh)
+            })
+            return states[0]!==states[1]
+        })
+    }""")
+    assert counts==[True]*5
     for width in (320,390,768,1024,1440):
         page.set_viewport_size({'width':width,'height':850})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -70,6 +88,13 @@ def code_checks(browser):
             if subject=='javascript' and i==2:
                 page.click('#lock')
             page.wait_for_selector('#feedback.good',timeout=3000)
+            page.wait_for_function("""id=>{
+                const canvas=document.querySelector('.dungeon-view');
+                return !canvas || (canvas.dataset.ready && canvas.dataset.world===id)
+            }""",arg=subject)
+            page.set_viewport_size({'width':390,'height':820})
+            assert not page.locator('.dungeon-view').is_visible()
+            assert page.locator('#stage > div').first.is_visible()
         page.click('#menu')
         page.wait_for_selector('.card')
     assert page.inner_text('#xp')=='1600 XP'
