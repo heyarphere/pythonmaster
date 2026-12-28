@@ -36,3 +36,20 @@ textarea{width:100%;display:block;padding:1rem;background:#080e1c;color:#aaf9e7;
 @media(max-width:767px){#cards,#split{grid-template-columns:1fr}#world{grid-row:1;position:sticky;top:0;z-index:3;height:45dvh;padding:.6rem}#stage{height:26dvh;min-height:125px;margin:0}.scene{width:min(62%,22dvh);--pitch:25deg;--angle:-12deg;filter:none}#desk{min-height:55dvh}#drawer{display:block;margin-left:auto}.compact #world{height:auto}.compact #stage,.compact #preview,.compact #output{display:none}header{margin-bottom:.7rem}progress{width:4rem}textarea,summary,button,select{scroll-margin-top:46dvh}#tools{gap:.25rem}#tools button{padding:.35rem .55rem}.brick{font-size:.68rem}#world .row{gap:.2rem}#combo{font-size:.7rem}.air{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+
+#stage{background:radial-gradient(ellipse at var(--light,50%) 45%,#55449b88,transparent 70%)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;text-align:center;background:linear-gradient(var(--purple),var(--purple)) center/2px 65% no-repeat;padding:.7rem 0}
+.flow b{grid-column:1/-1;justify-self:center;margin-bottom:.65rem}.flow button{font-size:.87rem;padding:.35rem;border-color:#73649e}
+#step{font-size:.95rem}#clock{font:700 .9rem monospace;color:#ffe493}
+#stage.win:after{content:"";position:absolute;width:80px;height:80px;border-radius:50%;border:3px solid var(--ice);pointer-events:none;opacity:0;animation:pulse .7s ease-out}
+@keyframes pulse{from{scale:.4;opacity:1}to{scale:5;opacity:0}}
+#targets i{animation:approach .7s ease-out}#guns i{background:#133b4d}
+.win #guns i:after{content:"";position:absolute;height:8rem;width:3px;box-shadow:0 0 18px #52ffd0;background:var(--ice);transform:translateY(-50%);opacity:0;animation:shot .45s .35s}
+@keyframes approach{from{transform:translateY(-90px);opacity:0}}
+@keyframes shot{50%{opacity:1}}
+.board .hero{animation:hop .28s ease-out}.clues b.on{animation:hop .4s ease-out}
+@keyframes hop{50%{translate:0 -7px}}
+@media(min-width:768px) and (max-width:1024px){#stage{touch-action:pan-y}.card:active{transform:perspective(850px) rotateY(13deg)}button:active{box-shadow:0 0 0 8px #8affd62b}}
+@media(max-width:767px){#desk{animation:rise .35s ease-out}.flow button{font-size:.8rem}#world{overscroll-behavior:contain}#output{font-size:.9rem}.compact #desk{animation:none}}
+@keyframes rise{from{transform:translateY(25px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.card:hover,.card:focus-visible,.card:active,.win .scene{transform:none;scale:1}}

@@ -37,6 +37,7 @@ function stop(){
 }
 function openLevel(i){
  stop();index=i;level=game.levels[i];$('levels').value=String(i);
+ $('step').textContent='Choose a step above for guidance.';$('clock').textContent='';
  $('goal').textContent=level.goal;$('hint').textContent=level.hint;$('solution').textContent=level.solution;
  $('editor').value=level.starter;$('feedback').textContent='Edit the starter, then run your code.';$('feedback').className='';
  $('tips').open=$('answer').open=false;$('next').hidden=true;$('badge').textContent='';
@@ -52,6 +53,20 @@ function route(){
  $('levels').replaceChildren(...game.levels.map((l,i)=>new Option((i+1)+' · '+l.name,i)));
  $('lesson').open=true;openLevel(0);
 }
+const explain={
+ python:['A loop runs its indented lines once per turn. A condition checks the current tile.','Follow the robot from A1. Count the spaces between the hero, key and exit.','The hero must reach the door before open(). Check the last tile in the log.'],
+ html:['HTML elements make a tree. A control belongs inside its parent before the closing tag.','Write matching opening and closing tags. The preview rebuilds as you type.','Look for the lit part and a visible button label. Password inputs are disabled for this demo.'],
+ css:['The main axis runs across the screen. The cross axis runs down.','Set display to flex, then change one alignment property at a time.','The target stays still. When each turret offset is zero, all lanes are covered.'],
+ javascript:['A selector finds an element. A property changes its state. An event handler waits for an action.','Edit the expression. In the final level, press the switch after connecting it.','Look for the changed button or filtered numbers. The timer never takes away points.'],
+ sql:['SELECT chooses columns. WHERE tests rows. JOIN connects records using matching IDs.','Look at the evidence and try one table before combining them.','Read the returned rows. Avoid hard-coding names because the second dataset changes.'],
+ backend:['A method and path select a handler. Status and JSON explain the result to the client.','Match the request verb, path and response. No actual order will be sent.','Compare the simulated code and JSON types with the requested response.']
+};
+['learn','try','inspect'].forEach((id,i)=>$(id).onclick=()=>{
+ $('step').textContent=explain[game.id][i];
+});
+setInterval(()=>{
+ if(game?.id==='javascript'&&$('next').hidden&&!document.hidden)$('clock').textContent=Math.floor((Date.now()-started)/1000)+' s';
+},1000);
 function celebrate(ok){
  if(sound&&audio){
   const osc=audio.createOscillator(),gain=audio.createGain();
@@ -72,6 +87,7 @@ function celebrate(ok){
 async function run(demo){
  stop();controller=new AbortController();const signal=controller.signal;
  const wait=async ms=>{if(!reduced.matches)await new Promise(resolve=>setTimeout(resolve,ms));signal.throwIfAborted()};
+ if(useDeviceType()==='phone'){document.body.classList.remove('compact');$('editor').blur()}
  $('run').disabled=$('demo').disabled=true;$('feedback').textContent='Running…';$('feedback').className='';
  $('next').hidden=true;const key=game.id+index;
  try{
@@ -118,8 +134,9 @@ $('resize').oninput=e=>$('split').style.setProperty('--width',e.target.value+'%'
 $('drawer').onclick=()=>document.body.classList.toggle('compact');
 function rotate(deg){if(!reduced.matches)$('stage').style.setProperty('--angle',deg+'deg')}
 $('stage').onpointermove=e=>{
- if(useDeviceType()==='desktop'){const r=$('stage').getBoundingClientRect();rotate(-24+((e.clientX-r.left)/r.width-.5)*24)}
+ if(useDeviceType()==='desktop'){const r=$('stage').getBoundingClientRect();rotate(-24+((e.clientX-r.left)/r.width-.5)*24);if(!reduced.matches)$('stage').style.setProperty('--light',Math.round(100*(e.clientX-r.left)/r.width)+'%')}
 };
+$('stage').onpointerleave=()=>{$('stage').style.removeProperty('--angle');$('stage').style.removeProperty('--light')};
 let origin=0;
 $('stage').ontouchstart=e=>{origin=e.touches[0].clientY};
 $('stage').ontouchmove=e=>{

@@ -103,6 +103,7 @@ with sync_playwright() as pw:
         page.fill('#editor','SELECT 0')
         page.click('#run')
         page.wait_for_selector('#feedback.bad')
+        assert 'selected columns' in page.inner_text('#feedback')
         page.fill('#editor',page.text_content('#solution'))
         page.click('#run')
         page.wait_for_selector('#feedback.good')

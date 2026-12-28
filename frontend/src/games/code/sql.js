@@ -7,7 +7,7 @@ onmessage=async({data})=>{
  db.run("CREATE TABLE suspects(id INTEGER,name TEXT);INSERT INTO suspects VALUES(1,'Noor'),(2,'Ira'),(3,'Leo');CREATE TABLE crime_reports(suspect_id INTEGER,room TEXT);INSERT INTO crime_reports VALUES(1,'Gallery'),(2,'Cafe'),(3,'Gallery');CREATE TABLE alibis(suspect_id INTEGER,verified INTEGER);INSERT INTO alibis VALUES(1,1),(2,1),(3,0);PRAGMA query_only=ON");
  const query=data.code.trim().replace(/;$/,'');
  if(!/^select\s/i.test(query)||/;|--|\/\*|\b(?:load_extension|randomblob|zeroblob|printf|format|repeat|recursive)\b/i.test(query))throw Error('Use one SELECT statement without comments.');
- function read(q){return db.exec('SELECT * FROM ('+q+') LIMIT 12')[0]||{columns:[],values:[]}}
+ function read(q){return db.exec('SELECT * FROM ('+q.trim().replace(/;$/,'')+') LIMIT 12')[0]||{columns:[],values:[]}}
  const rows=read(query),expected=read(data.solution);
  const same=()=>JSON.stringify(rows.values.slice().sort())===JSON.stringify(expected.values.slice().sort());
  const pattern=data.rule==='where'?/\bwhere\b/i.test(query):data.rule==='join'?/\bjoin\b/i.test(query):true;

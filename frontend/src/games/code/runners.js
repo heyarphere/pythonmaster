@@ -86,11 +86,13 @@ export function fortress(src,rule){
  const part=parts.indexOf(rule);
  const valid=parts.map((selector,i)=>[...root.querySelectorAll(selector)].some(el=>i===2?el.closest('form').querySelector('button')?.textContent.trim():el.textContent.trim()));
  stage.querySelectorAll('.brick').forEach((b,i)=>b.classList.toggle('on',i<part||valid[i]));
+ if(valid[part]&&part===2)stage.querySelector('.brick:last-child').classList.add('on');
  if(!valid[part])fail('Missing '+rule+' or a visible label. Check which tag contains the control.');
  return 'Structure recognized. Fortress section powered.';
 }
 function css(src,rule){
  const row=$('guns');row.style.cssText='';
+ const before=[...row.children].map(g=>[g.offsetLeft,g.offsetTop]);
  for(const declaration of src.split(';').filter(s=>s.trim())){
   const m=/^\s*(display|justify-content|align-items)\s*:\s*([a-z-]+)\s*$/.exec(declaration);
   if(!m||!CSS.supports(m[1],m[2])||m[1]==='display'&&m[2]!=='flex')fail('Use display: flex and supported axis properties. Separate declarations with semicolons.');
@@ -99,6 +101,8 @@ function css(src,rule){
  if(row.style.display!=='flex')fail('Activate flex layout with display: flex;');
  const target=$('targets');
  const offsets=[...row.children].map((gun,i)=>[gun.offsetLeft-target.children[i].offsetLeft,gun.offsetTop-target.children[i].offsetTop]);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  [...row.children].forEach((gun,i)=>gun.animate([{transform:'translate('+(before[i][0]-gun.offsetLeft)+'px,'+(before[i][1]-gun.offsetTop)+'px)'},{transform:'none'}],370));
  out.textContent='Offsets in pixels (x, y) · '+offsets.map(pair=>pair.join(', ')).join(' / ');
  if(offsets.some(([x])=>Math.abs(x)>1))fail('Check horizontal spacing with justify-content. Aim at the red circles.');
  if(offsets.some(([,y])=>Math.abs(y)>1))fail('The x positions match. Use align-items to change height.');
