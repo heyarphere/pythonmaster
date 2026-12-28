@@ -1,3 +1,6 @@
+import {exportKit} from './export.js';
+import {finishFlight,orbitBoard} from './depth.js';
+import {deviceCheck} from './practice.js';
 import {scene,execute,fortress} from './runners.js';
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +39,7 @@ function stop(){
  controller?.abort();$('run').disabled=false;$('demo').disabled=false;
 }
 function openLevel(i){
- stop();index=i;level=game.levels[i];$('levels').value=String(i);
+ stop();index=i;level=game.levels[i];$('practice').open=false;$('script').value='';$('levels').value=String(i);
  $('step').textContent='Choose a step above for guidance.';$('clock').textContent='';
  $('goal').textContent=level.goal;$('hint').textContent=level.hint;$('solution').textContent=level.solution;
  $('editor').value=level.starter;$('feedback').textContent='Edit the starter, then run your code.';$('feedback').className='';
@@ -47,6 +50,7 @@ function route(){
  stop();game=library.find(g=>g.id===location.hash.slice(1));$('room').hidden=!game;$('lobby').hidden=!!game;
  window.scrollTo(0,0);document.body.classList.remove('compact');
  if(!game){cards();return}
+ $('practice').hidden=false;$('python-studio').hidden=game.id!=='python';
  $('track').textContent=game.subject+' / '+game.skill;$('title').textContent=game.title;
  $('concept').textContent=game.skill;$('guide').textContent=game.guide;
  $('hub').href='../../technologies/'+game.id+'/';
@@ -93,7 +97,7 @@ async function run(demo){
  try{
   if(demo){$('answer').open=true;$('feedback').textContent='Example only · your code stays unchanged.';await wait(400)}
   const result=await execute(game.id,demo?level.solution:$('editor').value,level,signal,wait);
-  signal.throwIfAborted();$('stage').className='win';
+  signal.throwIfAborted();$('stage').className='win';finishFlight();
   if(demo){$('feedback').textContent='Demo complete. Edit your starter to try it yourself.';return}
   const first=score[key]!=='won';
   if(first)streak++;
@@ -122,7 +126,7 @@ $('editor').oninput=()=>{
 };
 for(const key of ['Tab','()','{}',':','""']){
  const b=document.createElement('button');b.textContent=key;b.onclick=()=>{
-  const e=$('editor');e.setRangeText(key==='Tab'?'    ':key,e.selectionStart,e.selectionEnd,'end');
+  $('practice').open=false;const e=$('editor');e.setRangeText(key==='Tab'?'    ':key,e.selectionStart,e.selectionEnd,'end');
   if(key.length===2)e.setSelectionRange(e.selectionStart-1,e.selectionStart-1);e.focus();e.oninput();
  };$('tools').append(b);
 }
@@ -141,7 +145,9 @@ let origin=0;
 $('stage').ontouchstart=e=>{origin=e.touches[0].clientY};
 $('stage').ontouchmove=e=>{
  if(e.touches.length===2&&useDeviceType()==='tablet'){
-  const [a,b]=e.touches;rotate(Math.atan2(a.clientY-b.clientY,a.clientX-b.clientX)*180/Math.PI);
+  const [a,b]=e.touches;
+  const degrees=Math.atan2(a.clientY-b.clientY,a.clientX-b.clientX)*180/Math.PI;
+  rotate(degrees);orbitBoard(degrees);
  }
 };
 $('stage').ontouchend=e=>{if(useDeviceType()==='phone'&&origin-e.changedTouches[0].clientY>60)document.body.classList.add('compact')};
@@ -156,3 +162,25 @@ $('tilt').onclick=async()=>{
 };
 fetch('levels.json').then(r=>r.json()).then(data=>{library=data;addEventListener('hashchange',route);route()}).catch(()=>{$('loading').textContent='Missions unavailable. Reload to retry.'});
 
+
+deviceCheck();
+$('practice').ontoggle=()=>{if(game&&$('practice').open)refreshExport()};
+$('editor').addEventListener('input',()=>{$('practice').open=false});
+$('prepare').onclick=()=>{
+ const [,code]=refreshExport();
+ $('script').value=code;$('script').focus();$('script').select();
+};
+$('save').onclick=()=>{
+ const [name,source]=refreshExport();
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([source],{type:'text/plain'}));
+ link.download=name;link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+
+function refreshExport(){
+ const kit=exportKit(game.id,level.rule,$('editor').value);
+ $('save').textContent='Download '+kit[0];
+ $('script').value=kit[1];$('instructions').textContent=kit[2];
+ return kit;
+}

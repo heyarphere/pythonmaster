@@ -1,0 +1,141 @@
+import {model,snapshot} from './worlds.js';
+// A single reusable scene, driven by the exact same board state as the text view.
+const canvas=document.createElement('canvas');
+canvas.className='dungeon-view';
+canvas.setAttribute('aria-hidden','true');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let gl,program,buffer,frame,current,angle=-.46,tilt=.84,lastPos,previous,started,zoom=1;
+let failed=false;
+const vertex=`
+attribute vec3 point, paint, normal;
+uniform vec4 view;
+uniform vec2 lens;
+varying vec3 tint;
+void main(){
+  float c=cos(view.x),s=sin(view.x),ct=cos(view.y),st=sin(view.y);
+  float x=point.x*c-point.z*s,z=point.x*s+point.z*c;
+  float y=point.y*ct-z*st,d=point.y*st+z*ct;
+  gl_Position=vec4(vec2(x,y)*lens/(1.0-d*.025),-d*.09,1.);
+  vec3 direction=normalize(vec3(2.0+view.z,6.0,3.0)-point);
+  float light=.54+.5*max(0.,dot(direction,normal));
+  tint=paint*(light+view.w*.15)+vec3(.025,.04,.09)*max(0.,-d*.18);
+}`;
+function init(){
+ gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
+ if(!gl)throw Error('No WebGL');
+ program=gl.createProgram();
+ for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 tint; void main(){ gl_FragColor=vec4(tint,1.); }']]){
+  const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error('Shader unavailable');
+  gl.attachShader(program,shader);gl.deleteShader(shader);
+ }
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Link unavailable');
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+ buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ ['point','paint','normal'].forEach((name,i)=>{
+  const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,3,gl.FLOAT,false,36,i*12);
+ });
+ canvas.onwebglcontextlost=()=>{failed=true;canvas.remove()};
+ canvas.onpointermove=e=>{
+  if(reduced.matches||e.pointerType!=='mouse')return;
+  const rect=canvas.getBoundingClientRect();
+  angle=-.46+.42*((e.clientX-rect.left)/rect.width-.5);
+  tilt=.84+.28*((e.clientY-rect.top)/rect.height-.5);schedule();
+ };
+ canvas.onpointerleave=()=>{angle=-.46;tilt=.84;schedule()};
+ new ResizeObserver(schedule).observe(canvas);
+}
+const ink=[.08,.1,.24],cyan=[.28,1,.96],gold=[1,.76,.23],red=[1,.16,.35];
+function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+function draw(now){
+ try{paintFrame(now)}catch{failed=true;canvas.remove()}
+}
+function paintFrame(now){
+ if(!canvas.isConnected||!current||!canvas.clientWidth||!canvas.clientHeight)return;
+ const {rule,pos,key}=current;
+ const duration=reduced.matches?1:current.id?790:260;
+ const t=reduced.matches?1:Math.max(0,Math.min(1,(now-started)/duration));
+ const win=canvas.parentElement.classList.contains('win');
+ zoom=reduced.matches?1:zoom+((win?1.09:1)-zoom)*.16;
+ const scale=Math.min(devicePixelRatio||1,1.6);
+ const width=Math.floor(canvas.clientWidth*scale),height=Math.floor(canvas.clientHeight*scale);
+ if(width!==canvas.width||height!==canvas.height){canvas.width=width;canvas.height=height}
+ gl.viewport(0,0,width,height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const data=[];
+ function box(x,y,z,w,h,d,color){
+  const size=[w,h,d],origin=[x,y,z];
+  for(let a=0;a<3;a++)for(const sign of [-1,1]){
+   const normal=[0,0,0];normal[a]=sign;
+   for(const corner of [0,1,2,2,1,3]){
+    const v=origin.slice();v[a]+=sign*size[a]/2;
+    for(let i=1;i<=2;i++){const j=(a+i)%3;v[j]+=(corner&i?1:-1)*size[j]/2}
+    data.push(...v,...color,...normal);
+   }
+  }
+ }
+ if(current.id){
+  model(box,snapshot(canvas.parentElement,current.id),t);
+ }else{
+ for(let i=0;i<36;i++){
+  const x=i%6-2.5,z=Math.floor(i/6)-2.5;
+  box(x,-.28,z,.93,.46,.93,ink);
+  box(x,-.03,z,.93,.06,.93,(i+Math.floor(i/6))%2?[.25,.32,.58]:[.32,.39,.69]);
+  if(rule.walls.includes(i)){
+   box(x,.34,z,.86,.68,.86,[.13,.14,.34]);box(x,.69,z,.87,.04,.87,[.58,.45,.99]);
+  }else if(rule.spikes.includes(i)){
+   for(const dx of [-.22,0,.22])for(let j=0;j<4;j++)box(x+dx,.06+j*.11,z,.2-j*.045,.11,.35-j*.06,red);
+  }else if(i===rule.exit){
+   for(const dx of [-.37,.37])box(x+dx,.5,z,.12,1,.14,cyan);
+   box(x,1,z,.86,.12,.14,cyan);
+   if(!win)box(x,.47,z,.59,.91,.08,[.25,.17,.55]);
+  }else if(!key&&rule.key===i){
+   box(x,.6,z,.32,.29,.16,gold);box(x,.32,z,.09,.36,.12,gold);box(x+.08,.16,z,.22,.09,.12,gold);
+  }
+ }
+ const lerp=(a,b)=>a+(b-a)*t;
+ const x=lerp(previous%6,pos%6)-2.5,z=lerp(Math.floor(previous/6),Math.floor(pos/6))-2.5;
+ const y=previous===pos?0:Math.sin(t*Math.PI)*.36;
+ box(x,.018,z,.59,.025,.39,ink);
+ box(x,.34+y,z,.39,.45,.32,cyan);box(x,.76+y,z,.64,.47,.48,[.93,.94,1]);
+ box(x,.76+y,z+.244,.52,.25,.05,ink);
+ for(const dx of [-.12,.12]){
+  box(x+dx,.77+y,z+.28,.08,.11,.04,cyan);
+  box(x+dx,.1+y,z,.15,.16,.28,ink);box(x+dx*2.6,.37+y,z,.13,.32,.23,gold);
+ }
+ }
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+ const k=(current.id ? .212 : .207)*zoom*Math.min(width,height);
+ gl.uniform2f(gl.getUniformLocation(program,'lens'),k/width,k/height);
+ const look=current.id&&current.id!=='css';
+ gl.uniform4f(gl.getUniformLocation(program,'view'),look?angle*.55:angle,look?tilt*.54:tilt,angle*4,win?1:0);
+ gl.drawArrays(gl.TRIANGLES,0,data.length/9);
+ canvas.dataset.ready='true';canvas.dataset.world=current.id||'python';
+ if(t<1||Math.abs(zoom-(win&&!reduced.matches?1.09:1))>.002)schedule();
+}
+export function renderDungeon(stage,rule,pos,key){
+ if(failed||innerWidth<768||navigator.connection?.saveData||navigator.deviceMemory<4)return;
+ try{
+  if(!gl)init();
+  previous=current?.rule===rule&&pos!==0?lastPos:pos;
+  lastPos=pos;current={rule,pos,key};started=performance.now();
+  canvas.removeAttribute('data-ready');if(!canvas.isConnected)stage.append(canvas);
+  schedule();
+ }catch{failed=true;canvas.remove()}
+}
+export function renderWorld(stage,id){
+ if(failed||innerWidth<768||navigator.connection?.saveData||navigator.deviceMemory<4)return;
+ try{
+  if(!gl)init();
+  current={id};started=performance.now();canvas.removeAttribute('data-ready');
+  if(!canvas.isConnected)stage.append(canvas);
+  schedule();
+ }catch{failed=true;canvas.remove()}
+}
+export function finishFlight(){
+ if(canvas.isConnected){if(current.id)started=performance.now();schedule()}
+}
+export function orbitBoard(degrees){
+ if(!reduced.matches&&canvas.isConnected){angle=degrees*Math.PI/180;schedule()}
+}

@@ -99,7 +99,12 @@ with sync_playwright() as pw:
     page.goto(root+'games/code/#sql')
     page.wait_for_selector('#levels option',state='attached')
     for i in range(3):
+        page.set_viewport_size({'width':1366 if i==1 else 360,'height':800})
         page.select_option('#levels',str(i))
+        page.locator('#practice summary').click()
+        page.click('#prepare')
+        assert 'CREATE TABLE suspects' in page.input_value('#script')
+        page.locator('#practice summary').click()
         page.fill('#editor','SELECT 0')
         page.click('#run')
         page.wait_for_selector('#feedback.bad')
@@ -107,6 +112,8 @@ with sync_playwright() as pw:
         page.fill('#editor',page.text_content('#solution'))
         page.click('#run')
         page.wait_for_selector('#feedback.good')
+        page.wait_for_function("""()=> !document.querySelector('.dungeon-view') ||
+            document.querySelector('canvas[data-ready][data-world=sql]')""")
     page.goto(root+'technologies/sql/')
     page.fill('#sql-search','Keyset pagination')
     page.click('.py-stage [data-example]:visible')

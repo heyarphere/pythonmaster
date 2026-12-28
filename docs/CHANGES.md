@@ -1,3 +1,21 @@
+## Practice exports
+
+- Fixed the lack of editable starter projects outside the restricted arcade. Each subject exports the current editor contents with its fixture or starter harness.
+- Already OK — active web content is downloaded as text for review. Nothing automatically runs on download.
+- Still open — independent execution environments and device-specific verification.
+
+## Six arcade worlds
+
+- Fixed missing 3D stages in HTML, CSS, JavaScript, SQL and Backend. Each uses the existing gameplay state, optional WebGL and a CSS view.
+- Already OK — grading and local XP still use the same mission validators.
+- Still open — screen-reader and physical-device checks, sustained GPU performance and broader language environments.
+
+## Dungeon depth and Python practice
+
+- Fixed the gap between limited dungeon commands and independent Python practice with a standalone mission export and editor handoff.
+- Already OK — mobile CSS view, score and text coordinates remain available. WebGL is optional and draws on demand.
+- Still open — physical hardware, actual GPU performance, screen readers and other game worlds. The local callback sampler does not measure rendered FPS.
+
 ## Code Arcade
 
 - Fixed subject discoverability and added 19 missions across six subjects, local arcade XP, hints and responsive stage layouts.
