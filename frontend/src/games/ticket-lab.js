@@ -57,7 +57,7 @@
             node.onclick=e=>{e.preventDefault();status.textContent=node.type==='button'?'Preview only. Nothing was submitted.':'This button would submit or reset the form. The workshop stopped it.'};
           }
         }
-        form.append(node,document.createElement('br'));return node;
+        Element.prototype.append.call(form,node,document.createElement('br'));return node;
       });
       [label,input,button]=controls;
       root.replaceChildren(form);
@@ -123,7 +123,7 @@
       if(index!==2||!inspect().every(Boolean)||!valid)return;
       // Export only the reconstructed, passive controls, never raw editor text.
       const example=document.createElement('div');
-      example.append(...form.cloneNode(true).childNodes);
+      example.append(...Node.prototype.cloneNode.call(form,true).childNodes);
       const body='<!doctype html><html lang="en"><meta charset="utf-8"><title>Ticket form demo</title><h1>Seat preview</h1><p>Portfolio exercise. No booking service.</p>'+example.outerHTML+'</html>';
       const url=URL.createObjectURL(new Blob([body],{type:'text/html'}));
       const a=document.createElement('a');a.href=url;a.download='my-ticket.html';a.click();

@@ -32,12 +32,11 @@
 <div class="split">
 <div><label for="source">Edit HTML</label>
 <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="1800" rows="8" aria-describedby="limits"></textarea>
-<div class="tools"><button id="test-code" type="button">Run checks</button><button id="clue" type="button">Hint</button><button id="revert" type="button">Reset</button></div></div>
+<div class="tools"><button id="test-code" type="button">Run checks</button><button id="clue" type="button">Hint</button><button id="revert" type="button">Reset</button></div><p role="status" id="verdict"></p></div>
 <div><strong>Passenger view</strong><div class="pass" id="pass-host"></div>
 <small>Form data · simulated booking</small><pre id="packet"></pre></div>
 </div>
 <div class="signals" aria-label="Ticket checks"><span>Label → focus</span><span>Name → data</span><span>Preview → safe</span></div>
-<p role="status" id="verdict"></p>
 <button id="forward" hidden type="button">Next stop →</button>
 <div id="reward" hidden><h3>Ticket builder · 3 stops complete</h3><p id="review-list"></p>
 <p>Portfolio challenge: turn your working form into a booking page. Add a journey date, keyboard-friendly controls and a clear error for an unavailable seat. Document how you tested all three.</p>
