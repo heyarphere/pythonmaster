@@ -1,7 +1,7 @@
 /* Motion is optional. Never hide content while waiting for a script. */
 @media (prefers-reduced-motion:no-preference) {
  @keyframes path-enter {from{opacity:.35;transform:translateY(10px)}}
- @keyframes path-light {from{background-position:160% 0}to{background-position:-60% 0}}
+
  @keyframes path-focus {from{box-shadow:0 0 0 0 #52f4cf50}to{box-shadow:0 0 0 12px transparent}}
  @keyframes path-pearl {0%{transform:translateY(9px) scale(.87)}60%{transform:translateY(-4px) scale(1.05)}100%{transform:none}}
  @keyframes path-open {from{clip-path:inset(0 0 7% 0 round 18px);opacity:.45}to{clip-path:inset(0 round 18px);opacity:1}}
@@ -9,8 +9,8 @@
  .home-view .deck-copy,.home-view .home-card,#auth-form:not([hidden]),#dashboard .numbers>div,.project:target .portfolio,.topic-leaves{animation:path-enter .38s ease-out backwards}
  .home-view .home-card:nth-child(3n+2),#dashboard .numbers>div:nth-child(2){animation-delay:.06s}
  .home-view .home-card:nth-child(3n),#dashboard .numbers>div:nth-child(3){animation-delay:.12s}
- .home-view .flight-link{background:linear-gradient(108deg,#86ffdf 30%,#e3fff8 45%,#7de9fb 60%);background-size:250% 100%}
- .flight-link:is(:hover,:focus-visible){animation:path-light .86s ease-out}
+
+
  .home-view .home-card::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(160px circle at var(--glint-x,50%) var(--glint-y,50%),color-mix(in srgb,var(--accent,#65edcc) 18%,transparent),transparent);opacity:0;transition:opacity .3s}
  .home-view .home-card:hover::after{opacity:1}
  #auth-form input:focus,.project label:has(:checked) input,.map-path button[aria-pressed=true]{animation:path-focus .45s ease-out}
@@ -62,3 +62,45 @@
  .course:is(:hover,:focus-visible) .film{transform:perspective(600px) rotateX(6deg) translateY(-3px)}
 }
 @media(prefers-reduced-motion:reduce){.trace-actions button{display:none}}
+
+/*! Diagonal sweep adapted from Uiverse.io by rrr63
+ https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/rrr63_ancient-eel-92.html
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+@media(prefers-reduced-motion:no-preference){
+ .home-view .flight-link::before{
+  content:'';position:absolute;pointer-events:none;z-index:-1;
+  inset:-40% auto -40% -40%;width:26%;
+  transform:skewX(-21deg);
+  background:linear-gradient(90deg,#ffffff68 55%,transparent 55% 70%,#ffffff85 70% 80%,transparent 80%);
+ }
+ .home-view .flight-link:focus-visible::before{animation:arcade-sweep .52s ease-out}
+ .home-view .flight-link:active{transform:translateY(2px)}
+ #home-hubs .home-card strong:before{transition:transform .22s ease-out}
+ #home-hubs .home-card:focus-visible strong:before{transform:rotate(-6deg)}
+ @keyframes arcade-sweep{to{transform:translateX(600%) skewX(-21deg)}}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ .home-view .flight-link:hover::before{animation:arcade-sweep .52s ease-out}
+ #home-hubs .home-card:hover strong:before{transform:rotate(-6deg) scale(1.05)}
+}

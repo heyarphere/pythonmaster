@@ -1,3 +1,9 @@
+## Subject badges and Arcade button preview
+
+- Fixed the flat button press state and replaced the existing button shine with a single diagonal sweep adapted from Uiverse (MIT notice in motion.css). Added subject badges.
+- Already OK — keep link names, progress and keyboard focus. Respect reduced motion.
+- Still open — review card labels, tap feedback and contrast before release.
+
 ## Home and dashboard glass preview
 
 - Fixed low separation between panels with scoped Open Props colours, theme-specific edges, keyboard focus and lighter phone rendering.
