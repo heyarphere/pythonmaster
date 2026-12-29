@@ -1,3 +1,9 @@
+## Graphite dashboard preview
+
+- Fixed — distinguish subject practice and active time from backend course progress with separate panels and a highlighted summit.
+- Already OK — retain counts, destinations, sync behaviour, credit rules and light theme.
+- Still open — check device readability and long translated labels.
+
 ## Graphite navigation preview
 
 - Fixed — give menu rows, header controls and primary actions distinct glass edges and focus states in dark mode.

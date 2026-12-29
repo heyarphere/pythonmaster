@@ -138,3 +138,33 @@ html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .o
  html:not([data-theme=light]) #topbar .study-menu>.glass a{transition:padding-left .16s ease,background-color .16s ease}
  html:not([data-theme=light]) #topbar .study-menu>.glass a:hover{padding-left:1rem;padding-right:.7rem}
 }
+
+/* The course card stays separate from subject practice totals. */
+@media (forced-colors:none){
+ html:not([data-theme=light]) #dashboard>article {
+   min-width:0;padding:clamp(1rem,3vw,2.25rem);border:1px solid #ffffff20;border-radius:28px;
+   background:radial-gradient(ellipse at 0 0,#c0eb7521,transparent 55%),linear-gradient(135deg,#252a2de6,#121518ef);
+   box-shadow:inset 0 1px #ffffff25;
+ }
+ html:not([data-theme=light]) #dashboard .label{color:var(--look-key);letter-spacing:.09em}
+ html:not([data-theme=light]) #dashboard .numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.75rem}
+ html:not([data-theme=light]) body #main #dashboard .numbers>div{
+   background:linear-gradient(130deg,#ffffff10,#ffffff03);border:1px solid #ffffff24;border-radius:18px;
+   padding:1rem;box-shadow:inset 0 1px #ffffff18;color:#dce1e5;overflow-wrap:anywhere;
+ }
+ html:not([data-theme=light]) #dashboard .numbers svg{color:var(--look-key)}
+ html:not([data-theme=light]) #dashboard .actions a{border-radius:16px;white-space:normal;overflow-wrap:anywhere}
+ html:not([data-theme=light]) body #main #dashboard #summaryCard{
+   isolation:isolate;min-width:0;--mint:var(--look-key);
+   background:radial-gradient(ellipse at 85% 8%,#b2f26c26,transparent 52%),linear-gradient(145deg,#2b3136,#121518 78%);
+   border:1px solid #d9f99d52;box-shadow:inset 0 1px #ffffff42,0 20px 50px #0003;
+ }
+ html:not([data-theme=light]) #dashboard #summaryCard .summit{color:#c4d0db;right:0;opacity:.78}
+ html:not([data-theme=light]) #dashboard #heroPercent{color:var(--look-key)}
+ html:not([data-theme=light]) #dashboard .streakRow{border-color:#ffffff25}
+ html:not([data-theme=light]) #dashboard #heroBar{accent-color:var(--look-key)}
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ html:not([data-theme=light]) #dashboard .summit path[stroke-dasharray]{animation:summit-trail 1.6s ease-out 1}
+ @keyframes summit-trail{from{stroke-dashoffset:48;opacity:.15}to{stroke-dashoffset:0;opacity:1}}
+}
