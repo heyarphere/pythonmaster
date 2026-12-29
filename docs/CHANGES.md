@@ -1,3 +1,9 @@
+## Subject orbit preview
+
+- Fixed — pair subject hover and keyboard focus with a matching illuminated tile and a brief halo.
+- Already OK — preserve navigation, ripple controls and the static reduced-motion view.
+- Still open — review animation timing and touch readability before publishing.
+
 ## Progress-only dashboard and direct hub navigation
 
 - Fixed — all six subject links open their own hubs. Show backend progress on the dashboard, animate the mountain and flag briefly, and reserve footer space for glass controls.
