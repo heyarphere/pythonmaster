@@ -1,3 +1,9 @@
+## Branching roadmap preview
+
+- Fixed — connect the selected phase to its lesson buttons, with a vertical tree on phones and short transitions when motion is allowed.
+- Already OK — preserve the roadmap source, exercise destinations, keyboard controls and progress.
+- Still open — review long titles and physical phone usability before release.
+
 ## Subject orbit preview
 
 - Fixed — pair subject hover and keyboard focus with a matching illuminated tile and a brief halo.
