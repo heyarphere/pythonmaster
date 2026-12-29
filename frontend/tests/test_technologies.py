@@ -73,7 +73,7 @@ def code_checks(browser):
                 page.set_viewport_size({'width':width,'height':740})
                 assert page.locator('#world').evaluate("""world=>{
                     const output=document.querySelector('#output')
-                    const board=document.querySelector('.board').getBoundingClientRect()
+                    const board=document.querySelector('#stage .board').getBoundingClientRect()
                     const stage=document.querySelector('#stage').getBoundingClientRect()
                     return world.scrollHeight<=world.clientHeight+1 &&
                       output.scrollHeight<=output.clientHeight+1 &&
@@ -478,6 +478,7 @@ with sync_playwright() as pw:
     phone.fill('#editor','move_right()\\nopen()')
     phone.locator('#run').tap()
     phone.wait_for_function("()=>document.querySelector('#mini-goal').innerText.includes('Hero B1')")
+    phone.wait_for_selector('#feedback.bad')
     phone.set_viewport_size(original_size)
     phone.fill('#editor','movmove_right()')
     phone.locator('#run').tap()
