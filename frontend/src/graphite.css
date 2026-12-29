@@ -104,3 +104,37 @@ html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .o
 @media (forced-colors:active){
  html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) #dashboard #trackName{color:CanvasText}
 }
+
+/* Graphite navigation. Keep the menu readable without backdrop filters. */
+@media (forced-colors:none){
+ html:not([data-theme=light]) #topbar {
+   background:linear-gradient(120deg,#272c31eb,#101215ef 60%,#202522ed);
+   backdrop-filter:blur(18px) saturate(145%);
+   box-shadow:inset 0 -1px #ffffff26,0 6px 24px #0002;
+ }
+ html:not([data-theme=light]) #topbar :is(.study-menu summary,.toolbar button){
+   border-radius:24px;color:#f1f3f5;
+   background:linear-gradient(#ffffff16,#ffffff05);
+   box-shadow:inset 0 1px #ffffff38,inset 0 0 0 1px #ffffff12;
+ }
+ html:not([data-theme=light]) #topbar .study-menu>.glass{
+   background:linear-gradient(145deg,#30363afb,#131619fa);
+   border:1px solid #ffffff38;border-radius:22px;
+   box-shadow:inset 0 1px #ffffff28,0 18px 44px #0007;
+ }
+ html:not([data-theme=light]) #topbar .study-menu>.glass a{
+   color:#f1f3f5;padding:.68rem .85rem;border-radius:13px;line-height:1.45;
+ }
+ html:not([data-theme=light]) #topbar :is(.study-menu a,.study-menu summary,.toolbar button):is(:hover,:focus-visible){
+   background:#ffffff18;color:var(--look-key);
+ }
+ html:not([data-theme=light]) :is(#topbar #account-link,#home-hubs .launch-deck .flight-link){
+   border-radius:99px;color:#101410;background:linear-gradient(115deg,#f1ffd4,var(--look-key) 56%,#a9e34b);
+   box-shadow:inset 0 2px #fff9,inset 0 -2px #0002,0 5px 20px #a9e34b22;
+ }
+ html:not([data-theme=light]) #topbar :is(a,summary,button):focus-visible{outline:2px solid var(--look-key);outline-offset:2px}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover){
+ html:not([data-theme=light]) #topbar .study-menu>.glass a{transition:padding-left .16s ease,background-color .16s ease}
+ html:not([data-theme=light]) #topbar .study-menu>.glass a:hover{padding-left:1rem;padding-right:.7rem}
+}

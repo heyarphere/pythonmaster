@@ -1,3 +1,9 @@
+## Graphite navigation preview
+
+- Fixed — give menu rows, header controls and primary actions distinct glass edges and focus states in dark mode.
+- Already OK — preserve navigation destinations, light mode, native menu behaviour and reduced motion.
+- Still open — review touch comfort and readability on physical phones.
+
 ## Homepage first paint and ripples
 
 - Fixed — apply Graphite during initial home routing, cache its stylesheet offline and expose a keyboard-accessible ripple switch.
