@@ -50,7 +50,7 @@ textarea{width:100%;display:block;padding:1rem;background:#080e1c;color:#aaf9e7;
 .board .hero{animation:hop .28s ease-out}.clues b.on{animation:hop .4s ease-out}
 @keyframes hop{50%{translate:0 -7px}}
 @media(min-width:768px) and (max-width:1024px){#stage{touch-action:pan-y}.card:active{transform:perspective(850px) rotateY(13deg)}button:active{box-shadow:0 0 0 8px #8affd62b}}
-@media(max-width:767px){#desk{animation:rise .35s ease-out}.flow button{font-size:.8rem}#output{font-size:.9rem}.compact #desk{animation:none}}
+@media(max-width:767px){#desk{animation:none}.flow button{font-size:.8rem}#output{font-size:.9rem}.compact #desk{animation:none}}
 @keyframes rise{from{transform:translateY(25px);opacity:.4}}
 @media(prefers-reduced-motion:reduce){.card:hover,.card:focus-visible,.card:active,.win .scene{transform:none;scale:1}}
 

@@ -476,8 +476,10 @@ with sync_playwright() as pw:
         const code=document.querySelector('#editor').getBoundingClientRect()
         return [map.top,map.bottom,code.top,code.bottom,document.querySelectorAll('#mini-scene .board b').length]
     }""")
-    print('Board/editor geometry',bounds,flush=True)
-    assert bounds[0]>=-1 and bounds[1]<=bounds[2]+1 and bounds[3]<=381 and bounds[4]==36
+    assert bounds[0]>=-1
+    assert bounds[1]<=bounds[2]+1
+    assert bounds[3]<=381
+    assert bounds[4]==36
     phone.fill('#editor','move_right()\\nopen()')
     phone.locator('#run').tap()
     phone.wait_for_function("()=>document.querySelector('#mini-goal').innerText.includes('Hero B1')")
