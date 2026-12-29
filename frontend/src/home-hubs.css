@@ -205,7 +205,7 @@ html[data-look="5"] body.home-view,html[data-look="5"] .home-view #home-hubs{
  --mist:10px;--density:65%;--round:18px;
 }
 .home-view #home-hubs{padding-top:1.1rem}
-body.home-view{
+body.home-view:has(#home-hubs){
  background:radial-gradient(ellipse at 87% 20%,var(--look-flare),transparent 45%),
  radial-gradient(ellipse at 8% 80%,var(--look-wave),transparent 48%),var(--look-base);
  background-attachment:fixed;
@@ -240,7 +240,7 @@ body.home-view{
 [data-look="5"] .pearl{background:linear-gradient(135deg,#e9ecef,#343a40 40%,#030507 56%,#adb5bd);color:var(--look-key);border:2px solid var(--look-key)}
 [data-look="5"] .orbit{transform:rotate(23deg) rotateX(52deg)}
 @media(max-width:767px){
- body.home-view{background-attachment:scroll}
+ body.home-view:has(#home-hubs){background-attachment:scroll}
  .samples a{font-size:.79rem;padding:.42rem .62rem}
  .home-view #home-hubs :is(.home-card,.launch-deck){border-radius:min(var(--round),24px);backdrop-filter:blur(9px)}
  .home-view #home-hubs .launch-deck{background:linear-gradient(160deg,color-mix(in srgb,var(--look-pane) 92%,transparent) 22%,transparent 100%),#ffffff18}
