@@ -1,3 +1,9 @@
+## One mobile game board
+
+- Fixed duplicate phone views. The original stage stays above the editor, with a focus glow and keyboard-aware height.
+- Already OK — retain the full text map, scoring, hints and desktop layout.
+- Still open — verify Android keyboard panning, touch scrolling and motion on a real device.
+
 ## Live board while coding
 
 - Fixed phone editor navigation and Run Code scrolling away from the game. Mirror the scene alongside the current objective while coding.

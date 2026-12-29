@@ -469,20 +469,21 @@ with sync_playwright() as pw:
     assert phone.locator('#editor').evaluate("el=>document.activeElement===el")
     original_size=phone.viewport_size
     phone.set_viewport_size({'width':360,'height':380})
-    phone.wait_for_function("()=>innerHeight===380 && document.querySelector('#live-map').offsetHeight<145")
+    phone.wait_for_function("()=>innerHeight===380 && document.querySelector('#stage').offsetHeight<145")
     phone.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))")
     bounds=phone.evaluate("""()=>{
-        const map=document.querySelector('#live-map').getBoundingClientRect()
+        const map=document.querySelector('#stage').getBoundingClientRect()
         const code=document.querySelector('#editor').getBoundingClientRect()
-        return [map.top,map.bottom,code.top,code.bottom,document.querySelectorAll('#mini-scene .board b').length]
+        return [map.top,map.bottom,code.top,code.bottom,document.querySelectorAll('.board b').length]
     }""")
-    assert bounds[0]>=-1
+    assert phone.locator('#live-map').count()==0
+    assert -1<=bounds[0]<=1 and bounds[1]>=130
     assert bounds[1]<=bounds[2]+1
     assert bounds[3]<=381
     assert bounds[4]==36
     phone.fill('#editor','move_right()\nopen()')
     phone.locator('#run').tap()
-    phone.wait_for_function("()=>document.querySelector('#mini-goal').innerText.includes('Hero B1')")
+    phone.wait_for_function("()=>document.querySelector('#output').innerText.includes('Hero B1') && document.querySelector('#stage .board b:nth-child(2).hero')!==null")
     phone.wait_for_selector('#feedback.bad')
     phone.set_viewport_size(original_size)
     phone.fill('#editor','movmove_right()')
