@@ -469,12 +469,15 @@ with sync_playwright() as pw:
     assert phone.locator('#editor').evaluate("el=>document.activeElement===el")
     original_size=phone.viewport_size
     phone.set_viewport_size({'width':360,'height':380})
-    phone.wait_for_function("""()=>{
+    phone.wait_for_function("()=>innerHeight===380 && document.querySelector('#live-map').offsetHeight<145")
+    phone.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))")
+    bounds=phone.evaluate("""()=>{
         const map=document.querySelector('#live-map').getBoundingClientRect()
         const code=document.querySelector('#editor').getBoundingClientRect()
-        return map.top>=-1 && map.bottom<=code.top+1 && code.bottom<=innerHeight+1 &&
-          document.querySelectorAll('#mini-scene .board b').length===36
+        return [map.top,map.bottom,code.top,code.bottom,document.querySelectorAll('#mini-scene .board b').length]
     }""")
+    print('Board/editor geometry',bounds,flush=True)
+    assert bounds[0]>=-1 and bounds[1]<=bounds[2]+1 and bounds[3]<=381 and bounds[4]==36
     phone.fill('#editor','move_right()\\nopen()')
     phone.locator('#run').tap()
     phone.wait_for_function("()=>document.querySelector('#mini-goal').innerText.includes('Hero B1')")
