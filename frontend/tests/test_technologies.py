@@ -467,6 +467,18 @@ with sync_playwright() as pw:
     assert phone.inner_text('#mission-brief span')==phone.inner_text('#goal')
     phone.locator('#back-editor').tap()
     assert phone.locator('#editor').evaluate("el=>document.activeElement===el")
+    original_size=phone.viewport_size
+    phone.set_viewport_size({'width':360,'height':380})
+    phone.wait_for_function("""()=>{
+        const map=document.querySelector('#live-map').getBoundingClientRect()
+        const code=document.querySelector('#editor').getBoundingClientRect()
+        return map.top>=-1 && map.bottom<=code.top+1 && code.bottom<=innerHeight+1 &&
+          document.querySelectorAll('#mini-scene .board b').length===36
+    }""")
+    phone.fill('#editor','move_right()\\nopen()')
+    phone.locator('#run').tap()
+    phone.wait_for_function("()=>document.querySelector('#mini-goal').innerText.includes('Hero B1')")
+    phone.set_viewport_size(original_size)
     phone.fill('#editor','movmove_right()')
     phone.locator('#run').tap()
     phone.wait_for_selector('#feedback.bad')
