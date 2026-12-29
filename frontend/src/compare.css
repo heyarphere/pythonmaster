@@ -51,7 +51,7 @@ html.review-colours,html.review-colours body{
  --soft:color-mix(in srgb,var(--look-pane) 80%,var(--look-wave));
  --accent-ink:var(--look-pane);--bg:var(--look-base);--ice:var(--look-key);--purple:var(--look-key);
 }
-html.review-colours body:not(.home-view){
+html.review-colours body:not(.home-view):has(main){
  background:radial-gradient(ellipse at 90% 20%,var(--look-flare),transparent 51%),radial-gradient(ellipse at 0 88%,var(--look-wave),transparent 53%),var(--look-base);
  background-attachment:fixed;color:var(--look-ink);min-height:100vh;
 }
@@ -79,3 +79,8 @@ html.review-colours body:not(.home-view){
 body:has(#editor:focus) #palette-review{display:none}
 .review-colours body{padding-bottom:72px}
 @media(max-width:767px){.review-colours #split #world{backdrop-filter:none}.review-colours body:not(.home-view) :is(.glass,.py-stage,#desk,#cards .card){backdrop-filter:blur(8px)}}
+
+html.review-colours body:not(.home-view) #dashboard #trackName{background:none;color:var(--look-ink)}
+.review-colours #cards .card b,.review-colours #desk .row button#run{color:var(--look-key)}
+.review-colours body #desk .row button#run{background:var(--look-key);color:var(--look-pane)}
+.review-colours #world :is(#mission-brief,.row){background:var(--solid);color:var(--look-ink)}
