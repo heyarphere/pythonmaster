@@ -125,27 +125,33 @@ button,select{font-family:inherit}
  #world #stage-status:not(:empty){overflow-wrap:anywhere}
 }
 
-#live-map{display:none}
+
+/* One real stage. Its grid containing block spans the entire coding desk. */
 @media(max-width:767px){
- body:not(.compact) #live-map{
-  display:grid;grid-template-columns:min(var(--map-size,130px),52%) minmax(0,1fr);
-  position:sticky;top:var(--map-top,0px);z-index:6;align-items:center;gap:.6rem;
-  background:linear-gradient(125deg,#192e48,#12192e);border:1px solid #76e6da66;
-  border-radius:16px;padding:5px;margin:0 -.45rem .5rem;box-shadow:0 6px 14px #060d2040;
-  pointer-events:none
+ #world{display:contents}
+ #split{row-gap:0;--board-h:clamp(112px,min(67vw,37dvh),305px);--board-y:0px}
+ #mission-brief{grid-row:1;margin:0;padding:.85rem;background:#122239;border-radius:18px 18px 0 0}
+ #world>.row{grid-row:2;padding:.45rem .6rem;background:#122239}
+ #world>#stage{
+  grid-row:3;position:sticky;top:var(--board-y);z-index:8;align-self:start;
+  height:var(--board-h);min-height:0;margin:0;box-shadow:0 6px 20px #050d1c66;
+  background:radial-gradient(ellipse at 50% 40%,#29547c,#10182c 75%);
+  border:1px solid #91d3fb50;container-type:size
  }
- #mini-scene{height:var(--map-size,130px);display:grid;place-items:center;overflow:hidden;container-type:size}
- #mini-scene .scene{width:94cqmin;transform:none;filter:none}
- #mini-scene .board{gap:2%;grid-template-rows:repeat(6,1fr)}
- #mini-scene .board b{font:700 min(12px,11cqmin)/1 system-ui;box-shadow:none;transform:none;min-width:0}
- #mini-scene .keep{grid-template-columns:1fr 1fr}
- #mini-scene :is(.brick,.clues b,.vault button){font:600 .65rem system-ui;padding:0;min-height:0;transform:none}
- #mini-scene .clues{flex-direction:column;gap:3px}
- #mini-scene .clues b{width:90%}
- #mini-scene .lanes i{font-size:.7rem}
- #live-map strong{color:var(--ice);font:700 .75rem system-ui}
- #mini-goal{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:500 .8rem/1.25 system-ui}
- #desk :is(button,summary,textarea){scroll-margin-top:calc(var(--map-size,130px) + 20px)}
- #editor{height:clamp(86px,32dvh,215px);padding:.5rem;font-size:16px}
- .compact #desk :is(button,summary,textarea){scroll-margin-top:8px}
+ #stage .board{width:min(78cqw,83cqh);grid-template-rows:repeat(6,1fr)}
+ #stage .board b{font-size:clamp(10px,9cqh,17px);min-width:0;min-height:0;line-height:1}
+ #stage .scene:not(.board){width:min(70cqw,78cqh)}
+ #stage-status{grid-row:4}
+ #output{grid-row:5}
+ #preview{grid-row:6}
+ #back-editor{grid-row:7}
+ #desk{grid-row:8;margin-top:.8rem}
+ #split :is(button,summary,textarea,select,input,a,[tabindex]){scroll-margin-top:calc(var(--board-h) + 10px)}
+ #world>.row button{scroll-margin-top:8px}
+ .compact #split{--board-h:0px!important}
+ #editor{height:clamp(78px,30dvh,215px);padding:.55rem;font-size:16px}
+ @media(prefers-reduced-motion:no-preference){
+  #world>#stage{transition:box-shadow .22s,border-color .22s}
+  #split:has(#editor:focus) #stage{border-color:#7af4d2;box-shadow:0 6px 20px #040b19aa,0 0 16px #60ffe22b}
+ }
 }
