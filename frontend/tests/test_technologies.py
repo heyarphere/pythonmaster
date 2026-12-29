@@ -455,6 +455,67 @@ def html_checks(p):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', args=['--disable-background-networking'])
+    for width,motion in [(360,'reduce'),(1280,'no-preference')]:
+        lab=browser.new_page(viewport={'width':width,'height':800},service_workers='block',reduced_motion=motion)
+        lab.route('**/*',serve)
+        lab.add_init_script("""Object.defineProperty(window,'speechSynthesis',{value:{
+            getVoices:()=>[{localService:true,name:'Demo',lang:'en-US'},{localService:true,name:'Hindi',lang:'hi-IN'}],
+            addEventListener(){},cancel(){},speak(u){window.spoken=u}
+        }}); window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}}""")
+        lab.goto(BASE+'visual-lab/')
+        for key,result in [('python','Nova'),('sql','42 · Mira'),('backend','401 · No session'),('html','Submit event'),('javascript','★ Saved'),('css','Edges aligned')]:
+            lab.click('nav a[href="#'+key+'"]')
+            lab.wait_for_selector('nav a[aria-current][href="#'+key+'"]')
+            lab.click('#play')
+            lab.click('#play')
+            lab.select_option('#language','hi')
+            lab.click('#voice')
+            assert lab.evaluate("window.spoken.lang==='hi-IN' && window.spoken.text.length>10")
+            lab.evaluate('window.spoken.onend()')
+            lab.wait_for_function("document.querySelector('#counter').textContent.includes('02 / 04')")
+            lab.click('#voice')
+            lab.select_option('#language','en')
+            lab.click('#voice')
+            assert lab.evaluate("window.spoken.lang==='en-US'")
+            lab.click('#voice')
+            assert lab.inner_text('#takeaway')
+            lab.click('#back')
+            lab.click('#next')
+            assert '02 / 04' in lab.inner_text('#counter')
+            lab.click('#back')
+            assert lab.get_attribute('#practice','href')=='../games/code/#'+key
+            for i in range(4):
+                lab.locator('#branches button').nth(i).press('Enter')
+                assert lab.locator('#diagram svg').is_visible()
+                assert lab.locator('#branches button').nth(i).get_attribute('aria-pressed')=='true'
+                assert lab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            if motion=='reduce':
+                assert lab.locator('#diagram').evaluate('el=>!el.getAnimations({subtree:true}).length')
+            lab.click('#check')
+            assert 'Try again' in lab.inner_text('#feedback')
+            lab.select_option('#choice',index=1)
+            lab.click('#check')
+            assert result in lab.inner_text('#diagram')
+            assert 'Correct.' in lab.inner_text('#feedback')
+            assert lab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            lab.click('#reset')
+            assert '01 / 04' in lab.inner_text('#counter')
+            lab.click('#play')
+        lab.goto(BASE+'classroom/#python/1')
+        for slug in ['python','sql','backend','html','css','javascript']:
+            lab.select_option('#subject',slug)
+            lab.wait_for_function("slug=>document.querySelector('#hub').getAttribute('href')==='../technologies/'+slug+'/'",arg=slug)
+            assert lab.locator('#list button').count()==(74 if slug=='backend' else 32)
+            title=lab.inner_text('h1')
+            lab.click('#steps button:last-child')
+            assert lab.locator('#record p').count()==3
+            lab.click('#advance')
+            lab.wait_for_function("title=>document.querySelector('h1').textContent!==title",arg=title)
+            assert lab.locator('#record p').count()==1
+            assert lab.inner_text('h1')==lab.inner_text('#notes h2')
+            assert lab.inner_text('code').strip()
+            assert lab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        lab.close()
     p = browser.new_page(viewport={'width':360, 'height':800}, service_workers='block')
     p.route('**/*', serve)
     p.set_default_timeout(6000)
