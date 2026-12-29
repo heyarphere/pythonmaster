@@ -1,3 +1,9 @@
+## Graphite dark theme
+
+- Fixed inconsistent dark surfaces across the homepage, dashboard, subject hubs and Code Arcade with the selected charcoal, silver and lime palette.
+- Already OK — keep light mode, reduced motion, game controls, URLs, grading and progress. No palette picker or preview scripts.
+- Still open — review on physical phones and confirm readability before publishing.
+
 ## Home and dashboard glass preview
 
 - Fixed low separation between panels with scoped Open Props colours, theme-specific edges, keyboard focus and lighter phone rendering.
