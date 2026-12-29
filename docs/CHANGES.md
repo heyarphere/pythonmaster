@@ -1,3 +1,9 @@
+## Visual lab preview
+
+- Fixed — add three standalone four-scene teaching examples with variable references, receipt joins and login decisions.
+- Already OK — existing lesson coverage, authentication, grades and navigation stay unchanged.
+- Still open — review pacing, mobile readability and the simulation approach. No real login or code execution in these examples.
+
 ## Subject orbit preview
 
 - Fixed — pair subject hover and keyboard focus with a matching illuminated tile and a brief halo.
