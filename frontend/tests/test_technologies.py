@@ -508,15 +508,26 @@ with sync_playwright() as pw:
     assert phone.evaluate("document.documentElement.scrollWidth<=innerWidth")
     phone.close()
     landing_checks(p)
+    p.goto(BASE+'#dashboard')
+    p.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
+    p.wait_for_selector('#to-top:visible')
+    p.locator('footer a[href="privacy.html"]').click(trial=True)
     recovery_checks(browser)
     for track in ['Backend','Python','Backend','SQL','Backend','JavaScript','Backend','HTML','Backend','CSS']:
+        p.goto(BASE+'#dashboard')
+        assert p.locator('#dashboard #summaryCard').is_visible()
+        assert not p.locator('#trackName:visible,#learnNow:visible,#practiceNow:visible,#openHub:visible').count()
         p.click(f'[data-subject="{track}"]')
+        p.wait_for_url(BASE+'technologies/'+track.lower()+'/**')
         if track == 'HTML':
             html_checks(p)
             embedded_checks(browser)
             continue
+        assert p.inner_text('h1')==track+' learning platform'
+        p.goto(BASE+'?track='+track)
+        p.wait_for_selector('#dashboard[data-track="'+track+'"]')
         assert p.locator('#dashboard').get_attribute('data-track')==track
-        assert p.inner_text('#trackName')==track
+        assert p.text_content('#trackName')==track
         assert p.locator('[data-subject]:visible').count()==6
         for subject in TRACKS:
             panel='#roadmap' if subject=='Backend' else '#'+subject.lower()+'-study'
@@ -528,13 +539,13 @@ with sync_playwright() as pw:
                 path.locator(f'[data-band-filter="{label}"]').click()
                 assert path.locator('.py-stage:visible').count()==total
             path.locator('a:text-is("YouTube guide")').click()
+            p.wait_for_selector('.subject-path:visible .py-extra[open] li:nth-child(8)')
             assert path.locator('.py-extra[open] li').count()==8
-            assert p.inner_text('#trackName')==track
+            assert p.text_content('#trackName')==track
     for name in TRACKS:
         slug = name.lower()
-        if name != 'HTML':
-            p.click(f'[data-subject="{name}"]')
-            assert p.get_attribute('#openHub','href') == f'technologies/{slug}/'
+        p.goto(BASE+'#dashboard')
+        assert p.get_attribute(f'[data-subject="{name}"]','href') == f'technologies/{slug}/'
         if name=='HTML':
             p.click('#search-all')
         else:
@@ -597,13 +608,14 @@ with sync_playwright() as pw:
             p.wait_for_selector('#starter:visible')
             assert name in p.inner_text('#miniTitle')
         p.goto(BASE+'#dashboard')
-    p.click('[data-subject="Python"]')
+    p.goto(BASE+'?track=Python')
+    p.wait_for_selector('#dashboard[data-track="Python"]')
     assert p.locator('#python-study .py-stage:visible').count()==8
     p.fill('#py-search','closures')
     assert p.locator('.py-stage:visible').count()==1
     p.click('[data-example]:visible')
     p.wait_for_function("document.querySelector('#source').value.includes('def scale')")
-    assert p.url==BASE+'#dashboard'
+    assert p.url==BASE+'?track=Python'
     assert p.locator('#sandbox[open]').is_visible()
     assert p.evaluate('document.querySelector("#py-practice").scrollWidth<=360')
     p.keyboard.press('Escape')
@@ -617,7 +629,8 @@ with sync_playwright() as pw:
         assert p.inner_text('#studio-task').startswith(group+' ·')
     assert p.evaluate('document.querySelector("#py-arena").scrollWidth<=360')
     p.keyboard.press('Escape')
-    p.click('[data-subject="SQL"]')
+    p.goto(BASE+'?track=SQL')
+    p.wait_for_selector('#dashboard[data-track="SQL"]')
     assert p.locator('#sql-study .py-stage:visible').count()==8
     assert p.locator('#python-study').is_hidden()
     p.fill('#sql-search','Keyset pagination')
@@ -634,7 +647,8 @@ with sync_playwright() as pw:
         assert p.locator('#tables table').count()==2
     assert p.evaluate('document.querySelector("#py-arena").scrollWidth<=360')
     p.keyboard.press('Escape')
-    p.click('[data-subject="Backend"]')
+    p.goto(BASE+'?track=Backend')
+    p.wait_for_selector('#dashboard[data-track="Backend"]')
     assert p.locator('#phases .phase').count()==8
     assert p.locator('#phases .lesson-row').count()==74
     assert p.locator('#backend-interview > details').count()==12
@@ -720,18 +734,20 @@ with sync_playwright() as pw:
         assert page.evaluate('getComputedStyle(document.documentElement).scrollBehavior') == (
             'auto' if motion == 'reduce' else 'smooth')
         for track in [n for n in TRACKS if n!="HTML"] + ["HTML"]:
-            page.evaluate("name => document.querySelector('[data-subject=' + name + ']').click()", track)
+            page.goto(BASE+'#dashboard')
+            link=page.locator(f'[data-subject="{track}"]')
+            link.focus()
+            link.press('Enter')
+            page.wait_for_url(BASE+'technologies/'+track.lower()+'/**')
             if track == 'HTML':
                 page.wait_for_selector('.html-hub [role=tab]')
                 assert page.locator('canvas.tech-art').get_attribute('data-scene')=='html'
                 if motion=='reduce':
                     assert page.locator('.trail').evaluate('el=>!el.getAnimations({subtree:true}).length')
                 continue
-            selected = page.locator('[data-subject][aria-pressed=true]')
-            assert selected.get_attribute('data-subject') == track
-            assert selected.evaluate('el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth')
-            assert selected.evaluate("el => getComputedStyle(el,'::before').animationName") == (
-                'none' if motion == 'reduce' or track == 'Python' else 'subject-slide')
+            assert page.inner_text('h1')==track+' learning platform'
+            page.goto(BASE+'?track='+track)
+            page.wait_for_selector('#dashboard[data-track="'+track+'"]')
             panel = '#roadmap' if track == 'Backend' else '#' + track.lower() + '-study'
             assert page.locator(panel).is_visible()
             assert page.locator(panel + ' canvas.tech-art').get_attribute('data-scene') == track.lower()

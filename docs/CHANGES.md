@@ -1,3 +1,9 @@
+## Progress-only dashboard and direct hub navigation
+
+- Fixed — all six subject links open their own hubs. Show backend progress on the dashboard, animate the mountain and flag briefly, and reserve footer space for glass controls.
+- Already OK — keep study data, legacy workspace links, course scoring and tutor logic intact.
+- Still open — verify mobile footer and progress layout on physical devices.
+
 ## Graphite navigation preview
 
 - Fixed — give menu rows, header controls and primary actions distinct glass edges and focus states in dark mode.
