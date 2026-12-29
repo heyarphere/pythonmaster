@@ -236,6 +236,14 @@ def landing_checks(p):
     p.wait_for_selector('.water',state='hidden')
     p.locator('.launch-deck').hover(position={'x':850,'y':140})
     assert not p.locator('.launch-deck[data-waves]').count()
+    switch = p.get_by_role('button', name='Water ripples')
+    assert switch.get_attribute('aria-pressed') == 'false'
+    switch.focus()
+    p.keyboard.press('Space')
+    p.wait_for_selector('.launch-deck[data-waves="active"]')
+    p.keyboard.press('Enter')
+    p.wait_for_selector('.water', state='hidden')
+    assert not p.locator('.launch-deck[data-waves]').count()
     p.emulate_media(reduced_motion='no-preference')
     for name in TRACKS:
         path='technologies/'+name.lower()+'/'

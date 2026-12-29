@@ -36,64 +36,64 @@ html:not([data-theme=light]),html:not([data-theme=light]) body{
  --soft:color-mix(in srgb,var(--look-pane) 80%,var(--look-wave));
  --accent-ink:var(--look-pane);--bg:var(--look-base);--ice:var(--look-key);--purple:var(--look-key);
 }
-html:not([data-theme=light]) body:not(.home-view):has(main,#home-hubs){
+html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body):has(main,#home-hubs){
  background:radial-gradient(ellipse at 90% 20%,var(--look-flare),transparent 51%),radial-gradient(ellipse at 0 88%,var(--look-wave),transparent 53%),var(--look-base);
  background-attachment:fixed;color:var(--look-ink);min-height:100vh;
 }
-html:not([data-theme=light]) body:not(.home-view) :is(#topbar,header,.band){background:color-mix(in srgb,var(--look-pane) 64%,transparent);color:var(--look-ink)}
-html:not([data-theme=light]) body:not(.home-view) :is(#dashboard,#main,.tech){--subject:var(--look-key);--frost:var(--card)}
-html:not([data-theme=light]) body:not(.home-view) :is(#dashboard #summaryCard,#dashboard .numbers>div,.glass,.phase,.py-stage,.tech-options,#desk,#world,#cards .card,.experiment){
+html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) :is(#topbar,header,.band){background:color-mix(in srgb,var(--look-pane) 64%,transparent);color:var(--look-ink)}
+html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) :is(#dashboard,#main,.tech){--subject:var(--look-key);--frost:var(--card)}
+html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) :is(#dashboard #summaryCard,#dashboard .numbers>div,.glass,.phase,.py-stage,.tech-options,#desk,#world,#cards .card,.experiment){
  background:linear-gradient(138deg,#ffffff1c,transparent 48%),color-mix(in srgb,var(--look-pane) calc(var(--density) + 15%),transparent);
  border:1px solid #fff6;border-radius:min(var(--round),26px);color:var(--look-ink);
  box-shadow:inset 0 1px #ffffff70,0 12px 34px #04071a22;backdrop-filter:blur(var(--mist)) saturate(135%);
 }
-html:not([data-theme=light]) body:not(.home-view) :is(#trackName,#title,#goal,h1,h2,header a,.tech-options a,#cards .card strong,#cards .card p,#desk summary,#guide,#step,#cards .card small,#output,#combo,#mission-brief strong){color:var(--look-ink);background-image:none}
-html:not([data-theme=light]) body:not(.home-view) :is(#dashboard .primary,.learning-hub .tech-options [aria-selected=true],#run,#back-editor,.primary){background:var(--look-key);color:var(--look-pane);border-color:transparent}
+html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) :is(#trackName,#title,#goal,h1,h2,header a,.tech-options a,#cards .card strong,#cards .card p,#desk summary,#guide,#step,#cards .card small,#output,#combo,#mission-brief strong){color:var(--look-ink);background-image:none}
+html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) :is(#dashboard .primary,.learning-hub .tech-options [aria-selected=true],#run,#back-editor,.primary){background:var(--look-key);color:var(--look-pane);border-color:transparent}
 html:not([data-theme=light]) :is(#desk,#world,header) :is(button,select){background:var(--solid);color:var(--look-ink);border-color:var(--line)}
 html:not([data-theme=light]) :is(#editor,#stage,pre){--ice:#93ffdd;--purple:#c9bcff;background-color:#101626;color:#ecf6ff}
 html:not([data-theme=light]) #world #stage{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--look-wave) 43%,#101626),#080e1f 85%)}
 html:not([data-theme=light]) #desk #editor:focus{outline:3px solid var(--look-key)}
 html:not([data-theme=light]) #desk #feedback.bad{color:#ffb3b8;background:#3e1121;padding:.5rem}
 html:not([data-theme=light]) #desk #feedback.good{color:#9effdf;background:#052d23;padding:.5rem}
-@media(max-width:767px){html:not([data-theme=light]) #split #world{backdrop-filter:none}html:not([data-theme=light]) body:not(.home-view) :is(.glass,.py-stage,#desk,#cards .card){backdrop-filter:blur(8px)}}
+@media(max-width:767px){html:not([data-theme=light]) #split #world{backdrop-filter:none}html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) :is(.glass,.py-stage,#desk,#cards .card){backdrop-filter:blur(8px)}}
 
-html:not([data-theme=light]) body:not(.home-view) #dashboard #trackName{background:none;color:var(--look-ink)}
+html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) #dashboard #trackName{background:none;color:var(--look-ink)}
 html:not([data-theme=light]) #cards .card b{color:var(--look-key)}
 html:not([data-theme=light]) body #desk .row button#run{background:var(--look-key);color:var(--look-pane)}
 html:not([data-theme=light]) #world :is(#mission-brief,.row){background:var(--solid);color:var(--look-ink)}
 
 /* Homepage */
-html:not([data-theme=light]) .home-view #home-hubs{padding-top:1.1rem}
-html:not([data-theme=light]) body.home-view:has(#home-hubs){
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs{padding-top:1.1rem}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body):has(#home-hubs){
  background:radial-gradient(ellipse at 87% 20%,var(--look-flare),transparent 45%),
  radial-gradient(ellipse at 8% 80%,var(--look-wave),transparent 48%),var(--look-base);
  background-attachment:fixed;
 }
-html:not([data-theme=light]) .home-view #topbar{background:color-mix(in srgb,var(--look-base) 80%,transparent);color:var(--look-ink);--text:var(--look-ink);--muted:var(--look-ink);--cyan:var(--look-key);--card:var(--look-base)}
-html:not([data-theme=light]) .home-view #home-hubs :is(.launch-deck,.home-card){
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #topbar{background:color-mix(in srgb,var(--look-base) 80%,transparent);color:var(--look-ink);--text:var(--look-ink);--muted:var(--look-ink);--cyan:var(--look-key);--card:var(--look-base)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs :is(.launch-deck,.home-card){
  color:var(--look-ink);
  background:linear-gradient(135deg,#ffffff29,transparent 35%,#ffffff09 76%,#ffffff23),color-mix(in srgb,var(--look-pane) var(--density),transparent);
  border:1px solid #ffffff70;border-radius:var(--round);
  box-shadow:inset 0 1px 1px #ffffff95,inset 0 -1px 1px #0002,0 16px 38px #05091c21;
  backdrop-filter:blur(var(--mist)) saturate(130%);
 }
-html:not([data-theme=light]) .home-view #home-hubs .launch-deck{background:linear-gradient(110deg,color-mix(in srgb,var(--look-pane) 84%,transparent) 15%,transparent 90%),linear-gradient(155deg,#fff4,transparent 40%,#fff1),color-mix(in srgb,var(--look-pane) 27%,transparent)}
-html:not([data-theme=light]) .home-view #home-hubs :is(.launch-deck h1,.launch-deck p,.home-card span,.home-card strong){color:var(--look-ink)}
-html:not([data-theme=light]) .home-view #home-hubs .launch-deck .label{color:var(--look-key)}
-html:not([data-theme=light]) .home-view #home-hubs .flight-link{background:var(--look-key);color:var(--look-pane);box-shadow:inset 0 2px #ffffff65,0 8px 24px #0002}
-html:not([data-theme=light]) .home-view #home-hubs .home-card{--accent:var(--look-key)}
-html:not([data-theme=light]) .home-view #home-hubs .home-card:focus-visible{outline-color:var(--look-key)}
-html:not([data-theme=light]) .home-view .tide{perspective:700px}
-html:not([data-theme=light]) .home-view .orbit{transform:rotateZ(-18deg) rotateX(49deg);inset:1% 4%;border:2px solid #fff9;box-shadow:0 6px 0 #0002,inset 0 0 30px #fff3}
-html:not([data-theme=light]) .home-view .orbit:before,.home-view .orbit:after{border:1px solid var(--look-key);box-shadow:0 0 14px #fff5}
-html:not([data-theme=light]) .home-view .pearl{width:31%;background:radial-gradient(ellipse at 28% 17%,white,transparent 17%),radial-gradient(ellipse at 65% 80%,var(--look-flare),transparent 46%),linear-gradient(145deg,var(--look-key),var(--look-wave));color:white;text-shadow:0 2px 7px #0009;box-shadow:inset -9px -12px 20px #0005,inset 3px 4px 7px #fffc,0 22px 21px #0004}
-html:not([data-theme=light]) .home-view [data-island]{color:var(--look-ink);background:linear-gradient(140deg,#fff4,transparent 65%),color-mix(in srgb,var(--look-pane) 78%,transparent);border:1px solid #fff9;box-shadow:inset 0 2px #fff5,0 5px var(--look-wave),0 12px 16px #0003;transform:translateY(var(--lift,0px)) rotateX(16deg);backdrop-filter:blur(9px)}
-html:not([data-theme=light]) .home-view .pearl{background:linear-gradient(135deg,#e9ecef,#343a40 40%,#030507 56%,#adb5bd);color:var(--look-key);border:2px solid var(--look-key)}
-html:not([data-theme=light]) .home-view .orbit{transform:rotate(23deg) rotateX(52deg)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs .launch-deck{background:linear-gradient(110deg,color-mix(in srgb,var(--look-pane) 84%,transparent) 15%,transparent 90%),linear-gradient(155deg,#fff4,transparent 40%,#fff1),color-mix(in srgb,var(--look-pane) 27%,transparent)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs :is(.launch-deck h1,.launch-deck p,.home-card span,.home-card strong){color:var(--look-ink)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs .launch-deck .label{color:var(--look-key)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs .flight-link{background:var(--look-key);color:var(--look-pane);box-shadow:inset 0 2px #ffffff65,0 8px 24px #0002}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs .home-card{--accent:var(--look-key)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs .home-card:focus-visible{outline-color:var(--look-key)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .tide{perspective:700px}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .orbit{transform:rotateZ(-18deg) rotateX(49deg);inset:1% 4%;border:2px solid #fff9;box-shadow:0 6px 0 #0002,inset 0 0 30px #fff3}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .orbit:before,.home-view .orbit:after{border:1px solid var(--look-key);box-shadow:0 0 14px #fff5}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .pearl{width:31%;background:radial-gradient(ellipse at 28% 17%,white,transparent 17%),radial-gradient(ellipse at 65% 80%,var(--look-flare),transparent 46%),linear-gradient(145deg,var(--look-key),var(--look-wave));color:white;text-shadow:0 2px 7px #0009;box-shadow:inset -9px -12px 20px #0005,inset 3px 4px 7px #fffc,0 22px 21px #0004}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) [data-island]{color:var(--look-ink);background:linear-gradient(140deg,#fff4,transparent 65%),color-mix(in srgb,var(--look-pane) 78%,transparent);border:1px solid #fff9;box-shadow:inset 0 2px #fff5,0 5px var(--look-wave),0 12px 16px #0003;transform:translateY(var(--lift,0px)) rotateX(16deg);backdrop-filter:blur(9px)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .pearl{background:linear-gradient(135deg,#e9ecef,#343a40 40%,#030507 56%,#adb5bd);color:var(--look-key);border:2px solid var(--look-key)}
+html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .orbit{transform:rotate(23deg) rotateX(52deg)}
 @media(max-width:767px){
- html:not([data-theme=light]) body.home-view:has(#home-hubs){background-attachment:scroll}
- html:not([data-theme=light]) .home-view #home-hubs :is(.home-card,.launch-deck){border-radius:min(var(--round),24px);backdrop-filter:blur(9px)}
- html:not([data-theme=light]) .home-view #home-hubs .launch-deck{background:linear-gradient(160deg,color-mix(in srgb,var(--look-pane) 92%,transparent) 22%,transparent 100%),#ffffff18}
+ html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body):has(#home-hubs){background-attachment:scroll}
+ html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs :is(.home-card,.launch-deck){border-radius:min(var(--round),24px);backdrop-filter:blur(9px)}
+ html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) #home-hubs .launch-deck{background:linear-gradient(160deg,color-mix(in srgb,var(--look-pane) 92%,transparent) 22%,transparent 100%),#ffffff18}
 }
 
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){
@@ -102,5 +102,5 @@ html:not([data-theme=light]) .home-view .orbit{transform:rotate(23deg) rotateX(5
  }
 }
 @media (forced-colors:active){
- html:not([data-theme=light]) body:not(.home-view) #dashboard #trackName{color:CanvasText}
+ html:not([data-theme=light]) body:not(.home-view):not([data-initial-home] body) #dashboard #trackName{color:CanvasText}
 }

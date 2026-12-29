@@ -1,3 +1,9 @@
+## Homepage first paint and ripples
+
+- Fixed — apply Graphite during initial home routing, cache its stylesheet offline and expose a keyboard-accessible ripple switch.
+- Already OK — preserve light mode, dashboard routing and reduced motion by default. The switch only affects this page visit.
+- Still open — review cold loads and touch feedback on physical devices.
+
 ## Graphite dark theme
 
 - Fixed inconsistent dark surfaces across the homepage, dashboard, subject hubs and Code Arcade with the selected charcoal, silver and lime palette.
