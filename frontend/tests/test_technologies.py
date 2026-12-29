@@ -546,6 +546,8 @@ with sync_playwright() as pw:
         slug = name.lower()
         p.goto(BASE+'#dashboard')
         assert p.get_attribute(f'[data-subject="{name}"]','href') == f'technologies/{slug}/'
+        # The app loads its course and library before binding search.
+        p.wait_for_function("typeof document.querySelector('#search-all')?.onclick === 'function'")
         if name=='HTML':
             p.click('#search-all')
         else:
