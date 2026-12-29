@@ -150,11 +150,26 @@ body:has(#home-hubs){
 }
 #home-hubs .home-card{color:var(--glass-ink);padding:clamp(1.2rem,2.4vw,1.8rem)}
 #home-hubs .home-card span{color:var(--glass-copy)}
+#home-hubs .home-card strong{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
 #home-hubs .home-card strong:before{
- content:'';display:inline-block;width:1.1em;height:.24em;border-radius:1em;
- vertical-align:middle;margin-right:.55em;background:var(--accent,#61ccbe);
- box-shadow:0 0 12px color-mix(in srgb,var(--accent,#61ccbe) 40%,transparent)
+ content:var(--symbol,'<>') / '';
+ display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:14px;
+ font:700 1rem/1 ui-monospace,monospace;letter-spacing:-.04em;color:var(--glass-ink);
+ border:1px solid color-mix(in srgb,var(--accent,#61ccbe) 52%,transparent);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#61ccbe) 30%,transparent),transparent);
+ box-shadow:inset 0 1px #ffffff35,0 4px 9px #06112914;
 }
+#home-hubs [data-hub=python]{--symbol:'Py'}
+#home-hubs [data-hub=sql]{--symbol:'SQL'}
+#home-hubs [data-hub=backend]{--symbol:'API'}
+#home-hubs [data-hub=css]{--symbol:'{ }'}
+#home-hubs [data-hub=javascript]{--symbol:'JS'}
+#home-hubs [data-hub=html]{--symbol:'</>'}
+#home-hubs .flight-link{
+ position:relative;isolation:isolate;overflow:hidden;vertical-align:middle;
+ box-shadow:inset 0 1px #ffffffad,0 4px #277e84,0 10px 30px #65fcd32b;
+}
+#home-hubs .flight-link:active{box-shadow:inset 0 2px 5px #07474b45,0 1px #277e84}
 #home-hubs .home-card:focus-visible{outline:3px solid var(--glass-focus);outline-offset:4px}
 #dashboard{--subject:#67e3ce}
 #dashboard[data-track=Python]{--subject:#83bdff}
