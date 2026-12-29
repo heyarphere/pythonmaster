@@ -27,10 +27,11 @@
    return el;
  }
  const map=node('details','','topic-map');
+ map.id='topic-map';
  const path=node('div','','map-path');
  const roots=node('div','','map-roots'),leaves=node('div','','topic-leaves');
  leaves.setAttribute('aria-live','polite');
- map.append(node('summary','Explore the topic map · '+phases.length+' phases'),path);
+ map.append(node('summary','Explore the mind map · '+phases.length+' phases'),path);
  map.open=true;
  const explore=window.PyPathExplorer?.(map,phases.flatMap(p=>[...p.items]));
  path.append(roots,leaves);
@@ -54,7 +55,7 @@
    root.onclick=()=>{
      explore?.(phase.items[0]);
      for(const b of roots.children)b.setAttribute('aria-pressed',String(b===root));
-     leaves.replaceChildren(node('strong',phase.name));
+     leaves.replaceChildren(node('strong',phase.name+' · '+phase.items.length+' lessons'));
      for(const item of phase.items){
        const leaf=node('button',item.textContent.trim().replace(/ →$/,'')+' ↗');
        leaf.type='button';leaf.onclick=()=>visit(phase,item);leaves.append(leaf);
