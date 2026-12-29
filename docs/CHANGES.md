@@ -1,6 +1,6 @@
 ## Visual lab preview
 
-- Fixed — add three standalone four-scene teaching examples with variable references, receipt joins and login decisions.
+- Fixed — add six illustrated four-scene simulations with code branches and separate Arcade links.
 - Already OK — existing lesson coverage, authentication, grades and navigation stay unchanged.
 - Still open — review pacing, mobile readability and the simulation approach. No real login or code execution in these examples.
 

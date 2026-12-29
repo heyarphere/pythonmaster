@@ -459,7 +459,7 @@ with sync_playwright() as pw:
         lab=browser.new_page(viewport={'width':width,'height':800},service_workers='block',reduced_motion=motion)
         lab.route('**/*',serve)
         lab.goto(BASE+'visual-lab/')
-        for key,result in [('python','Nova'),('sql','42 · Mira'),('backend','401 · No session')]:
+        for key,result in [('python','Nova'),('sql','42 · Mira'),('backend','401 · No session'),('html','Submit event'),('javascript','★ Saved'),('css','Edges aligned')]:
             lab.click('nav a[href="#'+key+'"]')
             lab.wait_for_selector('nav a[aria-current][href="#'+key+'"]')
             lab.click('#play')
@@ -467,6 +467,14 @@ with sync_playwright() as pw:
             lab.click('#next')
             assert '02 / 04' in lab.inner_text('#counter')
             lab.click('#back')
+            assert lab.get_attribute('#practice','href')=='../games/code/#'+key
+            for i in range(4):
+                lab.locator('#branches button').nth(i).press('Enter')
+                assert lab.locator('#diagram svg').is_visible()
+                assert lab.locator('#branches button').nth(i).get_attribute('aria-pressed')=='true'
+                assert lab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            if motion=='reduce':
+                assert lab.locator('#diagram').evaluate('el=>!el.getAnimations({subtree:true}).length')
             lab.click('#check')
             assert 'Try again' in lab.inner_text('#feedback')
             lab.select_option('#choice',index=1)

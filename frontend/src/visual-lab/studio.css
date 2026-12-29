@@ -5,12 +5,27 @@ nav,.controls{display:flex;gap:8px;flex-wrap:wrap}button,select,nav a{background
 [aria-current],#play,#check{background:#c0eb75;color:#101710}h1{font-size:clamp(30px,4.3vw,54px);letter-spacing:-.045em;line-height:1.1;margin:24px 0 12px}h2{font-size:21px;margin:10px 0 4px}p,footer,header span,.rail{color:#c6cfd7}p{margin:6px 0 18px}
 section,article{padding:clamp(16px,3vw,30px);background:linear-gradient(125deg,#ffffff0d,#ffffff03),#12171bd9;border:1px solid #ffffff26;border-radius:24px;box-shadow:inset 0 1px #ffffff18;min-width:0}
 progress{accent-color:#c0eb75;flex:1;min-width:44px;width:0;height:10px}
-#diagram{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;padding:35px 0;background:radial-gradient(#ffffff13 1px,transparent 1px) center/16px 16px}
-.node{position:relative;display:grid;align-content:center;min-width:0;overflow-wrap:anywhere;min-height:130px;padding:14px;border-radius:16px;border:1px solid #ffffff29;background:#1b2127}
-.node:not(:last-child):after{content:"→";position:absolute;left:100%;width:34px;text-align:center;top:calc(50% - 17px);font-size:22px;color:#99a6b2}
-.node b{font:600 16px/1.55 monospace;white-space:pre-wrap;margin-top:8px}
-.active{border-color:#c0eb75;background:#273522;box-shadow:0 0 26px #c0eb751a}
-@media(prefers-reduced-motion:no-preference){.active{animation:arrive .45s ease-out}@keyframes arrive{from{transform:translateY(6px);opacity:.65}}.node:has(+.active):after{animation:send .55s ease-out;color:#c0eb75}@keyframes send{from{translate:-9px 0}}}
-.split{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.7 monospace;color:#bde2ff}pre span{display:block;padding:3px 7px;border-left:3px solid transparent}pre .line{background:#c0eb7517;border-color:#c0eb75;color:#e2ffb1}
-select{display:block;width:100%;margin:8px 0 12px}footer{padding:24px 0 44px}#feedback{color:#eefbdc}
-@media(max-width:720px){.split,#diagram{grid-template-columns:1fr}#diagram{gap:22px;padding:18px 0}.node{min-height:60px;grid-template-columns:34% 1fr;align-items:center;padding:8px 12px}.node b{margin:0}.node:not(:last-child):after{content:"↓";left:calc(50% - 17px);top:100%;line-height:22px;font-size:18px}.controls{display:grid;grid-template-columns:1fr 1fr}button,nav a{padding:8px 11px}.rail{font-size:11px;gap:6px}header span{font-size:11px}}
+
+.studio{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+section{padding:clamp(12px,2vw,22px)}
+#diagram{background:radial-gradient(ellipse at 48% 40%,#263b4d80,transparent 70%),radial-gradient(#ffffff15 1px,transparent 1px) center/18px 18px;margin:14px 0;border-radius:18px}
+svg{display:block;width:100%;font-family:system-ui;font-weight:600}
+.flow,.ticket{stroke-dasharray:7 7}
+.controls{display:grid;grid-template-columns:repeat(4,1fr)}
+.controls button{padding:8px 4px}
+.map{background:linear-gradient(155deg,#303a42,#13171b)}
+#root{border-radius:35px;background:#c0eb75;color:#12200a;padding:10px 20px;width:fit-content;font-size:18px}
+#branches{margin-left:18px;border-left:2px solid #c0eb7599;padding-left:22px;display:grid;gap:10px;padding-top:10px}
+#branches button{position:relative;text-align:left;min-width:0;padding:11px;background:#11171b}
+#branches button:before{content:"";height:2px;background:#c0eb75;width:23px;right:100%;top:50%;position:absolute}
+#branches button[aria-pressed=true]{border-color:#c0eb75;background:#253325;box-shadow:0 0 20px #b5ef7214}
+#branches span{display:block;color:#bfcad2;font-size:14px;margin-bottom:5px}
+code{font:500 16px/1.45 monospace;color:#b8e5ff;white-space:pre-wrap;overflow-wrap:anywhere}
+#branches [aria-pressed=true] code{color:#d6ff9a}
+#note{font-size:14px;margin:12px 0 0}
+article{margin-top:16px}.trial{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}select{max-width:100%;min-width:0}footer{padding:28px 0}
+@media(prefers-reduced-motion:no-preference){
+.flow{animation:trace 2s linear 2}.appear{animation:pop .6s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes trace{to{stroke-dashoffset:-56}}@keyframes pop{from{opacity:.1;transform:scale(.9)}}}
+@media(max-width:850px){.studio{grid-template-columns:1fr}.rail{font-size:11px;gap:5px}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{text-align:center;padding:10px 2px;font-size:15px}.controls button{font-size:14px}header span{font-size:11px}#diagram{margin-inline:-9px}svg text{font-weight:550}h1{font-size:28px}#caption p{margin-bottom:0}}
+@media(max-width:375px){.controls{grid-template-columns:1fr 1fr}nav{grid-template-columns:repeat(2,1fr)}}
