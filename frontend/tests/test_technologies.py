@@ -480,7 +480,7 @@ with sync_playwright() as pw:
     assert bounds[1]<=bounds[2]+1
     assert bounds[3]<=381
     assert bounds[4]==36
-    phone.fill('#editor','move_right()\\nopen()')
+    phone.fill('#editor','move_right()\nopen()')
     phone.locator('#run').tap()
     phone.wait_for_function("()=>document.querySelector('#mini-goal').innerText.includes('Hero B1')")
     phone.wait_for_selector('#feedback.bad')
