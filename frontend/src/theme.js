@@ -1,3 +1,5 @@
+// Temporary visual review, no saved preference.
+document.documentElement.dataset.look = new URLSearchParams(location.search).get('sample')?.match(/^[1-5]$/)?.[0] || '1';
 // Apply before paint. A visitor can change the preference in any PyPath header.
 (() => {
   // This file runs synchronously in the head, before the workspace can paint.
