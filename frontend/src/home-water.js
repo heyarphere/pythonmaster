@@ -6,11 +6,12 @@ const ctx = canvas?.getContext('2d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 if (ctx && window.ResizeObserver && window.IntersectionObserver) {
+  let enabled = !reduce.matches;
   let w, h, previous, current, pixels, frame, until, last = 0, visible = false;
   let lastPoint, introduced=false;
   const wide=matchMedia('(min-width: 761px)');
   function introduce(){
-    if(introduced||!visible||!wide.matches||reduce.matches||!current||document.hidden)return;
+    if(introduced||!visible||!wide.matches||!enabled||!current||document.hidden)return;
     splash(w*.77,h*.46,2.8);
   }
   const drops = [...deck.querySelectorAll('[data-island]')];
@@ -44,7 +45,7 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     introduce();
   }
   function splash(x, y, force) {
-    if (!visible || document.hidden || reduce.matches || !current) return;
+    if (!visible || document.hidden || !enabled || !current) return;
     const radius = Math.max(4, Math.round(w / (wide.matches?34:48)));
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
@@ -59,7 +60,7 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     if (!frame) frame = requestAnimationFrame(paint);
   }
   function paint(now) {
-    if (now >= until || document.hidden || reduce.matches || !visible) return clear();
+    if (now >= until || document.hidden || !enabled || !visible) return clear();
     frame = requestAnimationFrame(paint);
     if (now - last < 15) return;
     last = now;
@@ -92,7 +93,7 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     }
   }
   function disturb(event) {
-    if (reduce.matches || !visible || !current) return;
+    if (!enabled || !visible || !current) return;
     const rect = canvas.getBoundingClientRect();
     const x = (event.clientX - rect.left) * w / rect.width;
     const y = (event.clientY - rect.top) * h / rect.height;
@@ -113,7 +114,7 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     const island = drops.find(el => el.dataset.island === card.dataset.hub);
     if (!island) return;
     card.addEventListener('pointermove', event => {
-      if (reduce.matches || event.pointerType !== 'mouse') return;
+      if (!enabled || event.pointerType !== 'mouse') return;
       const rect = card.getBoundingClientRect();
       card.style.setProperty('--glint-x',(event.clientX-rect.left)+'px');
       card.style.setProperty('--glint-y',(event.clientY-rect.top)+'px');
@@ -136,5 +137,22 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     if(document.hidden)clear();
     else introduce();
   });
-  reduce.addEventListener('change',clear);
+  const toggle = deck.querySelector('.ripple-switch');
+  function setRipples(value) {
+    enabled = value;
+    deck.dataset.ripples = enabled ? 'on' : 'off';
+    if (toggle) {
+      toggle.textContent = enabled ? 'Ripples on' : 'Ripples off';
+      toggle.setAttribute('aria-pressed', String(enabled));
+      toggle.hidden = false;
+    }
+    resize();
+  }
+  toggle?.addEventListener('click', () => {
+    introduced = false;
+    setRipples(!enabled);
+    if (enabled && !wide.matches) splash(w*.5,h*.7,2.8);
+  });
+  reduce.addEventListener('change', () => setRipples(!reduce.matches));
+  setRipples(!reduce.matches);
 }
