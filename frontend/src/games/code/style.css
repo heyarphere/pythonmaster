@@ -50,7 +50,7 @@ textarea{width:100%;display:block;padding:1rem;background:#080e1c;color:#aaf9e7;
 .board .hero{animation:hop .28s ease-out}.clues b.on{animation:hop .4s ease-out}
 @keyframes hop{50%{translate:0 -7px}}
 @media(min-width:768px) and (max-width:1024px){#stage{touch-action:pan-y}.card:active{transform:perspective(850px) rotateY(13deg)}button:active{box-shadow:0 0 0 8px #8affd62b}}
-@media(max-width:767px){#desk{animation:rise .35s ease-out}.flow button{font-size:.8rem}#output{font-size:.9rem}.compact #desk{animation:none}}
+@media(max-width:767px){#desk{animation:none}.flow button{font-size:.8rem}#output{font-size:.9rem}.compact #desk{animation:none}}
 @keyframes rise{from{transform:translateY(25px);opacity:.4}}
 @media(prefers-reduced-motion:reduce){.card:hover,.card:focus-visible,.card:active,.win .scene{transform:none;scale:1}}
 
@@ -123,4 +123,29 @@ button,select{font-family:inherit}
  .compact #mission-brief{display:none}
  #world .row{border-top:1px solid #bcdcff29;padding-top:.55rem}
  #world #stage-status:not(:empty){overflow-wrap:anywhere}
+}
+
+#live-map{display:none}
+@media(max-width:767px){
+ body:not(.compact) #live-map{
+  display:grid;grid-template-columns:min(var(--map-size,130px),52%) minmax(0,1fr);
+  position:sticky;top:var(--map-top,0px);z-index:6;align-items:center;gap:.6rem;
+  background:linear-gradient(125deg,#192e48,#12192e);border:1px solid #76e6da66;
+  border-radius:16px;padding:5px;margin:0 -.45rem .5rem;box-shadow:0 6px 14px #060d2040;
+  pointer-events:none
+ }
+ #mini-scene{height:var(--map-size,130px);display:grid;place-items:center;overflow:hidden;container-type:size}
+ #mini-scene .scene{width:94cqmin;transform:none;filter:none}
+ #mini-scene .board{gap:2%;grid-template-rows:repeat(6,1fr)}
+ #mini-scene .board b{font:700 min(12px,11cqmin)/1 system-ui;box-shadow:none;transform:none;min-width:0}
+ #mini-scene .keep{grid-template-columns:1fr 1fr}
+ #mini-scene :is(.brick,.clues b,.vault button){font:600 .65rem system-ui;padding:0;min-height:0;transform:none}
+ #mini-scene .clues{flex-direction:column;gap:3px}
+ #mini-scene .clues b{width:90%}
+ #mini-scene .lanes i{font-size:.7rem}
+ #live-map strong{color:var(--ice);font:700 .75rem system-ui}
+ #mini-goal{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:500 .8rem/1.25 system-ui}
+ #desk :is(button,summary,textarea){scroll-margin-top:calc(var(--map-size,130px) + 20px)}
+ #editor{height:clamp(86px,32dvh,215px);padding:.5rem;font-size:16px}
+ .compact #desk :is(button,summary,textarea){scroll-margin-top:8px}
 }

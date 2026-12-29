@@ -1,3 +1,9 @@
+## Live board while coding
+
+- Fixed phone editor navigation and Run Code scrolling away from the game. Mirror the scene alongside the current objective while coding.
+- Already OK — the full board, text alternative, grading and desktop layout stay in place.
+- Still open — check phone keyboard panning and landscape on devices.
+
 ## Phone stage and first paint
 
 - Fixed the sticky nested Arcade scroller and accidental stage collapse on swipe. Added a phone mission brief, explicit editor navigation and mirrored visual feedback. Select the homepage before module initialization, strengthen desktop pointer ripples and style the dashboard and subject cards.

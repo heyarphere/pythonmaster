@@ -73,7 +73,7 @@ def code_checks(browser):
                 page.set_viewport_size({'width':width,'height':740})
                 assert page.locator('#world').evaluate("""world=>{
                     const output=document.querySelector('#output')
-                    const board=document.querySelector('.board').getBoundingClientRect()
+                    const board=document.querySelector('#stage .board').getBoundingClientRect()
                     const stage=document.querySelector('#stage').getBoundingClientRect()
                     return world.scrollHeight<=world.clientHeight+1 &&
                       output.scrollHeight<=output.clientHeight+1 &&
@@ -467,6 +467,24 @@ with sync_playwright() as pw:
     assert phone.inner_text('#mission-brief span')==phone.inner_text('#goal')
     phone.locator('#back-editor').tap()
     assert phone.locator('#editor').evaluate("el=>document.activeElement===el")
+    original_size=phone.viewport_size
+    phone.set_viewport_size({'width':360,'height':380})
+    phone.wait_for_function("()=>innerHeight===380 && document.querySelector('#live-map').offsetHeight<145")
+    phone.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))")
+    bounds=phone.evaluate("""()=>{
+        const map=document.querySelector('#live-map').getBoundingClientRect()
+        const code=document.querySelector('#editor').getBoundingClientRect()
+        return [map.top,map.bottom,code.top,code.bottom,document.querySelectorAll('#mini-scene .board b').length]
+    }""")
+    assert bounds[0]>=-1
+    assert bounds[1]<=bounds[2]+1
+    assert bounds[3]<=381
+    assert bounds[4]==36
+    phone.fill('#editor','move_right()\nopen()')
+    phone.locator('#run').tap()
+    phone.wait_for_function("()=>document.querySelector('#mini-goal').innerText.includes('Hero B1')")
+    phone.wait_for_selector('#feedback.bad')
+    phone.set_viewport_size(original_size)
     phone.fill('#editor','movmove_right()')
     phone.locator('#run').tap()
     phone.wait_for_selector('#feedback.bad')
