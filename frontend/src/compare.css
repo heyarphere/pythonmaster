@@ -51,7 +51,7 @@ html.review-colours,html.review-colours body{
  --soft:color-mix(in srgb,var(--look-pane) 80%,var(--look-wave));
  --accent-ink:var(--look-pane);--bg:var(--look-base);--ice:var(--look-key);--purple:var(--look-key);
 }
-html.review-colours body:not(.home-view):has(main){
+html.review-colours body:not(.home-view):has(main,#home-hubs){
  background:radial-gradient(ellipse at 90% 20%,var(--look-flare),transparent 51%),radial-gradient(ellipse at 0 88%,var(--look-wave),transparent 53%),var(--look-base);
  background-attachment:fixed;color:var(--look-ink);min-height:100vh;
 }
