@@ -1,0 +1,81 @@
+/*! Open Props 1.7.23 | src/props.colors.js | scoped colour subset
+MIT License
+
+Copyright (c) 2021 Adam Argyle
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+html[data-look="1"] ,html[data-look="1"] body{
+ --look-base:#3a2578;--look-flare:#e64980;--look-wave:#7950f2;--look-key:#fcc2d7;--look-ink:#f8f9fa;--look-pane:#030507;
+ --mist:24px;--density:48%;--round:50px;
+}
+html[data-look="2"] ,html[data-look="2"] body{
+ --look-base:#e7f5ff;--look-flare:#66d9e8;--look-wave:#4dabf7;--look-key:#145591;--look-ink:#0d375e;--look-pane:#f8f9fa;
+ --mist:16px;--density:55%;--round:25px;
+}
+html[data-look="3"] ,html[data-look="3"] body{
+ --look-base:#030507;--look-flare:#e8590c;--look-wave:#c92a2a;--look-key:#ffc078;--look-ink:#fff4e6;--look-pane:#030507;
+ --mist:12px;--density:55%;--round:12px;
+}
+html[data-look="4"] ,html[data-look="4"] body{
+ --look-base:#f4fce3;--look-flare:#a9e34b;--look-wave:#38d9a9;--look-key:#054d37;--look-ink:#033325;--look-pane:#f8f9fa;
+ --mist:30px;--density:54%;--round:38px;
+}
+html[data-look="5"] ,html[data-look="5"] body{
+ --look-base:#030507;--look-flare:#868e96;--look-wave:#343a40;--look-key:#c0eb75;--look-ink:#f8f9fa;--look-pane:#030507;
+ --mist:10px;--density:65%;--round:18px;
+}
+
+html.review-colours,html.review-colours body{
+ --text:var(--look-ink);--muted:color-mix(in srgb,var(--text) 87%,var(--look-pane));--cyan:var(--look-key);--emerald:var(--look-key);
+ --line:color-mix(in srgb,var(--look-ink) 26%,transparent);
+ --solid:color-mix(in srgb,var(--look-pane) 90%,var(--look-base));
+ --card:color-mix(in srgb,var(--look-pane) 76%,transparent);
+ --wash:color-mix(in srgb,var(--look-wave) 14%,transparent);
+ --soft:color-mix(in srgb,var(--look-pane) 80%,var(--look-wave));
+ --accent-ink:var(--look-pane);--bg:var(--look-base);--ice:var(--look-key);--purple:var(--look-key);
+}
+html.review-colours body:not(.home-view){
+ background:radial-gradient(ellipse at 90% 20%,var(--look-flare),transparent 51%),radial-gradient(ellipse at 0 88%,var(--look-wave),transparent 53%),var(--look-base);
+ background-attachment:fixed;color:var(--look-ink);min-height:100vh;
+}
+.review-colours body:not(.home-view) :is(#topbar,header,.band){background:color-mix(in srgb,var(--look-pane) 64%,transparent);color:var(--look-ink)}
+.review-colours body:not(.home-view) :is(#dashboard,#main,.tech){--subject:var(--look-key);--frost:var(--card)}
+.review-colours body:not(.home-view) :is(#dashboard #summaryCard,#dashboard .numbers>div,.glass,.phase,.py-stage,.tech-options,#desk,#world,#cards .card,.experiment){
+ background:linear-gradient(138deg,#ffffff1c,transparent 48%),color-mix(in srgb,var(--look-pane) calc(var(--density) + 15%),transparent);
+ border:1px solid #fff6;border-radius:min(var(--round),26px);color:var(--look-ink);
+ box-shadow:inset 0 1px #ffffff70,0 12px 34px #04071a22;backdrop-filter:blur(var(--mist)) saturate(135%);
+}
+.review-colours body:not(.home-view) :is(#trackName,#title,#goal,h1,h2,header a,.tech-options a,#cards .card strong,#cards .card p,#desk summary,#guide,#step,#cards .card small,#output,#combo,#mission-brief strong){color:var(--look-ink);background-image:none}
+.review-colours body:not(.home-view) :is(#dashboard .primary,.learning-hub .tech-options [aria-selected=true],#run,#back-editor,.primary){background:var(--look-key);color:var(--look-pane);border-color:transparent}
+.review-colours :is(#desk,#world,header) :is(button,select){background:var(--solid);color:var(--look-ink);border-color:var(--line)}
+.review-colours :is(#editor,#stage,pre){--ice:#93ffdd;--purple:#c9bcff;background-color:#101626;color:#ecf6ff}
+.review-colours #world #stage{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--look-wave) 43%,#101626),#080e1f 85%)}
+.review-colours #desk #editor:focus{outline:3px solid var(--look-key)}
+.review-colours #desk #feedback.bad{color:#ffb3b8;background:#3e1121;padding:.5rem}
+.review-colours #desk #feedback.good{color:#9effdf;background:#052d23;padding:.5rem}
+#palette-review{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:10000;background:#101421;color:white;border:1px solid #ffffff60;border-radius:18px;box-shadow:0 8px 24px #0004;max-width:min(360px,94vw);max-height:70dvh;overflow:auto;font:600 14px/1.4 system-ui}
+#palette-review summary{display:block;padding:12px 16px;cursor:pointer;color:white;font:inherit}
+#palette-review summary:before{content:'';display:inline-block;background:var(--look-flare);border-radius:50%;width:12px;height:12px;margin-right:8px}
+#palette-review :is(nav,div){display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+#palette-review :is(a,button){display:inline-flex;align-items:center;padding:8px 10px;min-height:42px;color:white;background:#263047;border:1px solid #ffffff45;border-radius:10px;font:inherit;text-decoration:none}
+#palette-review [aria-pressed=true]{background:white;color:#101421}
+body:has(#editor:focus) #palette-review{display:none}
+.review-colours body{padding-bottom:72px}
+@media(max-width:767px){.review-colours #split #world{backdrop-filter:none}.review-colours body:not(.home-view) :is(.glass,.py-stage,#desk,#cards .card){backdrop-filter:blur(8px)}}

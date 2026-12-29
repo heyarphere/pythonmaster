@@ -1,3 +1,9 @@
+## Inside-page palette review (preview only)
+
+- Fixed missing comparison views on dashboard, subject hubs and Code Arcade.
+- Already OK — retain actual lesson content, grading and progress. No saved theme changes.
+- Still open — owner selection before implementation. Never merge this branch.
+
 ## Temporary colour study — do not merge
 
 - Fixed the lack of side-by-side choices with five switchable homepage samples.
