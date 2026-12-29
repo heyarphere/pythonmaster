@@ -1,3 +1,9 @@
+## Visual Lab narration preview
+
+- Fixed — add local voice playback, English and Hinglish captions, scene navigation, speed selection and a lesson summary.
+- Already OK — keep six simulations isolated from account data and paid services.
+- Still open — verify local voice availability and pronunciation on physical devices. Browser tests simulate speech events only.
+
 ## Visual lab preview
 
 - Fixed — add six illustrated four-scene simulations with code branches and separate Arcade links.

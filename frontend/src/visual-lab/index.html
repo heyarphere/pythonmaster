@@ -1,11 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code in motion · PyPath</title><link rel="stylesheet" href="studio.css"><script defer src="stories.js"></script><script defer src="scenes.js"></script><script defer src="studio.js"></script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code in motion · PyPath</title><link rel="stylesheet" href="studio.css"><script defer src="stories.js"></script><script defer src="scenes.js"></script><script defer src="voice.js"></script><script defer src="studio.js"></script></head><body>
 <header><a href="../">◈ PyPath</a><span>CODE IN MOTION &nbsp; / &nbsp; LAB 01</span></header>
 <main><nav aria-label="Visual lessons"><a id="python" href="#python">Python</a><a id="sql" href="#sql">SQL</a><a id="backend" href="#backend">Backend</a><a id="html" href="#html">HTML</a><a id="javascript" href="#javascript">JavaScript</a><a id="css" href="#css">CSS</a></nav>
 <h1></h1><p id="goal"></p>
 <div class="studio"><section class="stage"><div class="rail"><strong id="counter"></strong><progress max="4" value="1" aria-label="Scene"></progress><span>SIMULATION</span></div>
-<div id="diagram"></div>
+<div id="diagram"></div><div id="timeline" aria-label="Scene timeline"></div>
+<div class="audio"><button id="voice" aria-pressed="false">◖ Listen</button><select id="language" aria-label="Narration language"><option value="en">English</option><option value="hi">Hinglish</option></select><select id="speed" aria-label="Speech speed"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option></select></div>
+<div id="audioStatus" role="status"></div>
 <div class="controls"><button id="back">← Back</button><button id="play">▶ Play</button><button id="next">Next →</button><button id="reset">Replay</button></div>
 <div id="caption" aria-live="polite"><h2></h2><p></p></div></section>
-<section class="map"><small>CODE MAP &nbsp; / &nbsp; SELECT A BRANCH</small><h2 id="root"></h2><div id="branches"></div><p id="note"></p></section></div>
+<section class="map"><div class="brief"><small>LESSON SUMMARY</small><p id="takeaway"></p><div id="recap"></div></div><small>CODE MAP &nbsp; / &nbsp; SELECT A BRANCH</small><h2 id="root"></h2><div id="branches"></div><p id="note"></p></section></div>
 <article><small>YOUR TURN &nbsp; / &nbsp; CHANGE ONE LINE</small><h2 id="challenge"></h2><label for="choice"></label><div class="trial"><select id="choice"></select><button id="check">Run &amp; check</button></div><p role="status" id="feedback"></p><a id="practice"></a></article>
 <footer>Illustrated simulations · No saved scores or certificate credit <a id="hub">Full roadmap →</a></footer></main></body></html>

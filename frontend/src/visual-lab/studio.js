@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id);
 let key,story,step,timer;
-function stop(){clearInterval(timer);timer=null;el('play').textContent='▶ Play'}
+function stop(){speaking=false;silence();clearTimeout(timer);timer=null;el('play').textContent='▶ Play'}
 function draw(){
  const ok=el('choice').selectedIndex===1;
  const x=story[8][Number(ok)],result=story[9][Number(ok)];
@@ -33,7 +33,16 @@ function draw(){
   b.querySelector('code').textContent=story[3][j].replace('?',x);
  });
  el('back').disabled=step===0;el('next').disabled=step===3;
- if(step===3)stop();
+ const hi=el('language').value==='hi',guide=guides[key];
+ el('takeaway').textContent=guide[hi?1:0];
+ el('takeaway').lang=hi?'hi':'en';
+ const line=el('caption').querySelector('p');
+ line.lang=hi?'hi':'en';
+ if(hi)line.textContent=guide[step+2]+(step===3?' '+guide[ok?7:6]:'');
+ else if(step===3)line.textContent+=' '+story[ok?11:10];
+ el('recap').textContent=step===3?'→ '+result:'→ '+story[4][step+1];
+ [...el('timeline').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===step)));
+ if(step===3&&!speaking)stop();
 }
 function jump(n){stop();step=n;draw()}
 function load(){
@@ -53,6 +62,9 @@ function load(){
   const label=document.createElement('span');label.textContent='0'+(j+1)+'  '+title;
   b.append(label,document.createElement('code'));b.onclick=()=>jump(j);return b;
  }));
+ el('timeline').replaceChildren(...story[4].map((title,j)=>{
+  const b=document.createElement('button');b.textContent='0'+(j+1);b.setAttribute('aria-label',title);b.onclick=()=>jump(j);return b;
+ }));
  el('practice').href='../games/code/#'+key;
  el('practice').textContent='Write code in '+el(key).textContent+' Arcade ↗';
  el('hub').href='../technologies/'+key+'/';
@@ -65,12 +77,29 @@ el('check').onclick=()=>{
 };
 el('next').onclick=()=>jump(step+1);
 el('back').onclick=()=>jump(step-1);
-function play(){
- stop();if(step===3)step=0;draw();
- el('play').textContent='Pause';timer=setInterval(()=>{step++;draw()},6500);
+function advance(){
+ if(step===3){stop();return}
+ step++;draw();
+ if(speaking)readScene();
 }
-el('play').onclick=()=>timer?stop():play();
-el('reset').onclick=()=>{step=0;play()};
+function readScene(){
+ if(!narrate(()=>{timer=setTimeout(advance,500)}))stop();
+}
+function play(audio=false){
+ stop();if(step===3&&!audio)step=0;
+ speaking=audio;draw();el('play').textContent='Pause';
+ if(audio)readScene();
+ else {
+  const tick=()=>{advance();if(step<3)timer=setTimeout(tick,6500)};
+  timer=setTimeout(tick,6500);
+ }
+}
+el('voice').onclick=()=>speaking?stop():play(true);
+el('language').onchange=()=>{stop();voiceInfo();draw()};
+el('speed').onchange=()=>{if(speaking)play(true)};
+el('play').onclick=()=>timer||speaking?stop():play();
+el('reset').onclick=()=>{step=0;play(speaking)};voiceInfo();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.addEventListener('hashchange',load);
 load();
+speech?.addEventListener('voiceschanged',voiceInfo);

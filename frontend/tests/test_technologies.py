@@ -458,12 +458,28 @@ with sync_playwright() as pw:
     for width,motion in [(360,'reduce'),(1280,'no-preference')]:
         lab=browser.new_page(viewport={'width':width,'height':800},service_workers='block',reduced_motion=motion)
         lab.route('**/*',serve)
+        lab.add_init_script("""Object.defineProperty(window,'speechSynthesis',{value:{
+            getVoices:()=>[{localService:true,name:'Demo',lang:'en-US'},{localService:true,name:'Hindi',lang:'hi-IN'}],
+            addEventListener(){},cancel(){},speak(u){window.spoken=u}
+        }}); window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}}""")
         lab.goto(BASE+'visual-lab/')
         for key,result in [('python','Nova'),('sql','42 · Mira'),('backend','401 · No session'),('html','Submit event'),('javascript','★ Saved'),('css','Edges aligned')]:
             lab.click('nav a[href="#'+key+'"]')
             lab.wait_for_selector('nav a[aria-current][href="#'+key+'"]')
             lab.click('#play')
             lab.click('#play')
+            lab.select_option('#language','hi')
+            lab.click('#voice')
+            assert lab.evaluate("window.spoken.lang==='hi-IN' && window.spoken.text.length>10")
+            lab.evaluate('window.spoken.onend()')
+            lab.wait_for_function("document.querySelector('#counter').textContent.includes('02 / 04')")
+            lab.click('#voice')
+            lab.select_option('#language','en')
+            lab.click('#voice')
+            assert lab.evaluate("window.spoken.lang==='en-US'")
+            lab.click('#voice')
+            assert lab.inner_text('#takeaway')
+            lab.click('#back')
             lab.click('#next')
             assert '02 / 04' in lab.inner_text('#counter')
             lab.click('#back')
