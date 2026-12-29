@@ -13,3 +13,23 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e16;color:#b3dfff
 @media(max-width:1050px){main{grid-template-columns:230px minmax(0,1fr)}#notes{grid-column:2;position:static;max-height:none}}
 @media(max-width:760px){main{display:flex;flex-direction:column}main>*{width:100%}aside{position:static;max-height:none}nav{max-height:45dvh;overflow:auto}header strong{display:none}header{gap:6px}header label{font-size:14px}.assembly{height:170px}.tools button{flex:1;padding:8px}#focus{font-size:17px}#steps button{font-size:14px}body{padding-inline:4px}}
 [hidden]{display:none!important}
+.assembly{height:clamp(215px,22vw,290px);transform:rotateX(42deg) rotateZ(-12deg);padding-top:45px}
+.tile{width:23%;max-width:135px}
+.tile b{position:absolute;top:calc(100% + 22px);width:135%;font:600 clamp(12px,1vw,16px) monospace;text-align:center;color:#eef6ff;transform:rotateZ(12deg) rotateX(-42deg)}
+.model{width:68%;height:68%;transform-style:preserve-3d;position:relative;pointer-events:none}
+.model i{position:absolute;inset:0;border:1px solid #fff9;border-radius:18%;background:linear-gradient(135deg,#b8e6ff,#4683b3);box-shadow:0 5px #204067;transform:translateZ(9px)}
+.model i:nth-child(2){transform:translateZ(22px)}
+.model i:nth-child(3){transform:translateZ(35px)}
+.hot .model i{background:linear-gradient(140deg,#f4ffe0,#9ad75b);box-shadow:0 5px #3f7130}
+.sql i{border-radius:50%}
+.backend i:before{content:'•••';position:absolute;bottom:0;left:9%;color:#132e42;font-size:15px}
+.html i{border-radius:6px;border-top:7px solid white}
+.html i:last-child:after{content:'</>';color:#132942;display:grid;height:100%;place-items:center;font-size:clamp(13px,1.5vw,20px)}
+.css i{width:27%}.css i:nth-child(2){left:36%}.css i:nth-child(3){left:72%}
+.javascript i{border-radius:50%;inset:10%}
+.python i:nth-child(2){left:12%;right:-12%}
+.assembly[data-step="2"] .hot .model i:last-child:after{content:'✓';display:grid;place-items:center;height:100%;color:#133319}
+@media(prefers-reduced-motion:no-preference){.hot .model i{animation:stack .72s ease-out backwards}.hot .model i:nth-child(2){animation-delay:.12s}.hot .model i:last-child{animation-delay:.24s}@keyframes stack{from{transform:translateZ(3px);opacity:.35}}}
+@media(max-width:760px){.assembly{height:215px;padding-top:15px}.tile b{font-size:12px}}
+
+@media(max-width:760px){main>section{display:contents}#example{order:4;width:100%}#stage,#steps,.tools,#status,main>section>small,h1{width:100%}h1{margin:0}#status{margin:0}#notes{width:100%}}

@@ -25,6 +25,7 @@ function go(i){
 }
 function render(){
  const r=rows[index];
+ $('.assembly').dataset.step=step;
  $('#focus').replaceChildren(make('small',names[step]+' · '+(step+1)+'/3'),make('span',r.steps[step]));
  document.querySelectorAll('.tile').forEach((b,i)=>b.classList.toggle('hot',i===step));
  document.querySelectorAll('#steps button').forEach((b,i)=>b.setAttribute('aria-current',String(i===step)));
@@ -42,16 +43,19 @@ function show(i){
  }
  $('h1').textContent=$('#notes h2').textContent=r.title;
  $('#level').textContent=r.level+' · '+r.phase;
- $('#idea').textContent=r.concept||r.steps.join(' → ');
- $('#task').textContent=r.task;
+ $('#idea').textContent=r.concept||r.task;
+ $('#task').textContent=r.concept?r.task:'Cover the result. Predict the next state, then compare it with the trace.';
  $('code').textContent=r.code;
  $('#practice').href=r.target;$('#hub').href='../technologies/'+subject+'/';
  $('#advance').disabled=i===rows.length-1;
- $('#status').textContent='Animated example · Select any step or listen in English.';
+ $('#status').textContent='Choose a step or listen in English. The code below may use a different example.';
  $('#trace').replaceChildren(...r.steps.map(v=>make('li',v)));
- const glyphs={python:['x','ƒ','→'],sql:['DB','⋈','≡'],backend:['→','API','←'],html:['<>','DOM','▣'],css:['▥','#','▦'],javascript:['{}','ƒ','✓']};
- $('.assembly').replaceChildren(...glyphs[subject].map((v,j)=>{
-  const e=make('div',v);e.className='tile';return e;
+ $('.assembly').replaceChildren(...r.steps.map((value,j)=>{
+  const e=make('div','');e.className='tile';
+  const model=make('div','');model.className='model '+subject;
+  for(let n=0;n<3;n++)model.append(make('i',''));
+  const tag=make('b',value.length<=17?value:names[j]);
+  e.append(model,tag);return e;
  }));
  $('#steps').replaceChildren(...names.map((v,j)=>{
   const b=make('button',v);b.onclick=()=>{stop();step=j;render()};return b;
