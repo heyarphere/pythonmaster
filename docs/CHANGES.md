@@ -1,3 +1,9 @@
+## Home and dashboard glass preview
+
+- Fixed low separation between panels with scoped Open Props colours, theme-specific edges, keyboard focus and lighter phone rendering.
+- Already OK — preserve the Arcade, lesson routes, tracking and reduced motion.
+- Still open — owner review of dark and light palettes on phone and desktop.
+
 ## One mobile game board
 
 - Fixed duplicate phone views. The original stage stays above the editor, with a focus glow and keyboard-aware height.
