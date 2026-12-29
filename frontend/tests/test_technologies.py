@@ -539,6 +539,7 @@ with sync_playwright() as pw:
                 path.locator(f'[data-band-filter="{label}"]').click()
                 assert path.locator('.py-stage:visible').count()==total
             path.locator('a:text-is("YouTube guide")').click()
+            p.wait_for_selector('.subject-path:visible .py-extra[open] li:nth-child(8)')
             assert path.locator('.py-extra[open] li').count()==8
             assert p.text_content('#trackName')==track
     for name in TRACKS:

@@ -77,7 +77,7 @@ with sync_playwright() as w:
     probe.route('**/*',continue_local)
     probe.goto('http://127.0.0.1:8791/#dashboard')
     probe.wait_for_selector('.lesson-row',state='attached')
-    probe.click('[data-subject=Backend]')
+    probe.evaluate("location.hash='roadmap'")
     probe.locator('.phase summary').first.click()
     probe.locator('.lesson-row').first.click()
     probe.click('#notebook summary')
@@ -156,8 +156,8 @@ with sync_playwright() as w:
     for width in (1440, 1024, 360):
         p.set_viewport_size({'width':width, 'height':800})
         for subject in ('JavaScript','Python'):
-            p.locator(f'[data-subject="{subject}"]').click()
-            assert p.inner_text('#trackName') == subject
+            assert p.locator(f'[data-subject="{subject}"]').get_attribute('href')=='technologies/'+subject.lower()+'/'
+            assert p.locator('#trackName').is_hidden()
             for _ in range(2):
                 p.locator('#topbar [data-theme-switch]').click()
                 assert p.evaluate("""() => {
@@ -165,7 +165,7 @@ with sync_playwright() as w:
                     const rect = id => el(id).getBoundingClientRect();
                     return document.documentElement.scrollWidth <= innerWidth &&
                       rect('summaryCard').right <= innerWidth &&
-                      rect('trackName').bottom <= rect('trackInfo').top + 1 &&
+                      rect('summaryCard').left >= 0 &&
                       rect('search-all').width >= 30 &&
                       el('heroPercent').textContent === el('heroBar').value + '%';
                 }"""), (width,subject)
@@ -179,7 +179,8 @@ with sync_playwright() as w:
     p.click('[data-studio]')
     assert p.input_value('#python')=='print(101)'
     p.click('#studio-close')
-    p.click('[data-subject=Backend]')
+    p.evaluate("location.hash='roadmap'")
+    p.wait_for_selector('#roadmap:visible')
     for lesson in lessons:
         link='lessons/'+lesson['slug']+'.html'
         assert (root/link) in pages
@@ -343,10 +344,10 @@ with sync_playwright() as w:
             assert p.locator('.stop').count()==8
             go('#dashboard')
             continue
-        assert p.inner_text('#trackName')==name
+        p.wait_for_url('**/technologies/'+name.lower()+'/**')
+        assert p.inner_text('h1')==name+' learning platform'
         assert p.evaluate('document.documentElement.scrollWidth<=360')
-        if name=='SQL':
-            assert p.get_attribute('#practiceNow','href').endswith('track=SQL')
+        go('#dashboard')
     p.click('#ui-language')
     p.wait_for_function("document.querySelector('#search-all').textContent.includes('Khojein')")
     p.click('.study-menu summary')

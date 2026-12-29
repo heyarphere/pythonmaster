@@ -50,6 +50,7 @@ function show(id){
  if(home&&subject){
    if(active()!==subject)document.dispatchEvent(new CustomEvent('pypath:study-panel',{detail:subject}));
  }
+ if(document.body.classList.contains('progress-only') && el.closest('[data-study],#roadmap'))location.hash=id;
  if(el.tagName==='DETAILS')el.open=true;
  el.scrollIntoView({block:'start'});
 }
@@ -116,7 +117,10 @@ document.addEventListener('click',event=>{
    event.preventDefault();show('backend-'+sections[route]);
  }else if(home&&['Python','SQL'].includes(active())&&sections[route]&&a.closest('#topbar')){
    event.preventDefault();show((active()==='SQL'?'sql-':'py-')+sections[route]);
- }else if(isStudy(url.hash.slice(1))){
+ }else if(isStudy(url.hash.slice(1)) && url.pathname===location.pathname){
+   event.preventDefault();
+   if(location.hash!==url.hash)history.pushState(null,'',url.hash);
+   document.body.classList.remove('progress-only');
    show(url.hash.slice(1));
  }else if(a.closest('.py-window')&&url.pathname===location.pathname){
    a.closest('dialog').close();

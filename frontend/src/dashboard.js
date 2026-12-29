@@ -107,7 +107,7 @@ function choose(name){
 get('miniNext').onclick=()=>{step=(step+1)%3;example()};
 function linkedSubject(){
  const id=location.hash.slice(1);
- if(id.startsWith('backend-'))return 'Backend';
+ if(id==='roadmap'||id.startsWith('backend-'))return 'Backend';
  if(id.startsWith('py-'))return 'Python';
  if(id.startsWith('sql-'))return 'SQL';
  return subjects.find(name=>pathId(name)===id||id.startsWith(name.toLowerCase()+'-'));
