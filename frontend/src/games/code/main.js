@@ -58,10 +58,12 @@ function stop(){
 function openLevel(i){
  stop();selectDraft(game.id+'-'+i);index=i;level=game.levels[i];$('practice').open=false;$('script').value='';$('levels').value=String(i);
  $('step').textContent='Choose a step above for guidance.';$('clock').textContent='';
+ $('mission-brief').firstElementChild.textContent=game.subject+' · '+level.name;
+ $('mission-brief').lastElementChild.textContent=level.goal;
  $('goal').textContent=level.goal;$('hint').textContent=level.hint;$('solution').textContent=level.solution;
  $('editor').value=level.starter;$('feedback').textContent='Edit the starter, then run your code.';$('feedback').className='';
  $('tips').open=$('answer').open=false;$('next').hidden=true;$('badge').textContent='';
- started=Date.now();scene(game.id,level.rule);stats();
+ $('stage-status').textContent='';started=Date.now();scene(game.id,level.rule);stats();
 }
 function route(){
  stop();const [slug,retry]=location.hash.slice(1).split('/');
@@ -69,6 +71,7 @@ function route(){
  window.scrollTo(0,0);compact(false);
  if(!game){cards();return}
  $('practice').hidden=false;$('python-studio').hidden=game.id!=='python';
+ $('world').dataset.game=game.id;
  $('track').textContent=game.subject+' / '+game.skill;$('title').textContent=game.title;
  $('concept').textContent=game.skill;$('guide').textContent=game.guide;
  $('hub').href='../../technologies/'+game.id+'/';
@@ -112,9 +115,12 @@ function celebrate(ok){
  }
 }
 async function run(demo,explore=false){
- stop();controller=new AbortController();const signal=controller.signal;
+ stop();$('stage-status').textContent='';controller=new AbortController();const signal=controller.signal;
  const wait=async ms=>{if(!reduced.matches)await new Promise(resolve=>setTimeout(resolve,ms));signal.throwIfAborted()};
- if(useDeviceType()==='phone'){compact(false);$('editor').blur()}
+ if(useDeviceType()==='phone'){
+   compact(false);$('editor').blur();
+   $('world').scrollIntoView({block:'start',behavior:'instant'});
+ }
  $('explore').disabled=$('run').disabled=$('demo').disabled=true;$('feedback').textContent='Running…';$('feedback').className='';
  $('next').hidden=true;const key=game.id+index;
  try{
@@ -135,6 +141,7 @@ async function run(demo,explore=false){
   $('feedback').textContent=e.message;$('feedback').className='bad';celebrate(false);
  }finally{
   if(!signal.aborted){
+   $('stage-status').textContent=$('feedback').textContent;
    stats();$('explore').disabled=$('run').disabled=$('demo').disabled=false;
    try{localStorage.setItem('code-arcade-v1',JSON.stringify(score))}catch{$('review').textContent+=' · Session only'}
   }
@@ -146,6 +153,7 @@ $('next').onclick=()=>{if(index+1===game.levels.length)location.hash='';else{ope
 $('explore').onclick=()=>run(false,true);
 $('reset').onclick=()=>openLevel(index);$('run').onclick=()=>run(false);$('demo').onclick=()=>run(true);
 $('editor').oninput=()=>{
+ $('stage-status').textContent='';
  stop();$('next').hidden=true;$('feedback').className='';if($('feedback').textContent!=='Edited · run to check.')$('feedback').textContent='Edited · run to check.';
  scene(game.id,level.rule);
  if(game.id==='html')try{fortress($('editor').value,level.rule)}catch{}
@@ -172,8 +180,6 @@ $('stage').onpointermove=e=>{
  if(useDeviceType()==='desktop'){const r=$('stage').getBoundingClientRect();rotate(-24+((e.clientX-r.left)/r.width-.5)*24);if(!reduced.matches)$('stage').style.setProperty('--light',Math.round(100*(e.clientX-r.left)/r.width)+'%')}
 };
 $('stage').onpointerleave=()=>{$('stage').style.removeProperty('--angle');$('stage').style.removeProperty('--light')};
-let origin=0;
-$('stage').ontouchstart=e=>{origin=e.touches[0].clientY};
 $('stage').ontouchmove=e=>{
  if(e.touches.length===2&&useDeviceType()==='tablet'){
   const [a,b]=e.touches;
@@ -181,7 +187,7 @@ $('stage').ontouchmove=e=>{
   rotate(degrees);orbitBoard(degrees);
  }
 };
-$('stage').ontouchend=e=>{if(useDeviceType()==='phone'&&origin-e.changedTouches[0].clientY>60)compact(true)};
+
 $('tilt').hidden=useDeviceType()!=='phone'||reduced.matches||!window.DeviceOrientationEvent;
 $('tilt').onclick=async()=>{
  try{
@@ -216,3 +222,8 @@ function refreshExport(){
  $('script').value=kit[1];$('instructions').textContent=kit[2];
  return kit;
 }
+
+$('back-editor').onclick=()=>{
+ $('editor').focus({preventScroll:true});
+ $('editor').scrollIntoView({block:'center',behavior:'instant'});
+};

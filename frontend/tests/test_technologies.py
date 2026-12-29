@@ -69,6 +69,20 @@ def code_checks(browser):
         assert page.locator('#feedback').get_attribute('aria-atomic')=='true'
         if subject=='python':
             page.set_viewport_size({'width':390,'height':820})
+            for width in (320,375,390,474):
+                page.set_viewport_size({'width':width,'height':740})
+                assert page.locator('#world').evaluate("""world=>{
+                    const output=document.querySelector('#output')
+                    const board=document.querySelector('.board').getBoundingClientRect()
+                    const stage=document.querySelector('#stage').getBoundingClientRect()
+                    return world.scrollHeight<=world.clientHeight+1 &&
+                      output.scrollHeight<=output.clientHeight+1 &&
+                      board.top>=stage.top && board.bottom<=stage.bottom &&
+                      getComputedStyle(world).position!=='sticky' &&
+                      document.documentElement.scrollWidth<=innerWidth
+                }"""),width
+            page.get_by_role('button',name='Go to code').click()
+            assert page.locator('#editor').evaluate("e=>document.activeElement===e")
             page.get_by_role('button',name='Hide stage').press('Enter')
             assert not page.locator('#stage').is_visible()
             page.get_by_role('button',name='Show stage').press('Enter')
@@ -189,7 +203,13 @@ def skyline_checks(browser):
 
 
 def landing_checks(p):
+    # Keep the dashboard module unavailable so a transient first-paint regression is observable.
+    p.route('**/dashboard.js*',lambda route:route.abort())
     p.goto(BASE)
+    assert p.locator('#home-hubs').is_visible()
+    assert not p.locator('#dashboard').is_visible()
+    p.unroute('**/dashboard.js*')
+    p.reload()
     p.wait_for_selector('.home-card')
     for width in [320, 360, 474, 768, 1366]:
         p.set_viewport_size({'width':width,'height':800})
@@ -201,6 +221,7 @@ def landing_checks(p):
         assert not p.locator('#resources:visible, #roadmap:visible, .subject-path:visible').count()
     assert p.locator('[data-island]').count()==6
     p.emulate_media(reduced_motion='no-preference')
+    p.wait_for_selector('.launch-deck[data-waves]',state='detached',timeout=5000)
     p.locator('.launch-deck').hover(position={'x':850,'y':140})
     p.wait_for_selector('.launch-deck[data-waves="active"]')
     assert p.locator('.water').evaluate("""c=>{
@@ -441,6 +462,23 @@ with sync_playwright() as pw:
     phone.wait_for_selector('.launch-deck[data-waves="active"]')
     phone.locator('.flight-link').tap()
     phone.wait_for_url(BASE+'games/code/')
+    phone.locator('a[href="#python"]').tap()
+    phone.wait_for_selector('#mission-brief')
+    assert phone.inner_text('#mission-brief span')==phone.inner_text('#goal')
+    phone.locator('#back-editor').tap()
+    assert phone.locator('#editor').evaluate("el=>document.activeElement===el")
+    phone.fill('#editor','movmove_right()')
+    phone.locator('#run').tap()
+    phone.wait_for_selector('#feedback.bad')
+    phone.wait_for_selector('#stage-status:visible')
+    assert phone.inner_text('#stage-status')==phone.inner_text('#feedback')
+    phone.locator('#back-editor').tap()
+    phone.fill('#editor',phone.text_content('#solution'))
+    phone.locator('#run').tap()
+    phone.wait_for_selector('#feedback.good')
+    assert phone.inner_text('#stage-status')==phone.inner_text('#feedback')
+    phone.set_viewport_size({'width':740,'height':375})
+    assert phone.evaluate("document.documentElement.scrollWidth<=innerWidth")
     phone.close()
     landing_checks(p)
     recovery_checks(browser)
@@ -450,6 +488,8 @@ with sync_playwright() as pw:
             html_checks(p)
             embedded_checks(browser)
             continue
+        assert p.locator('#dashboard').get_attribute('data-track')==track
+        assert p.inner_text('#trackName')==track
         assert p.locator('[data-subject]:visible').count()==6
         for subject in TRACKS:
             panel='#roadmap' if subject=='Backend' else '#'+subject.lower()+'-study'

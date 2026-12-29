@@ -1,5 +1,14 @@
 // Apply before paint. A visitor can change the preference in any PyPath header.
 (() => {
+  // This file runs synchronously in the head, before the workspace can paint.
+  if(document.documentElement.dataset.course==='5'){
+    const query=new URLSearchParams(location.search);
+    if((!location.hash||location.hash==='#main')&&
+      !['track','editor','lesson','type','code','error','error_code'].some(k=>query.has(k))&&
+      !location.pathname.includes('/lessons/')){
+      document.documentElement.dataset.initialHome='';
+    }
+  }
   const key = 'pypath.theme';
   function apply(value) {
     const light = value === 'light';

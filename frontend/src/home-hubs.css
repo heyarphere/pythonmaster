@@ -41,7 +41,7 @@
  border:1px solid #45647c;border-radius:2rem;color:white;overflow:hidden;
  box-shadow:inset 0 1px 0 #c5faff22,0 18px 55px #02122618;
 }
-.water{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.86;mask-image:linear-gradient(90deg,#0005,#0007 38%,#000 68%)}
+.water{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.86;mask-image:linear-gradient(90deg,#0009,#000a 38%,#000 63%)}
 .deck-copy{position:relative;min-width:0}
 #home-hubs .launch-deck p{color:#d6deff}
 #home-hubs .launch-deck .label{color:#91ffea;font-weight:650;letter-spacing:.12em}
@@ -81,3 +81,39 @@
 #build-steps details{margin-left:.75rem;padding:.65rem 1rem;border-left:2px solid var(--cyan);overflow-wrap:anywhere}
 #build-steps summary{cursor:pointer;min-height:44px;font-weight:700}
 #build-steps button{margin:1rem 0;white-space:normal}
+
+/* Keep the hub landing page stable while the dashboard module loads. */
+html[data-initial-home] #home-hubs{display:block!important;padding-block:clamp(1.4rem,3.5vw,3.5rem)}
+html[data-initial-home] #main>:not(#home-hubs),html[data-initial-home] #topbar :is(.subjects,.quick,.studio-launch){display:none!important}
+body:has(#home-hubs){
+ --frost:color-mix(in srgb,var(--card) 82%,transparent);
+ --rim:color-mix(in srgb,var(--text) 17%,transparent);
+ background:radial-gradient(ellipse at 12% 6%,#38cbd015,transparent 42rem),radial-gradient(ellipse at 90% 17%,#757bff1a,transparent 38rem),var(--bg);
+}
+#home-hubs .home-card,#dashboard #summaryCard,#dashboard .numbers>div,#main :is(.py-stage,.phase){
+ background:linear-gradient(148deg,#ffffff12,transparent 45%),var(--frost,var(--card));
+ border:1px solid var(--rim,var(--line));box-shadow:inset 0 1px #ffffff24,0 12px 30px #03122a0e;
+ border-radius:22px;
+}
+#home-hubs .home-card{background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent,#5ce6cb) 16%,transparent),transparent 74%),var(--frost,var(--card))}
+#home-hubs .home-card strong:before{content:'';display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.56em;background:var(--accent,#5ce6cb);box-shadow:0 0 15px var(--accent,#5ce6cb)}
+#dashboard{--subject:#67e3ce}
+#dashboard[data-track=Python]{--subject:#83bdff}
+#dashboard[data-track=SQL]{--subject:#79e0ef}
+#dashboard[data-track=CSS]{--subject:#c0a6ff}
+#dashboard[data-track=JavaScript]{--subject:#ffd782}
+#dashboard #trackName{background:linear-gradient(110deg,var(--text) 12%,var(--subject));background-clip:text;color:transparent;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+:root[data-theme=light] #dashboard #trackName{background:none;color:#13294b}
+#dashboard .numbers{gap:.8rem;flex-wrap:wrap}
+#dashboard .numbers>div{padding:1rem;flex:1 1 9rem;min-width:0}
+#dashboard .numbers svg{color:color-mix(in srgb,var(--subject),var(--text) 40%)}
+#dashboard #summaryCard{background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--subject) 13%,transparent),transparent 60%),var(--card)}
+#main :is(.py-stage,.phase)[open]{border-color:color-mix(in srgb,var(--cyan) 58%,var(--line))}
+@supports(backdrop-filter:blur(1px)){
+ #home-hubs .home-card,#dashboard #summaryCard,#dashboard .numbers>div{backdrop-filter:blur(18px) saturate(145%)}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #home-hubs .home-card,#dashboard .numbers>div{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+ #home-hubs .home-card:hover,#dashboard .numbers>div:hover{transform:translateY(-4px);border-color:var(--accent,var(--subject));box-shadow:inset 0 1px #ffffff35,0 14px 36px #05163024}
+}
+@media(forced-colors:active){#dashboard #trackName{background:none;color:CanvasText}}
