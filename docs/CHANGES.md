@@ -1,3 +1,15 @@
+## Inside-page palette review (preview only)
+
+- Fixed missing comparison views on dashboard, subject hubs and Code Arcade.
+- Already OK — retain actual lesson content, grading and progress. No saved theme changes.
+- Still open — owner selection before implementation. Never merge this branch.
+
+## Temporary colour study — do not merge
+
+- Fixed the lack of side-by-side choices with five switchable homepage samples.
+- Already OK — links and user preferences remain intact.
+- Still open — select one design before production implementation.
+
 ## Home and dashboard glass preview
 
 - Fixed low separation between panels with scoped Open Props colours, theme-specific edges, keyboard focus and lighter phone rendering.
