@@ -501,6 +501,20 @@ with sync_playwright() as pw:
             lab.click('#reset')
             assert '01 / 04' in lab.inner_text('#counter')
             lab.click('#play')
+        lab.goto(BASE+'classroom/#python/1')
+        for slug in ['python','sql','backend','html','css','javascript']:
+            lab.select_option('#subject',slug)
+            lab.wait_for_function("slug=>document.querySelector('#hub').getAttribute('href')==='../technologies/'+slug+'/'",arg=slug)
+            assert lab.locator('#list button').count()==(74 if slug=='backend' else 32)
+            title=lab.inner_text('h1')
+            lab.click('#steps button:last-child')
+            assert lab.locator('#record p').count()==3
+            lab.click('#advance')
+            lab.wait_for_function("title=>document.querySelector('h1').textContent!==title",arg=title)
+            assert lab.locator('#record p').count()==1
+            assert lab.inner_text('h1')==lab.inner_text('#notes h2')
+            assert lab.inner_text('code').strip()
+            assert lab.evaluate('document.documentElement.scrollWidth<=innerWidth')
         lab.close()
     p = browser.new_page(viewport={'width':360, 'height':800}, service_workers='block')
     p.route('**/*', serve)

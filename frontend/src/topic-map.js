@@ -63,5 +63,10 @@
    };
  });
  roots.firstChild.click();
- road.prepend(map);
+ const slug=location.pathname.split('/technologies/')[1]?.split('/')[0];
+ if(slug){
+  const link=node('a','Open visual classroom →','secondary');
+  link.href='../../classroom/#'+slug+'/1';
+  road.prepend(link,map);
+ }else road.prepend(map);
 })();

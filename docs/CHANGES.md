@@ -1,3 +1,9 @@
+## Visual classroom preview
+
+- Fixed — build topic navigation, three-step spatial traces, English device narration and exportable notes from public hub materials.
+- Already OK — keep existing games, practice, lesson IDs, authentication and credits. No learner data is sent to speech services.
+- Still open — topic-specific animation art, phone usability, code and example alignment review and local voice quality.
+
 ## Visual Lab narration preview
 
 - Fixed — add local voice playback, English and Hinglish captions, scene navigation, speed selection and a lesson summary.

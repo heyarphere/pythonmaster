@@ -157,6 +157,8 @@ def web_path(track, home=False):
 
 
 def build(page, write):
+    import classroom
+    classroom.build(write)
     import python_path
     python_path.build(write)
     import sql_path
