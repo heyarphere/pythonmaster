@@ -114,3 +114,13 @@ button,select{font-family:inherit}
  #editor{font-size:1rem;line-height:1.55}
 }
 @media(max-width:365px){#world .row{grid-template-columns:1fr 1fr}#combo{grid-column:1/-1}#drawer{grid-column:2}#clock:not(:empty){grid-row:auto}}
+
+#mission-brief{display:none}
+@media(max-width:767px){
+ #mission-brief{display:grid;gap:.2rem;margin:0 0 .65rem;overflow-wrap:anywhere;line-height:1.4}
+ #mission-brief strong{font-size:.88rem;color:var(--ice)}
+ #mission-brief span{font-size:1rem;font-weight:600}
+ .compact #mission-brief{display:none}
+ #world .row{border-top:1px solid #bcdcff29;padding-top:.55rem}
+ #world #stage-status:not(:empty){overflow-wrap:anywhere}
+}

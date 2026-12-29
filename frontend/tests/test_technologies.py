@@ -462,6 +462,23 @@ with sync_playwright() as pw:
     phone.wait_for_selector('.launch-deck[data-waves="active"]')
     phone.locator('.flight-link').tap()
     phone.wait_for_url(BASE+'games/code/')
+    phone.locator('a[href="#python"]').tap()
+    phone.wait_for_selector('#mission-brief')
+    assert phone.inner_text('#mission-brief span')==phone.inner_text('#goal')
+    phone.locator('#back-editor').tap()
+    assert phone.locator('#editor').evaluate("el=>document.activeElement===el")
+    phone.fill('#editor','movmove_right()')
+    phone.locator('#run').tap()
+    phone.wait_for_selector('#feedback.bad')
+    phone.wait_for_selector('#stage-status:visible')
+    assert phone.inner_text('#stage-status')==phone.inner_text('#feedback')
+    phone.locator('#back-editor').tap()
+    phone.fill('#editor',phone.text_content('#solution'))
+    phone.locator('#run').tap()
+    phone.wait_for_selector('#feedback.good')
+    assert phone.inner_text('#stage-status')==phone.inner_text('#feedback')
+    phone.set_viewport_size({'width':740,'height':375})
+    assert phone.evaluate("document.documentElement.scrollWidth<=innerWidth")
     phone.close()
     landing_checks(p)
     recovery_checks(browser)
@@ -471,6 +488,8 @@ with sync_playwright() as pw:
             html_checks(p)
             embedded_checks(browser)
             continue
+        assert p.locator('#dashboard').get_attribute('data-track')==track
+        assert p.inner_text('#trackName')==track
         assert p.locator('[data-subject]:visible').count()==6
         for subject in TRACKS:
             panel='#roadmap' if subject=='Backend' else '#'+subject.lower()+'-study'

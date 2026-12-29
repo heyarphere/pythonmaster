@@ -1,6 +1,6 @@
 ## Phone stage and first paint
 
-- Fixed the sticky nested Arcade scroller and accidental stage collapse on swipe. Added explicit editor navigation and mirrored visual feedback. Select the homepage before module initialization, strengthen desktop pointer ripples and style the dashboard and subject cards.
+- Fixed the sticky nested Arcade scroller and accidental stage collapse on swipe. Added a phone mission brief, explicit editor navigation and mirrored visual feedback. Select the homepage before module initialization, strengthen desktop pointer ripples and style the dashboard and subject cards.
 - Already OK — keep the editor label, live feedback, links, progress, reduced motion and authentication callbacks.
 - Still open — physical phone and screen-reader retest, real frame pacing and owner review of colour and motion.
 

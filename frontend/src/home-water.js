@@ -11,7 +11,6 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
   const wide=matchMedia('(min-width: 761px)');
   function introduce(){
     if(introduced||!visible||!wide.matches||reduce.matches||!current||document.hidden)return;
-    introduced=true;
     splash(w*.77,h*.46,2.8);
   }
   const drops = [...deck.querySelectorAll('[data-island]')];
@@ -64,6 +63,7 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     frame = requestAnimationFrame(paint);
     if (now - last < 15) return;
     last = now;
+    const strength=wide.matches?345:205;
     const data = pixels.data;
     const fade = Math.min(1, (until - now) / 600);
     for (let y = 1; y < h - 1; y++) {
@@ -78,11 +78,12 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
         data[offset] = crest ? 106 : 116;
         data[offset+1] = crest ? 254 : 133;
         data[offset+2] = 255;
-        data[offset+3] = Math.min(205, Math.abs(slope)*(wide.matches?345:205)) * fade;
+        data[offset+3] = Math.min(205, Math.abs(slope)*strength) * fade;
       }
     }
     [current, previous] = [previous, current];
     ctx.putImageData(pixels, 0, 0);
+    if(wide.matches)introduced=true;
     deck.dataset.waves = 'active';
     for (const el of drops) {
       const n = Math.round(h * Number(el.dataset.y))*w + Math.round(w * Number(el.dataset.x));
@@ -131,6 +132,9 @@ if (ctx && window.ResizeObserver && window.IntersectionObserver) {
     else if (!current) resize();
     else introduce();
   }).observe(deck);
-  document.addEventListener('visibilitychange',clear);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)clear();
+    else introduce();
+  });
   reduce.addEventListener('change',clear);
 }

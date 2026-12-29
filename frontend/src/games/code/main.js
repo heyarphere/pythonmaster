@@ -58,6 +58,8 @@ function stop(){
 function openLevel(i){
  stop();selectDraft(game.id+'-'+i);index=i;level=game.levels[i];$('practice').open=false;$('script').value='';$('levels').value=String(i);
  $('step').textContent='Choose a step above for guidance.';$('clock').textContent='';
+ $('mission-brief').firstElementChild.textContent=game.subject+' · '+level.name;
+ $('mission-brief').lastElementChild.textContent=level.goal;
  $('goal').textContent=level.goal;$('hint').textContent=level.hint;$('solution').textContent=level.solution;
  $('editor').value=level.starter;$('feedback').textContent='Edit the starter, then run your code.';$('feedback').className='';
  $('tips').open=$('answer').open=false;$('next').hidden=true;$('badge').textContent='';
