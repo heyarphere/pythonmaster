@@ -1,8 +1,8 @@
-## Graphite dashboard preview
+## Progress-only dashboard and direct hub navigation
 
-- Fixed — distinguish subject practice and active time from backend course progress with separate panels and a highlighted summit.
-- Already OK — retain counts, destinations, sync behaviour, credit rules and light theme.
-- Still open — check device readability and long translated labels.
+- Fixed — all six subject links open their own hubs. Show backend progress on the dashboard, animate the mountain and flag briefly, and reserve footer space for glass controls.
+- Already OK — keep study data, legacy workspace links, course scoring and tutor logic intact.
+- Still open — verify mobile footer and progress layout on physical devices.
 
 ## Graphite navigation preview
 

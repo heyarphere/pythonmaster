@@ -139,32 +139,43 @@ html:not([data-theme=light]) :is(body.home-view,html[data-initial-home] body) .o
  html:not([data-theme=light]) #topbar .study-menu>.glass a:hover{padding-left:1rem;padding-right:.7rem}
 }
 
-/* The course card stays separate from subject practice totals. */
-@media (forced-colors:none){
- html:not([data-theme=light]) #dashboard>article {
-   min-width:0;padding:clamp(1rem,3vw,2.25rem);border:1px solid #ffffff20;border-radius:28px;
-   background:radial-gradient(ellipse at 0 0,#c0eb7521,transparent 55%),linear-gradient(135deg,#252a2de6,#121518ef);
-   box-shadow:inset 0 1px #ffffff25;
- }
- html:not([data-theme=light]) #dashboard .label{color:var(--look-key);letter-spacing:.09em}
- html:not([data-theme=light]) #dashboard .numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.75rem}
- html:not([data-theme=light]) body #main #dashboard .numbers>div{
-   background:linear-gradient(130deg,#ffffff10,#ffffff03);border:1px solid #ffffff24;border-radius:18px;
-   padding:1rem;box-shadow:inset 0 1px #ffffff18;color:#dce1e5;overflow-wrap:anywhere;
- }
- html:not([data-theme=light]) #dashboard .numbers svg{color:var(--look-key)}
- html:not([data-theme=light]) #dashboard .actions a{border-radius:16px;white-space:normal;overflow-wrap:anywhere}
+
+/* Course overview and direct subject navigation */
+#main #dashboard{display:block;max-width:680px;margin-inline:auto;padding-block:clamp(24px,5vw,64px)}
+#dashboard>article[hidden],body.progress-only #main>:is(#starter,#roadmap,[id$="-study"]){display:none!important}
+#dashboard #summaryCard{isolation:isolate;min-width:0;overflow-wrap:anywhere}
+#dashboard .progress-title{font:600 1rem/1.4 system-ui;letter-spacing:normal;margin:0 0 1.2rem}
+#dashboard #summaryCard .summit{width:min(55%,340px);top:4%;right:0;opacity:.8}
+#dashboard #summaryCard .label{max-width:53%;line-height:1.5}
+#dashboard #resume:not([hidden]){display:block;text-align:center;margin-block:10px}
+#topbar .subjects a[data-subject]{margin-left:0}
+#topbar .subjects a:focus-visible{outline-offset:-4px}
+footer.course-footer{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+footer.course-footer a{scroll-margin-bottom:6rem}
+body:has(#to-top:not([hidden])) .tutor-float{right:calc(2rem + 5rem)}
+body #to-top,body .tutor-float{min-height:44px;border-radius:999px;backdrop-filter:blur(18px) saturate(155%);font:600 1rem/1.3 system-ui}
+body #to-top{width:5rem;padding-inline:0}
+@media(forced-colors:none){
  html:not([data-theme=light]) body #main #dashboard #summaryCard{
-   isolation:isolate;min-width:0;--mint:var(--look-key);
-   background:radial-gradient(ellipse at 85% 8%,#b2f26c26,transparent 52%),linear-gradient(145deg,#2b3136,#121518 78%);
-   border:1px solid #d9f99d52;box-shadow:inset 0 1px #ffffff42,0 20px 50px #0003;
+   --mint:var(--look-key);background:radial-gradient(ellipse at 85% 10%,#c0eb7538,transparent 54%),linear-gradient(135deg,#353b42c9,#101318d9);
+   backdrop-filter:blur(22px) saturate(145%);border:1px solid #ffffff40;
+   box-shadow:inset 0 1px #ffffff69,inset 0 -1px #ffffff14,0 24px 64px #0005;
  }
- html:not([data-theme=light]) #dashboard #summaryCard .summit{color:#c4d0db;right:0;opacity:.78}
- html:not([data-theme=light]) #dashboard #heroPercent{color:var(--look-key)}
- html:not([data-theme=light]) #dashboard .streakRow{border-color:#ffffff25}
- html:not([data-theme=light]) #dashboard #heroBar{accent-color:var(--look-key)}
+ html:not([data-theme=light]) #dashboard #summaryCard .summit{color:#d5dce3}
+ html:not([data-theme=light]) #dashboard #summaryCard :is(.label,#heroPercent){color:var(--look-key)}
+ html:not([data-theme=light]) body :is(#to-top,.tutor-float,#dashboard #summaryCard .primary,#dashboard #resume,#topbar .subjects a:hover,#topbar .subjects a:active){
+   background:linear-gradient(135deg,#41484fd9,#111519ed);color:#f1f3f5;border:1px solid #ffffff47;
+   box-shadow:inset 0 1px #ffffff50,0 6px 18px #0003;
+ }
+ html:not([data-theme=light]) body :is(#to-top,.tutor-float,#dashboard #summaryCard .primary,#dashboard #resume):is(:hover,:focus-visible,:active){
+   color:var(--look-key);border-color:var(--look-key);background:#252b30;
+ }
 }
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
- html:not([data-theme=light]) #dashboard .summit path[stroke-dasharray]{animation:summit-trail 1.6s ease-out 1}
- @keyframes summit-trail{from{stroke-dashoffset:48;opacity:.15}to{stroke-dashoffset:0;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ #summaryCard .summit-flag{transform-origin:233px 20px;animation:flag-wave 1.4s ease-in-out 3}
+ #summaryCard .summit path[stroke-dasharray]{animation:summit-trail 2s ease-out}
+ #summaryCard .summit path[fill="url(#ridge)"]{animation:ridge-light 2s ease-in-out 2}
+ @keyframes flag-wave{50%{transform:skewY(-9deg) scaleX(.82)}}
+ @keyframes summit-trail{from{stroke-dashoffset:56;opacity:.15}to{stroke-dashoffset:0;opacity:1}}
+ @keyframes ridge-light{50%{opacity:.52}}
 }

@@ -48,7 +48,7 @@ function show(id){
  if(!el)return;
  const subject=el.closest('[data-study]')?.dataset.study;
  if(home&&subject){
-   if(active()!==subject)document.querySelector('[data-subject="'+subject+'"]').click();
+   if(active()!==subject)document.dispatchEvent(new CustomEvent('pypath:study-panel',{detail:subject}));
  }
  if(el.tagName==='DETAILS')el.open=true;
  el.scrollIntoView({block:'start'});

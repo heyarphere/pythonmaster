@@ -71,25 +71,6 @@ function welcome(){
  const parts=[document.querySelector('#topbar .brand'),document.querySelector('#topbar nav'),get('trackName'),...tabs];
  parts.forEach((el,i)=>reveal(el,compact.matches?0:i*55,true));
 }
-function selectTab(name,changed){
- const next=tabs.find(b=>b.dataset.subject===name);
- const previous=tabs.find(b=>b.matches('[aria-pressed=true]'));
- for(const tab of tabs){
-  tab.classList.remove('switching');
-  tab.setAttribute('aria-pressed',tab===next);
- }
- if(changed&&previous&&!reduced.matches&&next.offsetWidth){
-  const a=previous.getBoundingClientRect(),b=next.getBoundingClientRect();
-  next.style.setProperty('--shift',(a.left-b.left+(a.width-b.width)/2)+'px');
-  next.style.setProperty('--ratio',a.width/b.width);
-  next.classList.add('switching');
- }
- const strip=next.parentElement;
- const box=next.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
- if(box.left<bounds.left||box.right>bounds.right){
-  strip.scrollBy({left:box.left-bounds.left+(box.width-bounds.width)/2,behavior:changed&&!reduced.matches?'smooth':'instant'});
- }
-}
 function openHTML(replace=false){
  const hash=location.hash;
  const fragment=hash.startsWith('#html-')?hash:
@@ -103,7 +84,7 @@ function choose(name){
  if(name==='HTML'){openHTML(true);return}
  const changed=ready&&chosen!==name;
  stopMotion();
- selectTab(name,changed);
+
  for(const subject of subjects)get(pathId(subject)).hidden=subject!==name;
  chosen=name;step=0;trackSubject(name);
  try{localStorage.setItem('pypath.dashboard.track',JSON.stringify(name))}catch{}
@@ -131,14 +112,9 @@ function linkedSubject(){
  if(id.startsWith('sql-'))return 'SQL';
  return subjects.find(name=>pathId(name)===id||id.startsWith(name.toLowerCase()+'-'));
 }
-document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{
- if(b.dataset.subject==='HTML'){openHTML();return}
- const url=new URL(location.href);
- if(linkedSubject())url.hash='dashboard';
- url.searchParams.delete('track');
- history.replaceState(history.state,'',url);
- choose(b.dataset.subject);
- get(pathId(chosen)).scrollIntoView({block:'start'});
+// Only internal lesson controls switch the legacy inline roadmap.
+document.addEventListener('pypath:study-panel',event=>{
+ if(subjects.includes(event.detail))choose(event.detail);
 });
 document.querySelectorAll('a[href="#roadmap"]').forEach(link=>link.addEventListener('click',()=>choose('Backend')));
 window.addEventListener('hashchange',()=>{
@@ -157,6 +133,8 @@ function selectView(){
  const home=(!location.hash||location.hash==='#main')&&
    !['track','editor','lesson','type','code','error','error_code'].some(k=>query.has(k))&&
    !location.pathname.includes('/lessons/');
+ const progressOnly=location.hash==='#dashboard';
+ document.body.classList.toggle('progress-only',progressOnly);
  const wasHome=document.body.classList.contains('home-view');
  get('home-hubs').hidden=!home;
  document.body.classList.toggle('home-view',home);
